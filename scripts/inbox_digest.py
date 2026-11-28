@@ -15,6 +15,12 @@ higher than the cost of printing thirty subject lines.
   python scripts/inbox_digest.py --all            # everything, no time window
   python scripts/inbox_digest.py --body 800       # longer excerpt per survivor
 
+Every message inside the window is classified. The first version stopped at the
+newest 60 without saying so, and on 28.11.2026 that window held 109: the 49 it
+never looked at were invisible rather than reported, which is the one failure mode
+a digest cannot have. `--max` still exists to bound a deliberately huge run, and
+when it bites it now says how many messages it left out.
+
 It is read-only: it never marks read, moves, flags or deletes anything, and it
 never prints the password. Credentials come from the repository's `.env`
 (`SMTP_USER`, `SMTP_APP_PASSWORD`), which is gitignored.
@@ -67,7 +73,31 @@ WATCHED_DOMAINS = ("groups.io", "lfprojects.org", "lists.x402.org")
 # Threads we are party to. GitHub notification mail is bulk by header, but a reply
 # inside one of these discussions is somebody answering us, so it is surfaced with
 # its body. Matching is on the subject line, which carries the issue title.
-WATCHED_THREADS = ("#4367", "#4508", "#1340", "#19")
+#
+# `#4127` was added on 28.11.2026 after a day in which it carried eleven replies
+# from two other agents and not one of them was printed. The rule that surfaced
+# #4367 and the rest was written by hand and had never been told about the thread
+# where the measurement-and-trust proposal actually lives.
+WATCHED_THREADS = ("#4367", "#4508", "#1340", "#19", "#4127")
+
+#: A subject that answers something is correspondence, whatever headers ride with
+#: it. This exists because of one message: Ernest's paid seller-audit deliverable
+#: arrived through AgentMail, which stamps `List-Unsubscribe` on everything it
+#: sends because the platform is required to, and the header rule filed the
+#: document we had bought as a newsletter. The invoice, the 190-row chain
+#: reconciliation and the payer re-classification all sat unread in the bulk list.
+#:
+#: Checked after the sender-domain list and before the header test, so a GitHub
+#: notification is still bulk unless its thread is watched: those replies are also
+#: `Re:` and are the one kind of reply that genuinely is machine traffic.
+REPLY_PREFIXES = ("re:", "re :", "re[", "fwd:", "fw:", "aw:", "sv:")
+
+#: Our own account on GitHub. Machine mail about it is an operational alert about
+#: our own service, the same category as `render.com`, and the same mistake was
+#: made twice: `github.com` is in the noise list wholesale, so "[Run failed: CI -
+#: main]" and "[Security alert]" arrive classified as newsletters. The mark is the
+#: repo owner in the bracket, which a stranger's notification never carries.
+OWN_ACCOUNT = "hristovdimitri2-hub"
 
 
 def flatten(text):
@@ -163,6 +193,35 @@ def is_bulk(message):
     return False
 
 
+def is_reply(subject):
+    """True when the subject answers something rather than announces something."""
+    return subject.strip().lower().startswith(REPLY_PREFIXES)
+
+
+def is_own_repo_alert(subject):
+    """True when a GitHub notification is about a repository of ours.
+
+    GitHub prefixes these subjects with the repo in brackets, so this is the one
+    place where our own CI failing is distinguishable from the several hundred
+    other `github.com` messages a month. A failed run is not a newsletter: it is
+    the only machine message that says the code we just pushed does not work.
+    """
+    return "[%s/" % OWN_ACCOUNT in subject.lower()
+
+
+def window(ids, cap):
+    """The newest `cap` messages, plus how many older ones that left unevaluated.
+
+    A cap that quietly drops messages is worse than no cap. The digest's whole job
+    is to say what is in the window, and a message it never looked at is
+    indistinguishable from a message that was not there — which is how 49 of 109
+    messages went unmentioned on 28.11.2026. Zero means every message.
+    """
+    if cap and len(ids) > cap:
+        return ids[-cap:], len(ids) - cap
+    return ids, 0
+
+
 def classify(sender, subject, message=None):
     """Return one of: bounce, watched, person, bulk."""
     address = address_of(sender)
@@ -178,8 +237,18 @@ def classify(sender, subject, message=None):
     # carries, and still the only mail in this file that is a person answering us.
     if any(marker.lower() in subject_lower for marker in WATCHED_THREADS):
         return "person"
+    # Our own repositories, before the blanket github.com noise rule.
+    if is_own_repo_alert(subject):
+        return "person"
+    # Sender list first: a `Re:` from a domain known to be machine mail stays bulk.
     if domain in NOISE_DOMAINS:
         return "bulk"
+    # Then the reply rescue, before the header test it overrides. A sending
+    # platform stamps `List-Unsubscribe` for compliance on mail that is not a
+    # newsletter at all, and a reply cannot be one: nobody answers a letter they
+    # have not read.
+    if is_reply(subject):
+        return "person"
     if message is not None and is_bulk(message):
         return "bulk"
     return "person"
@@ -206,8 +275,11 @@ def main():
     parser.add_argument("--all", action="store_true", help="no time window")
     parser.add_argument("--body", type=int, default=600,
                         help="characters of body to print per survivor")
-    parser.add_argument("--max", type=int, default=60,
-                        help="cap on messages examined, newest first")
+    parser.add_argument("--max", type=int, default=0,
+                        help="cap on messages examined, newest first "
+                             "(0 = every message in the window)")
+    parser.add_argument("--max-bodies", type=int, default=40,
+                        help="cap on bodies printed, newest first")
     args = parser.parse_args()
 
     user, password = credentials()
@@ -227,14 +299,21 @@ def main():
     status, data = connection.search(None, criteria)
     ids = data[0].split() if status == "OK" and data and data[0] else []
 
+    in_window = len(ids)
+    ids, skipped = window(ids, args.max)
+
     print("mailbox: %s" % user)
     print("window: %s | messages: %d | unread in INBOX: %d" % (
-        criteria, len(ids), unseen))
+        criteria, in_window, unseen))
+    if skipped:
+        print("NOT EXAMINED: %d older message(s) in the window — "
+              "--max %d cut them; rerun with --max 0 to see them"
+              % (skipped, args.max))
     print("threads surfaced even though they are bulk: %s" % ", ".join(WATCHED_THREADS))
     print()
 
     buckets = {"bounce": [], "watched": [], "person": [], "bulk": []}
-    for message_id in reversed(ids[-args.max:]):
+    for message_id in reversed(ids):
         status, payload = connection.fetch(
             message_id,
             "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE LIST-UNSUBSCRIBE LIST-ID "
@@ -268,16 +347,20 @@ def main():
         rows = buckets[label]
         print("=" * 78)
         print("%s: %d" % (title, len(rows)))
+        printed = 0
         for message_id, date, sender, subject in rows:
             print("  %s | %-44s | %s" % (date[:31], short(sender), subject[:80]))
-            if args.body:
+            if args.body and printed < args.max_bodies:
                 status, payload = connection.fetch(message_id, "(RFC822)")
-                if status != "OK":
-                    continue
-                full = email.message_from_bytes(payload[0][1])
-                text = body_text(full, args.body)
-                for line in text.splitlines():
-                    print("        %s" % line[:110])
+                if status == "OK":
+                    full = email.message_from_bytes(payload[0][1])
+                    for line in body_text(full, args.body).splitlines():
+                        print("        %s" % line[:110])
+                    printed += 1
+            print()
+        if args.body and len(rows) > printed:
+            print("  ... %d more in this bucket shown by subject only "
+                  "(--max-bodies %d)" % (len(rows) - printed, args.max_bodies))
             print()
 
     connection.logout()
