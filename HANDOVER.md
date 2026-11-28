@@ -9449,3 +9449,70 @@ nothing remaining that is ours to do, and every open item owned by someone else.
 repository's own history stays unsigned and its CI is green (`3fed35f`). The signing key is the same
 one recorded above — no passphrase, sign-only, expiring 2028-11-28 — and it is now attached to the
 account rather than merely sitting on disk.
+
+## §151. Gmail is the first thing every session does, and the first read found three letters that mattered (28.11.2026)
+
+**Why this exists.** The owner's inbox has grown past what he wants to triage by hand — *"a lot of
+mail started arriving today… I want you to have access to Gmail, to read the letters, and for this to
+happen every time the computer starts or you start. Your first job is to read the mail"* (translated
+from Bulgarian, which is the language he reports in and never the language of a committed document).
+Read access already existed — `SMTP_APP_PASSWORD` in the gitignored `.env`
+opens IMAP, and `_tools/recent_mail.py` has been reading mail back all along. What did not exist was a
+standing instruction that fires without being asked, and a reader that separates a reply from noise.
+
+**The mechanism was measured, not assumed.** DSH loads user-global instructions from
+`$DSH_HOME/AGENTS.md` — `@deepseek-ai/dsh-agent-instructions`, candidates `AGENTS.md` and `CLAUDE.md`
+plus `.local` overlays, enabled in the agent context (the `disabled: true` entry in the composed
+profile belongs to a different bundle). So the rule lives in **`C:\Users\AlienWare\.dsh\AGENTS.md`**,
+outside every repository, which matters here: the file names the owner's Gmail address and these
+repositories are public. **The mechanism proved itself in the same turn it was written** — the next
+request carried `Instructions from: ~/.dsh/AGENTS.md`, with no restart, because the plugin reconciles
+after a successful write.
+
+**`scripts/inbox_digest.py` is the reader, and it is read-only by construction.** Four buckets:
+bounces, watched mailing lists, people, and bulk. Bulk mail is **listed by sender and subject rather
+than hidden**, because the rule that files it there is a heuristic and hiding a real message costs
+more than printing thirty subject lines. The split is on headers, not on a sender list: a
+`List-Unsubscribe` or `List-Id` header is what bulk mail is required to carry, so the rule catches
+senders this file has never heard of. GitHub notification mail is bulk by those headers and is still
+the only mail in the mailbox that is often a person answering us, so four thread numbers
+(`#4367`, `#4508`, `#1340`, `#19`) are surfaced with their bodies regardless. Credentials are read
+from `.env`, never printed; nothing is ever marked read, moved, flagged or deleted.
+
+**Two mistakes in the first version, both found by running it rather than reviewing it.** GitHub
+notification subjects arrive **folded** across lines, and the embedded newline broke every table the
+script printed until a `flatten()` cleaned headers. And `render.com` was in the noise list, which
+filed **"deploy failed for kristo-intelligence-api"** into the bucket nobody reads — the single most
+operational message in the mailbox, hidden by the rule written to reduce noise. Removed from the
+list, with a comment saying why, and pinned by a test. Six tests in
+`tests/test_inbox_digest.py`, suite count **1508 → 1514**.
+
+**What the first real read found, and what was done about each.** Three messages out of 107 in the
+previous 24 hours:
+
+1. **Render reported a failed deploy** for `6f93819` at 07:03Z. Measured rather than taken at face
+   value: the Render API gives `status: update_failed` for `dep-dc57ie0473hc73ae6jpg`, and
+   `git merge-base --is-ancestor 6f93819 5fdbc43` proves that commit is contained in the one that is
+   live. `5fdbc43` deployed at 15:48Z, and live `/api/v1/settlement-classes` serves the corrected
+   split — `external` 9 payers / 11 settlements, `canary` 4 / 19, `sampler` 4 / 20, `own_key` 2 / 140.
+   **The alert was real and the outcome was already fine**: transient, self-healed by the next commit.
+2. **Ernest accepted the invoice and locked both format decisions.** *"Tomorrow evening is completely
+   fine, the invoice amount stands at 15.0002 USDC, and I'll confirm on-chain when it lands."* The
+   pre-cutover row is to be labelled **`route=null (pre-cutover)`** rather than an empty cell, for
+   the reason we gave him — *"an empty cell reads as zero to a checker, a labelled null reads as
+   'this rail didn't carry a path yet'"*. Folding `0xee523a51…` in with PayAPI's canary is agreed,
+   and he offered the **row-level re-tag so our published number and his match to the row**.
+3. **Workflow Alpha** (`Redzad Bakalovic`) wrote to say our published measurements were the most
+   useful diagnostic input they had received, and asked for one free thing: an unpaid probe of their
+   402. Probed; **every preflight check passes** (`exact`, `eip155:8453`, Base USDC, 20000 atomic,
+   absolute `resource.url`, a conformant bazaar extension). One defect found and sent: their
+   `resource.description` enumerates other tools and **never mentions `web_search`**, the task in
+   the URL they are indexed against — the same 14.7%-misdescribe failure we published, so the letter
+   says it is a trap we fell into too. Reply sent as §AP (Sent 297 → 298).
+
+**A note on the numbers, because two honest figures now disagree in public.** Ernest writes that the
+verifier correction takes *"13 external settlements, 10 payers"* to *"the honest two"*, while our
+published classifier says **9 payers / 11 settlements** under `external`. Both are right about
+different things: he counts only the payer he can explain as a buyer, we count every address with no
+evidence against it. His offer to send the row-level re-tag is the way to make the two agree **to the
+row** rather than in prose, and it should be accepted before the page is quoted again.

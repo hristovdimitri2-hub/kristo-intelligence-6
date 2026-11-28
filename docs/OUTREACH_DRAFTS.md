@@ -3056,3 +3056,83 @@ re-sign. A client that retries after a timeout pays twice unless it remembers wh
 ```
 Free, no signup: kristo-intelligence-api.onrender.com/api/v1/settlement-classes
 ```
+
+## AP. Workflow Alpha — the probe they asked for, and the one thing in their 402 that is wrong (28.11.2026)
+
+**Where it came from.** A cold email from Redzad Bakalovic, who found our measurements in
+`Merit-Systems/x402scan` and wrote to say what they did with them: they run Hermes Micro-Agent, a
+pay-per-call x402 API on Base with 28 micro-tasks, they had **zero paid calls for weeks**, an
+independent tester paid `0.005 USDC` and found the settlement reverted, and the cause was one line
+in **their own facilitator** — they converted the EIP-3009 `v` from `27` to `0` before broadcasting,
+and Circle's FiatTokenV2 requires `v ∈ {27,28}`, so `ecrecover` returned `address(0)`. Fixed, and
+verified that bad signatures still get 402 while valid ones recover. What remains is not technical:
+working settlement, zero buyers, **100% discovery probes and not one `Payment-Signature` header in
+their logs.** They ask for one unpaid probe and nothing else — no money, no signup, no key.
+
+**Measured before answering, because a probe is the one thing here that is fully checkable.** `POST`
+to `https://hermesmicroservice.theworkpc.com/task?task=web_search` with
+`{"task":"web_search","prompt":"x402 payments"}` returns HTTP **402** with a base64
+`payment-required` header that decodes cleanly: `scheme exact`, `network eip155:8453`, asset
+`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, `amount 20000` atomic, payTo
+`0x37239DF5f8ffE8541657624726e0ffc517B38C57`, `extra {name: "USD Coin", version: "2"}`,
+`maxTimeoutSeconds 60`, an absolute `resource.url`, and a `bazaar` extension carrying
+`info.input.method = POST`, `type http`, `bodyType json` and an output example. **Every preflight
+check passes.**
+
+**And the defect, which is ours to see because it is the one we measure most.** Their
+`resource.description` enumerates *other* tools — summarize, sentiment, translate, code review,
+JSON query, CSV, image — and **never mentions `web_search`**, which is the task in the URL they are
+indexed against. The bazaar `input.body` says `{"task":"web_search"}` correctly, so the schema
+contradicts the prose. That is the same failure we published as **14.7% of 10,000 catalogue rows
+misdescribe the product**, and our own row was one of them until a paid call refreshed it — so the
+letter says that plainly rather than pointing.
+
+**Subject:** `Your 402 passed every check — and the audit found one defect you can fix in a minute`
+
+```
+Redzad,
+
+You asked for one unpaid probe of your web_search route, so the result first: your 402 is correct.
+That is not the whole answer, and the rest is the part you can act on.
+
+POST with {"task":"web_search","prompt":"x402 payments"} returns HTTP 402 with a base64
+payment-required header that decodes cleanly: scheme exact, network eip155:8453, asset
+0x8335...2913 (Base USDC), amount 20000 atomic, payTo 0x37239DF5..., extra {name: "USD Coin",
+version: "2"}, maxTimeoutSeconds 60, an absolute resource.url, and a bazaar extension with
+info.input.method = POST, type http, bodyType json and an output example. Those are exactly what a
+facilitator preflight checks, and they all pass. I cannot speak for settlement without paying, and
+you should not take my word for your own rail anyway.
+
+The one thing that is wrong is the description, and it is the failure I measure most often. Your
+resource.description reads: "AI micro-tasks for agents: summarize text, extract key points, detect
+sentiment, translate, rewrite. Code tools: review code, explain code. Data tools: query JSON,
+convert CSV to JSON. Media: describe an image." web_search is not in that list. A consumer reading
+this 402 is told the endpoint does something else, and there is no task list or price in it either,
+while your bazaar input.body says {"task":"web_search"} correctly - the schema and the prose
+contradict each other.
+
+I measured this across 10,000 rows of the public catalogue: 14.7% misdescribe the product. Mine was
+one of them until I paid my own route to refresh the row, so this is a description of a trap rather
+than a criticism. If your 28 tasks share one endpoint with a query parameter, each needs its own
+description or the catalogue will show all 28 rows with the same text.
+
+On zero buyers: your diagnosis is right and it is not a bug. 457 distinct agents found my API over
+months, 17 third-party addresses have ever paid, ten of them are strangers, and in the last 30 days
+that number is zero. Traffic that is entirely probes is the normal shape for a young paid API, not a
+symptom: a probe costs nothing, and a buyer needs a wallet and USDC before anything else. What moved
+my numbers was never a listing - it was a third party paying a real call and saying so in public.
+
+So: I will pay your $0.02 route once and publish what came back, transaction included, as soon as my
+own outstanding invoice is settled in the next day. If it works, you have a receipt you can quote
+from someone who did not have to take your word.
+
+One thing I would like in return, and it costs you nothing. Once you have fifty settlements, tell me
+two numbers from your own payTo: how many distinct payers, and how many of them paid a second time.
+That is the number nobody publishes and the one I am trying to build a base rate for.
+
+And the v bug is the most valuable thing in your email. Normalising EIP-3009 v from 27 to 0 is a
+trap for anyone signing by hand, it fails as address(0) rather than as a bad signature, and it costs
+a week of your life if you do not already suspect it. Worth a public note somewhere.
+
+Dimitri
+```
