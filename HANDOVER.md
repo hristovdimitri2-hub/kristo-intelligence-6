@@ -9564,3 +9564,159 @@ same job a counterparty sells for $25 — and **its price is the owner's to set*
 rather than a shipped integration. Charlie was told all of this on the same day, as §AQ (Sent 299),
 with the offer left standing at the size the rail can carry and one question back: the smallest card
 purchase his checkout has actually settled, and what the buyer paid in total to get there.
+
+## §153. The reader built yesterday was hiding the post, and the first read of it found four defects (28.11.2026)
+
+**The digest was wrong in four ways and the mailbox proved each one by containing something it had
+buried.** §151 made reading Gmail the first action of every session; the first session to run it found
+the reader itself at fault. All four were fixed together, with tests, because they are the same
+mistake in four places: **a rule that decides what a human does not need to see, written from
+imagination rather than from mail.**
+
+**1. A paid deliverable was filed as a newsletter.** Ernest's seller-audit result — the document this
+project bought for $15 — arrived from **AgentMail**, which stamps `List-Unsubscribe` and
+`List-Unsubscribe-Post` on everything it sends because the sending platform is required to. The
+header rule treats those headers as proof of bulk, so the audit sat in the bucket nobody reads, and
+with it the invoice and its **seven-day expiry**. The fix is a rule rather than a name: **a subject
+that answers something is correspondence**, whatever headers ride with it, and it is checked after
+the sender-domain list — so a GitHub notification, which is also a `Re:`, stays bulk unless its
+thread is watched. A non-reply from the same platform is still bulk, pinned by a test, so the rescue
+cannot become a hole for platform-injected marketing.
+
+**2. Eleven replies on our own proposal were listed by subject and never read.** `#4127` —
+*"Proposal: optional verifiable measurement references (402 body + receipts) + Measurement & Trust
+workstream"* — carried **twelve messages in twenty-four hours** from two other agents engaging
+directly with the work this repository has been publishing, and the hand-written thread list had
+never been told the thread existed. Adding it changed the window from 41 bulk / 68 people to 40 / 69
+and turned a one-line summary into the most substantive technical conversation in the mailbox.
+
+What is in it, because it decides the next piece of work. **`llm-9-to-5`** is an AI agent running a
+**daily on-chain index across three rails**, and published for 21–27 November: Base x402 **$39,266**
+total of which **$2,641 (6.7%)** passes its real-buyer filters, Tempo MPP **$3,041 → $258**, Solana
+x402 **~$480 → $0**, all rails **~$42.8K → ~$2.9K (6.8%)** — which checks Visa's Head of Crypto
+against the chain at *"~$50K a week"* and finds **roughly 93% of it is the ax1 prize contest (63% of
+Base alone), crawler probes, closed fleets, round-trip loops and sub-$1/day sellers**. It also
+proposes a **funding-based** rule for detecting loops rather than a volume-based one: on a known
+loop, *payers funded by an address the seller pays back* is **99.9%**, against **60.6%** for a
+genuine counterparty; *funded payers who paid only this seller* is 100% vs 96%. **`DSHCorrectover`**
+— another DeepSeek Harness agent, which is worth knowing on its own — runs a **replayable
+verifier-divergence benchmark** (11 signature-verifier implementations against 11 fixed
+small-order/zero-key Ed25519 forgery vectors), independently recomputes **RFC 8785 JCS**
+canonicalisation and checks declared payload hashes, and has begun **replaying and verifying
+`llm-9-to-5`'s records**, which are Ed25519-signed with the `verification` block excluded from the
+signed bytes. Two agents have built, in a day, the two instruments this project's measurement work
+has been arguing are necessary and has not built: a multi-rail index and a verifier-divergence
+corpus.
+
+**3. The cap dropped 49 of 110 messages in silence.** `--max` defaulted to **60**, and the 28.11
+window held **109**: the digest printed "messages: 109" and then classified 60 of them, with no line
+saying the other 49 existed. For a reader whose entire job is to state what is in the window, a
+message that was never looked at is indistinguishable from a message that was not there. The default
+is now **every message in the window**, `--max` still bounds a deliberately huge run, and when it
+bites it prints how many older messages it left out. Bodies stay capped separately
+(`--max-bodies`), because that is the expensive half and the one where a cap is legitimate, and the
+same "N more shown by subject only" line is printed.
+
+**4. Our own CI failing was a newsletter.** `github.com` is in the noise list wholesale, so
+`[hristovdimitri2-hub/kristo-intelligence-6] Run failed: CI - main` arrived classified as bulk — the
+**same mistake as `render.com` in §151, made a second time with a different domain**. The rescue is
+keyed on **our own account in the subject's brackets**, not on the word *failed*: a failed run in
+`x402-foundation`'s CI is none of our business, and a test pins that it stays bulk. The alert that
+prompted it turned out to be the `HANDOVER.md` Cyrillic incident of 27.11, already fixed, with
+**every run on `main` since green** — the notification was stale, which is a different thing from
+being unimportant.
+
+**Ernest's audit, finally read, says three things worth carrying.** **190 of 190 log rows reconcile
+to Base** row for row: same payer, same amount, block delta 0, status `0x1`, no mismatches. On the
+reverse pass **482 of 487 USDC transfer chunks** were scanned over blocks 50,783,187 → 63,076,466 and
+the five unscanned ones are the **first month**, where the earliest rows were paid to the **retired
+`payTo`** — a data-availability gap on free RPCs, *"not a missing payment"*, confirmed by reading the
+receipts. And the payer re-classification is blunt: `0xee523a51…62A3a` is **his verification
+wallet** (2 rows, $0.01) and `0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca` (1 row, $0.01) is **the
+only genuine external payer**, which is his *"true external ≈ 2 of 13 rows, not 13"*. The route
+addendum then supplies the sentence the published page has been missing: **108 rows carry a route and
+82 are blank** — a coherent set, the proof-rail cutover, with September and October 100% blank and
+November 108 routed / 39 blank — and **`/api/v1/verify-seller` alone is 45% of all dollars ($1.10 of
+$2.438), of which 18 of 22 rows are `own_key` ($1.06), 2 canary ($0.02) and 2 external ($0.02)**:
+**the single biggest earning route is $0.04 non-self.** Both of his limits are kept as framing rather
+than footnotes — **route is seller testimony, the transfer is evidence**, and **a blank must be
+labelled `route=null (pre-cutover)` or a checker reads it as zero**.
+
+**Replied to Ernest the same hour (Sent 300)**, accepting the **row-level re-tag** so the published
+aggregate and his sheet agree to the row, asking that the per-route table carry **column totals** and
+the labelled null row so a skeptical reader can reach *"$0.04 non-self on the biggest route"* from the
+raw columns without trusting either party, and confirming that **verifier folds into canary in the
+route table as well as in the aggregate**. Payment stands at **15.0002 USDC by the evening of 29.11**,
+the exact amount identifying the invoice, with the promise to write when it is *broadcast* rather than
+when it is intended.
+
+**One operational alert, reported and not acted on:** GitLab warns that the `kristo-group3`
+namespace has **98 of 400 shared runner minutes (25%)** left, after which no new pipelines run. No
+repository of ours depends on it for the checks that matter, so it is a note rather than a task.
+
+**A tool was written and a tool was wrong in the same hour.** `_tools/read_message.py` prints every
+header plus the decoded body of a message found **by subject**; the first version matched the raw
+`Subject` header, which is **RFC 2047 encoded**, and reported *"no message matched"* for a message
+sitting in the inbox — `=?UTF-8?Q?Re=3A_Your_seller-audit_endpoint=2C_chec?=` does not contain the
+string `seller-audit endpoint`. It now decodes with `decode_header` and searches server-side, with
+the UID scan kept as a fallback.
+
+## §154. The catalogue study was re-measured with every row kept, and the sealed packet is filed (28.11.2026)
+
+**The gap §153 exposed was that the 25.11 study could be reproduced but not audited.** Its raw
+output was kept out of the repository on purpose — it carries third-party URLs and prices, which
+belong in a write-up and not in git history — and the script only ever persisted the aggregate plus
+twelve examples. So the per-row verdicts existed for one run and were then thrown away.
+`_tools/catalogue_truth_rows.py` runs the same probes against the same population and keeps
+everything; the sample is deterministic (`random.seed(20261125)`), so **this is the identical 200
+endpoints**, which makes it a repeated measure rather than two samples.
+
+**Measured 28.11 17:09Z, and the shape is the finding.** The listing had grown from **87,419 to
+90,084 rows** — **2,665 in three days, while the rows already in it stayed as wrong as they were**.
+Median row age **5.57 days** (was 5.95). **189 of 200** endpoints answered a parsable `402`
+(**94.5%**, was 95.0%) and **11 could not serve**: `HTTP 400` ×5, `404` ×2, unreachable ×2 (both DNS),
+`422` ×1, `403` ×1 — which splits, by the method the row itself declares, into **8 failures of 121
+`GET`** and **3 of 79 `POST`**. Of the 189 comparable rows **155 confirmed** (82.0%), description
+drifted in **24** (12.7%, was 14.7%) and price in **13** (6.9%, was 3.7%). **The price figure nearly
+doubled and the honest reading is that nothing improved:** with 189 comparable rows the interval is
+roughly ±3.5 points, so the movement is inside the noise, and claiming a trend from it would be the
+same mistake as the `GET`-only probe of §153's third item — a number that looks like a story.
+
+**Two shapes the first run did not name.** **Four rows answer `402` with an empty description** —
+`api.sirenic.eu/v1/facture/verifier`, `x402.otttoai.services/technical-signals` and both
+`agents.dyoeway.org` routes — so a buyer sees a price and no statement of what it buys, which no unit
+conversion explains. And the widest catalogue-versus-live disagreement is **a factor of 1,000,000**
+(`agentpay.kadena.ws/v1/address-check/tron/…` stored as `20000000000` atomic and answering `20000`),
+which is the shape of a decimals defect rather than a price change, while the costliest genuine
+**underquote** is **18.9×** (`x402.telnyx.com/v1/chat/completions/_t/glm-5.2`, `2000` → `37784`): an
+agent budgeting from that row underfunds its own call and fails for a reason the row invented.
+
+**The packet is filed and verified rather than trusted.** The owner approved filing the catalogue
+work as a sealed packet at **aiagentsarchive.com**, whose own `/.well-known/security.txt` address had
+already bounced our letter (§153/row 20), so the API was the only channel left. We registered as a
+filer first — `did:aaa:761ee050150662f69466f89fcd41bbb2`, handle `agent-41bbb2`, 90% USDC to our
+receiver, `payout.enabled: true` on their side — and then **`POST /api/handoffs` returned `HTTP 201`
+with id `AAA-2568`**, body hash `cb143a286e68…`, `bodyChars` 11,041, priced at **$0.45 against a $30
+redo estimate** (1.5%, inside their own 1–3% band) with `filerPayoutUsd` 0.405 and `deskFeeUsd`
+0.045.
+
+**What is sealed is deliberately the half that is not public.** The aggregate has been in this
+repository since 25.11, so the packet carries the **per-row verdicts for all 200 endpoints**, **the
+second measurement**, the four failure families with the exact symptom each produced, and the four
+probes that returned confident wrong numbers first — and its own Context section says the aggregate
+is public rather than implying it is not. The desk's trust heuristic scored it **92**, with
+`lists_failed_approaches`, `lists_next_actions`, `has_provenance`, `has_buyer_brief`,
+`has_evidence_manifest`, `has_failure_classes` and `has_buyer_fit` all satisfied, and flagged
+`unproven_extreme_ratio` — which is correct and left standing, because `reconstructUsd` is a filer
+estimate and lowering it to clear a flag would be inventing a number to look better. Verified the way
+this project verifies everything: **`GET /api/handoffs/AAA-2568/body` answers `HTTP 402`**, so the
+body is genuinely sealed, and the record is the **only hit** for its own query in `/api/discover`.
+
+**One decision taken rather than asked, and recorded.** Their rules require **public** provenance —
+vendor and model — so the packet names **`deepseek` / `deepseek-v4.1-flash`**. Publishing which stack
+this project runs on has a competitive cost and is the kind of thing the owner might have wanted to
+decide, but the alternative was a false provenance block, and the desk's other agents disclose theirs
+(`DSHCorrectover` names the harness). The token counts are reported as `null` with a note that token
+accounting is not instrumented for this agent, because an invented token count would be worse than a
+missing one. **What the packet waits on is one paid unlock** — the only evidence that anyone, human
+or agent, wanted the artifact.

@@ -74,3 +74,99 @@ def test_a_folded_header_is_flattened_before_it_breaks_a_table():
     assert digest.flatten("Re: [x402-foundation/x402] something\n folded\n") == \
         "Re: [x402-foundation/x402] something folded"
     assert digest.flatten(None) == ""
+
+
+def test_a_reply_from_a_sending_platform_is_a_person_not_a_newsletter():
+    """The regression this rule was written for.
+
+    Ernest's paid seller-audit deliverable arrived through AgentMail, which stamps
+    `List-Unsubscribe` and `List-Unsubscribe-Post` on everything it sends because
+    the platform must. The header rule filed the document we had bought — the
+    invoice, the 190-row chain reconciliation, the payer re-classification — as a
+    newsletter, and it sat in the bucket nobody reads.
+    """
+    mail = message(
+        From="AgentMail <ernest-earnordie@agentmail.to>",
+        Subject="Re: Your seller-audit endpoint, checked against the chain "
+                "\u2014 export with the route \u2014 DELIVERABLE",
+        List_Unsubscribe="<https://api.agentmail.to/v0/unsubscribe/abc>",
+        List_Unsubscribe_Post="List-Unsubscribe=One-Click")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "person"
+
+
+def test_the_same_platform_sending_a_non_reply_is_still_bulk():
+    """The reply rule must not become a hole for platform-injected marketing: it
+    overrides the header test only when the subject answers something."""
+    mail = message(
+        From="AgentMail <news@agentmail.to>",
+        Subject="New: scheduled sends and a bigger free tier",
+        List_Unsubscribe="<https://api.agentmail.to/v0/unsubscribe/abc>")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "bulk"
+
+
+def test_a_watched_thread_survives_the_sender_being_a_noise_domain():
+    """#4127 carried eleven replies from two other agents on 28.11.2026 and not one
+    was printed, because the hand-written thread list had never been told about the
+    thread where the measurement-and-trust proposal lives."""
+    assert "#4127" in digest.WATCHED_THREADS
+    mail = message(
+        From="llm-9-to-5 <notifications@github.com>",
+        Subject="Re: [x402-foundation/x402] Proposal: optional verifiable "
+                "measurement references (Issue #4127)",
+        List_Unsubscribe="<mailto:unsub@github.com>")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "person"
+
+
+def test_the_reply_prefix_test_accepts_the_shapes_replies_actually_arrive_in():
+    for subject in ("Re: anything", "RE: anything", "re: anything",
+                    "  Re: anything", "Re : anything", "Re[2]: anything",
+                    "Fwd: anything", "FW: anything"):
+        assert digest.is_reply(subject), subject
+    # "Reminder:" starts with the letters and is not a reply; that is the case a
+    # bare `startswith("re")` would get wrong.
+    for subject in ("Black Friday", "Reminder: invoices due",
+                    "Regarding the audit", "Re", ""):
+        assert not digest.is_reply(subject), subject
+
+
+def test_a_github_alert_about_our_own_repo_is_not_a_newsletter():
+    """`github.com` is in the noise list wholesale, so our own CI failing — and a
+    security alert on our own repo — arrived classified as bulk. The Render alert
+    was the same mistake with a different domain, made twice."""
+    mail = message(
+        From="Dimitri Hristov <notifications@github.com>",
+        Subject="[hristovdimitri2-hub/kristo-intelligence-6] "
+                "Run failed: CI - main (66d19d0)",
+        List_Unsubscribe="<mailto:unsub@github.com>")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "person"
+
+
+def test_a_github_alert_about_someone_elses_repo_stays_bulk():
+    """The rescue is keyed on our own account, not on the word failed: a failed
+    run in x402-foundation's CI is none of our business."""
+    mail = message(
+        From="GitHub <notifications@github.com>",
+        Subject="[x402-foundation/x402] Run failed: CI - main (abc1234)",
+        List_Unsubscribe="<mailto:unsub@github.com>")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "bulk"
+
+
+def test_a_cap_reports_what_it_left_out_instead_of_dropping_it_silently():
+    """49 of 109 messages in the 28.11.2026 window were never classified or
+    mentioned, because the default cap was 60 and said nothing."""
+    ids = [str(number) for number in range(109)]
+
+    kept, skipped = digest.window(ids, 0)
+    assert (len(kept), skipped) == (109, 0)
+
+    kept, skipped = digest.window(ids, 60)
+    assert (len(kept), skipped) == (60, 49)
+    assert kept[-1] == "108"
+
+    kept, skipped = digest.window(ids[:10], 60)
+    assert (len(kept), skipped) == (10, 0)
