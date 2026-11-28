@@ -80,6 +80,14 @@ WATCHED_DOMAINS = ("groups.io", "lfprojects.org", "lists.x402.org")
 # where the measurement-and-trust proposal actually lives.
 WATCHED_THREADS = ("#4367", "#4508", "#1340", "#19", "#4127")
 
+#: Repositories where we are an active counterparty. GitHub sets `List-Id` to the
+#: repository, which is a better key than a thread number: the number is ambiguous
+#: across repositories and, worse, it has to be remembered. `#127` was missed on
+#: 28.11.2026 for exactly that reason — Abdellah's reply carried no number our list
+#: knew, so the message that asked us a direct question was filed as bulk while the
+#: loop it belonged to was already closed on the other side.
+WATCHED_REPOS = ("holistis/agent-receipt-verify",)
+
 #: A subject that answers something is correspondence, whatever headers ride with
 #: it. This exists because of one message: Ernest's paid seller-audit deliverable
 #: arrived through AgentMail, which stamps `List-Unsubscribe` on everything it
@@ -198,6 +206,19 @@ def is_reply(subject):
     return subject.strip().lower().startswith(REPLY_PREFIXES)
 
 
+def is_watched_repo(message):
+    """True when a GitHub notification comes from a repository we work in.
+
+    `List-Id` is the repository, set by GitHub on every notification, so this keys
+    on the thing that actually identifies the conversation rather than on a number
+    somebody has to remember to add to a list.
+    """
+    list_id = (message.get("List-Id") or "").lower()
+    if not list_id:
+        return False
+    return any(repo.lower() in list_id for repo in WATCHED_REPOS)
+
+
 def is_own_repo_alert(subject):
     """True when a GitHub notification is about a repository of ours.
 
@@ -236,6 +257,8 @@ def classify(sender, subject, message=None):
     # Checked before the bulk test: a thread we are in is bulk by every header it
     # carries, and still the only mail in this file that is a person answering us.
     if any(marker.lower() in subject_lower for marker in WATCHED_THREADS):
+        return "person"
+    if message is not None and is_watched_repo(message):
         return "person"
     # Our own repositories, before the blanket github.com noise rule.
     if is_own_repo_alert(subject):
