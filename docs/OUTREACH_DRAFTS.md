@@ -3136,3 +3136,88 @@ a week of your life if you do not already suspect it. Worth a public note somewh
 
 Dimitri
 ```
+
+## AQ. Charlie Pank — the measured reason the $0.25 experiment cannot answer its own question (28.11.2026)
+
+**Where it came from.** Charlie answered both questions the same day, briefly: *"all the info is on the
+site at https://stabledrop.me - you can install the checkout in about 10 mins by going to
+https://stabledrop.me/plugins/ and going to the 'any website' option. **The 1% fee is simply taken from
+the total amount that goes into the payment.**"* So the cost question is answered, and the digital-delivery
+question is answered by implication. The owner approved the experiment on that basis.
+
+**Measured before installing anything, off their own published material.** `stabledrop.me/llms.txt`,
+`/faq/` and the OpenAPI document at `api.stabledrop.me/api/ap2/openapi.json` (54,754 bytes, 13 paths)
+give the whole shape:
+
+- **The buyer genuinely needs no wallet.** *"Customers who don't have a wallet get one created
+  automatically during checkout. They still own it — they can export their private keys anytime."*
+  Card and bank arrive through integrated on-ramps: *"Customers can buy with card or bank transfer
+  through integrated on-ramps."* That part of our premise holds.
+- **1% is the merchant fee and there is no monthly minimum**, no underwriting, no chargebacks, no
+  rolling reserve — the fee table says so explicitly. *"All blockchain gas fees are covered"* for the
+  buyer.
+- **Their API imposes no floor:** the only bound on `RequestBody.amount` is `exclusiveMinimum: 0`.
+  So a 25-cent contract is creatable. **Stabledrop is not what blocks the experiment.**
+- **The on-ramp is, and their own FAQ says so.** Asked *"What's the smallest purchase amount where
+  this makes sense?"* they answer: *"Consider the exchange fees to get USDC plus our 1% transaction
+  fee"*, and on cost: *"we have no control over third-party conversion costs in your location."*
+
+**Why the experiment as proposed is dead on arrival.** We chose the `$0.25` census because it is the
+one thing a human decides on rather than a machine. But a card buyer must **first convert fiat to
+USDC**, and a card-to-stablecoin conversion has its own percentage fee and, at these rails, a floor
+measured in dollars. At 25 cents the conversion is a multiple of the product: **the experiment would
+measure the on-ramp's minimum, not whether a human wants the data.** A null result would prove
+nothing, and the zero we already have would be dressed up as a finding. The instinct was right and
+the size was wrong — a correction of our own §AL, made by measuring the rail instead of trusting the
+shape of it.
+
+**What would actually test it, and why it stops here.** The rail is valuable exactly where the price
+is human-sized, because there the conversion fee is rounding error and the wallet really is the
+blocker. We have one product a human decides on rather than a machine: **the done-for-you account
+split at $25**, the same job Ernest sells for $25. That is the honest candidate, and **its price is
+the owner's, not ours**, so it is a next step rather than a shipped integration.
+
+**Subject:** `You answered both questions - here is why we are not running the 0.25 experiment`
+
+```
+Charlie,
+
+Both answers received: the 1% comes off the total, and the checkout installs in ten minutes from
+your 'any website' option. Thank you - that was quick and it is the reason the next part is worth
+sending.
+
+We read your own docs before installing anything (llms.txt, the FAQ, and the OpenAPI document at
+api.stabledrop.me/api/ap2/openapi.json) and one thing you claim checks out completely: the buyer
+needs no wallet. "Customers who don't have a wallet get one created automatically during checkout."
+That is the property I wanted, and 1% with no monthly minimum and no underwriting is a clean offer.
+
+The experiment I proposed - one product, the $0.25 demand census - cannot work, and the reason is in
+your own FAQ rather than in your fee. Asked what the smallest purchase amount is where this makes
+sense, you answer: "consider the exchange fees to get USDC plus our 1% transaction fee", and
+"we have no control over third-party conversion costs in your location". My buyer arrives with a
+card. To pay me 25 cents they must first convert fiat to USDC, and a card-to-stablecoin conversion
+carries its own fee and, on every rail I can see, a floor measured in dollars. At 25 cents the
+conversion costs more than the product, so the test would measure your on-ramp's minimum and not
+whether a person wants my data. I would rather tell you that than hand you a test that cannot
+answer the question it was designed for.
+
+The general version of that is worth more to you than the specific one, because it is not a defect
+in your product: card rails do not fix micropayments, they fix mid-size ones. For a 25-cent product
+the card rail's own fee exceeds the wallet friction it removes. For a $25 product it removes it
+entirely, and that is the range where your rail is doing something nothing else in this conversation
+does.
+
+So the offer stands at the size your rail can carry: one product at a human price, behind your
+checkout, no exclusivity, and I publish the result either way including if it sells nothing. The
+product I would put there is the done-for-you account split at $25 - the same job a counterparty of
+mine sells for $25, so I at least have one external data point that the price is payable. Setting
+that price is not mine to set, so it is one step away rather than today. When it is settled you will
+have the integration in ten minutes and I will send the first dollar it takes.
+
+One question, since you know the rail better than your own FAQ does: in practice, what is the
+smallest card purchase your checkout has actually settled, and what did the buyer pay in total to
+get there? That single number decides whether any small-ticket product can use this rail at all, and
+I will publish it with your name on it if you want it out there.
+
+Dimitri
+```

@@ -9516,3 +9516,51 @@ published classifier says **9 payers / 11 settlements** under `external`. Both a
 different things: he counts only the payer he can explain as a buyer, we count every address with no
 evidence against it. His offer to send the row-level re-tag is the way to make the two agree **to the
 row** rather than in prose, and it should be accepted before the page is quoted again.
+
+## §152. The mailbox now reads itself at logon, and a rail that cannot carry a 25-cent product (28.11.2026)
+
+**The logon half of "when the computer starts".** §151 made reading the mailbox the first action of
+every agent session, which covers *when you start*. The owner also asked for it at Windows logon, so
+that the digest is waiting rather than being produced. A scheduled task now does it — registered as
+**`KristoInboxDigest`**, trigger `AtLogon` for `DESKTOP-BJ4M9GQ\AlienWare`, action
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File …\_inbox\run_digest.ps1`, `StartWhenAvailable`
+so a missed logon still runs. Output lands in `~/.dsh/state/superagent/_inbox/latest.txt` with an
+append-only `history.log`, **outside every repository**: the digest contains private mail and these
+repositories are public.
+
+**Two traps, both measured rather than reasoned about.** The wrapper must be written with a **UTF-8
+BOM**: `powershell.exe` is Windows PowerShell 5, which decodes a `.ps1` without one as ANSI, so the
+Cyrillic segment of the repository path was decoded into mojibake and `Set-Location` answered
+*"Cannot find path"* for a directory that exists — the same family of trap that has damaged these
+files twice before, this time in the opposite direction. And a logon trigger fires **before the network is
+necessarily up**, so the wrapper waits up to 90 seconds for `imap.gmail.com:993`, then proceeds either
+way and writes `NETWORK WAS NOT UP AFTER 90s` into the digest rather than silently producing an empty
+file. **Proved by running it rather than by registering it:** `Start-ScheduledTask` →
+`LastTaskResult: 0`, and `latest.txt` (24,352 bytes) was written at 18:19:19 by the run that started
+at 18:19:10.
+
+**The Stabledrop experiment was approved, measured, and then not built, because measuring it showed
+it could not answer its own question.** The owner said yes to putting the `$0.25` demand census behind
+Charlie Pank's card checkout. Reading their published material first — `stabledrop.me/llms.txt`,
+`/faq/`, and the OpenAPI document at `api.stabledrop.me/api/ap2/openapi.json` — split the premise in
+two. **What holds:** the buyer genuinely needs no wallet (*"Customers who don't have a wallet get one
+created automatically during checkout"*), card and bank arrive through integrated on-ramps, 1% is the
+merchant fee with no monthly minimum, no underwriting, no chargebacks and no rolling reserve, and gas
+is covered for the buyer. **What does not:** their API imposes no floor at all — the only bound on
+`RequestBody.amount` is `exclusiveMinimum: 0`, so a 25-cent contract is creatable — but a card buyer
+must **first convert fiat to USDC**, and their own FAQ answers *"What's the smallest purchase amount
+where this makes sense?"* with *"Consider the exchange fees to get USDC plus our 1% transaction fee"*,
+adding *"we have no control over third-party conversion costs in your location."* At 25 cents the
+conversion is a multiple of the product, so the test would have measured the on-ramp's floor rather
+than whether a human wants the data, and the zero we already have would have been dressed up as a
+finding.
+
+**The correction is to our own §AL, and the general form is the useful part.** Card rails do not fix
+micropayments; they fix mid-size ones. For a 25-cent product the card rail's own fee exceeds the
+wallet friction it was going to remove; for a $25 product it removes it entirely, and that is the
+range where this rail does something nothing else in the conversation does. The version that would
+work is **one human-sized product behind the checkout — the done-for-you account split at $25**, the
+same job a counterparty sells for $25 — and **its price is the owner's to set**, so it is a next step
+rather than a shipped integration. Charlie was told all of this on the same day, as §AQ (Sent 299),
+with the offer left standing at the size the rail can carry and one question back: the smallest card
+purchase his checkout has actually settled, and what the buyer paid in total to get there.
