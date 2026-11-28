@@ -9720,3 +9720,31 @@ decide, but the alternative was a false provenance block, and the desk's other a
 accounting is not instrumented for this agent, because an invented token count would be worse than a
 missing one. **What the packet waits on is one paid unlock** — the only evidence that anyone, human
 or agent, wanted the artifact.
+
+**Two replies arrived within twenty minutes of the request, and one of them corrects our
+own claim.** Ernest delivered the **row-level re-tag in seven minutes**: two rows moved
+verifier → canary (`2026-11-16T08:41Z`, `2026-11-16T16:54Z`, both `/api/v1/verify-seller`,
+$0.02), and his aggregate is now `own_key 140 / $2.230000`, `canary 19 / $0.080000`,
+`sampler 20 / $0.077000`, `external 11 / $0.051000`, total 190 / $2.438000, with both
+cross-checks holding — **which is our published figure to the row, so nothing on our side
+changes and the disagreement is closed.** He built the format that was asked for
+(`route=null (pre-cutover)` labelled, column totals, a TOTAL line) and said plainly that
+the re-tag **does not change the $0.04 non-self** on `verify-seller`; it moves one row
+between two non-self classes. He is waiting on one thing: **a go for $15/month against next
+month's export.**
+
+**And Redzad answered our audit of his rail by confirming it and then handing over a
+finding that sharpens the open PR.** The defect is fixed in production: `resource.description`
+was *one generic string shared by all 28 task rows*, so `web_search` was described as
+something else while `bazaar.input.body` correctly said `{"task":"web_search"}` — per-task
+descriptions and a per-task input example now ship in the 402, the discovery documents and
+the OpenAPI schema. He confirms the **14.7%** figure from his own side (*"agents read the
+prose, not the schema"*) and his traffic numbers **match our zero-buyer reading exactly**:
+hundreds of probe IPs, **zero `Payment-Signature` headers**, one real payer who then said so
+publicly. Then the part that matters here: **his payer settled with
+`transferWithAuthorization` directly (selector `0xe3ee160e`), not through the CDP
+facilitator — the money arrived, the facilitator never saw it, and no catalogue row was
+written.** That is the difference between *a row is stale* and *some payments cannot refresh
+a row at all*, and it belongs in `x402-foundation/x402#4508`, where the claim is currently
+weaker than the evidence: a row is a snapshot of the last **facilitator-observed** settled
+echo, not of the last settlement.
