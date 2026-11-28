@@ -156,6 +156,38 @@ def test_a_github_alert_about_someone_elses_repo_stays_bulk():
     assert digest.classify(mail["From"], mail["Subject"], mail) == "bulk"
 
 
+def test_a_reply_from_a_repository_we_work_in_is_a_person():
+    """The fifth version of the same mistake, and the reason the key changed.
+
+    Abdellah's reply on `holistis/agent-receipt-verify` asked us a direct question
+    — *"if anything reads off, say so here and I will change it"* — and was filed
+    as bulk, because the thread list is keyed on numbers and his subject carried
+    none we knew. `List-Id` is set by GitHub to the repository, and the repository
+    is the thing that identifies the conversation.
+    """
+    mail = message(
+        From="Abdellah Ouadoudi <notifications@github.com>",
+        Subject="Re: [holistis/agent-receipt-verify] RESULTS.md second row: one "
+                "sentence that cannot be checked (Issue #127)",
+        List_Id="holistis/agent-receipt-verify",
+        List_Unsubscribe="<mailto:unsub@github.com>",
+        Precedence="list")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "person"
+
+
+def test_a_reply_from_a_repository_we_do_not_work_in_stays_bulk():
+    """The rescue must not become "any GitHub mail is a person"."""
+    mail = message(
+        From="Someone <notifications@github.com>",
+        Subject="Re: [some-other/repo] a pull request you have never seen",
+        List_Id="some-other/repo",
+        List_Unsubscribe="<mailto:unsub@github.com>",
+        Precedence="list")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "bulk"
+
+
 def test_a_cap_reports_what_it_left_out_instead_of_dropping_it_silently():
     """49 of 109 messages in the 28.11.2026 window were never classified or
     mentioned, because the default cap was 60 and said nothing."""

@@ -9748,3 +9748,31 @@ written.** That is the difference between *a row is stale* and *some payments ca
 a row at all*, and it belongs in `x402-foundation/x402#4508`, where the claim is currently
 weaker than the evidence: a row is a snapshot of the last **facilitator-observed** settled
 echo, not of the last settlement.
+
+**The late read found a fifth reader defect, and the fix was to stop keying on thread
+numbers.** Abdellah's reply on `holistis/agent-receipt-verify#127` — the one message of
+three that **asked us a direct question** (*"if anything reads off, say so here and I will
+change it"*) — was filed as bulk, because `WATCHED_THREADS` is keyed on numbers and his
+subject carried none the list knew. Five versions of the same mistake is enough to change
+the key rather than extend the list: GitHub sets **`List-Id`** to the repository on every
+notification, so **`WATCHED_REPOS`** matches the conversation instead of an identifier
+somebody has to remember. His PR #131 was read **against its diff rather than its
+description**: the row now says the defect was *in the decision logic of their file, not in
+the vector set*, which is accurate, and leaving our name out is fine because the gist link
+carries the attribution. Replied as comment `7246037284`. Suite **1521 → 1523**.
+
+**Two more refinements arrived from the threads we had been missing.** `romeoreynolds`
+supplied the case our own taxonomy has no answer for: a wallet paying **0.001 USDC once a
+day for seven days** looks exactly like a verifier on-chain, and only the seller's settle
+log distinguishes it from a **subscription** — so a rule that subtracts verifier traffic
+would silently subtract a paying subscriber, which is *"a case for a permissioned check
+before any rule subtracts it"*. He also demonstrated that **"returning wallet" has two
+definitions and therefore two answers on one window**: ≥2 payments is **17 wallets / 138
+payments (0.873)**, ≥2 distinct UTC days is **13 / 100 (0.633)**. That is the same defect
+this repository already owns in its technical list — `KNOWN_PAYERS` labels carry no window
+— arriving independently from someone else's data, which is the strongest argument yet for
+fixing it. And `Brennan Zambo` added the provenance condition to Ernest's verifier list:
+**a row on that list is disclosure, so the row needs its own provenance** — who added the
+wallet, when, and on what basis — because a seller must be able to tell a **self-declared**
+verifier wallet from one **a second party confirmed**. He will point sellers at the list if
+it lives at a stable URL.
