@@ -11048,4 +11048,53 @@ verifier reads is a different event from the one a Permit2 settlement produces. 
 that needed a decision; the half that needs code is unchanged and unpriced.
 
 
+## §BF — Base Batches 005 is the Spring 2027 window, and Base's own fund already backs this category
+
+**29.11.2026.** The owner decided not to apply to 004 and to prepare for the next window. Preparing needs
+three facts that were not in the record: when 005 is, whether we qualify, and what Base has been funding.
+All three came off Base's own page (`base.org/batches`), not from a summary of it.
+
+**The timeline was wrong in our own note, in a way worth correcting.** §AT recorded 004 as *"closed
+17.11"*. Base publishes the full 004 timeline: **applications opened 19.08.2026, closed 10.09.2026,
+acceptances sent 29.09, virtual program 29.09–15.11, Demo Day in New York 17.11.2026.** So 17.11 was
+**Demo Day**, not the application deadline — the window shut on **10.09**, nine weeks earlier. The
+conclusion is unchanged (we did not apply and could not have), but the date matters, because it is the date
+that would be reused to plan for 005.
+
+**005 is the Spring 2027 cohort.** Base states the program *"runs twice a year"*; **003 was Spring 2026**
+(12 teams) and **004 Fall 2026**, and 004's published calendar puts applications about two months before
+the program starts. **Base has not published 005's dates.** A check is scheduled for **15.01.2027** that
+re-arms monthly until they appear, because the reason we missed 004 was that nobody was looking, and a
+decision not to apply is not the same as not knowing when the window is.
+
+**We qualify on all three stated criteria, in Base's own words:**
+
+* *Early Stage* — *"pre-product to post-MVP teams that have not yet raised a formal Seed round."* We are
+  post-MVP with no Seed round.
+* *Base First* — *"committed to Base as their default implementation and network of choice."* Base is our
+  primary chain; §BE's Robinhood Chain address is additive, not a migration.
+* *Strong Conviction* — a founder claim. Not something this document should assert on the owner's behalf.
+
+Their FAQ sets the bar at direction rather than current liveness: *"You do not need to be fully live on
+Base today, but your company should be focused on Base as its primary chain."* What is offered is **$100K
+from the Base Ecosystem Fund, an 8-week program, and a New York Demo Day** — an **investment, not a
+grant**, which is a different instrument from the grant pack already assembled and should not be described
+with the same word.
+
+**The finding that matters more than the dates.** The published **003 portfolio** includes
+**Blockrun.ai — *"AI agent infra with per-request payments via x402"*** — a **direct peer on our own rail** —
+alongside **4Mica** (*"clearing infra for agentic microtransactions"*), **Agently** (*"routing layer where AI
+coordinates and transacts"*) and **Floe Labs** (*"onchain credit infra for agents"*). The thesis this
+project has been funding out of a **$2.56** balance is the thesis Base's own fund is putting $100K at a
+time into. That is a stronger external validation of the direction than any of the seven catalogues we are
+listed in, and it is a fact about the fund's judgement rather than about the market.
+
+**The honest counterweight, recorded before anyone pitches on it: those teams were *selected*, and
+selection is not traction.** Being in a cohort says the fund liked the thesis, not that a buyer paid for
+it — the same distinction this project keeps making between a catalogue row and a sale, and between a
+listed endpoint and a settled one. Any application should be built to survive the question our own numbers
+answer badly: **the $0.25 route has had exactly one third-party payment in its entire promoted life.** The
+number goes in the application rather than being left for a reader to find.
+
+
 
