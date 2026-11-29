@@ -519,6 +519,12 @@ X402_FREE_ENDPOINTS = {
     # path signs a message with the payTo wallet, and we do not keep that key
     # anywhere a request could reach. See `agenteconomy_verify_file`.
     "/.well-known/agenteconomy-verify.txt",
+    # 402 Index's domain-control claim. Their documented tiers rank
+    # `domain_verified` listings FIRST, and all 26 of our rows there were
+    # unverified — 24 of them with no uptime and no reliability score — so the
+    # file is what moves us out of the tail of the largest paid-API directory
+    # there is. See `index402_claim` for why the file is the only proof we have.
+    "/.well-known/402index-verify.txt",
     # The settlement classifier. FREE ON PURPOSE: it is a statement about our
     # own ledger, and a statement nobody can read without paying is not a
     # statement. See `api_settlement_classes` for what it publishes and why the

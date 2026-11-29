@@ -42,7 +42,7 @@ discovery_bp = Blueprint("discovery", __name__)
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1587
+SUITE_TESTS_PASSED = 1592
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2861,6 +2861,46 @@ def api_reviews_claim():
     except Exception as exc:                      # missing or unreadable
         logging.getLogger(__name__).info(
             "api-reviews.txt not served yet: %s", exc)
+        return Response("claim file not present\n", status=404,
+                        mimetype="text/plain")
+
+
+@discovery_bp.route("/.well-known/402index-verify.txt")
+def index402_claim():
+    """402 Index's domain-control token, served BYTE FOR BYTE.
+
+    WHY WE CLAIMED THE DOMAIN. 402 Index is the largest paid-API directory there
+    is — 118,332 endpoints across three rails, read from their own
+    `/api/v1/health` on 29.11.2026 — and it holds **26 rows for this host**, of
+    which **24 carry no uptime and no reliability score at all** while the other
+    two report `uptime_30d = 1`. Their documented tiers rank `domain_verified`
+    listings FIRST, and none of ours was verified, so an agent that sorts by
+    reliability could see two of our routes and never learn the rest exist.
+
+    Their documentation offers two proofs, the same two 402reviews offers: a DNS
+    TXT record, or this file. This host is a Render subdomain, so the DNS zone is
+    not ours and **the file is the only option** — the path is copied from their
+    API docs rather than guessed, for the same reason the SealKeeper path was
+    copied from their screen.
+
+    The body is the verification hash their API returned, with no trailing
+    newline, because what the verifier does is compare a SHA-256 of these bytes.
+    Streamed with no processing at all, from a file in the repository root, so
+    the bytes served are the bytes committed and anyone with a checkout can read
+    them. 404 rather than an empty 200 while the file is absent.
+    """
+    import logging
+    import os as _os
+
+    repo_root = _os.path.dirname(_os.path.dirname(_os.path.dirname(
+        _os.path.abspath(__file__))))
+    path = _os.path.join(repo_root, "402index-verify.txt")
+    try:
+        with open(path, "rb") as handle:
+            return Response(handle.read(), mimetype="text/plain")
+    except Exception as exc:                      # missing or unreadable
+        logging.getLogger(__name__).info(
+            "402index-verify.txt not served yet: %s", exc)
         return Response("claim file not present\n", status=404,
                         mimetype="text/plain")
 
