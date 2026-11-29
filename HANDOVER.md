@@ -11148,4 +11148,71 @@ instrument and a counterparty's service as the thing wrongly suspected.
 Ernest's invoice being settled so the transaction can be published and joined to their logs.
 
 
+## §BH — The GitLab token is a feed token, and the failing pipeline is in another project
+
+**29.11.2026.** The owner pasted a credential so the failing GitLab pipeline could be diagnosed. Two
+findings came out of it, and either one alone would have sent the next session down a wrong path.
+
+**The token is a GitLab FEED token, not an API token.** The prefix is `glft-`, which is GitLab's marker
+for a feed token, and the prefix was not taken on trust. Measured both ways:
+
+* **HTTP 401 on every `/api/v4` endpoint** — `/user`, `/personal_access_tokens/self`, the project, and its
+  pipelines.
+* **The dashboard projects feed goes from 401 to HTTP 200 with Atom XML.** Anonymous, that URL answers
+  *"Sign in or sign up before continuing."* With the token it returns a feed.
+
+That second test is the discriminating one, and it identifies the token positively: a feed token exists
+precisely to authenticate a feed for a signed-out reader, and an API token does not do that. So the token
+is **real and valid, and it cannot read pipelines, jobs or logs** — it is not a weak API token, it is a
+different kind of credential.
+
+It is stored as `secrets/gitlab_feed_token.txt`, gitignored by `.gitignore:53`, and deliberately **not**
+named `gitlab_token.txt`: a later reader finding a file with that name would use it as an API token, get
+401, and have no idea why.
+
+**The failing pipeline is in a different project than we had recorded.** Every failed-pipeline email
+carries the real path in its **`List-Id` header**:
+
+```
+List-Id: kristo-group3/kristo-intelligence-6
+```
+
+Group id **147418452**. Not `hristovdimitri2/kristo-intelligence-6`. The subject line only carries the bare
+project name, which is **identical in both namespaces** — so the subject cannot distinguish them and the
+header is the only place the answer lives.
+
+This matters because the `hristovdimitri2` copy, which an earlier session recorded as the project to
+investigate, is a **public mirror frozen at 2026-11-13**:
+
+| read | result |
+| :--- | :--- |
+| `ci_config_path` | `None` |
+| root tree (54 entries) | **no `.gitlab-ci.yml`** |
+| `/pipelines` | **`[]`** |
+| `last_activity_at` | **2026-11-13T07:12:59Z**, sixteen days before the emails |
+
+**A project with no CI config and no pipelines cannot be the thing reporting a failed pipeline.** Every
+conclusion drawn against it would have been about the wrong repository. Its identity was confirmed rather
+than assumed — the feed's own `<id>` is
+`https://gitlab.com/hristovdimitri2/kristo-intelligence-6/-/commits/main` and its subjects are ours.
+
+**The real project is private, and this time the block has a known shape.** Anonymously it is **404 Project
+Not Found** on the API, and its web and job-log paths (`/-/jobs/<id>/raw`) return **Cloudflare 403
+`Just a moment...`** — bot protection, not an auth answer, so the 403 is not evidence about the repository
+either. There is **no GitLab credential anywhere on this machine**: one remote (`origin`, GitHub), no
+credential helper, no `~/.git-credentials`, nothing for `gitlab` in `cmdkey /list`. The owner action needed
+is therefore exact: a **personal access token** (`glpat-`…) with the **`read_api`** scope, created by an
+account that is a member of **`kristo-group3`** — enough to read `/pipelines` and the job trace. A feed
+token will never do it, and a token minted in the wrong group will 404.
+
+**Two traps, both of which bit during this investigation, and both are the §BE lesson again.** The project
+is named by `List-Id`, not by the subject. And this console is **cp1251**, so printing a non-ASCII commit
+subject crashes the script outright
+(`UnicodeEncodeError: 'charmap' codec can't encode character '\xe8'`) — which is why these probes write
+UTF-8 files and print ASCII. In this same session a probe lied about Robinhood Chain, a guessed task list
+produced a false "partial", and a failed XML parse produced a false "not our project". Three instruments,
+three wrong answers, one rule.
+
+
+
 
