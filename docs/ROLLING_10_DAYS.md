@@ -474,6 +474,36 @@ arrived and was checked row by row; the referral was answered honestly rather th
 cold list), so **no reminder was owed and none was sent** — but *"name your share"*, asked on
 25.11, is **still unanswered by him**, and that is the one live question in that thread.
 
+**And a third check from 25.11 closed the HIVE402 question without a second letter.** Script Master
+Labs never answered §O, and the check was holding a fallback in reserve: if the address had
+bounced, or if their site had a contact form, the letter could be re-routed. **Neither applies.**
+The letter is in `[Gmail]/Enviados` exactly once (25.11 09:45 EET, `To: tim@scriptmasterlabs.com`,
+`Cc: ScriptMasterLabs@gmail.com`); **every bounce in the window was read and attributed** — seven
+to Ernest's old address, one to the AI Agents Archive desk, all `554 … does not exist` — and
+neither of their two addresses is among them, so their mail was accepted and **the silence is
+after delivery, not instead of it**. Their footer's only contact is `mailto:` **the same Gmail
+address already on the Cc**, so the contact form does not exist either. **No follow-up was sent**,
+which is the rule this repository already applied to the nine trust-layer vendors: a delivered
+letter that goes unanswered is an answer.
+
+**But looking them up in their own catalog produced a better result than a reply would have.** Their
+`/api/public/catalog` — **140,703,612 characters** — holds **26 rows for our host in two
+generations**: **19** under `source: "guests"`, every one `updated 2026-11-12T17:58:52Z`, all
+pointing at **the retired `payTo` whose key we destroyed on 10.11**, seven of them the double-hashed
+MCP strings; and **7** under `source: "cdp"`, updated 24–25.11, current. The first reading of that
+was going to be *"a second marketplace is publishing a dead address as payable"* — **and it is
+wrong, and their own bytes say so**: all 19 dead rows carry `"verified": false, "payable": false`.
+The correction is the finding. What is true is narrower and more useful: **the stale snapshot
+propagates across catalogs** (same rows, second marketplace, still served 17 days later), the stale
+and live rows **disagree on price inside a single catalog** (`$0.10` for the double-hashed
+`verify_seller_receiver` row against `$0.05` for the refreshed row for the same tool), and
+**"not payable" is a state a catalog can publish** rather than something a reader has to infer.
+That went into `#4508` as comment `7253100051`, because it is evidence the fix we argue for already
+exists somewhere. One number was deliberately left as a question: their Ep 2 reads 56,084 endpoints
+/ 48,725 payable from the 25.11 fetch while their own table reads 67,157 / 43,879 at 26.11 —
+listings up ~11,000 in a day with payable *falling* ~4,800, which their own comparison attributes
+to bulk sources. From outside, a definition change and a real discontinuity look identical.
+
 ---
 
 ## Hanging in the air
@@ -486,7 +516,8 @@ cold list), so **no reminder was owed and none was sent** — but *"name your sh
 | SealKeeper (A2A directory) | **listed on its own since 26.11**: Bronze SEAL, uptime 100% (145/145), 7/7 skills, but `Owner not verified` and Trust Score 0 | the owner claiming it — the claim page needs a signed-in account, so it is not automatable from here |
 | Listing-truth monitoring as a product | **the market priced it on 27.11: one cent, not $10 a month** — Pathmint sells a `$0.01` ping and a `$0.02` listing-check — and the cheap detector **refused a validly signed payment**, so it cannot be bought yet | nothing from us: buy the detector when it accepts money, and price attestation only when a buyer asks for it |
 | Marx / Engels programme | requested 25.11 | stage 1 delivered; stages 2–3 are reading and synthesis |
-| §O to HIVE402, §P to the nine trust-layer vendors | **all ten sent** — Hosannaith, x402r and Tanilo on 25.11, the six registry-found vendors on 26.11 07:46 EET | **checked 28.11: not one reply.** Hosannaith's letter was delivered (Sent confirms, no bounce), so no follow-up is sent to a company that simply chose not to answer |
+| §O to HIVE402, §P to the nine trust-layer vendors | **all ten sent** — Hosannaith, x402r and Tanilo on 25.11, the six registry-found vendors on 26.11 07:46 EET | **checked 29.11, and the answer is the same for all ten: not one reply.** For HIVE402 the check went further than the inbox: the letter is in `[Gmail]/Enviados` once (**25.11 09:45 EET**, `To: tim@scriptmasterlabs.com`, `Cc: ScriptMasterLabs@gmail.com`), **every bounce in the window was read and attributed** — 7 × Ernest's old address and 1 × the AI Agents Archive desk, all `554 does not exist` — and **neither Script Master Labs address is among them**, so their mail was accepted and the silence is after delivery. **Their site has no contact form either:** the footer's only contact is the same Gmail address already on the Cc, so the reserved fallback does not exist. **No follow-up sent**, on the rule already applied to the vendors: a delivered letter that goes unanswered is an answer. **What checking their catalog produced instead is a real finding** — see 29 Nov |
+| HIVE402's public catalog, read as a source on our own listing | **read 29.11 on the §O check, and it holds 26 rows for our host in two generations:** **19** (`source: guests`, all `updated 2026-11-12T17:58:52Z`) point at **the retired `payTo` whose key we destroyed on 10.11**, seven of them the double-hashed MCP strings; **7** (`source: cdp`, updated 24–25.11) are current. **The first reading was going to be "a second marketplace publishes a dead address as payable" — and their own bytes say otherwise:** all 19 carry `"verified": false, "payable": false`. So the true, narrower finding is that **the stale snapshot propagates across catalogs**, that the stale and live rows **disagree on price inside one catalog** ($0.10 against $0.05 for the same tool), and that **"not payable" is representable** rather than something a consumer must infer | nothing from them — **folded into `x402-foundation/x402#4508` as comment `7253100051`** as evidence that the fix we argue for already exists somewhere. Their Ep 2 vs their own table (listings +11,000 in a day, verified-payable −4,800) is **recorded as a question, not a claim**, because from outside a definition change and a real discontinuity look identical |
 | §P4–§P9 — the six vendors the table called unreachable | **addresses found in the npm registry and all six sent 26.11 07:46 EET** (Teppi, zauth, PEAC, OMATrust, AffixIO; Elara via a GitHub profile, the weakest route) | replies; check 28.11 |
 | Glama `/mcp/servers/` record | **Frank answered 25.11: the record was removed at our own request — verified in our Sent folder, asked twice (1 and 3 Nov), withdrawn in writing 17 Nov (§134).** Badge went from a grade on 4 Nov to "not listed" on 26 Nov, so the row died after the withdrawal. Reply §AB sent; ask narrowed to three actionable outcomes. **Submission path measured 26.11: it is browser-only** (`/mcp/servers/add` 301s to a search query; `Add Server` is a client-side button with no form, route or fetch; the public API is GET-only and `/api/mcp/v1/servers` is 401) | Glama's answer to §AB (#160212386) — resubmit, create the record, or state that a hosted endpoint can only live under `/mcp/connectors/` — which unblocks PR #13219 either way. **If the answer is "resubmit", it needs the owner's browser** |
 | Olas Mech | **measured 25.11 and deferred with numbers** (Base + USDC, no OLAS, but `olas-prepay` not x402; 8 daily active agents, 96.7% of requests one agent) | an owner decision to build a mech; nothing from us now |

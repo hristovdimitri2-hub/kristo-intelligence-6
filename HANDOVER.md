@@ -9895,3 +9895,57 @@ zero buyers is not a distribution problem, and it is not a pricing problem eithe
 result the rest of the ledger shows, arrived at from the catalogue side instead of the payer side.
 The route stays up. It is now the cleanest single experiment on the service: a price, a date, a
 block range, and a scan that can no longer lie about the answer.
+
+## §157. No reply, no bounce, and no contact form — but a second catalog was carrying the dead rows (29.11.2026)
+
+**A second scheduled check from 25.11 fired, this one about §O, and it has a clean three-part
+answer.** The check asked whether Script Master Labs had answered the letter sent on 25.11
+(*"You asked why the median seller earned zero — one measured answer"*), and if not, whether the
+address had bounced, and whether their site's contact form should be used instead.
+
+1. **No reply.** A server-side search of the whole mailbox for `scriptmasterlabs` and `hive402`
+   returns **zero hits in INBOX and zero in Spam**, five days after sending. The letter is in
+   `[Gmail]/Enviados` exactly once: **24 Nov 2026 23:45 PST (25.11 09:45 EET)**, `To:
+   tim@scriptmasterlabs.com`, `Cc: ScriptMasterLabs@gmail.com`.
+2. **No bounce.** Every bounce in the window was read and attributed: **seven to
+   `ernest@nolimbsfighting.com`** (24–25.11) and **one to `desk@aiagentsarchive.com`** (27.11),
+   each `554 5.7.1 … does not exist`. **Neither Script Master Labs address appears.** Both were
+   accepted by their mail server, so this is silence after delivery, not a failure to deliver.
+3. **There is no contact form to fall back on.** Their footer's only contact is
+   `mailto:ScriptMasterLabs@gmail.com` — **the address already on the Cc line**. So the option the
+   check was holding in reserve does not exist, and re-sending would mean a third copy of the same
+   message through a channel we have already used. **No follow-up was sent**, on the rule this
+   repository already applied to the nine trust-layer vendors on 28.11: a delivered letter that
+   goes unanswered is an answer, and chasing it adds noise rather than information.
+
+**But checking their catalog for our own listing produced something better than a reply.** Their
+site publishes its full catalog as JSON at `/api/public/catalog` (**140,703,612 characters**, read
+29.11), and it holds **26 rows for our host in two distinct generations**:
+
+* **19 rows**, `source: "guests"`, every one `updated: "2026-11-12T17:58:52.000Z"`, all pointing
+  at **the retired `payTo` `0xd4cdA900…d08f` whose key we destroyed on 10.11** — and **seven of
+  them are the double-hashed MCP strings** (`…/mcp#get_market_stats#get_market_stats` and five
+  more, plus `…/mcp#verify_seller_receiver#verify_seller_receiver`).
+* **7 rows**, `source: "cdp"`, `updated` 24–25.11, current `payTo`, which is the refreshed
+  generation.
+
+**And then the part that had to be read before it could be written down: they mark the dead rows
+honestly.** Every one of the 19 carries `"verified": false, "payable": false`. The first reading of
+this was going to be *"a second marketplace is publishing a dead address as payable"* — and it is
+**wrong**, and their own bytes say so. What is true is narrower and more useful: **the stale
+snapshot propagates across catalogs** (same rows, second marketplace, still served 17 days later),
+the stale and live rows **disagree on price in the same catalog** (`$0.10` for the double-hashed
+`verify_seller_receiver` row against `$0.05` for the refreshed row for the same tool), and
+**"not payable" is a state a catalog can publish** rather than something a consumer must infer from
+`lastUpdated`. Folded into `x402-foundation/x402#4508` as comment `7253100051`, where it strengthens
+the item with a fact a maintainer can check: the fix we are arguing for already exists somewhere.
+
+**One thing deliberately left as a question and not a claim.** Their Ep 2 (28.11) reads
+**56,084 paid endpoints / 48,725 verified payable** from the 25.11 fetch, and their own homepage
+and comparison table read **67,422 / 44,144** live today and **67,157 / 43,879** at 26.11 — a
+listing count up ~11,000 in a day while verified-payable *falls* ~4,800, which their own comparison
+table attributes to bulk sources (Coinbase Bazaar contributes 55,956). That is either a definition
+change between the two surfaces or a real one-day discontinuity, and from outside we cannot tell
+which, so it is recorded as a question rather than a finding about them. It is the same shape as
+our own catalogue measurement, seen in someone else's index: **listings grow faster than the
+evidence for them.**
