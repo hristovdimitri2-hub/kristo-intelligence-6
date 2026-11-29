@@ -294,6 +294,36 @@ def challenge_extension(code: Optional[str] = None) -> Optional[Dict[str, Any]]:
     return {"info": {"a": code}, "schema": schema()}
 
 
+def echoed_app_code(extension: Any) -> Optional[str]:
+    """The app code a payment payload declares, from either documented shape.
+
+    WHY BOTH. The spec's `PaymentPayload` section shows a FLAT object —
+
+        {"extensions": {"builder-code": {"a": "my_app", "s": "my_client"}}}
+
+    — while the reference facilitator reads the SAME `info` wrapper that
+    `PaymentRequired` uses (`builder-code/facilitator.ts`,
+    `extractClientExtension`: `extensions?.["builder-code"]?.info`).
+    Measured on chain 29.11.2026 with two controlled payments to our own
+    receiver: a flat echo settled and produced a suffix of `{"w": "cdp_facil1"}`
+    with **no `a` at all**, and the `info` form produced
+    `{"a": "bc_jgmqvzhk", "w": "cdp_facil1"}`. A spec-conformant client is
+    therefore attributed to nobody, silently.
+
+    We read both, because the echo gate has to compare whatever actually
+    arrives — and a gate that only understands the shape nobody sends is not a
+    gate.
+    """
+    if not isinstance(extension, dict):
+        return None
+    info = extension.get("info")
+    if isinstance(info, dict) and isinstance(info.get("a"), str):
+        return info["a"]
+    if isinstance(extension.get("a"), str):
+        return extension["a"]
+    return None
+
+
 def validate_echo(required_a: Optional[str], payload_a: Any) -> Optional[str]:
     """`ECHO_MISMATCH` when a client's echoed app code is not ours, else None.
 

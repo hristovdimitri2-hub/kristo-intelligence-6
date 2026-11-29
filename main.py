@@ -4996,8 +4996,10 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
             _echo_ext = (connectors.decode_payment_payload(payment_header)
                          or {}).get("extensions") or {}
             _echo_reason = builder_code.validate_echo(
-                _declared_a, ((_echo_ext.get("builder-code") or {}).get("a")
-                              if isinstance(_echo_ext, dict) else None))
+                _declared_a,
+                builder_code.echoed_app_code(
+                    (_echo_ext.get("builder-code")
+                     if isinstance(_echo_ext, dict) else None)))
         except Exception as _eex:  # noqa: BLE001
             # A payload we cannot decode cannot be verified either, so letting
             # it through to verification is not a hole — verification rejects
