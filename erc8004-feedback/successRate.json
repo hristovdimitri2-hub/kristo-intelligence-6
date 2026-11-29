@@ -1,0 +1,32 @@
+{
+  "agentRegistry": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "agentId": 1231755,
+  "clientAddress": "eip155:8453:0xE50c5212e8211639C49276dA190E248B83935763",
+  "createdAt": "2026-11-29T11:40:00Z",
+  "value": 9461,
+  "valueDecimals": 2,
+  "tag1": "successRate",
+  "tag2": "",
+  "endpoint": "https://kristo-intelligence-api.onrender.com/api/v1/settlements/export",
+  "reviewerDisclosure": {
+    "relationship": "operator",
+    "statement": "The clientAddress above is a wallet controlled by the OPERATOR of this agent -- the same entity that owns agentId 1231755. This is a SELF-ASSESSMENT, not independent third-party feedback, and it should be read and filtered as one. The ERC-8004 security section warns that Sybil feedback is possible and that the mitigation is filtering by reviewer; this field exists so that filter has something to act on.",
+    "ownerAddress": "0x5f6d3F20282A8958C6607D7E17dC8C83B1F0Ee74",
+    "whyPublishAnyway": "Because every value here can be re-run by a third party from the commands in howToRerun. A self-assessment that a stranger can reproduce is a different object from one they cannot.",
+    "readTheTagsWith": "tag1 names the measurement; tag2 disambiguates where a measurement has more than one honest definition (see the revenues file)."
+  },
+  "measurement": {
+    "humanValue": "94.61%",
+    "definition": "Settlements that produced a delivered response, over all settlements, from this service's own pinned settlement export.",
+    "observed": {
+      "settled": 167,
+      "delivered": 158,
+      "gap": 9
+    },
+    "limitation": "The denominator is OUR ledger, and the export carries a digest so the same rows can be recomputed. A settlement that never reached the delivered state is counted against us here, which is why this number is below 100."
+  },
+  "howToRerun": [
+    "curl -s https://kristo-intelligence-api.onrender.com/api/v1/settlements/export",
+    "# counts.settled, counts.delivered, and digest.rows_sha256 to verify the rows were not edited"
+  ]
+}

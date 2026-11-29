@@ -42,7 +42,7 @@ discovery_bp = Blueprint("discovery", __name__)
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1643
+SUITE_TESTS_PASSED = 1663
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3027,6 +3027,56 @@ def agent_registration():
         # time, which are the spec's own suggested reputation tags.
         "supportedTrust": ["reputation"],
     })
+
+
+#: The feedback files we are willing to have hashed. An ALLOWLIST, not a path
+#: join: the name arrives from the URL, and `os.path.join` with an unvalidated
+#: segment is how a route serves ../../secrets/receiver_key.txt. There is no
+#: reason for this route to be able to read anything that is not on this list.
+ERC8004_FEEDBACK_FILES = (
+    "reachable.json",
+    "ownerVerified.json",
+    "uptime.json",
+    "successRate.json",
+    "responseTime.json",
+    "revenues.json",
+)
+
+
+@discovery_bp.route("/.well-known/erc8004-feedback/<name>")
+def erc8004_feedback_file(name):
+    """The off-chain feedback files, served BYTE FOR BYTE.
+
+    WHY THE BYTES MATTER HERE MORE THAN ANYWHERE ELSE. `giveFeedback` carries the
+    KECCAK-256 of the file at `feedbackURI`, and the spec calls that hash "a
+    commitment to the content" so that the on-chain record can be verified. Every
+    re-serialisation is therefore a chance to break the commitment: `jsonify()`
+    re-orders keys and re-escapes strings, and a framework that appends a newline
+    changes the digest. The served bytes must be the committed bytes, so this
+    streams the file with no processing at all — the same reason the SealKeeper
+    and 402 Index claim files are streamed.
+
+    A name outside the allowlist answers 404 rather than being joined onto a path.
+    """
+    import logging
+    import os as _os
+
+    if name not in ERC8004_FEEDBACK_FILES:
+        return jsonify({"ok": False, "error": "unknown_feedback_file",
+                        "file": name}), 404
+
+    repo_root = _os.path.dirname(_os.path.dirname(_os.path.dirname(
+        _os.path.abspath(__file__))))
+    path = _os.path.join(repo_root, "erc8004-feedback", name)
+    try:
+        with open(path, "rb") as handle:
+            return Response(handle.read(), mimetype="application/json")
+    except Exception as exc:                      # missing or unreadable
+        logging.getLogger(__name__).warning(
+            "erc8004 feedback %s could not be served from %s: %s",
+            name, path, exc)
+        return jsonify({"ok": False, "error": "feedback_file_unavailable",
+                        "file": name}), 503
 
 
 @discovery_bp.route("/api/mcp/manifest")

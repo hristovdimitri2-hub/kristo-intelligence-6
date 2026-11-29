@@ -1,0 +1,33 @@
+{
+  "agentRegistry": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "agentId": 1231755,
+  "clientAddress": "eip155:8453:0xE50c5212e8211639C49276dA190E248B83935763",
+  "createdAt": "2026-11-29T11:40:00Z",
+  "value": 10000,
+  "valueDecimals": 2,
+  "tag1": "uptime",
+  "tag2": "",
+  "endpoint": "https://kristo-intelligence-api.onrender.com/validation",
+  "reviewerDisclosure": {
+    "relationship": "operator",
+    "statement": "The clientAddress above is a wallet controlled by the OPERATOR of this agent -- the same entity that owns agentId 1231755. This is a SELF-ASSESSMENT, not independent third-party feedback, and it should be read and filtered as one. The ERC-8004 security section warns that Sybil feedback is possible and that the mitigation is filtering by reviewer; this field exists so that filter has something to act on.",
+    "ownerAddress": "0x5f6d3F20282A8958C6607D7E17dC8C83B1F0Ee74",
+    "whyPublishAnyway": "Because every value here can be re-run by a third party from the commands in howToRerun. A self-assessment that a stranger can reproduce is a different object from one they cannot.",
+    "readTheTagsWith": "tag1 names the measurement; tag2 disambiguates where a measurement has more than one honest definition (see the revenues file)."
+  },
+  "measurement": {
+    "humanValue": "100.00%",
+    "definition": "Days the service answered its own health check, over a DATED window. This is not a live counter.",
+    "observed": {
+      "days_green": 23,
+      "days_total": 23,
+      "window_from": "2026-09-27",
+      "window_to": "2026-10-19"
+    },
+    "limitation": "The window ends 2026-10-19, which is six weeks before this feedback was published. It is the most recent dated window this service has published, and it is stated here rather than refreshed with a number nobody measured. A reader who wants a current uptime should treat this tag as a historical floor."
+  },
+  "howToRerun": [
+    "curl -s -H 'Accept: application/json' https://kristo-intelligence-api.onrender.com/validation",
+    "# read .uptime.days_green / .days_total / .measured_to"
+  ]
+}
