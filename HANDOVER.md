@@ -10249,3 +10249,45 @@ own endpoints charged before validating the request"* — charge-before-validate
 service**, disclosed against themselves. They also publish what is *not* in their signed records
 (approvals, refused prices, routing fees), which is the §157 digest-scope discipline arriving from
 a third direction.
+
+
+## §AS — The week-48 roundup: none of the nine is on our rail, but three are on a rail we never looked at
+
+**29.11.2026.** The owner pasted Eli5DeFi's week-48 roundup of nine projects. The honest first
+result: **none of the nine publishes an x402 endpoint today** — checked against 402 Index, the
+largest paid-API directory, for all nine names plus Lighter, Nado and Robinhood. Eight are on other
+rains or pre-launch (Acier has no docs at all, Pavilion has no site). Writing to any of them would
+have been a cold guess dressed as diligence.
+
+**What is real is the cluster.** **Texel** (on-chain GPU cloud, pay per output), **Moth** (model
+access, one balance + one API key, MCP server) and **Verdict** (prediction markets for humans and
+agents) are all building on **Robinhood Chain** and settling in **USDG**. That chain turns out to be
+**an Arbitrum Orbit L2, chain id 4663 / CAIP-2 `eip155:4663`, USDG
+`0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` (6 decimals, EIP-712 domain `Global Dollar` v`1`)** —
+and it is **already x402 `exact` with EIP-3009 `transferWithAuthorization`**. Same protocol as us.
+Source: the Agent402 wiki (`mikeypetrillo/agent402`), which also publishes a real settlement,
+`0xae8e3e40…f826`, on `robinhoodchain.blockscout.com`.
+
+**But selling there is a project, not a config change, and that is the finding.** Neither facilitator
+we depend on offers it: CDP lists Base only, and PayAI's `/supported` carries **22 v2
+(network, scheme) pairs — SKALE, Sei, Polygon, X Layer, Arbitrum, Avalanche, BNB, Base, and two
+Solana clusters — and `eip155:4663` is not among them**. Agent402's own docs confirm the shape of
+that gap: `ROBINHOOD_FACILITATOR_URL=<an x402 facilitator that settles eip155:4663>`, and where none
+exists, a `ROBINHOOD_RELAYER_KEY` — a private key and a funded gas wallet on a new chain, which is a
+new money-holding secret and therefore an owner decision, not a build task.
+
+**The number worth keeping is a price, not a chain.** MadeOnSol sells the same category we do —
+on-chain and market intelligence — on the same rail, on that chain, keyless x402 from **$0.04 per
+call** (its own SDK pins `max_amount_atomic = 40_000`, "0.04 USDG per authorization"). We charge
+**$0.005–$0.01**. That is a **4–8× gap for a comparable product on a comparable rail**, and it is the
+first external price for x402 on-chain intelligence we have measured rather than assumed. Prices are
+the owner's call, so nothing was changed; the figure is recorded because a price that is 4–8× under a
+comparable seller is either an advantage to press or a number that is simply wrong.
+
+**Also worth noting from the same SDK, because it is our own thesis arriving as an enforced
+control:** their 0.11.0 release is a *security fix* — before it, "a keyless client signed whatever
+USDG amount and recipient a 402 challenge asked for", and now a `PaymentPolicy(pay_to,
+max_amount_atomic, max_total_amount_atomic)` is **required** and the client refuses any challenge
+whose network, asset, recipient or amount falls outside it. That is the buyer-side mirror of the
+seller-trap audit: a 402 is an unauthenticated instruction, and both sides have to pin what they
+expect before signing or serving.
