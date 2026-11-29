@@ -42,9 +42,18 @@ import pytest
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 #: The exact three-character string a UTF-8 em-dash becomes when it is read as
-#: cp1251 and written back out. `\u0432` is `в`, `\u0402` is `Ђ`; `вЂ”` is what
-#: a reviewer sees. Written as escapes so this file cannot itself be the thing
-#: it is looking for.
+#: cp1251 and written back out: U+0432, U+0402, U+201D. The first two render as
+#: Cyrillic letters and the third as a typographic quote, which is why the
+#: damage reads as text rather than as noise.
+#:
+#: THIS COMMENT ITSELF WAS THE FIRST THING THIS TEST CAUGHT, and the way it
+#: happened is worth keeping. The block originally spelled the three characters
+#: out literally while claiming, in its own last line, that the file was written
+#: in escapes so that it "cannot itself be the thing it is looking for". It was
+#: exactly that thing. The test passed on the machine that wrote it and failed
+#: on CI -- because `git ls-files` does not list an UNTRACKED file, so the local
+#: run scanned 468 files and CI scanned 469. A scan built on tracked files
+#: cannot check the file that is about to become one.
 MOJIBAKE_EM_DASH = "\u0432\u0402"
 
 #: The same accident applied to a four-byte UTF-8 character (an emoji).

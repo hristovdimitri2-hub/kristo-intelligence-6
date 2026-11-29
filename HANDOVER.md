@@ -10652,3 +10652,21 @@ The published suite count moves **1639 → 1643** (the four new tests), in `READ
 `SUITE_TESTS_PASSED` in `app/blueprints/discovery.py` — applied with the editor this time, because
 the whole point is that the shell cannot be trusted with this repository's UTF-8.
 
+**Then the guard caught itself — on CI, not here, and that is the more useful half of the story.**
+The first version of `tests/test_source_encoding.py` printed the three mojibake characters out
+literally in its own comment block, three lines above a sentence asserting that the file was written
+in escapes so that it *"cannot itself be the thing it is looking for"*. It was exactly that thing.
+`Test suite` went red on `2d23d4e` — while the identical test **passed on this machine**, which is
+the part worth keeping:
+
+* **The audit walks `git ls-files`, which does not list an untracked file.** Locally the new test had
+  not been committed yet, so the scan saw 468 files and skipped the very file being added; CI saw 469
+  and caught it. **A repo-wide audit run from a working tree where the file under audit is not yet in
+  the index is not evidence about that file.** The cheap fix is to `git add` before running it, and
+  that is now the order used here.
+* The file is fixed, the codepoints are named rather than printed, and the incident is recorded inside
+  the test itself so the next person to add a signature to that list reads why.
+
+The suite is now green on CI with all three jobs passing, and the count published is the count
+collected.
+
