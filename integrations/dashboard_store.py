@@ -3111,6 +3111,33 @@ class HistoryStore:
             "retry_claimed_at": row["retry_claimed_at"],
         }
 
+    def payment_guard_export_rows(self, limit: int = 20000):
+        """Every consumed claim for the public pin, WITHOUT the payer address.
+
+        The shape was agreed publicly in `x402-foundation/x402#4127` and this is
+        the query behind it: one row per settled call, carrying `tx_hash`,
+        `consumed_at` (the settlement), `amount_usdc`, the route, and
+        `delivered_at`. **`payer` is deliberately not selected** — the tx hash
+        already identifies the transfer, and publishing counterparties by
+        address is a larger disclosure than the claim needs.
+
+        Returns `None` when the ledger cannot be read and a (possibly empty)
+        list when it can. The distinction matters: an unreadable ledger and a
+        ledger with no rows are different facts, and the endpoint that publishes
+        this refuses rather than printing a hole as a measurement.
+        """
+        try:
+            rows = self._run(
+                "SELECT tx_hash, endpoint, amount_usdc, consumed_at, "
+                "delivered_at FROM payment_guards "
+                "ORDER BY consumed_at ASC, tx_hash ASC LIMIT ?",
+                (int(limit),), "all")[0]
+        except Exception as exc:
+            log.warning("payment_guard_export_rows unavailable (%s): %s",
+                        self.backend, exc)
+            return None
+        return [dict(r) for r in rows]
+
     def mark_payment_delivered(self, tx_hash: str) -> bool:
         """Stamp `delivered_at` — ONLY when a 2xx/3xx response was produced.
 
