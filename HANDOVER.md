@@ -9776,3 +9776,68 @@ fixing it. And `Brennan Zambo` added the provenance condition to Ernest's verifi
 wallet, when, and on what basis — because a seller must be able to tell a **self-declared**
 verifier wallet from one **a second party confirmed**. He will point sellers at the list if
 it lives at a stable URL.
+
+## §155. The label could not say how old it was, and the window it named was never the window it read (29.11.2026)
+
+**The defect was arriving from two directions at once, which is why it had to be fixed rather
+than noted.** `romeoreynolds` reached it from his own data on `#4127`: *"returning wallet" has
+two definitions and therefore two answers on one window* — ≥2 payments is **17 wallets / 138
+payments (0.873)**, ≥2 distinct UTC days is **13 / 100 (0.633)**. The number a seller publishes
+therefore depends on a threshold nobody wrote down. Our copy of the same defect was sitting in
+`KNOWN_PAYERS`: thirteen labelled wallets, **not one of them saying when the label was
+measured**, and six of them behavioural fingerprints computed over a window on a date. A
+fingerprint is a measurement, and a measurement with no date is an assertion wearing a
+measurement's clothes.
+
+**So each label now carries its own evidence, and the two kinds are separated because they decay
+differently.** `PAYER_EVIDENCE` holds `basis` (`identity` or `behaviour`), `measured_on`, and
+the window; `stale_labels()` names the entries whose own rule has expired; a test refuses a new
+label without evidence, because that is the only thing that stops the dict rotting back into a
+list of assertions. **Identity claims do not expire** — an address we hold the private key for
+does not become less ours — so `own_key` and the named verifiers are never reported as expired,
+and a test pins that. The block is published on the free `/api/v1/settlement-classes` as
+`label_evidence`, beside the number it modifies, with the expiry date and the days overdue
+rather than a count: an anonymous count is not actionable.
+
+**And the windows were wrong in the same direction, for a reason already documented at the top of
+`scripts/competitor_recon.py`.** `BLOCK_TIME_SECONDS` was `2.0` until **09.11.2026**, when Base
+was measured at 5 blocks/s — so every `--days N` window computed before that date covered a
+**tenth** of the chain range it named. All six behavioural fingerprints here predate the fix, so
+`window_days` is what the scan intended and the new `window_effective_days` is what it actually
+read. The a19f scan makes this checkable rather than theoretical: it records **1,296,001 of
+1,296,001 blocks read** for a nominal 30 days, and 1,296,001 blocks at the measured 0.2 s is
+**three days**.
+
+**Read the consequence in both directions, because it cuts both ways and only one half is
+comfortable.** The labels themselves are probably right and were arguably **understated**: 98
+distinct receivers in three days is a stronger crawler signal than 98 in thirty, against a
+threshold of 50 per week. But the **expiry** can only be computed from the real span, so a
+nominal 30-day window that read three days of chain expired after three days. Measured on
+29.11.2026, five of the thirteen labels are carrying nothing: `market_sampler_c59e` expired
+**04.09** (86 days overdue), `market_crawler_54e1` **11.09** (79), `market_crawler_a19f`
+**20.09** (70), `market_crawler_e3ba` **20.09** (70), `market_crawler_4c29ec` **03.10** (57). A
+label that expired in September was still being quoted in November. Stating it plainly matters
+more than the fix: **an expired window means the evidence is old, not that the label is wrong**
+— it means the label can no longer be defended by the measurement that produced it, and has to be
+re-measured before it is quoted again. The re-measurement needs `BASE_RPC_URL` and a
+30-day sender-filtered scan, and it is the next piece of work on this thread, not a claim we
+get to keep.
+
+**Two more things went out today against the record we already published.** The
+direct-settlement finding was folded into our own open PR as comment `7252097418` on
+`x402-foundation/x402#4508` — the wording there says a row is a snapshot of the last **settled**
+echo, and the evidence says it is a snapshot of the last **facilitator-observed** settled echo,
+with a path (`transferWithAuthorization`, `0xe3ee160e`, settled directly) that writes no row at
+all; the comment asks for the two-word correction and marks its provenance as another operator's
+report rather than ours, because we have not reproduced it end to end. And `#4127` received its
+first contribution from us (comment `7252121374`): the seller-side settled-vs-delivered gap from
+our own delivery ledger (**90 settled / 82 delivered on 11.11.2026**, 190 settled today) argued
+as *two records, never one flag*; the catalogue measurement from 28.11; and the honest limit that
+**below roughly fifty settlements** the same wallet files under two labels depending on the
+window. Ernest was answered on the **$15/month** with a "not yet" and a reason rather than a
+polite refusal: non-self revenue is **$0.051000 lifetime over 11 settlements and 9 addresses**,
+so the trigger proposed is **250 settlements or the first month external revenue clears $15**,
+whichever comes first — with a reciprocal offer if a subscription is not the shape he wants.
+Suite **1523 → 1530** (six tests on the evidence table, two on the route, and the published
+figure moved to the collected total because `tests/test_visibility_seo.py` refuses a README that
+disagrees with `/validation` or with what the run actually collected).

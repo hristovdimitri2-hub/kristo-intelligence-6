@@ -21,7 +21,7 @@ import argparse
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
 BLOCK_TIME_SECONDS = 0.2  # MEASURED 09.11: Base is at 5 blocks/s, not 2
@@ -200,6 +200,249 @@ KNOWN_PAYERS = {
     # Class `canary`, and he stays in the totals: the money moved on chain.
     "0xee523a5145cfaea8ccec34fb364a2a92fad62a3a": "ernest_x402_verification",
 }
+
+# ── WHEN EACH LABEL WAS MEASURED, AND WHETHER ITS OWN RULE STILL SUPPORTS IT ──
+#
+# Every entry in `KNOWN_PAYERS` is a claim, and until 29.11.2026 not one of them
+# said **when** it was made. Two different kinds of claim live in that dict, and
+# they decay differently:
+#
+#   * `identity` claims do not decay. `own_key` is "we hold this private key"; a
+#     named verifier's address is published by its owner. Neither becomes less
+#     true with age, so there is nothing to expire.
+#   * `behaviour` claims DO decay, because the rule behind them is a measurement
+#     over a window. `market_crawler_a19f` means "125 outgoing transfers to 98
+#     distinct receivers in 30 days", measured on **17.09.2026**. Thirty days
+#     later that window contains no data at all, so the label is being carried by
+#     nothing — which is Ernest's point on `x402-foundation/x402#4367`, made with
+#     `0x54E163e9…`: **102 receivers over its lifetime, 12 in one measured
+#     window**. That is the shape a decayed behavioural label produces, and a
+#     crawler that simply slows down keeps a label its own rule no longer
+#     supports.
+#
+# AND THE WINDOWS THEMSELVES ARE WRONG, IN THE SAME DIRECTION, FOR THE SAME
+# REASON. `BLOCK_TIME_SECONDS` was 2.0 until 09.11.2026, when Base was measured
+# at 5 blocks/s — so every `--days N` window computed before that date covered a
+# **tenth** of the chain range it named (see the note at the top of this file).
+# All six behavioural fingerprints here predate the fix, so `window_days` is what
+# the scan *intended*, and `window_effective_days` is what it actually read. The
+# recorded a19f scan makes this checkable rather than theoretical: it reports
+# **1,296,001 of 1,296,001 blocks read** for a nominal 30 days, and 1,296,001
+# blocks at the measured 0.2 s is **three days**.
+#
+# Read the consequence in both directions, because it cuts both ways. The LABELS
+# are probably right and were arguably understated: 98 receivers in three days is
+# a stronger crawler signal than 98 in thirty, and the threshold is 50 per week.
+# But the EXPIRY can only be computed from the real span, so a nominal 30-day
+# window that read three days of chain expired after three days, not thirty.
+#
+# So the window is stored beside the label and `classify_payer` is unchanged.
+# `stale_labels()` names the entries whose own evidence has expired; a test
+# refuses a new label without evidence, which is the only thing that stops this
+# rotting back into a list of assertions. **Read the result honestly:** an expired
+# window means the evidence is old, not that the label is wrong — it means the
+# label can no longer be defended by the measurement that produced it, and has to
+# be re-measured before it is quoted.
+PAYER_EVIDENCE = {
+    "0x7e6b6556322c4e26c567a867964ac793f5ee2b1c": {
+        "label": "chet_payapi_verification",
+        "basis": "identity",
+        "measured_on": "2026-09-02",
+        "note": "PayAPI's own $0.005 conformance test, first settled 2 Sep 2026 "
+                "(HANDOVER §147). Named in correspondence, not inferred from a "
+                "fan-out, so it does not expire.",
+    },
+    "0xc59e74ed6386b2a12d892fff2509a6965a0498dc": {
+        "label": "market_sampler_c59e",
+        "basis": "behaviour",
+        "measured_on": "2026-09-04",
+        "window_days": 7,
+        "window_effective_days": 0.7,   # pre-09.11 block-time divisor
+        "receivers": 158,
+        "transfers": 48,
+        "note": "RECON_FINDINGS wave 1: 158 receivers in 7 days — ecosystem "
+                "crawler/router. A 60-day reading the same day found 2,948 txs.",
+    },
+    "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986": {
+        "label": "market_crawler_6777",
+        "basis": "behaviour",
+        "measured_on": "2026-09-04",
+        "window_days": None,          # the source states the count, not the range
+        "receivers": 386,
+        "transfers": 25,
+        "note": "RECON_FINDINGS wave 1: 386 distinct receivers. The 60-day "
+                "reading that day found 1,673 txs, continuous 08-14 → 09-04.",
+    },
+    "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0": {
+        "label": "market_crawler_54e1",
+        "basis": "behaviour",
+        "measured_on": "2026-09-08",
+        "window_days": 30,
+        "window_effective_days": 3.0,   # pre-09.11 block-time divisor
+        "receivers": 325,
+        "transfers": 1281,
+        "usdc": 11.32,
+        "note": "Ernest later measured this wallet at 102 receivers over its "
+                "lifetime and 12 in one window — the decay this field exists to "
+                "make visible.",
+    },
+    "0xa19f621581dbc851a21d6179868111709a52accc": {
+        "label": "market_crawler_a19f",
+        "basis": "behaviour",
+        "measured_on": "2026-09-17",
+        "window_days": 30,
+        "window_effective_days": 3.0,   # the scan reports 1,296,001/1,296,001
+        "receivers": 98,
+        "transfers": 125,
+        "note": "The 14.09 chain audit promoted this from WATCHLIST to crawler.",
+    },
+    "0xe3badbd4f38214b9eae528a1a5398f6678f63fb3": {
+        "label": "market_crawler_e3ba",
+        "basis": "behaviour",
+        "measured_on": "2026-09-17",
+        "window_days": 30,
+        "window_effective_days": 3.0,   # pre-09.11 block-time divisor
+        "receivers": 707,
+        "transfers": 1771,
+        "usdc": 15.85,
+        "note": "Broader than 0x6777 (386) and 0x54e1 (325) on the same 30-day "
+                "rule.",
+    },
+    "0x4c29ec4f680ca88d0019edbfe3a8ff5c80499494": {
+        "label": "market_crawler_4c29ec",
+        "basis": "behaviour",
+        "measured_on": "2026-10-02",
+        "window_days": 13,
+        "window_effective_days": 1.3,   # pre-09.11 block-time divisor
+        "receivers": 353,
+        "transfers": 939,
+        "note": "939 transfers to 353 distinct receivers in 13 days — about 197 "
+                "receivers a week, seven times the crawler threshold.",
+    },
+    "0xe50c5212e8211639c49276da190e248b83935763": {
+        "label": "own_key", "basis": "identity", "measured_on": "2026-11-09",
+        "note": "`secrets/demo_private_key.txt`.",
+    },
+    "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74": {
+        "label": "own_key", "basis": "identity", "measured_on": "2026-11-26",
+        "note": "`secrets/gas_wallet_key.txt`.",
+    },
+    "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844": {
+        "label": "own_key", "basis": "identity", "measured_on": "2026-11-26",
+        "note": "`secrets/receiver_key.txt`.",
+    },
+    "0xa1d1c0cf717402ff3651aa4873ccf96410b01978": {
+        "label": "settled_scout", "basis": "identity",
+        "measured_on": "2026-10-14",
+        "note": "Published by its owner in settled.tools/llms.txt, which names "
+                "the user agent and the paying address together.",
+    },
+    "0xec2abd3eda89bed90124736e317e847d5fb6d034": {
+        "label": "lumiere_paycheck_tester", "basis": "identity",
+        "measured_on": "2026-10-17",
+        "note": "Named as the payTo of lumierepaycheck.org/v1/seller-test, and "
+                "confirmed as their test by the maintainer.",
+    },
+    "0xee523a5145cfaea8ccec34fb364a2a92fad62a3a": {
+        "label": "ernest_x402_verification", "basis": "identity",
+        "measured_on": "2026-11-16",
+        "note": "Named by Ernest in the 28.11 seller audit: two rows we "
+                "published as `external` are his verification wallet.",
+    },
+}
+
+
+def labels_missing_evidence(payers: dict | None = None,
+                            evidence: dict | None = None) -> list:
+    """Labels in KNOWN_PAYERS with no evidence entry, or with a mismatched one.
+
+    This is the guard, not the report: a label that cannot say when it was
+    measured is an assertion, and the list of assertions is what the window field
+    was added to stop growing. It must stay empty.
+    """
+    labels = {k.lower(): v for k, v in (payers if payers is not None
+                                        else KNOWN_PAYERS).items()}
+    facts = {k.lower(): v for k, v in (evidence if evidence is not None
+                                       else PAYER_EVIDENCE).items()}
+    problems = []
+    for address, label in labels.items():
+        record = facts.get(address)
+        if record is None:
+            problems.append({"address": address, "label": label,
+                             "problem": "no evidence recorded"})
+            continue
+        if record.get("label") != label:
+            problems.append({"address": address, "label": label,
+                             "problem": "evidence says %r" % record.get("label")})
+    return problems
+
+
+def incomplete_evidence(evidence: dict | None = None) -> list:
+    """Behavioural claims that cannot expire because they never had a window.
+
+    Reported separately from `stale_labels` instead of being skipped inside it.
+    A claim with a date but no window is not "fresh" — it is unexpirable, which
+    is worse than stale, because it silently keeps a label the rule can never
+    retire. `market_crawler_6777` is the one: the source notes 386 distinct
+    receivers and does not state the range it measured them over, so the number
+    is recorded and the window is honestly blank.
+    """
+    facts = evidence if evidence is not None else PAYER_EVIDENCE
+    out = []
+    for address, record in facts.items():
+        if record.get("basis") != "behaviour":
+            continue
+        missing = []
+        if not record.get("measured_on"):
+            missing.append("date")
+        if not record.get("window_days"):
+            missing.append("window")
+        if missing:
+            out.append({"address": address, "label": record["label"],
+                        "missing": missing})
+    return out
+
+
+def stale_labels(today=None, evidence: dict | None = None) -> list:
+    """Behavioural labels whose own measurement window has since expired.
+
+    `days_overdue` is how long the label has been running on evidence that the
+    rule no longer supports. Identity claims are never returned: an address we
+    hold the key for does not become less ours.
+    """
+    if today is None:
+        today = datetime.now(timezone.utc).date()
+    elif isinstance(today, str):
+        today = datetime.strptime(today, "%Y-%m-%d").date()
+    facts = evidence if evidence is not None else PAYER_EVIDENCE
+    out = []
+    for address, record in facts.items():
+        if record.get("basis") != "behaviour" or not record.get("measured_on"):
+            continue
+        # The effective span, not the requested one: a scan that asked for 30
+        # days on a 2.0 s block time read three, and a window that was never read
+        # cannot keep a label alive.
+        window = record.get("window_effective_days") or record.get("window_days")
+        if not window:
+            continue
+        measured = datetime.strptime(record["measured_on"], "%Y-%m-%d").date()
+        # A window of N days measured on D covers D through D+N-1 inclusive, so
+        # on D+N the measurement no longer describes today and the label is stale
+        # from that morning — `>=`, not `>`.
+        expires = measured + timedelta(days=int(window))
+        if today >= expires:
+            out.append({
+                "address": address,
+                "label": record["label"],
+                "measured_on": record["measured_on"],
+                "window_days": record.get("window_days"),
+                "window_effective_days": record.get("window_effective_days"),
+                "expired_on": expires.isoformat(),
+                "days_overdue": (today - expires).days,
+            })
+    out.sort(key=lambda entry: -entry["days_overdue"])
+    return out
+
 
 # ── WATCHLIST: real-operator wallets we want to catch on a REPEAT payment ──
 # NOT KNOWN_PAYERS — these are (probable) human operators, i.e. actual

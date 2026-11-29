@@ -206,3 +206,48 @@ def test_the_summary_reads_rows_by_column_name(client, monkeypatch):
     assert clean["third_party_settlements"] == 16
     assert clean["third_party_usdc"] == pytest.approx(0.052, abs=1e-9)
 
+
+# ── the age of the labels, published beside the number ──────────────────────
+
+def test_the_route_publishes_when_each_label_was_measured(client):
+    """A label that cannot say how old it is, is an assertion.
+
+    The route already published WHICH wallet is a crawler; it did not publish
+    WHEN that was measured, so a fingerprint from September was still being
+    quoted in November as if a 30-day window stood behind it. The block has to
+    be on the free route and it has to agree with the script that computes it.
+    """
+    c, _main, _dash = client
+    body = c.get("/api/v1/settlement-classes").get_json()
+    evidence = body["label_evidence"]
+    assert evidence["available"] is True
+    assert evidence["labelled_payers"] > 0
+
+    from scripts.competitor_recon import PAYER_EVIDENCE, stale_labels
+    assert evidence["labelled_payers"] == len(PAYER_EVIDENCE)
+    assert evidence["identity_claims"] + evidence["behaviour_claims"] == \
+        len(PAYER_EVIDENCE)
+    assert evidence["expired_count"] == len(stale_labels())
+    # Every expired entry has to name the label and when it ran out, because a
+    # count with no names is not actionable.
+    for entry in evidence["expired"]:
+        assert entry["label"] and entry["expired_on"], entry
+
+
+def test_an_identity_claim_is_never_reported_as_expired(client):
+    """Our own key does not become less ours with age.
+
+    The whole point of splitting the two kinds is that only a measurement can
+    expire. If `own_key` or a named verifier ever shows up in `expired`, the
+    block has started claiming that a fact has a shelf life.
+    """
+    c, _main, _dash = client
+    body = c.get("/api/v1/settlement-classes").get_json()
+    expired = {entry["label"] for entry in body["label_evidence"]["expired"]}
+
+    from scripts.competitor_recon import PAYER_EVIDENCE
+    identity = {v["label"] for v in PAYER_EVIDENCE.values()
+                if v.get("basis") == "identity"}
+    assert identity, "there must be at least one identity claim to test with"
+    assert not (identity & expired), sorted(identity & expired)
+
