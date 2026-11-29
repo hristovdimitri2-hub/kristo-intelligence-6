@@ -712,8 +712,15 @@ def fingerprint_payer(
     """
     from web3 import Web3
 
+    # `rpc_url` WAS IGNORED HERE until 29.11.2026: the call went to
+    # `BASE_RPC_URL` (or the public node) whatever the caller passed, so a run
+    # pinned to one endpoint silently read another and the report named neither.
+    # Two shipped callers pass an explicit RPC, and the parameter is the first
+    # thing any reader believes. Fall back to the environment only when the
+    # caller genuinely passed nothing.
     w3 = Web3(Web3.HTTPProvider(
-        os.getenv("BASE_RPC_URL", DEFAULT_RPC), request_kwargs={"timeout": 30}
+        rpc_url or os.getenv("BASE_RPC_URL", DEFAULT_RPC),
+        request_kwargs={"timeout": 30},
     ))
     to_block = w3.eth.block_number
     from_block = max(1, to_block - int(days * 86400 / BLOCK_TIME_SECONDS))
