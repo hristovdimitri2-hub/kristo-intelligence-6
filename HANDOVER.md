@@ -10443,3 +10443,72 @@ reached by hand.
 **Still open, unchanged:** the identity mint. It is one transaction from a wallet that already
 holds gas, it does not touch `payTo`, and it is what turns this file from a description into a
 registration.
+
+
+## §AW — The pin is published, the batch is closed, and a stub cannot fail an attribute
+
+**29.11.2026.** Three pieces of work the owner approved in one message, and one of them is a
+correction to something I told him earlier.
+
+### The pinned settle/deliver export — done, and live
+
+`GET /api/v1/settlements/export`, free and `no-store`. One row per consumed claim —
+`tx_hash`, `settled_at`, `amount_atomic`, `route`, `settled`, `delivered` — plus `as_of`, the counts,
+and `digest.rows_sha256` **with its scope stated in the document** ("covers `rows` and nothing else"),
+which is the §157 lesson applied rather than repeated. **No payer addresses**: the tx hash already
+identifies the transfer, and publishing counterparties by address is a larger disclosure than the
+claim needs.
+
+**Verified against production, not against a test:** `200`, 35,908 bytes, **167 rows, 158 delivered,
+gap 9**, and **recomputing the digest from the rows exactly as served reproduces `rows_sha256`**,
+matching the `X-Rows-SHA256` header too. That recompute is the entire point of a pin — a link is a
+promise and a hash is a check — and it was the thing `DSHCorrectover` asked for in
+`x402-foundation/x402#4127`.
+
+The reason it is produced by the server rather than by a script here is unchanged and worth keeping:
+`settled` is on chain, `delivered` is stamped by the running service's `after_request` hook, so the
+join exists only inside the production database. A hand-assembled export would be a file whose
+provenance is "trust the export script", which defeats the pin.
+
+An unreadable ledger answers **503**, not an empty export: "we settled nothing" and "we could not
+read our ledger" are different facts and only one of them is ours to publish.
+
+### The bug the tests did not catch, and why
+
+The first deploy of that route answered **500**: `AttributeError: 'DashboardStore' object has no
+attribute 'payment_guard_export_rows'`. I had added the method to `HistoryStore`; `main` holds a
+`DashboardStore`, which **delegates** every guard read to `self.history`. The unit tests were green
+because they stubbed the store — and **a stub cannot fail an attribute it was written to satisfy**.
+Fixed by delegating, and by adding the test that was missing: one that touches the real object
+`main` holds and calls the real method, and one that shape-checks real rows (including that the
+query does not select `payer` at all). Verified through the real store locally — `route -> 200`, three
+rows — before pushing, and then live.
+
+This is the third time in this session that the *stub-versus-reality* gap produced a defect that only
+existed in production (§AQ's flat echo, §AT's `info` wrapper, and now this). The pattern is worth
+naming: **a test double proves the code you wrote, never the wiring you forgot.**
+
+### Base Batches 004 is closed, and I was wrong about it
+
+I told the owner it was open and worth an application. **It is not.** The official page says
+applications opened **19 August**, closed **10 September**, acceptances sent 29 September, the 8-week
+virtual programme ran **29 September – 15 November**, and Demo Day in New York was **17 November
+2026** — with "Applications are closed" in the present tense. I had taken "open" from a news headline
+about the announcement instead of reading the programme page, which is exactly the mistake this
+project keeps finding in other people's catalogues.
+
+**Both direct Base funding routes are therefore shut as of today:** Builder Grant Season 2 closed
+25 November (6 of 387 funded in Season 1), and Batches 004 finished on 17 November. Batches runs
+twice a year, so the next application window is the one to prepare for. The Builder Code requirement
+is satisfied either way (§AQ).
+
+**And the portfolio is the useful part.** Base Batches 003 funded twelve teams, and the list is a map
+of where Base thinks this is going: **Blockrun.ai — "AI agent infra with per-request payments via
+x402"**, 4Mica (clearing for agentic microtransactions), Agently (routing where AI transacts), Floe
+Labs (onchain credit for agents), Credifi (uncollateralised lending via zkTLS), Liminal
+(self-custodial AI-native neobank). The thesis we are working on is fundable, and Base has already
+funded a direct x402 peer — which cuts both ways and is worth knowing before the next window rather
+than during it.
+
+Eligibility, for a future application: **pre-product to post-MVP, no formal Seed round, Base as the
+primary chain.** We satisfy the shape.
