@@ -10873,3 +10873,55 @@ were updated, because an example that is no longer true teaches the wrong thing 
 beside it is right.
 
 
+## §BC — The published test count was a step done by hand, and it failed twice in one day
+
+**29.11.2026.** The suite size is a public claim. It appears three times — twice in `README.md` and
+once as `SUITE_TESTS_PASSED`, which `/validation` serves — and tests fail when the published number
+and the collected number disagree, in either direction: too high overstates the suite, too low
+understates it. So it has to be updated whenever a test is added, and updating it was a manual step in
+three places.
+
+**It failed twice today, in two different ways.**
+
+* **The encoding accident (§AY).** A `Get-Content -Raw … | Set-Content -Encoding utf8` bump in
+  Windows PowerShell 5 decoded both files with the console's cp1251 code page and re-encoded them as
+  UTF-8 **with a BOM**, turning every em-dash in `README.md` and `app/blueprints/discovery.py` into
+  three characters. The README was committed that way and pushed.
+* **A bump that did not happen.** Commit `dca26db` added `test_fingerprint_uses_the_rpc_it_was_given`
+  and did not move the number, so CI went red on main at 12:14Z with *"/validation advertises 1663
+  tests but this run collected 1664"*. **I did not read the run.** The next commit, `96db093`, fixed
+  it — because the local suite caught the same drift, not because I went looking.
+
+**That second one is the more serious, and it is a repeat.** §AY was written this morning with the
+sentence *"pushing is not the end of the operation"*, and roughly two hours later I pushed `dca26db`
+and moved on to other work. The lesson was recorded and not applied, which makes it a note rather than
+a lesson. What made the difference in the end was not discipline but a second guard in the local
+suite; a rule that depends on remembering to apply it will keep failing, which is the useful thing to
+take from this.
+
+**The fix is to stop doing it by hand.** `scripts/bump_suite_count.py`:
+
+* **Collects the count from pytest** rather than accepting it as an argument, so the number cannot be
+  typed wrong — the mistake in the second failure.
+* **Writes UTF-8 with no BOM and without touching line endings**, in Python, never through a shell that
+  might reinterpret the bytes — the mistake in the first.
+* **Proves that only digits changed before writing at all.** Both texts are compared with every digit
+  run replaced by `#`; if anything else moved, the write does not happen. That comparison is exactly
+  sensitive to the original damage and exactly insensitive to a legitimate bump.
+* **Requires exactly one match per site**, so a fourth surface for the count fails loudly instead of
+  being silently missed — the same class as forgetting one of the three.
+* **Refuses a non-UTF-8 file and refuses to introduce a BOM**, checked on the bytes about to be written.
+* Has a **`--check`** mode that reports drift and exits non-zero, which is what a pre-push hook or a CI
+  step would call.
+
+**It was proved by byte equality rather than by argument.** All three sites were set to `4242`, which
+`--check` correctly rejected, and then `--write` repaired them — and both files came back with an
+identical **sha256**, the same 12,864 and 224,663 bytes, no BOM, no line-ending change, and all 34 and
+273 em-dashes intact. A tool built to prevent an encoding accident is only convincing if you can show
+the bytes.
+
+**And its first real use was on its own change:** adding three tests for it took the suite to 1,669, the
+tool moved all three sites, and the byte counts did not move at all — because only digits changed,
+which is the whole point.
+
+
