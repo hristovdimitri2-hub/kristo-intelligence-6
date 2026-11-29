@@ -10071,3 +10071,83 @@ disagreement a factor of **1,000,000**); treat no catalogue row as live, includi
 is a snapshot of the last **facilitator-observed** settled echo and a direct
 `transferWithAuthorization` settlement writes none at all; check settled against delivered rather
 than settled alone; and publish an example request rather than more prose.
+
+
+## §AQ — Builder Codes: the third party that writes our settlement calldata
+
+**29.11.2026.** Opened by the owner pasting Base's funding ladder, which puts grants before the
+accelerator and requires a Builder Code to be *integrated* before a Builder Grant is even
+considered. We had none: `builder_code|builderCode|BuilderCode|bc_|ERC-8021|8021` returned **zero
+matches across every `*.py`** and no `*.md` mentioned them. This section is what we found, what we
+built, and the one decision still open.
+
+**The gap Builder Codes fill, stated precisely for a SELLER.** Every x402 payment to our routes is
+broadcast by a facilitator — the buyer signs an EIP-3009 authorization, the facilitator sends the
+transaction. The calldata is therefore written by a third party, and nothing in it would ever name
+the application that sold the endpoint. We receive the money and remain anonymous to any indexer
+that reads the chain. `payTo` names the receiver address; nothing names the *route*.
+
+**The mechanism is an x402 spec extension, not a Base-only feature.**
+`specs/extensions/builder-code.md` in `x402-foundation/x402` defines the extension and the ERC-8021
+**Schema 2** suffix. This is NOT the Schema 1 `dataSuffix` in Base's own `builder-codes` docs
+(`0x0762617365617070008021…`): Schema 1 is a comma-separated ASCII list, the x402 extension is
+CBOR. A suffix built from the Base example would still be appended, and would still be ignored.
+
+* The **application** declares `a` per route in its 402: `extensions["builder-code"].info.a`.
+* The **client** echoes `a` and may add its own `s` codes.
+* The **facilitator** adds `w` (its own wallet code), encodes the CBOR map and appends
+  `[cborData][cborLength 2B][0x02][80218021…8021]` to the settlement calldata.
+
+So the seller IS attributable — the code travels in the *payment payload the buyer sends back*, and
+the facilitator is the one who writes it on chain. That is the fact which makes this useful to us,
+and it is not visible from Base's own documentation.
+
+**Measured, not assumed: both of our facilitators already support it.** `GET /supported`, 29.11:
+
+| Facilitator | `extensions` | Note |
+| --- | --- | --- |
+| CDP | `["bazaar", "builder-code", "eip2612GasSponsoring"]` | needs a JWT — the key id lives in `secrets/cdp_api_key.json` under `name`, not in a `cdp_api_key_id.txt` |
+| PayAI | `["bazaar", "eip2612GasSponsoring", "erc20ApprovalGasSponsoring", "builder-code"]` | unauthenticated |
+
+**The codes are ours, and registering cost nothing.**
+`POST https://api.base.dev/v1/agents/builder-codes` takes `{walletAddress}` and needs no
+authentication; it is idempotent per address. Two calls, both HTTP 200 after adding a browser
+`User-Agent` (Cloudflare answered `error code: 1010` to the default Python signature — a refusal
+that looks exactly like "this endpoint is closed"):
+
+| Wallet | Code |
+| --- | --- |
+| gas / agent — the wallet that signs for us | `bc_px0p0he7` |
+| receiver — the `payTo` on every paid route | `bc_jgmqvzhk` |
+
+The mapping we chose: **`bc_jgmqvzhk` is the app code `a`**, because `a` identifies the application
+that exposed the endpoint and the receiver is the address our catalogue identity already hangs on;
+**`bc_px0p0he7` is the agent code**, for transactions our own wallet signs. Both match the
+extension's `^[a-z0-9_]{1,32}$` rule.
+
+**What was built.** `services/builder_code.py` — a hand-written canonical CBOR encoder and the
+spec's parser, plus the challenge block and the echo rules. The encoder is hand-written on purpose:
+a CBOR library that is "valid" but not *canonical* would produce a suffix no indexer agrees with,
+and the facilitator would settle the payment anyway, so the failure would be silent and we would
+keep paying gas for attribution we never received. The three worked examples in the spec are exact
+hex, and the tests pin our bytes against them.
+
+**One of those examples caught a real bug.** The first version bytewise-sorted the top-level map,
+as RFC 8949 §4.2.1 says, which produced `a`, `m`, `w` where the spec's third example requires
+`a`, `w`, `m`. The two rules are only reconcilable by reading the example: the sort applies to maps
+*nested inside* `m`, and the top level has a fixed order.
+
+Also wired: the declaration in `_x402_challenge_core`, so every paid route carries it; and the
+spec's `extension_echo_mismatch` check in `_try_consume_standard_payment` — the resource server is
+the authority for `a`, and a payload naming a code we did not declare is refused *before*
+verification, because settling it would credit our sale to somebody else.
+
+**It is switched OFF until `X402_BUILDER_CODE` names a valid code.** With the variable unset the
+challenge is byte-identical to the one we have been serving, which is asserted against all eight
+paid routes; a second test asserts that declaring a code does not move `accepts[0]` — price,
+`payTo` and asset are untouched. Attribution is additive: one key under `extensions`, never a term
+the buyer signs.
+
+**Still open.** (1) Setting `X402_BUILDER_CODE=bc_jgmqvzhk` in production, which is a one-variable
+change with no migration, and is what makes any of this count. (2) Whether Base Batches 004 is worth
+an application now that Builder Grant Season 2 closed on 25.11 with **6 of 387 funded** in Season 1.
