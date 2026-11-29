@@ -85,6 +85,10 @@ from services.market_data import get_coingecko_cache_status, get_market_snapshot
 # `config`, and `eth_account`.
 from services import connectors
 
+# x402 `builder-code` (ERC-8021 Schema 2) — the attribution we declare in a
+# 402 so a facilitator credits the settlement to us. Standard library only.
+from services import builder_code
+
 # `web3` IS WARMED HERE FOR THE SAME REASON, and it is a separate import because
 # `services.connectors` does not pull it. The nonce search calls
 # `_get_verify_web3()`, which imports `web3` lazily, and `web3` was NOT loaded at
@@ -2843,6 +2847,25 @@ def _x402_challenge_core(endpoint: str, amount: float, description: str = ""):
             },
         }
     }
+    # x402 `builder-code`: the attribution we ask the facilitator to write into
+    # the settlement calldata as an ERC-8021 Schema 2 suffix.
+    #
+    # WHY WE DECLARE IT. We never broadcast the payment — the buyer signs an
+    # EIP-3009 authorization and the facilitator sends the transaction — so
+    # nothing on chain would otherwise name the application that sold the
+    # endpoint. `a` is that name. Both facilitators we depend on advertise the
+    # extension (measured 29.11.2026; see services/builder_code.py), and
+    # without `a` the whole payment is unattributed.
+    #
+    # WHEN IT IS ABSENT. `challenge_extension()` returns None unless
+    # X402_BUILDER_CODE holds a valid code, so with the flag unset the
+    # challenge is byte-identical to the one we have been serving. This is an
+    # additive extension key and never a change to `accepts`, the price, or
+    # `payTo`: a client that does not know the extension ignores it, which is
+    # how the wire contract already treats `bazaar`.
+    _builder_block = builder_code.challenge_extension()
+    if _builder_block is not None:
+        extensions["builder-code"] = _builder_block
     return accepts, resource, extensions
 
 
@@ -4950,6 +4973,48 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
     requirements["extra_name"] = _extra.get("name")
     requirements["extra_version"] = _extra.get("version")
     _pstep("challenge_core")
+
+    # ── builder-code echo (x402 extension, "App Code Echo Validation") ──────
+    #
+    # THE RESOURCE SERVER IS THE AUTHORITY FOR `a`, not the facilitator. When
+    # we declared a builder-code extension, a payload that names a DIFFERENT
+    # app code is hand-crafted — and the spec is explicit that a client MUST
+    # NOT set `a` at all when the server did not advertise the extension. It
+    # has to be refused BEFORE verification: settling it would write an
+    # attribution suffix crediting somebody else's code to our own sale.
+    #
+    # This only runs when a code is configured. With X402_BUILDER_CODE unset
+    # `_ext` carries no builder-code block and the rail is byte-for-byte the
+    # one we have always run, so switching attribution on cannot silently
+    # change the behaviour of a rail that is currently taking payments.
+    _declared_a = None
+    if isinstance(_ext, dict):
+        _declared_a = ((_ext.get("builder-code") or {}).get("info") or {}).get("a")
+    if _declared_a:
+        _echo_reason = None
+        try:
+            _echo_ext = (connectors.decode_payment_payload(payment_header)
+                         or {}).get("extensions") or {}
+            _echo_reason = builder_code.validate_echo(
+                _declared_a, ((_echo_ext.get("builder-code") or {}).get("a")
+                              if isinstance(_echo_ext, dict) else None))
+        except Exception as _eex:  # noqa: BLE001
+            # A payload we cannot decode cannot be verified either, so letting
+            # it through to verification is not a hole — verification rejects
+            # it a step later with the reason that actually names the problem.
+            log.warning("builder-code echo unreadable (%s) — the verifier will "
+                        "decide", type(_eex).__name__)
+        if _echo_reason:
+            g.x402_reject_reason = _echo_reason
+            dashboard_db.record_payment_attempt(
+                path, "rejected", payer=None, amount_usdc=price,
+                detail=f"builder-code {_echo_reason}: payload declared "
+                       f"a={(_echo_ext.get('builder-code') or {}).get('a')!r}, "
+                       f"this route declares a={_declared_a!r}"[:200])
+            _pstep("reject_builder_code_echo")
+            log.info("standard x402 payment rejected: path=%s reason=%s",
+                     path, _echo_reason)
+            return False
 
     _t = time.monotonic()
     # BOUNDED. This is the step that overran in production on a valid signature —
