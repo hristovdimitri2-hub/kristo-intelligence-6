@@ -3910,6 +3910,22 @@ HYBRID since 14.09:
         """Claim row incl. delivery state — see HistoryStore.payment_guard_row."""
         return self.history.payment_guard_row(tx_hash)
 
+    def payment_guard_export_rows(self, limit: int = 20000):
+        """Every consumed claim for the public pin — see
+        HistoryStore.payment_guard_export_rows.
+
+        DELEGATED, and this method exists because forgetting to delegate is a
+        live-only failure. `main` holds a `DashboardStore`, but the ledger lives
+        in `HistoryStore`, and every guard read here is a one-line pass-through.
+        Adding the implementation to only one of the two classes produced a 500
+        on the deployed route (29.11.2026: `AttributeError: 'DashboardStore'
+        object has no attribute 'payment_guard_export_rows'`) while the unit
+        tests passed, because those tests stubbed the store and a stub cannot
+        fail an attribute it was written to satisfy. `test_settlement_export.py`
+        now asserts against the REAL store for exactly that reason.
+        """
+        return self.history.payment_guard_export_rows(limit)
+
     def mark_payment_delivered(self, tx_hash: str) -> bool:
         """Delivery stamp — see HistoryStore.mark_payment_delivered."""
         return self.history.mark_payment_delivered(tx_hash)

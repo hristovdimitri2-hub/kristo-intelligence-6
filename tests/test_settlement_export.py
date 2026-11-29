@@ -190,6 +190,41 @@ def test_an_unreadable_ledger_refuses_instead_of_publishing_an_empty_export(
     assert "NOT an empty export" in body["message"]
 
 
+def test_the_real_store_can_actually_answer_the_route():
+    """THE test that was missing, and it cost a 500 in production.
+
+    Every other test in this file stubs the store, and a stub cannot fail an
+    attribute it was written to satisfy. The deployed route answered 500 with
+    `AttributeError: 'DashboardStore' object has no attribute
+    'payment_guard_export_rows'` because the implementation was added to
+    `HistoryStore` and not delegated — while the unit tests were green.
+
+    So this one touches the real object `main` holds and calls the real method.
+    """
+    import main
+    store = main.dashboard_db
+    assert hasattr(store, "payment_guard_export_rows"), (
+        "the store `main` holds does not expose the method the route calls; "
+        "adding it to HistoryStore is not enough, DashboardStore must delegate")
+    rows = store.payment_guard_export_rows()
+    assert rows is None or isinstance(rows, list), (
+        "the real store must return a list or None (unreadable), never raise")
+
+
+def test_the_real_store_returns_rows_of_the_shape_the_export_publishes():
+    """A list, and every row carries the keys the export reads from it."""
+    import main
+    rows = main.dashboard_db.payment_guard_export_rows()
+    if not rows:
+        pytest.skip("the local ledger has no claims to shape-check")
+    for row in rows[:5]:
+        for key in ("tx_hash", "endpoint", "amount_usdc", "consumed_at",
+                    "delivered_at"):
+            assert key in row, key
+        assert "payer" not in row, (
+            "the export query must not select the payer address at all")
+
+
 def test_the_live_endpoint_publishes_a_recomputable_pin(client, monkeypatch):
     """Through the real route, with a stub ledger that returns two claims."""
     import main
