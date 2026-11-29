@@ -9841,3 +9841,57 @@ whichever comes first — with a reciprocal offer if a subscription is not the s
 Suite **1523 → 1530** (six tests on the evidence table, two on the route, and the published
 figure moved to the collected total because `tests/test_visibility_seo.py` refuses a README that
 disagrees with `/validation` or with what the run actually collected).
+
+## §156. The scanner that reported a refusal as an absence, and the $0.25 route nobody has paid (29.11.2026)
+
+**A scheduled check that was set on 25.11 asked three things, and the third one is the finding:
+has anyone paid the new $0.25 route.** The answer is no, and getting to it exposed a defect in our
+own tooling that had been sitting in the repository since the route was built.
+
+**Ernest, first, because that half closed itself.** The reminder was written when the 25.11 letter
+was four days unanswered and the plan was to re-send §L2 if it stayed that way. It did not: he
+replied the same day, and **both of §L2's open questions have since been answered in the natural
+flow** — the free benchmark of the seven routes arrived on 25.11 and was checked against our own
+ledger row by row (§S), and the referral was answered honestly rather than filled with a cold list
+(*"I do not have it, and I would rather say so than send you a cold list with my name on it"*),
+which he answered by saying send the address directly and he opens with a free benchmark of that
+seller's own routes. So **no §L2 reminder was owed and none was sent** — re-sending it would have
+been a fourth copy of a question he had already answered twice. **One question of ours is still
+unanswered since 25.11 and is worth naming:** asked to *"name your share"* if we supply the
+measurement and he sells it, he has not answered — and his own last letters (the row-level re-tag,
+the $15/month) do not touch it. We also did **not** send him a free copy of the census; he did not
+ask for one, so the pilot-copy clause in the reminder never triggered.
+
+**Then the $0.25 route, measured on chain rather than read off our own page.** The receiver
+`0xB4FcF8ef…C844` is the live `payTo` for `GET /api/v1/demand-census` — read from the 402
+challenge's own `PAYMENT-REQUIRED` header, `amount: "250000"`, not assumed — and a scan of
+**4,018,000 blocks (9.3 days, covering the route's whole promoted life)** found **exactly one
+0.25 USDC transfer: block 62409944, 2026-11-26 05:52:44Z, from `0x5f6d3f20…0Ee74` — our own gas
+wallet.** That is the canary that unlocked the route, and it is the only one. The only stranger
+payment anywhere in the window is 0.01 USDC from `0x6c57df77…940f3` on 25.11 17:26:57Z, already
+documented as the whaleflow payer in the PR record. **No third party has ever paid the $0.25
+route**, and the receiver has taken nothing at all since 27.11 18:54:28Z. The demand-side dataset
+is still a listing, not a sale, and it now has a date and a block range attached instead of an
+impression.
+
+**And the way we found that out is the part worth keeping.** The first run used this repository's
+own `scripts/recent_receiver_transfers.py`, which reported **"0 USDC transfers in 3,000,000
+blocks"** — a confident empty result. It was wrong. A public Base node had refused the range with
+`{"error": {"code": -32701, "message": "exceed maximum block range: 50000"}}`, which arrives as a
+perfectly good HTTP 200 and **is not an exception**, so the reader's `.get("result") or []` turned
+a refusal into an empty list and the script printed a hole as a measurement. The class is the one
+this project keeps meeting in other people's code — *server acceptance is not delivery, a refusal
+is not an absence* — and here it was in our own scanner, on a route whose entire question is
+"did anybody pay". **Fixed properly rather than worked around:** `rpc()` now skips an endpoint that
+answers with an error, falls through on network exceptions, and **raises rather than reporting an
+empty scan from a refused one**; the scan is chunked at 49,000 blocks because the public endpoints'
+caps differ (one refuses more than 50,000, another more than 50); and a second bug found while
+writing the test — the chunked loop stepped `range(head, head - span, -CHUNK)` and **over-read
+whenever the span was not a multiple of the chunk**, so a 100,000-block request read 147,000. Four
+tests pin all of it, including that the scan stays inside the span it names. Suite **1530 → 1534**.
+
+**The honest reading of the negative.** Six days of a $0.25 data route with one self-payment and
+zero buyers is not a distribution problem, and it is not a pricing problem either — it is the same
+result the rest of the ledger shows, arrived at from the catalogue side instead of the payer side.
+The route stays up. It is now the cleanest single experiment on the service: a price, a date, a
+block range, and a scan that can no longer lie about the answer.
