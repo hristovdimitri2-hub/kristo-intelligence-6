@@ -10925,3 +10925,41 @@ tool moved all three sites, and the byte counts did not move at all — because 
 which is the whole point.
 
 
+## §BD — A deploy failed for 35 minutes while every surface said production was fine
+
+**29.11.2026.** The deploy of `96db0934` — the label re-measurement — queued for **31 minutes** before
+Render started it, built in the normal **42 seconds**, and then sat in `update_in_progress` for about
+**35 minutes** with its instance `RUNNING` and **`ready: false`**, before ending as **`update_failed`**.
+A normal deploy here takes about fifty seconds from `deploy_started` to `deploy_ended`.
+
+**Nothing looked wrong from outside, and that is the point.** The previous instance stayed live and kept
+answering: `/health` returned **200 in 0.40 s**, the sales scanner kept stamping
+`sales_scan_ok_at`, and `/api/v1/settlement-classes` answered 200 with well-formed JSON. Every test
+passed locally, CI was green on the commit, and the only incorrect thing in the world was that
+**production was one commit behind and nothing said so**. The endpoint served the *old* five expired
+labels — the exact stale data the deploy existed to replace — and it did so while being, by every
+health signal we have, perfectly healthy.
+
+**It was not the code.** The next commit's deploy, `c5f3b3f`, carries a superset of the same changes and
+succeeded in **90 seconds** the moment the queue reached it. So the failure was the platform, not the
+build: two instances were `RUNNING` at once, and the new one never satisfied `/health` within Render's
+grace period. `/health` is not a thin liveness probe here either — 36 test references assert its shape
+and its 200, so "the route works" was never in question.
+
+**Two things worth keeping.**
+
+* **"CI green" and "tests pass" say nothing about whether what you pushed is what is serving.** The
+  evidence that a change is live is the **deployed commit id** and the **live surface**, and both are
+  cheap to read: `GET /v1/services/{id}/deploys` for the first, the endpoint itself for the second. On
+  this project the gap between "pushed" and "serving" was 48 minutes, and every signal other than those
+  two said everything was fine. This is the same discipline as §M's *server acceptance is not delivery*,
+  arriving from the deployment side rather than the payment side.
+* **A hung deploy blocks the queue behind it, and a superseded deploy cannot lose anything by being
+  cancelled.** `c5f3b3f` sat `queued` behind the stuck one for the whole 35 minutes. The cancel call
+  returned 400 because the deploy had already failed on its own, but the move was right: the stuck
+  deploy was a strict subset of the queued one.
+
+**Verified after the deploy, not assumed:** `expired_count` on the live `/api/v1/settlement-classes` is
+now **0**, the note carries the fresh 5,228 / 327 figure, and the running commit is `c5f3b3f`.
+
+

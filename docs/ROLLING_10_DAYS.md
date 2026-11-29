@@ -447,6 +447,20 @@ nothing but the number moved, and fails loudly if a fourth place to update ever 
 proved by **byte equality** rather than by argument — all three sites set to `4242`, repaired, and
 both files returned with an identical sha256 and every em-dash intact.
 
+**And the deploy of the label work failed for thirty-five minutes while every surface said production
+was fine.** `96db0934` queued for **31 minutes**, built in the normal 42 seconds, then sat
+`update_in_progress` with its instance `RUNNING` and **`ready: false`** before ending
+**`update_failed`** — where a normal deploy takes about fifty seconds. Nothing looked wrong from
+outside: the previous instance stayed live and answered `/health` **200 in 0.40 s**, the sales scanner
+kept running, and the endpoint returned well-formed JSON. The only incorrect thing in the world was
+that **production was one commit behind and nothing said so** — it served the *old* five expired
+labels, which is exactly the stale data the deploy existed to replace. It was not the code: the next
+commit's deploy carries a superset of the same changes and succeeded in **90 seconds** once the queue
+reached it. The lesson is the same one this file keeps relearning from a new direction —
+**"CI green" and "tests pass" say nothing about whether what you pushed is what is serving**; only the
+deployed commit id and the live surface do. Both were read afterwards: the running commit is `c5f3b3f`
+and live `expired_count` is now **0**.
+
 **Two things went out against the record we had already published, and one was asked for by the
 owner.** The direct-settlement finding was folded into our own open PR as comment
 **`7252097418`** on `#4508`: the item says a row is a snapshot of the last **settled** echo, and
