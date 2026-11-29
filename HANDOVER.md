@@ -10291,3 +10291,66 @@ max_amount_atomic, max_total_amount_atomic)` is **required** and the client refu
 whose network, asset, recipient or amount falls outside it. That is the buyer-side mirror of the
 seller-trap audit: a 402 is an unauthenticated instruction, and both sides have to pin what they
 expect before signing or serving.
+
+
+## §AT — ERC-8004 is live on Base, and its standard tags ARE our measurements
+
+**29.11.2026.** The owner pasted a map of AgentFI on Robinhood Chain — nine projects forming one
+pipeline: **credit** (`@priors_trade` unsecured $5–500 lines for ERC-8004 agents, 60,000 loans,
+$435,000 disbursed, 502 agents, 24 defaults; `@longbowlend` isolated Morpho markets) →
+**compute** (`@orbiodotso` 1 $CREDIT = $1 inference; `@RaetoCC` owner-limited balance with hourly
+on-chain receipts; `@texelrun` GPU paid by x402) → **payments and work** (`@MeshGateway` x402/MPP
+for USDG; `@usebrainchain` 1 USDG on x402 commissions a task and **pays the worker only if the
+result passes the checks**, writing the result back to 8004) → **hooks** (`@Hookrfun` v4 hooks
+gating a pool to 8004 agents; `@moshdottrade`). His own conclusion was the right one: the products
+exist, **depth is the open question** — outside three of them most are under $12,000.
+
+**The rail blocker from §AS is gone, and it was the smaller half.** `@MeshGateway` runs a public
+facilitator at `https://facilitator.meshgateway.co` whose own page lists **`eip155:4663` (Robinhood
+Chain), USDG, scheme `exact`** as Live — so a seller on that chain does not need its own relayer
+after all. But the mechanism is **Permit2, not EIP-3009**, and it also settles `eip155:5042` (Arc,
+USDC) and two Solana clusters. Our rail is `exact` + EIP-3009, so 4663 is a *scheme to implement*,
+not a config line — and it still needs a USDG receiver address, which is a new money-holding secret
+and therefore an owner decision.
+
+**The bigger half is ERC-8004 itself, and it is on our chain.** `ERC-8004: Trustless Agents`
+(authors: MetaMask, the Ethereum Foundation, Google and **Coinbase**) defines three per-chain
+singleton registries — **Identity** (ERC-721), **Reputation**, and **Validation** — and the
+registries use **deterministic CREATE2 addresses on every supported chain**, so the same three
+addresses exist on Base and on Robinhood Chain:
+
+| Registry | Address (Base, and every chain) |
+| --- | --- |
+| Identity | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` |
+| Reputation | `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63` |
+| Validation | `0x8004Cc8439f36fd5F9F049D9fF86523Df6dAAB58` |
+
+**Verified on chain, not taken from the table** (29.11, Base block 63,781,033): all three are
+130-byte proxies at those addresses; the identity registry answers `name() = "AgentIdentity"`; and
+**both the reputation and validation registries return `getIdentityRegistry()` equal to the identity
+address** — which is the spec's own initialisation invariant, and the thing an empty stub cannot
+fake. Neither of our wallets owns an identity (`balanceOf` is 0 on both). I could **not** count how
+many agents are registered: `eth_getLogs` over 5,000 and 50,000 blocks was refused by the public
+node, and a refusal is not a zero.
+
+**Why this matters more than a new payment rail.** The reputation registry's `giveFeedback(agentId,
+value, valueDecimals, tag1, tag2, endpoint, feedbackURI, feedbackHash)` is scored against a table of
+suggested tags, and **every single one of the operational ones is a measurement we already
+produce**: `reachable` (binary), `ownerVerified` (binary), `uptime` (%), `successRate` (%) — the
+spec's own example is literally *"Endpoint success rate (%) → 89%"* — `responseTime` (ms),
+`blocktimeFreshness`, and `revenues`. The optional off-chain feedback file carries a
+**`proofOfPayment`** block whose comment in the spec reads *"this can be used for x402 proof of
+payment"*: `fromAddress`, `toAddress`, `chainId`, `txHash`.
+
+That is our seller-audit and our ledger, standardised by someone else, on our chain, today. The
+Robinhood cluster already reads these records — their pipeline is *receipt on 8004 → priors score →
+read by hookr, raeto, brainchain* — and `@usebrainchain` is already paying only on verified
+delivery, which is the §155 discipline the whole project is built on.
+
+**So the recommendation is not "open a second rail".** It is: **register an identity on Base and
+publish our measurements as ERC-8004 reputation feedback under the standard tags.** It costs gas
+for one NFT mint and a few calls, needs no new key, changes no price and no `payTo`, and it puts the
+one thing we uniquely produce into the trust layer that the agent economy is standardising on — with
+the Robinhood Chain destinations reachable later at the *same contract addresses*. A registered
+identity is also what `@priors_trade` lends against, and what `@Hookrfun` gates a pool on: a
+reputation record is, in that ecosystem, the thing that makes an agent *bankable*.
