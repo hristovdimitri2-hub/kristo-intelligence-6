@@ -11097,4 +11097,55 @@ answer badly: **the $0.25 route has had exactly one third-party payment in its e
 number goes in the application rather than being left for a reader to find.
 
 
+## §BG — Workflow Alpha's fix is verified, and 21 of their 28 descriptions are still a template
+
+**29.11.2026.** Redzad answered §AZ saying the `task` defect was *"fixed and live"*, with three specific
+claims. §AZ's own rule is that a claim of a fix is not the fix, so all three were probed against
+production. **All three hold** — and the re-probe turned up the other half of the defect he had just
+closed.
+
+**Verified, claim by claim:**
+
+* **The query now wins.** The decisive case is the one that exposed the bug:
+  `POST /task?task=summarize` with body `{"task":"web_search"}` advertises **`task?task=summarize` at
+  10000 atomic**. Before the fix the same request advertised `task?task=web_search` at 20000 — the body won
+  and the query was ignored, which was the entire finding.
+* **The silent default is gone.** No task anywhere now returns
+  `HTTP 400 {"error":"unknown_task"}` carrying the full supported list of 28, instead of quietly quoting
+  `summarize` at 10000. A 400 tells an agent what to ask for; a wrong price does not.
+* **The 28-to-1 collapse is fixed.** All 28 names read out of their own 400 answer HTTP 402 with **28
+  distinct advertised URLs and 28 distinct description strings**, against one shared string before.
+
+**The finding the re-probe produced: distinct is not the same as descriptive, so both were counted.**
+Of the 28 rows, **exactly 7 describe what the task does** — `code_explain`, `code_review`, `extract`,
+`sentiment`, `summarize`, `translate`, `web_search` — and **21 are a name-and-price template**:
+
+```
+keywords micro-task. Send {task, prompt}. Costs 0.01 USDC on Base, paid per call via x402 exact.
+```
+
+That string is unique per row because it names the row, and it still tells an agent nothing about what
+`keywords` does that `extract` does not. The 21 are base64, crypto_price, csv_to_json, csv_validate,
+describe_image, dns_lookup, funding_rate, fx_rate, hash, ip_info, json_minify, json_query, json_validate,
+keywords, proofread, rewrite, stock_price, text_stats, url_parse, weather, wikipedia.
+
+**Why this is the same defect and not a new one.** His own diagnosis was *"agents read the prose, not the
+schema"*. A template is the one case where that is guaranteed to fail: an agent choosing between
+`json_query` and `json_minify` gets a name and a price and no product. The seven he already wrote are the
+counter-example — `web_search` says *"return up to 5 result URLs (DuckDuckGo Lite)"*, which is a claim an
+agent can decide against. Sent 29.11 18:13:48 EET, naming the 21, quoting the template verbatim, confirmed
+in `[Gmail]/Enviados` as message 305.
+
+**One correction was owed and was given, because it had changed our own answer.** The first pass probed
+five task names and reported a **partial** fix. That verdict was wrong and the mistake was ours:
+`scrape` and `classify` were names **I invented**, and both came back `unknown_task`. The real list was in
+their 400 all along. A probe that invents the names it tests will always find the universe smaller than it
+is — which is the §BE lesson (*when a measurement fails, check the instrument before the subject*)
+arriving again in the same session it was written down, this time with our own tool as the faulty
+instrument and a counterparty's service as the thing wrongly suspected.
+
+**Still open, and it is money rather than intent:** the promised `$0.02` route purchase, which waits on
+Ernest's invoice being settled so the transaction can be published and joined to their logs.
+
+
 
