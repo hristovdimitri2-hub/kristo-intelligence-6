@@ -58,7 +58,10 @@ AGENT_ID = 1231755
 PUBLIC_BASE = "https://kristo-intelligence-api.onrender.com"
 FEEDBACK_DIR = REPO / "erc8004-feedback"
 
-RPCS = ["https://base.drpc.org", "https://base-rpc.publicnode.com",
+# publicnode first on purpose: drpc answered 429 mid-run on 29.11.2026 while the
+# six calls were being built, which aborted a broadcast half-way through. The
+# order is a reliability choice, not a preference.
+RPCS = ["https://base-rpc.publicnode.com", "https://base.drpc.org",
         "https://mainnet.base.org"]
 
 # Copied from the spec's interface block, not recalled.
@@ -233,9 +236,17 @@ def main():
     print("")
     print("--- simulation (eth_call against live state) ---")
     prepared = []
-    for spec in load_specs():
-        if args.only and spec["file"] != args.only:
-            continue
+    # NONCE MUST ADVANCE PER CALL, and the obvious way to write this is wrong.
+    # Every transaction is built BEFORE any is sent, so reading the pending count
+    # inside the loop hands all six the same nonce: the node accepts the first and
+    # rejects the rest as duplicates, leaving a partial publication on chain. The
+    # dry run cannot catch it, because nothing is broadcast. Read the count once
+    # and add the index.
+    base_nonce = w3.eth.get_transaction_count(client.address)
+    print("reviewer nonce now: %d (calls will use %d..%d)"
+          % (base_nonce, base_nonce, base_nonce + len(load_specs()) - 1))
+    for index, spec in enumerate(
+            s for s in load_specs() if not args.only or s["file"] == args.only):
         fn = registry.functions.giveFeedback(
             AGENT_ID, spec["value"], spec["valueDecimals"],
             spec["tag1"], spec["tag2"], spec["endpoint"],
@@ -256,7 +267,7 @@ def main():
             print("  %-20s call OK, estimate_gas=%d" % (spec["file"], gas))
         tx = fn.build_transaction({
             "from": client.address,
-            "nonce": w3.eth.get_transaction_count(client.address),
+            "nonce": base_nonce + index,
             "chainId": w3.eth.chain_id,
             "gasPrice": w3.eth.gas_price,
             "gas": int(gas * 1.25) if gas else 400000,
