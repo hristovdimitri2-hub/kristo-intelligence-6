@@ -210,6 +210,49 @@ def test_service_codes_concatenate_client_then_server_and_dedupe():
     assert bc.service_codes(None, None) == []
 
 
+# ── the echo arrives in one of two shapes, and the spec shows the wrong one ─
+
+
+def test_the_wrapped_echo_shape_the_reference_facilitator_reads():
+    """`{"info": {"a": …}}` — what PaymentRequired uses and what CDP reads.
+
+    MEASURED ON CHAIN 29.11.2026: two payments to our own receiver, same route,
+    same amount. The flat echo produced `{"w": "cdp_facil1"}`; this form
+    produced `{"a": "bc_jgmqvzhk", "w": "cdp_facil1"}`.
+    """
+    assert bc.echoed_app_code({"info": {"a": "bc_app"}}) == "bc_app"
+
+
+def test_the_flat_echo_shape_the_spec_documents():
+    """The spec's PaymentPayload example, which the facilitator IGNORES.
+
+    Kept working on our side because a client that follows the document must
+    not be refused by our gate for following the document.
+    """
+    assert bc.echoed_app_code({"a": "bc_app"}) == "bc_app"
+
+
+def test_a_client_echoing_the_wrong_code_is_caught_in_either_shape():
+    for shape in ({"info": {"a": "bc_someone_else"}}, {"a": "bc_someone_else"}):
+        assert bc.validate_echo("bc_app", bc.echoed_app_code(shape)) == \
+            bc.ECHO_MISMATCH
+
+
+@pytest.mark.parametrize("value", [
+    None, {}, {"info": {}}, {"info": {"a": 7}}, {"a": 7}, {"s": "bc_x"}, "bc_x",
+])
+def test_an_echo_that_names_no_app_code_is_absent_not_a_mismatch(value):
+    """Absent is not wrong: a client that sent no code has not named another."""
+    assert bc.echoed_app_code(value) is None
+    assert bc.validate_echo("bc_app", bc.echoed_app_code(value)) is None
+
+
+def test_the_two_shapes_cannot_be_confused_for_one_another():
+    """`info` wins when both are present — it is the shape actually read."""
+    assert bc.echoed_app_code(
+        {"info": {"a": "bc_wrapped"}, "a": "bc_flat"}) == "bc_wrapped"
+
+
 def test_the_budgets_the_spec_reserves_add_up():
     assert (bc.MAX_CLIENT_SERVICE_CODES + bc.MAX_SERVER_SERVICE_CODES
             + bc.MAX_FACILITATOR_SERVICE_CODES) == bc.MAX_SERVICE_CODES

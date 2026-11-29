@@ -10142,12 +10142,41 @@ spec's `extension_echo_mismatch` check in `_try_consume_standard_payment` — th
 the authority for `a`, and a payload naming a code we did not declare is refused *before*
 verification, because settling it would credit our sale to somebody else.
 
-**It is switched OFF until `X402_BUILDER_CODE` names a valid code.** With the variable unset the
-challenge is byte-identical to the one we have been serving, which is asserted against all eight
-paid routes; a second test asserts that declaring a code does not move `accepts[0]` — price,
-`payTo` and asset are untouched. Attribution is additive: one key under `extensions`, never a term
-the buyer signs.
+**It was switched ON in production on 29.11** — `X402_BUILDER_CODE=bc_jgmqvzhk` on Render
+(`srv-d9maroe7bikc73adkaug`), one variable, no migration. Verified live afterwards: every paid route
+and the `PAYMENT-REQUIRED` header itself now carry `extensions["builder-code"].info.a`. With the
+variable unset the challenge is byte-identical to the one we had been serving, which is asserted
+against all eight paid routes; a second test asserts that declaring a code does not move `accepts[0]`
+— price, `payTo` and asset are untouched. Attribution is additive: one key under `extensions`, never
+a term the buyer signs. The whole suite was run **with the flag on** (1576/1576) before the deploy,
+so the conformance tests that police the envelope — bazaar, x402scan, seller-trap audit — all pass
+with the extension present.
 
-**Still open.** (1) Setting `X402_BUILDER_CODE=bc_jgmqvzhk` in production, which is a one-variable
-change with no migration, and is what makes any of this count. (2) Whether Base Batches 004 is worth
-an application now that Builder Grant Season 2 closed on 25.11 with **6 of 387 funded** in Season 1.
+### The finding: a spec-conformant client is attributed to nobody
+
+**The declaration is not enough, and the spec's own example is wrong.** Two controlled payments to
+our own receiver, same route, same amount, differing in one thing only — the shape of the echoed
+extension — read back from the chain:
+
+| Echo the client sent | Suffix the facilitator wrote |
+| --- | --- |
+| flat `{"a": "bc_jgmqvzhk"}` — the shape `builder_code.md`'s `PaymentPayload` section documents | `{"w": "cdp_facil1"}` — **no `a` at all** |
+| wrapped `{"info": {"a": "bc_jgmqvzhk"}}` — the shape `PaymentRequired` uses | `{"a": "bc_jgmqvzhk", "w": "cdp_facil1"}` |
+
+Transaction `0x89ba27b1…` is the second row, and it names us. The first row settled just as happily
+and credited us to nobody. The cause is in the reference implementation:
+`typescript/packages/extensions/src/builder-code/facilitator.ts` → `extractClientExtension` reads
+`extensions?.["builder-code"]?.info`, while the spec's `PaymentPayload` example shows the flat
+object. **There is no error anywhere in that path** — the buyer is charged, we deliver, the response
+is a 200, and the only evidence is an absent field in calldata nobody looks at.
+
+`services/builder_code.py` now reads both shapes (`echoed_app_code`), because the echo gate has to
+compare what actually arrives; a gate that understands only the shape nobody sends is not a gate.
+`scripts/builder_code_attribution_check.py` is the reusable proof: dry run by default, `--send` to
+pay and then **read the transaction input from Base** rather than trust the facilitator's answer,
+with `rpc()` falling through endpoints because the public Base node answers the default Python
+User-Agent with a flat `HTTP 403` — a refusal that reads exactly like an absence.
+
+**Still open.** Whether Base Batches 004 is worth an application now that Builder Grant Season 2
+closed on 25.11 with **6 of 387 funded** in Season 1. The Builder Code itself is now live and doing
+its job, so that gate is satisfied whichever way that decision goes.
