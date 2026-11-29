@@ -1,0 +1,190 @@
+"""Re-measure the behavioural payer labels whose own evidence window has expired.
+
+WHY THIS EXISTS. `PAYER_EVIDENCE` in `scripts/competitor_recon.py` stores, beside
+each behavioural label, the date it was measured and the window it was measured
+over. `stale_labels()` retires a label when `measured_on + window` has passed, and
+the public `/api/v1/settlement-classes` prints each expired label with its date and
+how many days overdue it is. Five crawler labels are currently overdue — two of
+them since September — because their windows were computed with the old 2.0 s block
+divisor and therefore covered a tenth of the chain range they named. The labels are
+not wrong; they simply cannot be defended by the measurement that produced them any
+more, and this is the scan that produces new ones.
+
+WHAT IT REFUSES TO DO. It will not emit evidence from a window it did not read.
+`_get_logs_adaptive` reports `complete=False` with the exact ranges it failed to
+read, and any label in that state is reported as UNMEASURED rather than given a
+fresh date. A partial read written up as a measurement is the failure this whole
+field exists to prevent.
+
+THE RPC IS NEVER PRINTED. Production's `BASE_RPC_URL` is a Coinbase CDP endpoint
+whose path carries the credential. The URL is redacted to scheme+host everywhere.
+
+Usage:
+    python scripts/remeasure_labels.py --dry-run
+    python scripts/remeasure_labels.py --json-out /tmp/labels.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+from urllib.parse import urlparse
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+
+from scripts.competitor_recon import (  # noqa: E402
+    DEFAULT_RPC,
+    PAYER_EVIDENCE,
+    fingerprint_payer,
+    stale_labels,
+)
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+RENDER_SERVICE = "srv-d9maroe7bikc73adkaug"
+
+# The CDP node refuses a range above 100,000 blocks and above 20,000 results. A
+# SENDER filter matches a handful of logs, so the range is the binding limit and
+# 50,000-block chunks turn a 30-day window into ~260 requests instead of 13,000.
+CHUNK_BLOCKS = 50_000
+
+
+def redact(url: str) -> str:
+    parts = urlparse(url)
+    return "%s://%s/...(%d chars)" % (parts.scheme, parts.netloc, len(url))
+
+
+def rpc_from_render() -> str:
+    """Read BASE_RPC_URL out of the production service's environment."""
+    key_file = REPO / "secrets" / "render_api_key.txt"
+    if not key_file.exists():
+        return ""
+    key = key_file.read_text(encoding="utf-8").strip()
+    req = urllib.request.Request(
+        "https://api.render.com/v1/services/%s/env-vars?limit=100" % RENDER_SERVICE,
+        headers={"Authorization": "Bearer %s" % key, "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print("[warn] could not read the Render env: %s" % exc)
+        return ""
+    for item in data:
+        ev = item.get("envVar", item)
+        if ev.get("key") == "BASE_RPC_URL":
+            return ev.get("value") or ""
+    return ""
+
+
+def resolve_rpc(explicit: str) -> str:
+    import os
+    if explicit:
+        return explicit
+    if os.getenv("BASE_RPC_URL"):
+        return os.environ["BASE_RPC_URL"]
+    from_render = rpc_from_render()
+    if from_render:
+        return from_render
+    return DEFAULT_RPC
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Re-measure expired payer labels")
+    ap.add_argument("--rpc", default="", help="explicit RPC (never printed)")
+    ap.add_argument("--today", default="", help="YYYY-MM-DD, for a fixed clock")
+    ap.add_argument("--json-out", default="", help="write the report here")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="list what would be re-measured and stop")
+    args = ap.parse_args()
+
+    today = args.today or datetime.now(timezone.utc).date().isoformat()
+    stale = stale_labels(today)
+    if not stale:
+        print("no expired behavioural labels on %s — nothing to re-measure" % today)
+        return 0
+
+    print("expired behavioural labels on %s: %d" % (today, len(stale)))
+    for entry in stale:
+        print("  %-22s %s  window %sd  expired %s (%d days overdue)"
+              % (entry["label"], entry["address"], entry["window_days"],
+                 entry["expired_on"], entry["days_overdue"]))
+    print()
+    if args.dry_run:
+        print("dry run: nothing measured")
+        return 0
+
+    rpc = resolve_rpc(args.rpc)
+    print("rpc  %s" % redact(rpc))
+    print("chunk %s blocks, sender-filtered" % f"{CHUNK_BLOCKS:,}")
+    print()
+
+    measured = []
+    unmeasured = []
+    for entry in stale:
+        address = entry["address"]
+        days = int(entry["window_days"])
+        print("--- %s  %s  window %sd ---" % (entry["label"], address, days))
+        started = time.monotonic()
+        fp = fingerprint_payer(rpc, address, days=days, chunk_size=CHUNK_BLOCKS)
+        elapsed = time.monotonic() - started
+        print("    receivers=%s  transfers=%s  usdc=%s  %s  in %.0fs"
+              % (fp["distinct_receivers"], fp["total_txs"], fp["total_usdc"],
+                 fp["classification"], elapsed))
+        print("    blocks %s  complete=%s" % (fp["scan_blocks"], fp["scan_complete"]))
+        if not fp["scan_complete"]:
+            # Refuse the label. An unread window is not a measurement, and this is
+            # the exact thing the label field was built to stop being published.
+            print("    REFUSED: the scan did not read the whole window; "
+                  "%d range(s) failed" % len(fp["scan_failed_ranges"]))
+            unmeasured.append({"label": entry["label"], "address": address,
+                               "reason": "incomplete_scan",
+                               "failed_ranges": fp["scan_failed_ranges"],
+                               "scan_blocks": fp["scan_blocks"]})
+            continue
+        measured.append({
+            "label": entry["label"],
+            "address": address,
+            "measured_on": today,
+            "window_days": days,
+            "receivers": fp["distinct_receivers"],
+            "transfers": fp["total_txs"],
+            "usdc": fp["total_usdc"],
+            "classification": fp["classification"],
+            "scan_blocks": fp["scan_blocks"],
+            "seconds": round(elapsed, 1),
+            "was": {"measured_on": entry["measured_on"],
+                    "window_days": entry["window_days"],
+                    "window_effective_days": entry["window_effective_days"],
+                    "receivers": PAYER_EVIDENCE[address].get("receivers"),
+                    "transfers": PAYER_EVIDENCE[address].get("transfers")},
+        })
+        print()
+
+    print()
+    print("=" * 78)
+    print("MEASURED: %d   REFUSED: %d" % (len(measured), len(unmeasured)))
+    for record in measured:
+        was = record["was"]
+        print("  %-22s %4d receivers (was %s over an effective %s d), "
+              "%5d transfers (was %s)"
+              % (record["label"], record["receivers"], was["receivers"],
+                 was["window_effective_days"] or was["window_days"],
+                 record["transfers"], was["transfers"]))
+    for record in unmeasured:
+        print("  %-22s REFUSED (%s)" % (record["label"], record["reason"]))
+
+    report = {"measured_on": today, "rpc": redact(rpc),
+              "measured": measured, "unmeasured": unmeasured}
+    if args.json_out:
+        pathlib.Path(args.json_out).write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print("\nwrote %s" % args.json_out)
+    return 0 if measured else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

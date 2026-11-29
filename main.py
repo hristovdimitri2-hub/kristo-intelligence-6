@@ -3837,12 +3837,14 @@ def _label_evidence_block():
         "incomplete_evidence": incomplete_evidence(),
         "note": (
             "A behavioural label is a measurement over a window, so it expires: "
-            "'market_crawler_a19f' means 125 transfers to 98 distinct receivers "
-            "in 30 days, measured on a date. An expired window means the "
-            "evidence is old, NOT that the label is wrong — it means the label "
-            "can no longer be defended by the measurement that produced it and "
-            "has to be re-measured before it is quoted. Identity claims do not "
-            "expire: an address we hold the key for does not become less ours."
+            "'market_crawler_a19f' means 5,228 transfers to 327 distinct "
+            "receivers in 30 days, measured on a date. An expired window means "
+            "the evidence is old, NOT that the label is wrong — it means the "
+            "label can no longer be defended by the measurement that produced "
+            "it and has to be re-measured before it is quoted. All five labels "
+            "that were expired were re-measured on 29.11.2026 over full "
+            "windows. Identity claims do not expire: an address we hold the key "
+            "for does not become less ours."
         ),
     }
 

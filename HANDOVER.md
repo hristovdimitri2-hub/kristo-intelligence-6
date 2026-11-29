@@ -10798,7 +10798,78 @@ publisher refuses to broadcast at all unless the *served* bytes already hash to 
 which is what stops us publishing a hash for a file that never deployed.
 
 `estimate_gas` was conservative by a factor of up to 1.75× — 197,155 to 221,253 predicted, 112,601 to
-195,285 actual — so the 0.0002 ETH we funded was roughly twenty times the cost. The reviewer wallet
+195,285 actual — so the 0.0002 ETH we funded was roughly forty times the cost. The reviewer wallet
 held 0 ETH and now holds dust; nothing depends on it again until there is a seventh measurement.
+
+
+## §BB — The five expired labels were re-measured, and the crawler population is not stable
+
+**29.11.2026.** `PAYER_EVIDENCE` carried five behavioural labels whose own measurement windows had run
+out — two of them in September, the oldest **86 days overdue** — and the free
+`/api/v1/settlement-classes` printed each one with its date and how long it had been stale. That was
+honest, and it was not enough: "we can no longer defend this label" is not a state an endpoint should
+rest in. `scripts/remeasure_labels.py` re-read all five over full windows, on production's CDP node
+through `BASE_RPC_URL`.
+
+**Every window was read completely**, which is the only reason any of the numbers below count.
+`_get_logs_adaptive` reports `scanned_blocks / requested_blocks`, and the scan writes **no evidence at
+all** for a label whose window it did not finish — it would rather return nothing than a date. All five
+came back `complete=True`: 3,024,001 / 12,960,001 / 12,960,001 / 12,960,001 / 5,616,001 blocks, 954
+chunks at 50,000 blocks plus whatever splits the node forced, about fourteen minutes in total.
+
+| label | window | receivers | transfers | USDC | transfers/day, then → now |
+|---|---|---|---|---|---|
+| `market_sampler_c59e` | 7 d | **0** | **0** | 0 | 69 → **0** |
+| `market_crawler_54e1` | 30 d | 1,218 | 6,908 | 62.103662 | 427 → 230 |
+| `market_crawler_a19f` | 30 d | 327 | 5,228 | 75.563970 | 42 → **174** |
+| `market_crawler_e3ba` | 30 d | 688 | 1,720 | 15.641574 | 590 → **57** |
+| `market_crawler_4c29ec` | 13 d | 182 | 3,148 | 19.277040 | 722 → 242 |
+
+**The comparison has to be in transfers per day, and that is the whole point of the table.** The
+September figures covered an effective window a *tenth* of the one they named, so raw count against raw
+count is meaningless — and misleading in a specific direction. `market_crawler_e3ba` reads 1,771
+transfers then and 1,720 now, which looks like nothing changed and is in fact a **tenfold slowdown**:
+590 transfers a day down to 57. That is the same defect that created the stale labels, arriving from
+the other side, and it is why the note on each entry now states the *rate* rather than the count. The
+per-week receiver rates still clear the 50/week crawler threshold for all four active wallets (284, 76,
+161, 98), so no label changed class.
+
+**Three things came out of the reading that the reading was not looking for.**
+
+* **`market_sampler_c59e` has stopped.** Over a fully read 7-day window it sent nothing at all — zero
+  transfers to zero receivers, against 158 receivers in September. It is recorded as **DORMANT**, and
+  the label is kept for *recognition* rather than as a live crawler claim: if that wallet pays us again
+  it is still the crawler we identified, and re-labelling it `human` would be the same error facing the
+  other way. A fully read window of silence is a measurement, not a gap, and the two must not be
+  confused.
+* **A fully read window with no activity was classified `human` — and `human` feeds
+  `external_unique_payers`, the launch signal.** The classifier had crawler / loop / human, plus
+  `unknown` for a window it *could not* read; a wallet that sent nothing fell through to `human`. A
+  dormant crawler would have arrived as a customer. There is now an **`inactive`** class for "the window
+  was read and there is no behaviour in it", with a test keeping it apart from `unknown`, because
+  collapsing the two either way is one defect: one hides a customer, the other invents one. Found by
+  running the scan, not by reading the code.
+* **`fingerprint_payer` was connecting to an RPC its caller had not asked for.** It accepted `rpc_url`
+  and then used `os.getenv("BASE_RPC_URL", DEFAULT_RPC)` regardless, so two shipped callers pinned to
+  `base-pokt.nodies.app` had been reading whatever the environment said instead, and the report named
+  neither. Fixed, with a test that records the URL actually handed to the provider — **nothing did
+  before, because the fake provider was a lambda that discarded its arguments**, which made an ignored
+  parameter invisible to the suite by construction.
+
+**Two tests were rewritten rather than repaired.**
+`test_an_expired_behavioural_label_is_named_with_how_long_it_has_been_stale` and
+`test_the_expiry_runs_from_the_measured_date_not_from_todays_reading` were pinned to
+`market_crawler_54e1` and `market_crawler_a19f` being overdue. Re-measuring those labels is the correct
+outcome, so a test that fails when it happens is a test that punishes maintenance — and when it failed
+it would have been the test that was wrong, not the re-measurement. Both now pass **synthetic
+evidence** and test the arithmetic of expiry, which is what they were always about. The rule is pinned;
+the data is free to move.
+
+**The published example was stale too.** The `note` on the live `label_evidence` block illustrated the
+rule with *"125 transfers to 98 distinct receivers in 30 days"* — a September reading, served in
+November, inside the very block explaining that such numbers expire. It now carries the fresh figure
+and says the five were re-measured. The same stale illustration sat in a comment and a docstring; both
+were updated, because an example that is no longer true teaches the wrong thing even when the rule
+beside it is right.
 
 

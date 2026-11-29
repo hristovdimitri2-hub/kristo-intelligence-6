@@ -211,14 +211,16 @@ KNOWN_PAYERS = {
 #     named verifier's address is published by its owner. Neither becomes less
 #     true with age, so there is nothing to expire.
 #   * `behaviour` claims DO decay, because the rule behind them is a measurement
-#     over a window. `market_crawler_a19f` means "125 outgoing transfers to 98
-#     distinct receivers in 30 days", measured on **17.09.2026**. Thirty days
-#     later that window contains no data at all, so the label is being carried by
-#     nothing — which is Ernest's point on `x402-foundation/x402#4367`, made with
-#     `0x54E163e9…`: **102 receivers over its lifetime, 12 in one measured
+#     over a window. `market_crawler_a19f` meant "125 outgoing transfers to 98
+#     distinct receivers in 30 days", measured on **17.09.2026**; thirty days
+#     later that window contained no data at all, so the label was being carried
+#     by nothing — which is Ernest's point on `x402-foundation/x402#4367`, made
+#     with `0x54E163e9…`: **102 receivers over its lifetime, 12 in one measured
 #     window**. That is the shape a decayed behavioural label produces, and a
 #     crawler that simply slows down keeps a label its own rule no longer
-#     supports.
+#     supports. **All five expired labels were re-measured on 29.11.2026 over
+#     full windows** — `scripts/remeasure_labels.py` is the scan, and each entry
+#     below now records what the fresh reading found.
 #
 # AND THE WINDOWS THEMSELVES ARE WRONG, IN THE SAME DIRECTION, FOR THE SAME
 # REASON. `BLOCK_TIME_SECONDS` was 2.0 until 09.11.2026, when Base was measured
@@ -255,13 +257,19 @@ PAYER_EVIDENCE = {
     "0xc59e74ed6386b2a12d892fff2509a6965a0498dc": {
         "label": "market_sampler_c59e",
         "basis": "behaviour",
-        "measured_on": "2026-09-04",
+        "measured_on": "2026-11-29",
         "window_days": 7,
-        "window_effective_days": 0.7,   # pre-09.11 block-time divisor
-        "receivers": 158,
-        "transfers": 48,
-        "note": "RECON_FINDINGS wave 1: 158 receivers in 7 days — ecosystem "
-                "crawler/router. A 60-day reading the same day found 2,948 txs.",
+        "receivers": 0,
+        "transfers": 0,
+        "note": "DORMANT. Re-measured 29.11.2026 over a FULLY READ 7 days "
+                "(3,024,001/3,024,001 blocks, complete): zero outgoing USDC "
+                "transfers to zero receivers. In September the same 7-day rule "
+                "— which then covered 0.7 days — found 158 receivers and 48 "
+                "transfers, so this wallet has stopped rather than slowed. The "
+                "label is kept for RECOGNITION, not as a live crawler claim: if "
+                "it pays us again it is still that crawler and not a human "
+                "customer. A fully read window of silence is a measurement, not "
+                "a gap, and the two must not be confused.",
     },
     "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986": {
         "label": "market_crawler_6777",
@@ -276,48 +284,69 @@ PAYER_EVIDENCE = {
     "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0": {
         "label": "market_crawler_54e1",
         "basis": "behaviour",
-        "measured_on": "2026-09-08",
+        "measured_on": "2026-11-29",
         "window_days": 30,
-        "window_effective_days": 3.0,   # pre-09.11 block-time divisor
-        "receivers": 325,
-        "transfers": 1281,
-        "usdc": 11.32,
-        "note": "Ernest later measured this wallet at 102 receivers over its "
-                "lifetime and 12 in one window — the decay this field exists to "
-                "make visible.",
+        "receivers": 1218,
+        "transfers": 6908,
+        "usdc": 62.103662,
+        "note": "Re-measured 29.11.2026 over a REAL 30 days (12,960,001/"
+                "12,960,001 blocks, complete), replacing a September reading "
+                "that asked for 30 days and walked three. 1,218 receivers is "
+                "284 a week, still far above the 50/week crawler threshold — but "
+                "6,908 transfers over 30 days is 230 a day against the old "
+                "window's 427, so it now fans out at about half its September "
+                "rate. Ernest separately measured this wallet at 102 receivers "
+                "over its lifetime and 12 in one window — the decay this field "
+                "exists to make visible.",
     },
     "0xa19f621581dbc851a21d6179868111709a52accc": {
         "label": "market_crawler_a19f",
         "basis": "behaviour",
-        "measured_on": "2026-09-17",
+        "measured_on": "2026-11-29",
         "window_days": 30,
-        "window_effective_days": 3.0,   # the scan reports 1,296,001/1,296,001
-        "receivers": 98,
-        "transfers": 125,
-        "note": "The 14.09 chain audit promoted this from WATCHLIST to crawler.",
+        "receivers": 327,
+        "transfers": 5228,
+        "usdc": 75.56397,
+        "note": "Re-measured 29.11.2026 over a REAL 30 days (12,960,001/"
+                "12,960,001 blocks, complete). The 14.09 chain audit promoted "
+                "this from WATCHLIST to crawler. It is the ONE wallet of the five "
+                "that ACCELERATED: 5,228 transfers over 30 days is 174 a day "
+                "against 42 in September, and 327 receivers is 76 a week. A "
+                "machine that spent eight days one repeat away from being offered "
+                "an operator deal is now among the busiest crawlers we track.",
     },
     "0xe3badbd4f38214b9eae528a1a5398f6678f63fb3": {
         "label": "market_crawler_e3ba",
         "basis": "behaviour",
-        "measured_on": "2026-09-17",
+        "measured_on": "2026-11-29",
         "window_days": 30,
-        "window_effective_days": 3.0,   # pre-09.11 block-time divisor
-        "receivers": 707,
-        "transfers": 1771,
-        "usdc": 15.85,
-        "note": "Broader than 0x6777 (386) and 0x54e1 (325) on the same 30-day "
-                "rule.",
+        "receivers": 688,
+        "transfers": 1720,
+        "usdc": 15.641574,
+        "note": "Re-measured 29.11.2026 over a REAL 30 days (12,960,001/"
+                "12,960,001 blocks, complete). Still a crawler on receivers — 688 "
+                "is 161 a week, in the same band as 0x6777 (386) and 0x54e1 "
+                "(325) were in September. This is the label whose RAW COUNT "
+                "barely moved, 1,771 transfers then against 1,720 now, and that "
+                "is exactly why the count had to be replaced: the September "
+                "figure covered three days and this one covers thirty, so the "
+                "real change is 590 transfers a day down to 57 — a tenfold "
+                "slowdown that a like-for-like count comparison hides.",
     },
     "0x4c29ec4f680ca88d0019edbfe3a8ff5c80499494": {
         "label": "market_crawler_4c29ec",
         "basis": "behaviour",
-        "measured_on": "2026-10-02",
+        "measured_on": "2026-11-29",
         "window_days": 13,
-        "window_effective_days": 1.3,   # pre-09.11 block-time divisor
-        "receivers": 353,
-        "transfers": 939,
-        "note": "939 transfers to 353 distinct receivers in 13 days — about 197 "
-                "receivers a week, seven times the crawler threshold.",
+        "receivers": 182,
+        "transfers": 3148,
+        "usdc": 19.27704,
+        "note": "Re-measured 29.11.2026 over a REAL 13 days (5,616,001/"
+                "5,616,001 blocks, complete). 3,148 transfers to 182 distinct "
+                "receivers — about 98 receivers a week, still twice the crawler "
+                "threshold, though well down from the 353 the September reading "
+                "reported over an effective 1.3 days: 14 receivers a day now "
+                "against 272 then.",
     },
     "0xe50c5212e8211639c49276da190e248b83935763": {
         "label": "own_key", "basis": "identity", "measured_on": "2026-11-09",
@@ -747,6 +776,14 @@ def fingerprint_payer(
         # A window we could NOT read must never be sold as a "human" payer —
         # that bucket is what feeds the launch signal (external_unique_payers).
         kind = "unknown"
+    elif n_tx == 0:
+        # A FULLY READ window with no outgoing USDC at all is not a human
+        # customer either: there is no behaviour in it to classify. Measured
+        # 29.11.2026 on `market_sampler_c59e` — 3,024,001 of 3,024,001 blocks
+        # read, zero transfers — and the first version of this function called
+        # that "human". A dormant crawler must not land in the one bucket that
+        # feeds the launch signal, and silence is not evidence of a customer.
+        kind = "inactive"
     else:
         kind = "human"
     return {

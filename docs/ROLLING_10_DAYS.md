@@ -415,6 +415,24 @@ the one that matters: **an expired window means the evidence is old, not that th
 wrong** — it means the label cannot be defended by the measurement that produced it, and has to
 be re-measured before it is quoted again.
 
+**And by the end of the day it had been re-measured, which is the difference between an honest label
+and a defended one.** All five were re-read over full windows on the production CDP node, every window
+complete (3,024,001 / 12,960,001 / 12,960,001 / 12,960,001 / 5,616,001 blocks, 954 chunks, about
+fourteen minutes), and the scan writes **no evidence at all** for a window it did not finish — it would
+rather return nothing than a date. **The comparison has to be in transfers per day, and that is where
+the finding is:** the September numbers covered a tenth of the window they named, so
+`market_crawler_e3ba` reads 1,771 transfers then against 1,720 now — apparently unchanged, in fact a
+**tenfold slowdown**, 590 transfers a day down to 57. `market_crawler_a19f` went the other way and got
+about **four times busier** (42 → 174 a day). And **`market_sampler_c59e` has stopped**: zero transfers
+to zero receivers over a fully read 7 days, against 158 receivers in September, so it is recorded
+**dormant** and kept for recognition rather than as a live crawler claim. **Running the scan also found
+two things that reading the code had not.** A fully read window with no activity was being classified
+**`human`** — the bucket that feeds `external_unique_payers`, the launch signal — so a dormant crawler
+would have arrived as a customer; there is now an `inactive` class with a test keeping it apart from
+`unknown`. And `fingerprint_payer` accepted an `rpc_url` argument and then connected to `BASE_RPC_URL`
+anyway, so two shipped callers pinned to `base-pokt.nodies.app` had been reading another node and the
+report named neither.
+
 **Two things went out against the record we had already published, and one was asked for by the
 owner.** The direct-settlement finding was folded into our own open PR as comment
 **`7252097418`** on `#4508`: the item says a row is a snapshot of the last **settled** echo, and
@@ -612,10 +630,12 @@ third party can read the row, follow the link, hash the file, and get the same d
 3. Snapshot the census again on **20.12** — a month not snapshotted is gone.
 4. **The Domain Discovery meeting is 30.11 18:00 EET.** The mailing-list post sits in
    moderation with 0 comments, so anything we want in that meeting goes to the list.
-5. **Re-measure the five expired crawler labels.** They are quoted with their expiry attached
-   until the scan runs, and it needs `BASE_RPC_URL` plus a 30-day sender-filtered pass
-   (~13,000 chunks). This is the only open piece of the label work; the fix itself shipped
-   29.11.
+5. **The labels will expire again, and that is now routine rather than an open question.**
+   All five were re-read on 29.11 over full windows (§BB), so the count is zero for the moment —
+   but the 7-day `market_sampler_c59e` window runs out on **06.12**, the 13-day one on **12.12**,
+   and the three 30-day ones on **29.12**. Re-measuring is `python scripts/remeasure_labels.py`,
+   which takes no argument because it asks `stale_labels()` what has expired; the five on 29.11
+   took about fourteen minutes.
 6. Watch the 402reviews seeding land, and classify it as canary.
 7. PayAPI still shows September; three rejected listings to delete.
 8. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
