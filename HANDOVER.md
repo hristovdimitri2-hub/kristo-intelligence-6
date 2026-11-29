@@ -10728,3 +10728,77 @@ and send them the table, accepts the listing, and nominates the throwaway demo w
 `0xE50c5212e8211639C49276dA190E248B83935763` as the free-access test client.
 
 
+## §BA — The reputation is published: we are this agent's first reviewer
+
+**29.11.2026.** An hour before this section was written, `getClients(1231755)` on the Base reputation
+registry `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63` returned the empty set and `getSummary`
+returned count 0. It now returns one client and count 6. The six `giveFeedback` calls are mined and
+we are the first address ever to review this agent. That completes the owner's decision — *"not a
+second rail; register an identity on Base, and publish our measurements as reputation under the
+standard tags"*. An identity was minted in §AX; the measurements are now attached to it.
+
+| idx | `tag1` | `tag2` | value / decimals | reads as | transaction |
+|---|---|---|---|---|---|
+| 1 | `ownerVerified` | — | 1 / 0 | true | `1af2ad191746f82c381c1eb41e962fe307b9c6ba77de2d5e9e1e75879cd14a21` |
+| 2 | `reachable` | — | 1 / 0 | true | `584f9551bc58c45bbdb443254cb0290f43971eef5afa109b9022d90349286b2d` |
+| 3 | `responseTime` | — | 720 / 0 | 720 ms | `32a759190574925ba13a9382131f016c315ca6e3553f595d3c465c6bcc58ca5b` |
+| 4 | `revenues` | `external` | 51000 / 6 | 0.051 USDC | `3116e1acadf241d2bc9c3b5a22168446fe88dfc652e559a57fc667fea165b5f6` |
+| 5 | `successRate` | — | 9461 / 2 | 94.61 % | `cc087d70dae091242b2375759d6e8cb0e5b18659802a97304766e3e84d735e76` |
+| 6 | `uptime` | — | 10000 / 2 | 100.00 % | `78ebe04bd5e0f90bc52c4a6c51024177fcdca08a1d13baaa3d8597d91389ee9d` |
+
+Blocks 63,814,514 through 63,814,580; 780,097 gas in total. Funded by one 0.0002 ETH transfer from
+the gas wallet, `c7010ac2c2a1234a057fc2de8952fec047a503738de9d5462eedb0f2a328599a`.
+
+**Four decisions, each of which had a wrong version that would have passed every test.**
+
+* **The reviewer is not the owner, and we say so.** `giveFeedback` reverts for the agent owner or an
+  approved operator, so the demo wallet `0xE50c5212e8211639C49276dA190E248B83935763` signs. But the
+  reviewer and the operator are the same person, which makes this *self*-attestation — a Sybil-shaped
+  entry, which is exactly the failure mode the spec's own security section warns about. The honest
+  move was not to hide it: every one of the six files carries a `disclosure` block stating that the
+  reviewer is the operator, and a test asserts that block is present in all six. Filtering by reviewer
+  is the mitigation the spec offers; a reader who wants only third-party rows can filter ours out, and
+  can only do that if we label ourselves.
+* **`feedbackHash` is keccak-256, not SHA-256.** The file we publish and the hash we send are two
+  halves of one claim, and the intuitive hash is the wrong one. A test recomputes every file with
+  keccak and asserts we did not commit a SHA-256 by mistake, because a wrong-but-plausible digest
+  produces a row that looks perfect and verifies against nothing.
+* **The money number published is the smallest true one.** `revenues` carries 0.051 USDC — the
+  external-settlement class alone — under `tag2 = "external"`, not the 2.458 USDC all-in. A revenue
+  tag with no qualifier is read as total revenue, and our all-in figure counts canary and sampler
+  traffic that no buyer would call revenue. `tag2` names which money it is; a reader who wants the
+  bigger number can ask for it.
+* **The one stale number is labelled stale.** `uptime` reads 100.00 %, measured over a window ending
+  2026-10-19. That window is six weeks old, so the file's `limitation` field says so in the same
+  document, and the row is published anyway because the alternative — a green uptime claim from a
+  window we did not measure — is the kind of entry that is wrong in the flattering direction.
+
+**Two bugs, one caught by reading and one by the signature not matching.**
+
+* **All six transactions would have carried nonce 0.** Every transaction is built before any is sent,
+  so calling `get_transaction_count` inside the loop hands all six the same nonce: the node takes the
+  first and rejects the rest as duplicates, leaving a half-finished publication permanently on chain
+  with no way to re-run it under the same indices. The dry run cannot catch this, because the dry run
+  broadcasts nothing. It was caught by reading the built transactions, and the fix reads the count
+  once and adds the index — with the reasoning left in the code, since the wrong version is the one
+  that looks natural.
+* **The event ABI we wrote to read the rows back matched no logs.** The publisher's own `NewFeedback`
+  signature has `indexedTag1` as a `string`; the verifier we wrote to double-check the publication
+  declared it `bytes32`. Same event name, one different type, a different topic hash, and the query
+  returned zero events — which reads as *"our six transactions are not on chain"* rather than *"our
+  ABI is wrong"*. Reusing the signature that had already matched, instead of retyping it, is what
+  fixed it.
+
+**The proof, end to end, is that the chain serves the bytes it points at.** Each of the six
+`NewFeedback` events carries a `feedbackURI` on our own host and a `feedbackHash` we computed
+locally. The verifier fetches every URI live and hashes what came back: all six match the hash in the
+event, at 1900 / 1660 / 1944 / 2387 / 2027 / 2100 bytes. So a third party does not have to trust our
+summary — they can read the row, follow the link, hash the file, and get the same digest. The
+publisher refuses to broadcast at all unless the *served* bytes already hash to the local digest,
+which is what stops us publishing a hash for a file that never deployed.
+
+`estimate_gas` was conservative by a factor of up to 1.75× — 197,155 to 221,253 predicted, 112,601 to
+195,285 actual — so the 0.0002 ETH we funded was roughly twenty times the cost. The reviewer wallet
+held 0 ETH and now holds dust; nothing depends on it again until there is a seventh measurement.
+
+
