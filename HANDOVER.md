@@ -9973,3 +9973,45 @@ change between the two surfaces or a real one-day discontinuity, and from outsid
 which, so it is recorded as a question rather than a finding about them. It is the same shape as
 our own catalogue measurement, seen in someone else's index: **listings grow faster than the
 evidence for them.**
+
+## §158. A third party's corpus, verified to the byte, and a digest that did not say what it hashed (29.11.2026)
+
+**`x402-foundation/x402#4510` proposes a conformance intake path, and it cites us by name as one
+of the raw materials** — *"@hristovdimitri2-hub's seller-side dataset"* — alongside
+`romeoreynolds`'s passive-check list and `llm-9-to-5`'s cross-implementation runs. Correctover
+drafted the procedure; `zambodotdev` (Brennan) supported it from the operator side and offered his
+own **AER-1** corpus as a worked example, closing with an open invitation: *"First step if you want
+it: replay the corpus offline and post your counts against the digest above."* Nobody had asked us
+anything, and the invite was to the WG — but it was a check anyone could run, and **a cited name is
+not a contribution until it does something**, so we ran it.
+
+**What was verified, and the class of independence stated honestly.** The index publishes 72
+evaluated files and a set digest. We fetched the index, then **all 72 files**, then the four
+runners and the licence: **72 of 72 files hash to the value the index lists**, and the set digest
+recomputed from the **downloaded bytes** is `4ea44dc0…`, the published one. Rebuilding the served
+tree from those verified bytes and running the published runner **offline** printed
+`CONFORMANCE OK: 143 vectors, 146 checks, sha256:4ea44dc0…`, exit 0. **The limit is stated in the
+comment rather than left for a reader to assume:** we ran *their* runner, we did not write an
+independent implementation, so this establishes that the artefact is fetchable, content-addressed,
+replayable offline and internally consistent — it does **not** test the verifier's correctness. That
+is the class any outsider can always run, and it is what *"replayable offline"* actually claims.
+
+**And the finding, which is about the record format rather than the corpus.** The digest is cited as
+*"Corpus and digest: `https://zambo.dev/aer1/corpus.json` (sha256:`4ea44dc0…`)"*, which reads as the
+hash of that file. **It is not, and both alternatives were measured:** the bytes as served hash to
+`59f2e186…` and their JCS-canonical form to `8134851e…`. `4ea44dc0…` is the **evaluated-set**
+digest — *path + NUL + lowercase SHA-256 of exact file bytes + LF, concatenated over evaluated
+vector files sorted by ASCII relative path*, excluding the index, the runners and the licence. A
+reader verifying by hashing the URL gets a mismatch and **cannot tell whether the corpus is broken
+or the citation is shorthand**. For an intake path whose section 3 asks for a content hash
+*"preferred over URL alone"*, that is the exact confusion the document exists to prevent, so the
+comment proposes **two fields instead of one**: `digest_value` and `digest_scope`. The corpus itself
+is fine and the algorithm is stated precisely enough for a stranger to recompute — we did.
+
+**One supporting note went with it, because we had independently hit the same wall.** Brennan's
+second lesson is that *"the non-verdicts need first-class names"* — a blank cell reads as a fail when
+it is really a non-run. Our payer-label table reached the same conclusion from the other direction
+the day before: an expired claim, a claim that never had a window to expire, and a claim that
+contradicts its own rule are indistinguishable if the outcome is blank, which is why `expired`
+carries its date and days overdue and `incomplete` carries the name of the missing field. Posted as
+comment `7253535696`.
