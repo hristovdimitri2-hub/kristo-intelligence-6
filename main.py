@@ -541,6 +541,10 @@ X402_FREE_ENDPOINTS = {
     # statement. See `api_settlement_classes` for what it publishes and why the
     # number is unflattering.
     "/api/v1/settlement-classes",
+    # The pinned settle/deliver export. FREE because a pin only works if the
+    # reader can fetch it: a hash behind a paywall is a hash nobody recomputes.
+    # See `api_settlements_export`.
+    "/api/v1/settlements/export",
     # A2A discovery. Classified explicitly rather than left to fall through the
     # allow-list, which is the gap F-21 records: a route in NEITHER set is
     # unclassified, and "unclassified" is not the same as "free".
@@ -3828,6 +3832,64 @@ def _label_evidence_block():
             "expire: an address we hold the key for does not become less ours."
         ),
     }
+
+
+@app.route("/api/v1/settlements/export")
+def api_settlements_export():
+    """The pinned settle/deliver export — every row, and the hash of the rows.
+
+    WHAT WAS PROMISED, AND TO WHOM. In `x402-foundation/x402#4127` we published
+    seller-side measurements and `DSHCorrectover` answered with the one thing the
+    post lacked: a dataset has to be **pinned, not linked** — canonicalise the
+    rows, publish the sha256 of the canonical file, and it can be recomputed
+    independently and cited. We could not satisfy it from this machine, because
+    `settled` is on chain while `delivered` is stamped by the running service, so
+    the join exists only inside the production database — and a hand-assembled
+    file whose provenance is "trust the export script" defeats the point of
+    pinning it. **So the pin is produced by the process that holds the ledger.**
+
+    FREE, because a pin only works if the reader can fetch it, and a pin behind a
+    paywall is a pin nobody recomputes.
+
+    WHAT IT CARRIES: one row per consumed claim — `tx_hash`, `settled_at`,
+    `amount_atomic`, `route`, `settled`, `delivered` — plus `as_of`, the counts,
+    and `digest.rows_sha256` **with its scope stated in the document** (the
+    §157 lesson: a digest that does not say what it covers is a mismatch a
+    reader cannot interpret). **No payer addresses**, deliberately: the tx hash
+    identifies the transfer.
+
+    AN UNREADABLE LEDGER IS NOT AN EMPTY ONE. If the store cannot be read this
+    answers 503 rather than an empty export, because "we settled nothing" and
+    "we could not read our own ledger" are different facts and only one of them
+    is ours to publish.
+    """
+    from services import settlement_export
+
+    claims = dashboard_db.payment_guard_export_rows()
+    if claims is None:
+        response = jsonify({
+            "ok": False,
+            "error": "ledger_unreadable",
+            "message": (
+                "The delivery ledger could not be read. This is NOT an empty "
+                "export: no claim is made here about how many calls settled, "
+                "because we do not know. Retry; if it persists the honest "
+                "reading is that the pin is unavailable, not that the ledger "
+                "is empty."
+            ),
+        })
+        response.status_code = 503
+        return response
+
+    as_of = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    document = settlement_export.build_document(
+        claims, as_of, generated_by=request.host_url.rstrip("/"))
+    document["document_sha256"] = settlement_export.document_sha256(document)
+    response = jsonify(document)
+    response.headers["X-Rows-SHA256"] = document["digest"]["rows_sha256"]
+    response.headers["X-Digest-Covers"] = settlement_export.DIGEST_COVERS
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/api/v1/settlement-classes")
