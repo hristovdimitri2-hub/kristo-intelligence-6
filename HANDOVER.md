@@ -10015,3 +10015,59 @@ the day before: an expired claim, a claim that never had a window to expire, and
 contradicts its own rule are indistinguishable if the outcome is blank, which is why `expired`
 carries its date and days overdue and `incomplete` carries the name of the missing field. Posted as
 comment `7253535696`.
+
+## §159. Two catalogues measured the same failure on the same day, and got 4.8% and 5.5% (29.11.2026)
+
+**PayAPI Market posted on r/x402 what they found pre-checking 189 listings before publishing
+them** — full disclosure that the poster runs the catalogue — and they paid real USDC on every
+listing that passed, which is the discipline we already know them for. Of 189 pre-checks, **158 were
+approved and 31 were rejected before anything was spent**: **17** had no extractable example input,
+**9** returned an unusable 402, **3** advertised one price in the documentation and another in the
+402, and **2** failed host resilience. Their closing question to builders was *"what do you check on
+someone else's x402 endpoint before letting an agent pay it?"*
+
+**The finding is that we had measured the same thing the same day, independently, and one number
+converges.** Our own catalogue study ran on **28.11 17:09Z**: 200 seeded endpoints, **189 answered a
+parsable 402 (94.5%)**, and **11 could not serve at all (5.5%** — five 400s, two 404s, two
+unreachable, one 422, one 403). Their unusable-402 rate is **9 of 189 = 4.8%**. Different catalogues,
+different samples, different operators, same day, **4.8% against 5.5%** — and it is the one number
+in either set worth quoting as a *rate*, because both sides asked a mechanical question ("can a real
+payment attempt even become possible") rather than making a judgement call.
+
+**And the rest does not compare, which is the more useful half of the observation.** Their 3 of 189
+on price compares **documentation against the 402**; our 13 of 189 (6.9%) compares **the live 402
+against the catalogue row** — a different pair, not a disagreement. Their 17 of 189 with no
+extractable example input sits next to our 4 of 189 that answered 402 with an empty description, but
+a thin description and an absent example are different defects. **Three published rates already exist
+for roughly the same question** — x402 Doctor's **2.1% no_go out of 50,373** (17.10, cited on
+PayAPI's own page), their **4.8% of 189**, our **5.5% of 200** — and **all three are defensible**.
+None of them means anything without the pair that was compared, so the email asks catalogue
+operators for exactly one thing: **let the denominator and the compared pair travel with the
+number.** That is the same discipline as the §157 digest-scope finding, arriving from a different
+direction in the same week.
+
+**Their page states our own position in their own words, and we extended it by one step.** PayAPI's
+`/how-we-verify` says plainly *"A receipt shows a working paid route. It is not a count of
+customers"* and *"a valid 402 doesn't prove the seller delivers"*. Both are the claim this project
+has been making from the seller's side since September. The extension in the reply: **a settled call
+by itself does not prove delivery either**, unless the response is read against the output the
+challenge declared — which is why our own rail keeps settled and delivered as two records, and why
+they disagree (**90 settled against 82 delivered** at the 11.11 reading, **190 settled** today).
+Only the seller holds the second number, and the gap is invisible from the chain.
+
+**Their biggest single fix is confirmed from a seller who did it.** PayAPI named publishing one
+working example request as the largest single decision. The rail we audited in §AP had a **single
+generic description shared by all 28 of its task rows**, so `web_search` was described as something
+else while the machine-readable input correctly said `{"task": "web_search"}`; replacing it with
+per-task descriptions and one concrete per-task input example is what made the rows usable. An agent
+can execute an example and can only read prose.
+
+**Sent to `chet@payapi.market` 29.11 11:09:55 EET** — the human contact we already have a thread
+with, not the published `hello@` address — with no ask attached, because they asked a question in
+public and the answer is a measurement. **Confirmed in `[Gmail]/Enviados` and no bounce.** The five
+checks in the letter are: read the 402 body rather than the header; take the price from the
+challenge and never from documentation or a catalogue row (worst underquote **18.9×**, widest
+disagreement a factor of **1,000,000**); treat no catalogue row as live, including ours, because it
+is a snapshot of the last **facilitator-observed** settled echo and a direct
+`transferWithAuthorization` settlement writes none at all; check settled against delivered rather
+than settled alone; and publish an example request rather than more prose.
