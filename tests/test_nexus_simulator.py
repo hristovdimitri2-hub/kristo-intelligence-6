@@ -1,4 +1,4 @@
-﻿"""Regression tests for the Local Simulation / Smoke Test layer.
+"""Regression tests for the Local Simulation / Smoke Test layer.
 
 Covers:
   * run_local_simulation() executes the full external-agent chain in-process

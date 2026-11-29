@@ -1,4 +1,4 @@
-﻿Title:
+Title:
 [Listing Request] Kristo Intelligence — live DeFi signals & whale-flow API (x402 v2, Base)
 
 Body:

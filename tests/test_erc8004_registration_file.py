@@ -58,17 +58,30 @@ def test_it_declares_x402_support_because_we_have_it(client):
     assert client.get(PATH).get_json()["x402Support"] is True
 
 
-def test_it_claims_no_registration_we_do_not_hold(client):
-    """THE test. `registrations` must be empty until an identity exists.
+def test_it_declares_the_registration_we_actually_hold(client):
+    """The identity was minted on 29.11.2026; the file must say so, exactly.
 
-    We measured `balanceOf` = 0 for both wallets on 29.11.2026. If this ever
-    fails, either we minted an identity — in which case fill in the real
-    `agentId` and `agentRegistry` — or someone filled it in to look finished.
+    Until that day this test asserted the list was EMPTY, and it was right: a
+    registration file is a claim about an on-chain fact, and an `agentId` we did
+    not own would have been false and checkable in one call. The assertion has
+    flipped, not weakened — it now pins the identity that exists, so a wrong
+    number is still a failure.
     """
     body = client.get(PATH).get_json()
-    assert body["registrations"] == [], (
-        "the registration file names an agent identity; we hold none, and a "
-        "wrong agentId is a false on-chain claim anyone can check in one call")
+    assert len(body["registrations"]) == 1, body["registrations"]
+    entry = body["registrations"][0]
+    assert entry["agentId"] == 1231755
+    assert entry["agentRegistry"] == \
+        "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+
+
+def test_the_declared_registry_is_a_well_formed_agent_registry_string(client):
+    """`{namespace}:{chainId}:{identityRegistry}`, per the spec."""
+    import re
+    entry = client.get(PATH).get_json()["registrations"][0]
+    assert re.fullmatch(r"eip155:\d+:0x[0-9a-fA-F]{40}",
+                        entry["agentRegistry"]), entry["agentRegistry"]
+    assert entry["agentRegistry"].split(":")[1] == "8453", "not Base mainnet"
 
 
 def test_the_advertised_endpoints_are_the_ones_that_answer(client):

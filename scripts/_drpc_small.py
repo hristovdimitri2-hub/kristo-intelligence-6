@@ -1,4 +1,4 @@
-﻿"""Probe: drpc recipient-filtered range sizes at the canary block."""
+"""Probe: drpc recipient-filtered range sizes at the canary block."""
 import os
 import sys
 

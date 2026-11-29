@@ -1,4 +1,4 @@
-﻿"""Final RPC test: pokt wildcard 50-block + drpc recipient 10-block viability."""
+"""Final RPC test: pokt wildcard 50-block + drpc recipient 10-block viability."""
 import os
 import sys
 

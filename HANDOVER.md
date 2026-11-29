@@ -10512,3 +10512,143 @@ than during it.
 
 Eligibility, for a future application: **pre-product to post-MVP, no formal Seed round, Base as the
 primary chain.** We satisfy the shape.
+
+
+## §AX — The identity is minted: agentId 1231755 on Base
+
+**29.11.2026.** The owner approved the §AT recommendation — *"not a second rail; register an
+identity on Base"* — so this is the transaction that turns the §AV registration file from a
+description into a registration.
+
+**Minted:** `register(string agentURI)` on the ERC-8004 Identity Registry
+(`0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`) on Base, from our gas wallet
+`0x5f6d3F20…0F0Ee74`.
+
+| | |
+| --- | --- |
+| **agentId** | **1231755** |
+| **agentRegistry** | `eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` |
+| tx | `0x64ee63ca5796590cbaf07b942b06573d7060fe50b585e45e472512505b203651` |
+| block | 63,795,967 · status 1 · 200,820 gas |
+| agentURI | `https://kristo-intelligence-api.onrender.com/.well-known/agent-registration.json` |
+
+**The dry run went first, and it is the reason this was one transaction.** `scripts/erc8004_register.py`
+prints the balance, the `estimate_gas` result, the exact calldata and an `eth_call` simulation, and
+refuses to broadcast unless the call is one it has already seen succeed. It also refuses outright if
+the wallet already owns an identity, so a re-run cannot mint a second one by accident. On this
+wallet: 0.00243 ETH, 203,581 gas estimated, simulation ok.
+
+**`agentWallet` is deliberately NOT set.** It needs an EIP-712 signature whose exact domain and type
+struct the ERC does not spell out, and guessing a signature format onto a permanent public record is
+worse than leaving the field at its default (the owner's address) and setting it later with the spec
+in hand. It is metadata; no money moves either way, and the ERC's own warning that payout addresses
+are unset for every code means nothing downstream depends on it yet.
+
+**The registration file was updated in the same change, and its test flipped rather than weakened.**
+`registrations` was `[]` — correct until 12:48 today, and a false statement of exactly the kind it
+was guarding against after it. It now carries the real `agentId` and `agentRegistry`, and the test
+that asserted emptiness now pins the identity that exists: a wrong number is still a failure, which
+is the property that mattered. A second test checks the `{namespace}:{chainId}:{registry}` form and
+that the chain id is 8453.
+
+**What is still not done, and it is the second half of the approval:** publishing our measurements
+**as reputation feedback** under the spec's standard tags (`reachable`, `ownerVerified`, `uptime`,
+`successRate`, `responseTime`). Two things have to be true first, and both are worth stating rather
+than discovering:
+
+* **The submitter cannot be the agent owner.** `giveFeedback` reverts for the owner or an approved
+  operator, so the feedback must come from a different wallet of ours — the receiver, or the demo
+  key.
+* **It is a self-assessment, and the record has to say so.** The spec's own security section warns
+  that Sybil feedback is possible and that the mitigation is filtering by reviewer. Publishing our
+  audit of our own endpoints under a second wallet is legitimate *only* if the off-chain feedback
+  file states plainly that the reviewer is the operator — and it is still worth doing, because a
+  self-assessment that a third party can **re-run** is a different object from one they cannot.
+
+
+## §AY — A version bump rewrote two files in the wrong encoding, and CI had been red for two hours
+
+**29.11.2026.** This section exists because of a mistake of mine, and because the mistake was silent
+in a way that is worth writing down. The published suite count had to move from 1638 to 1639, which
+is a two-line change. I applied it from PowerShell:
+
+```powershell
+(Get-Content app\blueprints\discovery.py -Raw) -replace 'SUITE_TESTS_PASSED = 1638','SUITE_TESTS_PASSED = 1639' |
+    Set-Content app\blueprints\discovery.py -NoNewline -Encoding utf8
+(Get-Content README.md -Raw) -replace '1638 tests','1639 tests' |
+    Set-Content README.md -NoNewline -Encoding utf8
+```
+
+Both halves of that are wrong on Windows PowerShell 5, and the repository already had a note saying
+so in an unrelated place. **`Get-Content -Raw` decodes the file with the console's ANSI code page —
+cp1251 on this machine — and `Set-Content -Encoding utf8` writes it back as UTF-8 *with* a
+byte-order mark.** The transformation is total and lossless-looking: every em-dash (`E2 80 94`)
+became the three characters `U+0432` `U+0402` `U+201D` — which render as Cyrillic letters and a
+typographic quote — every accented letter was mangled the same way, and the file gained a BOM.
+Nothing errored. The file still parsed, and the resulting `git diff` was 655 lines of
+apparently-unrelated churn that I did not read.
+
+**The damage, measured rather than estimated:**
+
+| file | how it was hit | contained |
+|---|---|---|
+| `README.md` | committed in **`fb698df`** and **pushed** — public on GitHub that way | BOM + 36 mangled em-dashes, 83 Cyrillic characters |
+| `app/blueprints/discovery.py` | working tree only, never committed | BOM + 297 mangled em-dashes, 1,284 Cyrillic characters |
+
+A repo-wide scan of all 468 tracked files found these two and nothing else, plus **nine further
+files that had acquired a bare BOM** from the same family of tooling at some earlier point
+(`discord_notifier.py`, `twitter_automator.py`, `tests/test_nexus_simulator.py`,
+`docs/SCAN_LISTING_EN.md`, five `scripts/_*.py` micro-probes). A BOM is harmless to the Python 3
+tokenizer, which is exactly why it travels unnoticed — but it changes the SHA-256 of a served file,
+and this project asks third parties to hash served files.
+
+**How it surfaced, and the part that is worse than the bug.** Five tests failed, all of them
+asserting on *text* that our own routes serve: `llms.txt`, `/validation` (HTML and JSON),
+`server.json`, and the whale threshold on every public surface. That is accidental detection — the
+suite caught it because someone had previously cared about the exact wording of those documents.
+What I did **not** do is look at CI after pushing: both jobs — `Test suite` and
+`Document language (English)` — had been **failing on `fb698df` and again on `9a0b7b2` for over two
+hours before I noticed**, and the red run was the only thing that could have told me. Pushing is not
+the end of the operation; reading the result is.
+
+**Two gaps this exposed, and neither is closed by the other:**
+
+* **The language audit could not see the worst file.** `scripts/doc_language_audit.py` flags Cyrillic
+  in committed `.md` files, and it correctly went red on `README.md`. But it ignores `.py`, so the
+  file with **eight times more damage** — 297 mangled em-dashes in the blueprint that renders
+  `/llms.txt`, `/agents.json`, `/openapi.json` and `/validation` — was invisible to it. It was caught
+  only because a handful of unrelated tests happened to compare strings.
+* **Nothing checked the bytes at all.** Both files were valid UTF-8 throughout. Every existing check
+  passed on them. Being valid UTF-8 is not the same as being the bytes anyone intended.
+
+**The repair, and why it is a proof rather than a cleanup.** The damage is an invertible
+transformation, so the inverse can be *verified* instead of eyeballed:
+`repaired_bytes = encode_cp1251(damaged_text)`. Two details make it exact rather than approximate:
+
+* **Windows' cp1251 table is not Python's.** They disagree on the byte values cp1251 leaves
+  undefined; `0x98` is one, and `discovery.py` contained it. Python's codec *raises* on 0x98 where
+  Windows passes the byte through as the C1 control `U+0098`. Using Python's codec would have failed
+  on the file with the most damage and quietly produced a plausible wrong answer everywhere else, so
+  the tool implements the Windows table explicitly.
+* **The proof is a round trip in the direction that is actually available.** Decoding the repaired
+  bytes back through the Windows cp1251 table must reproduce the damaged text **character for
+  character**. The converse check — re-encoding the repaired text — is not meaningful, and finding
+  that out was itself instructive: a correct document legitimately contains characters such as
+  `≥` (U+2265) that cp1251 cannot represent at all, which is precisely *why* reading UTF-8 as cp1251
+  is lossy. Both files passed the round trip; the tool refuses to write if it fails.
+
+All eleven files are repaired, and a scan of all 468 tracked files now reports **0 mojibake, 0 BOMs,
+0 non-UTF-8**.
+
+**The guard, and it was shown to fail before it was trusted:** `tests/test_source_encoding.py` — four
+tests asserting that no tracked text file is a cp1251 round trip, none begins with a BOM, and all are
+valid UTF-8. The signature it looks for is the specific character pair the accident produces, **not**
+"Cyrillic" — several files legitimately hold Bulgarian strings and `docs/AP2_RADAR.md` is Bulgarian
+by design. Before committing it I put `README.md` back to the exact bytes `fb698df` published and ran
+it: **both tests failed and named the file.** Then it was restored. A guard that has never been seen
+to fail is a guard nobody has a reason to trust.
+
+The published suite count moves **1639 → 1643** (the four new tests), in `README.md` (two places) and
+`SUITE_TESTS_PASSED` in `app/blueprints/discovery.py` — applied with the editor this time, because
+the whole point is that the shell cannot be trusted with this repository's UTF-8.
+

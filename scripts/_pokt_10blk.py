@@ -1,4 +1,4 @@
-﻿"""Test: pokt 10-block recipient-filtered query at canary block 50783187."""
+"""Test: pokt 10-block recipient-filtered query at canary block 50783187."""
 import os
 import sys
 

@@ -1,0 +1,147 @@
+"""Repository hygiene: the actual bytes of every text file we commit.
+
+WHY THIS EXISTS
+On 29.11.2026 a two-line version bump was applied like this, from PowerShell:
+
+    (Get-Content app/blueprints/discovery.py -Raw) -replace '1638', '1639' |
+        Set-Content app/blueprints/discovery.py -NoNewline -Encoding utf8
+
+On Windows PowerShell 5 `Get-Content -Raw` decodes the file using the console's
+ANSI code page -- cp1251 on this machine -- and `Set-Content -Encoding utf8`
+writes it back as UTF-8 **with a byte-order mark**. The round trip is silent and
+total:
+
+  * every em-dash (U+2014) became the three characters U+0432 U+0402 U+201D,
+  * every accented letter was mangled the same way,
+  * and the file gained a BOM.
+
+Nothing failed at the time. The file still parsed, the diff still looked like a
+version bump, and the damage only surfaced because five unrelated tests assert
+on the *text* of `llms.txt` and `/validation` and started failing. `README.md`
+had already been damaged the same way in commit `fb698df` and was published to
+GitHub that way.
+
+The two assertions below are the general form of that failure. They are cheap,
+they name the offending file, and they hold for any future file -- which is the
+point, because the next occurrence will be in a file nobody thought to check.
+
+They run against the WORKING TREE, which is what a reviewer reads and what gets
+committed. In CI that is exactly the committed content.
+
+The companion check for the *other* half of the same accident -- Cyrillic text
+in a committed document -- already exists as `scripts/doc_language_audit.py` in
+the `language` CI job. This is the half that audit cannot see, because it only
+looks at `.md` files and the file that was damaged worst was a `.py`.
+"""
+
+import os
+import subprocess
+
+import pytest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+#: The exact three-character string a UTF-8 em-dash becomes when it is read as
+#: cp1251 and written back out. `\u0432` is `в`, `\u0402` is `Ђ`; `вЂ”` is what
+#: a reviewer sees. Written as escapes so this file cannot itself be the thing
+#: it is looking for.
+MOJIBAKE_EM_DASH = "\u0432\u0402"
+
+#: The same accident applied to a four-byte UTF-8 character (an emoji).
+MOJIBAKE_EMOJI = "\u0440\u045f"
+
+BOM = b"\xef\xbb\xbf"
+
+#: Extensions git would refuse to diff as text anyway. Kept in step with
+#: `scripts/doc_language_audit.py` so the two audits agree on what a document is.
+BINARY = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".svg",
+    ".woff", ".woff2", ".ttf", ".otf", ".eot",
+    ".pdf", ".zip", ".gz", ".exe", ".dll", ".so", ".pyc",
+    ".mp4", ".mov", ".db", ".sqlite", ".jfif",
+}
+
+
+def tracked_text_files():
+    """Every tracked file that is meant to be text, as repo-relative paths."""
+    result = subprocess.run(["git", "ls-files"], cwd=REPO,
+                            capture_output=True, text=True, encoding="utf-8")
+    if result.returncode != 0:
+        pytest.skip("not a git working tree")
+    for line in result.stdout.splitlines():
+        path = line.strip()
+        if not path:
+            continue
+        if os.path.splitext(path)[1].lower() in BINARY:
+            continue
+        if os.path.isfile(os.path.join(REPO, path)):
+            yield path
+
+
+def read_bytes(path):
+    with open(os.path.join(REPO, path), "rb") as fh:
+        return fh.read()
+
+
+def test_the_repository_has_files_to_check():
+    """A test that silently checks nothing is worse than no test.
+
+    This audit walks whatever git tracks, so if the walk ever returns an empty
+    list the two tests below would pass while proving nothing.
+    """
+    files = list(tracked_text_files())
+    assert len(files) > 100, "only %d tracked text files found" % len(files)
+    assert "README.md" in files, "README.md is not tracked?"
+    assert "app/blueprints/discovery.py" in files
+
+
+def test_no_tracked_text_file_is_a_cp1251_round_trip():
+    """No file carries the signature of having been re-encoded through cp1251.
+
+    The signature is not "contains Cyrillic": several files legitimately hold
+    Bulgarian strings, and `docs/AP2_RADAR.md` is Bulgarian by design. It is the
+    specific pair of characters that only this accident produces.
+    """
+    offenders = []
+    for path in tracked_text_files():
+        raw = read_bytes(path)
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            # A separate concern, and one the language audit also reports.
+            continue
+        found = text.count(MOJIBAKE_EM_DASH) + text.count(MOJIBAKE_EMOJI)
+        if found:
+            offenders.append((path, found))
+    assert not offenders, (
+        "these files were re-encoded through cp1251 and their em-dashes are "
+        "now mojibake: %s. Do not fix this with a PowerShell text cmdlet -- "
+        "that is what caused it. Reverse it with the Windows cp1251 table."
+        % ", ".join("%s (%d)" % (p, n) for p, n in sorted(offenders)))
+
+
+def test_no_tracked_text_file_starts_with_a_byte_order_mark():
+    """No file we commit begins with a BOM.
+
+    A UTF-8 BOM is the other half of the same accident. Python 3 tolerates one
+    in a source file, which is exactly why it travels unnoticed; in a Markdown
+    document it renders as nothing; and in a file whose SHA-256 we serve to a
+    third party for verification it changes the hash.
+    """
+    offenders = [path for path in tracked_text_files()
+                 if read_bytes(path).startswith(BOM)]
+    assert not offenders, (
+        "these files begin with a UTF-8 byte-order mark: %s. `Set-Content "
+        "-Encoding utf8` in Windows PowerShell 5 adds one; write UTF-8 without "
+        "it instead." % ", ".join(sorted(offenders)))
+
+
+def test_every_tracked_text_file_is_valid_utf8():
+    """A file that is not UTF-8 cannot be diffed, reviewed or served honestly."""
+    offenders = []
+    for path in tracked_text_files():
+        try:
+            read_bytes(path).decode("utf-8")
+        except UnicodeDecodeError as exc:
+            offenders.append("%s (%s)" % (path, exc))
+    assert not offenders, "not valid UTF-8: %s" % ", ".join(offenders)
