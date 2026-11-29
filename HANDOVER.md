@@ -9450,6 +9450,30 @@ repository's own history stays unsigned and its CI is green (`3fed35f`). The sig
 one recorded above — no passphrase, sign-only, expiring 2028-11-28 — and it is now attached to the
 account rather than merely sitting on disk.
 
+**29.11: the owner pasted the 17-hour-old bot comment back, and one item in it was still true.** The
+CarsonBot checklist names `549638e` and `a82ff2c` as unsigned — commits that have not existed since
+the 28.11 rebuild — so that half is the stale one we had already answered in `7241733180`. But the
+checklist's **other** box, *"up to date with main"*, was **genuinely unticked**: the compare read
+`diverged | ahead 1 | behind 1`, because `main` had moved one commit past our base `0916131a` while
+we were doing everything else. **So the branch was rebased, and the rebase had to preserve the one
+property the whole PR depends on.** The fork clone still had `commit.gpgsign=true` and the signing
+key scoped locally, so replaying the single commit onto `upstream/main` (`4ca731b4`) produced a new
+**signed** commit `421c5705` — verified **locally with `git log --show-signature` before pushing**
+(`Good signature … [ultimate]`), because a force-push that lands an unverifiable commit would be
+worse than the stale comment. The diff is unchanged by the rebase: one file, `+12/−0`. Pushed with
+`--force-with-lease`. GitHub now reports head `421c5705`, **`verified: true` / `reason: valid`**,
+`check-verified-commits` **success**, and base `4ca731b4`, so **behind is 0** and the only blocks
+left are the ones that were always theirs: `mergeable: MERGEABLE`, `blocked`, `REVIEW_REQUIRED`, and
+five fork workflows at `action_required`.
+
+**And a measured fact about the bot, so nobody chases it a third time.**
+`carsonbot402` **does not re-post when a fork branch is force-pushed**: after both the 28.11 rebuild
+and today's rebase its comment still names `549638e` and `a82ff2c`, and the thread has not been
+refreshed. The PR header is the thing that tells the truth — one commit, a *Verified* badge, a
+passing `check-verified-commits`, and *"this branch is up to date"* — and a reply to the checklist
+is worth posting only when it corrects a SHA **we** previously published, which is exactly why
+comment `7253465564` exists: `7241733180` named `b2373765`, and that SHA has now been replaced too.
+
 ## §151. Gmail is the first thing every session does, and the first read found three letters that mattered (28.11.2026)
 
 **Why this exists.** The owner's inbox has grown past what he wants to triage by hand — *"a lot of
