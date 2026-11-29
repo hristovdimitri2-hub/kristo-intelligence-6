@@ -472,3 +472,78 @@ def test_no_budget_by_default_so_existing_callers_are_unchanged(monkeypatch):
 
     assert stats["complete"] is True
     assert stats["reason"] is None
+
+
+# ── when each payer label was measured, and whether it still holds ──────────
+
+def test_every_known_payer_label_carries_its_evidence():
+    """A label that cannot say when it was measured is an assertion.
+
+    The guard rather than the report: `KNOWN_PAYERS` grew by accident three times
+    — the demo key, then the gas and receiver wallets, then a verifier's wallet —
+    and each time the published number was wrong before anyone noticed. A new
+    label now needs a date and a basis, or this fails.
+    """
+    assert recon.labels_missing_evidence() == []
+
+
+def test_a_behavioural_claim_states_the_window_it_was_measured_over():
+    """`market_crawler_a19f` means "125 transfers to 98 distinct receivers in 30
+    days". Without the 30 days it is not a measurement, it is a mood.
+
+    Exactly one label is missing its window today, and it is named rather than
+    tolerated: a claim with a date but no window cannot expire at all, which is
+    worse than stale because the rule can never retire it.
+    """
+    gaps = {entry["label"]: entry["missing"]
+            for entry in recon.incomplete_evidence()}
+
+    assert gaps == {"market_crawler_6777": ["window"]}
+    assert all(record.get("measured_on")
+               for record in recon.PAYER_EVIDENCE.values()
+               if record["basis"] == "behaviour")
+
+
+def test_an_expired_behavioural_label_is_named_with_how_long_it_has_been_stale():
+    """Ernest's point, made with our own `0x54E163e9…`: 102 receivers over its
+    lifetime and 12 in one measured window. That is what a crawler label looks
+    like after the rule that produced it stopped being applied."""
+    stale = {entry["label"]: entry for entry in recon.stale_labels("2026-11-29")}
+
+    assert "market_crawler_54e1" in stale
+    entry = stale["market_crawler_54e1"]
+    assert entry["measured_on"] == "2026-09-08"
+    # The scan ASKED for 30 days and READ three: it predates the 09.11 block-time
+    # correction, which found Base at 5 blocks/s rather than 2 and means every
+    # window computed before that date covered a tenth of the range it named.
+    assert entry["window_days"] == 30
+    assert entry["window_effective_days"] == 3.0
+    assert entry["expired_on"] == "2026-09-11"
+    assert entry["days_overdue"] == 79
+
+
+def test_an_identity_claim_never_expires_however_old_it_is():
+    """An address we hold the private key for does not become less ours, and a
+    verifier whose address its owner publishes does not stop being that verifier.
+    Only the fan-out claims decay."""
+    stale = {entry["label"] for entry in recon.stale_labels("2030-01-01")}
+
+    assert "own_key" not in stale
+    assert "ernest_x402_verification" not in stale
+    assert "settled_scout" not in stale
+    assert "lumiere_paycheck_tester" not in stale
+
+
+def test_the_expiry_runs_from_the_measured_date_not_from_todays_reading():
+    """A window measured on 17.09 expires on the date it stops covering, and one
+    day either side of that boundary decides whether the label is still defended.
+
+    The span here is the EFFECTIVE one: the scan asked for 30 days and read three
+    of chain, so it expires on 20.09 and not on 17.10. Getting this wrong is the
+    whole defect — a label that expired in September was still being published in
+    November as if a 30-day measurement stood behind it.
+    """
+    assert "market_crawler_a19f" not in {
+        entry["label"] for entry in recon.stale_labels("2026-09-19")}
+    assert "market_crawler_a19f" in {
+        entry["label"] for entry in recon.stale_labels("2026-09-20")}

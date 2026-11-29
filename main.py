@@ -3741,6 +3741,55 @@ def agenteconomy_verify_file():
             {"Content-Type": "text/plain; charset=utf-8"})
 
 
+def _label_evidence_block():
+    """When each payer label was measured, and which of them have expired.
+
+    HERE BECAUSE A LABEL THAT CANNOT SAY HOW OLD IT IS, IS AN ASSERTION. Ernest
+    made the point on `x402-foundation/x402#4367` with our own `0x54E163e9…`: 102
+    receivers over its lifetime and **12 in one measured window** — the shape a
+    behavioural label takes when the rule that produced it has stopped being
+    applied. Every crawler label in this service came from a fan-out measured
+    over a window on a date, and none of them said when.
+
+    The two kinds decay differently and the block says so: an `identity` claim
+    (our own key, a verifier whose address its owner publishes) cannot expire,
+    and a `behaviour` claim can. Returns empty rather than raising — this is a
+    note layered on a free reporting route, and a missing note must never take
+    the number down with it.
+    """
+    try:
+        from scripts.competitor_recon import (PAYER_EVIDENCE, stale_labels,
+                                              incomplete_evidence,
+                                              labels_missing_evidence)
+    except Exception as exc:                                   # noqa: BLE001
+        log.warning("label evidence unavailable: %s", redact_rpc(exc))
+        return {"available": False}
+
+    stale = stale_labels()
+    behaviour = [k for k, v in PAYER_EVIDENCE.items()
+                 if v.get("basis") == "behaviour"]
+    return {
+        "available": True,
+        "as_of": datetime.now(timezone.utc).date().isoformat(),
+        "labelled_payers": len(PAYER_EVIDENCE),
+        "identity_claims": len(PAYER_EVIDENCE) - len(behaviour),
+        "behaviour_claims": len(behaviour),
+        "expired": stale,
+        "expired_count": len(stale),
+        "missing_evidence": labels_missing_evidence(),
+        "incomplete_evidence": incomplete_evidence(),
+        "note": (
+            "A behavioural label is a measurement over a window, so it expires: "
+            "'market_crawler_a19f' means 125 transfers to 98 distinct receivers "
+            "in 30 days, measured on a date. An expired window means the "
+            "evidence is old, NOT that the label is wrong — it means the label "
+            "can no longer be defended by the measurement that produced it and "
+            "has to be re-measured before it is quoted. Identity claims do not "
+            "expire: an address we hold the key for does not become less ours."
+        ),
+    }
+
+
 @app.route("/api/v1/settlement-classes")
 def api_settlement_classes():
     """What actually paid us, classified — and the unflattering part too.
@@ -3787,11 +3836,14 @@ def api_settlement_classes():
             "Every USDC settlement into this service's receiver is classified "
             "from the payer's ON-CHAIN behaviour, never from a self-report: "
             "fan-out fingerprinting (a payer sending to 50+ distinct receivers "
-            "in 30 days is crawl infrastructure), whether the payer is our own "
-            "key, and whether a known verifier sent it. The taxonomy and the "
-            "fingerprints behind it are in scripts/competitor_recon.py."
+            "in a measured window is crawl infrastructure), whether the payer is "
+            "our own key, and whether a known verifier sent it. The taxonomy and "
+            "the fingerprints behind it are in scripts/competitor_recon.py — "
+            "together with the date each label was measured, because a "
+            "behavioural label expires and an identity label does not."
         ),
         "classes": summary["classes"],
+        "label_evidence": _label_evidence_block(),
         "clean_number": {
             "settlements": summary["settlements"],
             "usdc": summary["usdc"],
