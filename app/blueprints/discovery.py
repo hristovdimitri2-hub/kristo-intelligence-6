@@ -42,7 +42,7 @@ discovery_bp = Blueprint("discovery", __name__)
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1612
+SUITE_TESTS_PASSED = 1621
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2949,6 +2949,67 @@ def well_known_search():
     response.headers["X-Search-Corpus"] = str(len(corpus))
     response.headers["X-Search-Results"] = str(len(results))
     return response
+
+
+@discovery_bp.route("/.well-known/agent-registration.json")
+def agent_registration():
+    """The ERC-8004 agent registration file, at the path the spec names.
+
+    WHY THIS FILE AND NOT YET THE IDENTITY. ERC-8004 (*Trustless Agents* —
+    MetaMask, the Ethereum Foundation, Google and Coinbase) is live on Base: its
+    Identity, Reputation and Validation registries sit at deterministic CREATE2
+    addresses, verified by a contract call on 29.11.2026 — both the reputation
+    and validation registries return `getIdentityRegistry()` equal to
+    `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, which is the spec's own
+    initialisation invariant.
+
+    This file is the half that costs nothing and needs no key. The spec says an
+    agent MAY prove control of an endpoint-domain by publishing
+    `https://{endpoint-domain}/.well-known/agent-registration.json`, and the
+    file is also what an `agentURI` points at once an identity is minted. So it
+    is the prerequisite, and it is honest on its own: it carries an EMPTY
+    `registrations` list.
+
+    **The empty list is the point of the test beside this route.** We hold no
+    agent identity, `balanceOf` is 0 for both of our wallets, and a registration
+    file that named an `agentId` we do not own would be a claim about an on-chain
+    fact that is false — the same failure this project keeps finding in other
+    people's catalogs, and one that a reader could check in one call.
+    """
+    from main import X402_ICON_PATH
+
+    base_url = request.host_url.rstrip("/")
+    return jsonify({
+        "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+        "name": "Kristo Intelligence",
+        "description": (
+            "Pay-per-call data API for AI agents on Base. Live DeFi trading "
+            "signals, whale flow, cross-DEX arbitrage, on-chain sales history "
+            "and market stats, each with a free sample twin. Paid calls settle "
+            "in USDC over x402 (EIP-3009) and carry a builder-code attribution "
+            "suffix naming this application."
+        ),
+        "image": base_url + X402_ICON_PATH,
+        "services": [
+            {"name": "web", "endpoint": base_url + "/"},
+            {"name": "A2A",
+             "endpoint": base_url + "/.well-known/agent-card.json",
+             "version": A2A_PROTOCOL_VERSION},
+            {"name": "MCP", "endpoint": base_url + "/mcp"},
+            {"name": "email", "endpoint": "hristovdimitri2@gmail.com"},
+        ],
+        # The spec's own field for exactly this, and it is true: every paid
+        # route answers a standard x402 v2 challenge.
+        "x402Support": True,
+        "active": True,
+        # EMPTY ON PURPOSE — see the docstring. Filled the day an identity is
+        # minted on the Identity Registry, not before.
+        "registrations": [],
+        # "reputation" is the model we can actually supply evidence for: the
+        # seller audit measures reachability, uptime, success rate and response
+        # time, which are the spec's own suggested reputation tags.
+        "supportedTrust": ["reputation"],
+    })
 
 
 @discovery_bp.route("/api/mcp/manifest")

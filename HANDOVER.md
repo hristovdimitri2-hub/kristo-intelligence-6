@@ -10399,3 +10399,47 @@ covers the priced route table and the README") so that a miss never reads as "th
 `agent:endpoint` back out of a served page, substitutes a query, calls the path, and requires 200.
 An endpoint nobody advertises is an endpoint nobody calls, and a test that only checks the route
 would have passed with the advertisement missing.
+
+
+## §AV — The ERC-8004 registration file, and two datapoints from this week's Robinhood roundup
+
+**29.11.2026.** The owner pasted RobinHub's weekly Robinhood Chain roundup (14 items). Two of them
+are in our domain and one of those is actionable immediately.
+
+**The actionable one is half of §AT, done.** `/.well-known/agent-registration.json` now serves the
+ERC-8004 registration file at the path the spec names — the file an `agentURI` points at once an
+identity is minted, and the proof of endpoint-domain control the spec describes. It costs nothing,
+needs no key and touches no money field. It carries `x402Support: true` (true), `supportedTrust:
+["reputation"]` (the only model we can actually evidence), and **`registrations: []`**.
+
+**The empty list is the whole point, and it has its own test.** We measured `balanceOf` = 0 for both
+of our wallets on 29.11. A registration file is a claim about an on-chain fact, and an `agentId` we
+do not own would be false, checkable in one call, and precisely the kind of claim this project
+spends its time finding in other people's catalogues. The test fails if anyone ever fills it in
+without minting. A second test reads every HTTPS endpoint back out of the file and calls it,
+because "the file parses" and "the file is true" are different facts.
+
+**The two datapoints, both worth keeping:**
+
+* **`@agentcityrh` — an agent executed a research order worth 10 USDG on the Robinhood Chain
+  semiconductor selloff, with signed sources and no trade execution.** That is a *buyer* — for
+  research data, on the rail §AT says we can reach — and the requirement it states is
+  **provenance** ("signed sources"), which is the discipline this repository has been built on since
+  the first digest-scope finding: a number that does not travel with what it measured is not a
+  number. It is the clearest evidence yet that the thing we sell is being bought there.
+* **`@upochtech` — a seven-day security challenge ended having blocked 75 unauthorised payment
+  attempts with no funds moved.** Seventy-five attempts in a week, on one chain, on one project.
+  That is the seller-trap class from §AS and §155 at real volume, and it is the same shape as the
+  buyer-side `PaymentPolicy` fix that MadeOnSol shipped as SDK-01: a 402 is an unauthenticated
+  instruction, and both sides have to pin what they expect before signing or serving.
+
+**Also from the same roundup, for the picture:** 64% of Robinhood Chain volume now happens outside
+US market hours (`@longbowlend` keeps equity markets open through US holidays), `@arcus_xyz` lets
+traders post SPY/QQQ/NVDA/AAPL as collateral without selling, and `@priors_trade` plans an agent
+treasury that routes idle USDG into sGOV with the yield servicing the credit line. The chain is
+adding agent instruments faster than it is adding depth — which is the same conclusion the owner
+reached by hand.
+
+**Still open, unchanged:** the identity mint. It is one transaction from a wallet that already
+holds gas, it does not touch `payTo`, and it is what turns this file from a description into a
+registration.

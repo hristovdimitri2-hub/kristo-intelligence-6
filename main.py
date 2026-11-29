@@ -531,6 +531,11 @@ X402_FREE_ENDPOINTS = {
     # documentation, so a paywall on it would be a paywall on the instructions
     # for paying us. See `well_known_search`.
     "/.well-known/search",
+    # ERC-8004's agent registration file at the path its spec names. The half of
+    # an agent identity that costs nothing and needs no key; the identity itself
+    # is one mint away and deliberately not claimed here. See
+    # `agent_registration`.
+    "/.well-known/agent-registration.json",
     # The settlement classifier. FREE ON PURPOSE: it is a statement about our
     # own ledger, and a statement nobody can read without paying is not a
     # statement. See `api_settlement_classes` for what it publishes and why the
