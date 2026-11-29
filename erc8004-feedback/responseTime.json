@@ -1,0 +1,33 @@
+{
+  "agentRegistry": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "agentId": 1231755,
+  "clientAddress": "eip155:8453:0xE50c5212e8211639C49276dA190E248B83935763",
+  "createdAt": "2026-11-29T11:40:00Z",
+  "value": 720,
+  "valueDecimals": 0,
+  "tag1": "responseTime",
+  "tag2": "",
+  "endpoint": "https://kristo-intelligence-api.onrender.com/health",
+  "reviewerDisclosure": {
+    "relationship": "operator",
+    "statement": "The clientAddress above is a wallet controlled by the OPERATOR of this agent -- the same entity that owns agentId 1231755. This is a SELF-ASSESSMENT, not independent third-party feedback, and it should be read and filtered as one. The ERC-8004 security section warns that Sybil feedback is possible and that the mitigation is filtering by reviewer; this field exists so that filter has something to act on.",
+    "ownerAddress": "0x5f6d3F20282A8958C6607D7E17dC8C83B1F0Ee74",
+    "whyPublishAnyway": "Because every value here can be re-run by a third party from the commands in howToRerun. A self-assessment that a stranger can reproduce is a different object from one they cannot.",
+    "readTheTagsWith": "tag1 names the measurement; tag2 disambiguates where a measurement has more than one honest definition (see the revenues file)."
+  },
+  "measurement": {
+    "humanValue": "720 ms",
+    "definition": "Median wall-clock time to answer the health endpoint, measured from one client.",
+    "observed": {
+      "samples": 7,
+      "median_ms": 720,
+      "min_ms": 334,
+      "max_ms": 877,
+      "window": "2026-11-29T11:40:00Z"
+    },
+    "limitation": "Measured from a single client on a consumer connection, against the free health endpoint. It is not a p50 over production paid traffic, and it includes network distance to the host."
+  },
+  "howToRerun": [
+    "for i in 1 2 3 4 5 6 7; do curl -s -o /dev/null -w '%{time_total}\\n' https://kristo-intelligence-api.onrender.com/health; done"
+  ]
+}

@@ -536,6 +536,19 @@ X402_FREE_ENDPOINTS = {
     # is one mint away and deliberately not claimed here. See
     # `agent_registration`.
     "/.well-known/agent-registration.json",
+    # The ERC-8004 off-chain feedback files. FREE, and for a harder reason than
+    # the others: `giveFeedback` commits to the KECCAK-256 of these bytes, so a
+    # reader who cannot fetch the file cannot verify the on-chain record at all.
+    # A hash behind a paywall is a hash nobody recomputes. Listed one by one
+    # rather than by prefix because this allow-list is matched exactly, and an
+    # explicit list is also the only form in which "which files may this route
+    # serve" is answerable by reading one place. See `erc8004_feedback_file`.
+    "/.well-known/erc8004-feedback/reachable.json",
+    "/.well-known/erc8004-feedback/ownerVerified.json",
+    "/.well-known/erc8004-feedback/uptime.json",
+    "/.well-known/erc8004-feedback/successRate.json",
+    "/.well-known/erc8004-feedback/responseTime.json",
+    "/.well-known/erc8004-feedback/revenues.json",
     # The settlement classifier. FREE ON PURPOSE: it is a statement about our
     # own ledger, and a statement nobody can read without paying is not a
     # statement. See `api_settlement_classes` for what it publishes and why the
