@@ -519,8 +519,8 @@ def test_every_known_payer_label_carries_its_evidence():
 
 
 def test_a_behavioural_claim_states_the_window_it_was_measured_over():
-    """`market_crawler_a19f` means "125 transfers to 98 distinct receivers in 30
-    days". Without the 30 days it is not a measurement, it is a mood.
+    """`market_crawler_a19f` means "5,228 transfers to 327 distinct receivers in
+    30 days". Without the 30 days it is not a measurement, it is a mood.
 
     Exactly one label is missing its window today, and it is named rather than
     tolerated: a claim with a date but no window cannot expire at all, which is
@@ -535,14 +535,59 @@ def test_a_behavioural_claim_states_the_window_it_was_measured_over():
                if record["basis"] == "behaviour")
 
 
+def test_a_fully_read_window_of_silence_is_not_a_human_customer(monkeypatch):
+    """A wallet with no outgoing USDC has no behaviour to classify.
+
+    Measured 29.11.2026: `market_sampler_c59e` read 3,024,001 of 3,024,001
+    blocks over a 7-day window and sent nothing, against 158 receivers in
+    September. The first version of the classifier called that "human" — and
+    `human` is the bucket that feeds `external_unique_payers`, the launch
+    signal. A crawler that stopped is not a customer who arrived.
+    """
+    _install_fake_web3(monkeypatch, _FakeNode(max_width=10_000, latest=10_000, logs=[]))
+    fp = recon.fingerprint_payer("https://fake", "0x" + "a" * 40, days=1,
+                                 chunk_size=1000)
+
+    assert fp["scan_complete"] is True
+    assert fp["distinct_receivers"] == 0 and fp["total_txs"] == 0
+    assert fp["classification"] == "inactive"
+
+
+def test_a_silent_wallet_is_a_measurement_and_a_failed_scan_is_not(monkeypatch):
+    """The two must stay distinguishable. `inactive` means we read the window and
+    it was empty; `unknown` means we did not read it. Collapsing them either way
+    is the defect this field was built for — one hides a customer, the other
+    invents one."""
+    _install_fake_web3(monkeypatch, _FakeNode(max_width=0, latest=1_000, logs=[]))
+    fp = recon.fingerprint_payer("https://fake", "0x" + "a" * 40, days=1,
+                                 chunk_size=1000)
+
+    assert fp["scan_complete"] is False
+    assert fp["classification"] == "unknown"
+
+
 def test_an_expired_behavioural_label_is_named_with_how_long_it_has_been_stale():
     """Ernest's point, made with our own `0x54E163e9…`: 102 receivers over its
     lifetime and 12 in one measured window. That is what a crawler label looks
-    like after the rule that produced it stopped being applied."""
-    stale = {entry["label"]: entry for entry in recon.stale_labels("2026-11-29")}
+    like after the rule that produced it stopped being applied.
 
-    assert "market_crawler_54e1" in stale
-    entry = stale["market_crawler_54e1"]
+    The evidence is SYNTHETIC deliberately. These labels are re-measured whenever
+    their window runs out — all five were, on 29.11.2026 — so a test pinned to
+    today's data would fail every time we do the honest thing, and it would be
+    the test that is wrong, not the re-measurement. What is being tested is the
+    arithmetic of expiry, not which wallet happens to be overdue this week.
+    """
+    evidence = {
+        "0x" + "ab" * 20: {
+            "label": "synthetic_crawler", "basis": "behaviour",
+            "measured_on": "2026-09-08", "window_days": 30,
+            "window_effective_days": 3.0,
+        },
+    }
+    stale = {entry["label"]: entry
+             for entry in recon.stale_labels("2026-11-29", evidence)}
+
+    entry = stale["synthetic_crawler"]
     assert entry["measured_on"] == "2026-09-08"
     # The scan ASKED for 30 days and READ three: it predates the 09.11 block-time
     # correction, which found Base at 5 blocks/s rather than 2 and means every
@@ -573,8 +618,18 @@ def test_the_expiry_runs_from_the_measured_date_not_from_todays_reading():
     of chain, so it expires on 20.09 and not on 17.10. Getting this wrong is the
     whole defect — a label that expired in September was still being published in
     November as if a 30-day measurement stood behind it.
+
+    Synthetic evidence, for the same reason as the test above: this is a claim
+    about the arithmetic, not about whichever wallet is overdue this week.
     """
-    assert "market_crawler_a19f" not in {
-        entry["label"] for entry in recon.stale_labels("2026-09-19")}
-    assert "market_crawler_a19f" in {
-        entry["label"] for entry in recon.stale_labels("2026-09-20")}
+    evidence = {
+        "0x" + "cd" * 20: {
+            "label": "synthetic_crawler", "basis": "behaviour",
+            "measured_on": "2026-09-17", "window_days": 30,
+            "window_effective_days": 3.0,
+        },
+    }
+    assert "synthetic_crawler" not in {
+        entry["label"] for entry in recon.stale_labels("2026-09-19", evidence)}
+    assert "synthetic_crawler" in {
+        entry["label"] for entry in recon.stale_labels("2026-09-20", evidence)}
