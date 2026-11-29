@@ -10963,3 +10963,89 @@ and its 200, so "the route works" was never in question.
 now **0**, the note carries the fresh 5,228 / 327 figure, and the running commit is `c5f3b3f`.
 
 
+## §BE — The USDG receiving address exists, and the probe that lied about the chain
+
+**29.11.2026.** The owner's point 2 was the one open decision left on the Robinhood Chain line: MeshGateway
+already runs a facilitator for `eip155:4663`, so **no key of ours is needed to settle there — only an
+address to be paid at.** The decision was whether to create one. It is created, and this section records
+what was measured rather than what was assumed, because three of the four steps produced a wrong answer on
+the first attempt.
+
+**The address.** `secrets/robinhood_usdg_key.txt`, **68 bytes**, `0x` + 64 hex + CRLF, ignored by
+`.gitignore:53` (verified with `git check-ignore`, and `git status --porcelain -- secrets/` is clean).
+Backing address:
+
+```
+0xe8aD5D0f781CA239CbC8f9101859e9abC7841166
+```
+
+It is deliberately **not** the Base receiver. Robinhood Chain is a venue whose facilitator we do not run,
+so if anything about it is wrong the main receiver is not the thing that was wrong. The key is kept rather
+than discarded because receiving needs no key at all, but spending from the address later does.
+
+**The byte count was wrong first, and the assertion caught it before anything was written.** The first
+version of the generator wrote `0x` + 64 hex + a bare `\n` and asserted 68 bytes. That is **67**. The three
+existing key files are 68 because their ending is **CRLF** — measured off disk, not reasoned about: all
+three read `... 0D 0A`. The assertion fired **before** `write_bytes`, so no file was created and no stray
+key was left behind; a re-run of the corrected script found no file at all. The fix is stronger than
+correcting the arithmetic: the script now **anchors its expected size to the real size of
+`receiver_key.txt`** and refuses to write if the new file would differ, so the shape is pinned to a file
+the loaders already accept instead of to a number I typed.
+
+**Three guards, and why a key generator needs them.** It **refuses to overwrite** an existing key file — a
+re-run must never be able to replace the key to an address that may already hold money; running it twice
+prints `REFUSING` and re-derives the same address from disk. It **re-reads the raw bytes** it just wrote and
+re-derives the address from those, so what is reported is what is stored. And the private key is **never
+printed, logged or committed**.
+
+**Verified on chain, 29.11.2026, Robinhood Chain block 125,767,192:**
+
+| Read | Result |
+| :--- | :--- |
+| `eth_chainId` | `0x1237` = **4663** |
+| `eth_getBalance` (our new address) | `0x0` |
+| `eth_getTransactionCount` | `0x0` |
+| `eth_getCode` | `0x` — **a clean, never-used EOA**, no collision |
+| USDG `eth_getCode` | present (342 hex chars) |
+| USDG `symbol()` | `USDG` |
+| USDG `decimals()` | `6` |
+
+The USDG contract was **cross-checked against Robinhood's own documentation**, not only against our own
+note: `https://docs.robinhood.com/chain/contracts` lists USDG at
+`0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` — the exact address §AU recorded from a third-party wiki. The
+same page confirms chain id 4663 and that **ETH is the native gas token**.
+
+**MeshGateway still settles the chain.** `GET https://facilitator.meshgateway.co/supported` returned HTTP
+200, 704 bytes, **six kinds, every one `x402Version: 2` and scheme `exact`**: `eip155:84532`,
+`eip155:8453`, **`eip155:4663`**, `eip155:5042`, and two Solana clusters. So the §AS reading holds — a
+seller on 4663 needs an address, not a relayer.
+
+**The finding worth the section: my probe said the chain was unreachable, and the probe was wrong twice
+over.** The first attempt used `urllib` against a hostname I had invented, `rpc.robinhoodchain.com`, and
+got `TLSV1_UNRECOGNIZED_NAME` — that host does not exist. The second used the correct public endpoint from
+Robinhood's docs, `https://rpc.mainnet.chain.robinhood.com`, and got
+`CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate`. Read at face value that is
+*"Robinhood Chain cannot be reached from here"* — a clean-looking, honest-sounding negative that would have
+closed a live opportunity. It is false. The chain answers fine, and the failure was in the client:
+
+* **`urllib` fails, `requests` succeeds** — `requests` rides on `certifi`, which ships its own CA bundle;
+  `urllib` uses a store that lacks this chain's issuer here.
+* **`web3`, which is what the settlement code path actually uses, works against 4663 with no change at
+  all**: `is_connected() == True`, `chain_id == 4663`, `symbol() == 'USDG'`, `decimals() == 6`.
+* PowerShell's `Invoke-RestMethod`, which uses the Windows certificate store, also reads the chain.
+
+So the same request produced *unreachable* through one client and *working* through three others. The rule
+this project keeps re-learning applies to probes themselves: **when a measurement fails, check the
+instrument before the subject.** A probe is a claim about the world made by a piece of code, and the code
+can be the thing that is broken. It is the §BD lesson (*"CI green" says nothing about what is serving*)
+turned on our own tooling.
+
+**What is still open, and it is the same gap as §AS, now narrower.** The facilitator lists `exact` for
+4663, but its mechanism is **Permit2, not EIP-3009**, while our published rail and our settlement
+verification are EIP-3009 `transferWithAuthorization` on Base. So 4663 remains **a scheme to implement, not
+a config line** — and it would need its own settlement-verification path, because the `Transfer` log our
+verifier reads is a different event from the one a Permit2 settlement produces. The address is the half
+that needed a decision; the half that needs code is unchanged and unpriced.
+
+
+
