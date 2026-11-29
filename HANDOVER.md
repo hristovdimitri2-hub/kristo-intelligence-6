@@ -10180,3 +10180,10 @@ User-Agent with a flat `HTTP 403` — a refusal that reads exactly like an absen
 **Still open.** Whether Base Batches 004 is worth an application now that Builder Grant Season 2
 closed on 25.11 with **6 of 387 funded** in Season 1. The Builder Code itself is now live and doing
 its job, so that gate is satisfied whichever way that decision goes.
+
+**Reported upstream as [`x402-foundation/x402#4511`](https://github.com/x402-foundation/x402/issues/4511)**
+— both transaction hashes, both calldata decodes, and the two-line fix (accept both shapes, or
+correct the spec's `PaymentPayload` example and its echo-validation paragraph, which currently agree
+with the side that is ignored). It is adjacent to the closed `#3299`, which is about a client
+*forging* an `a` the facilitator never checks; this one is narrower and is measured against the
+service that is deployed today.
