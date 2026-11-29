@@ -10670,3 +10670,61 @@ the part worth keeping:
 The suite is now green on CI with all three jobs passing, and the count published is the count
 collected.
 
+
+## §AZ — Workflow Alpha's 402 is well-formed, and the parameter that names the product is not read
+
+**29.11.2026.** Redzad Bakalovic (Workflow Alpha, "Hermes Micro-Agent" — a pay-per-call x402 API on
+Base with 28 micro-tasks) wrote twice on 28.11 asking for exactly one thing: *"would you probe our
+live route once, unpaid, to confirm the 402 is still correct?"* He offered free access to all 28 paid
+routes and a listing in return, and said plainly that his problem is not technical — working
+settlement, zero buyers.
+
+**The envelope is correct, and that is worth saying first because it usually is not.** `POST
+/task?task=web_search` unpaid returns HTTP 402 with the canonical base64 `payment-required` header
+*and* the same object in the body, `x402-version: 2`, and an `accepts[0]` carrying scheme `exact`,
+network `eip155:8453`, asset USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, `payTo`
+`0x37239DF5f8ffE8541657624726e0ffc517B38C57`, and an `extra` block with `name` / `version` /
+`assetTransferMethod: eip3009`.
+
+**The defect is that `task` is read from the JSON body only, and defaults to `summarize`.** Five
+unpaid probes, each changing one thing:
+
+| request | resource the challenge advertised | amount |
+|---|---|---|
+| `?task=web_search`, empty body | `.../task?task=summarize` | 10000 |
+| `?task=web_search`, body `{"task":"web_search"}` | `.../task?task=web_search` | 20000 |
+| no query, body `{"task":"web_search"}` | `.../task?task=web_search` | 20000 |
+| `?task=summarize`, body `{"task":"web_search"}` | `.../task?task=web_search` | 20000 |
+| no task anywhere | `.../task?task=summarize` | 10000 |
+
+Row four is the proof that the query is ignored rather than merely lower priority: the query said
+`summarize`, the body said `web_search`, and the challenge came back `web_search`.
+
+**Two consequences, and the second is the expensive one.**
+
+* **Their published schema contradicts their server.** `extensions.bazaar.schema` advertises
+  `queryParams: {task: {example: "summarize"}}`. A client or crawler that follows the schema puts the
+  task in the query and is quoted `summarize` at 10000 atomic — the wrong product, at half the price
+  of the `web_search` it asked for. Nothing in the response says so, because the challenge is
+  perfectly well-formed. The failure is invisible precisely where it matters.
+* **It will collapse their catalogue into one row.** A Bazaar row is a snapshot of the last observed
+  paid call, keyed by the `resource` the challenge advertised — it is not a directory of declared
+  tasks. That is the finding we published upstream as `x402-foundation/x402#4508`. If every probe
+  carrying the task in the query advertises `...?task=summarize`, then 28 products produce ONE
+  catalogue row, and they cannot see it from their side because every 402 they receive looks right.
+  We lost half our own MCP tools to this exact class, which is why we went looking for it in theirs.
+
+**The lesson is about the first probe.** It called `?task=web_search` with an empty body, came back
+advertising `summarize`, and the tempting conclusion was *"their resource does not match the
+request"*. That conclusion would have been wrong — and it would have been wrong in the direction that
+embarrasses the sender, because an empty body was our malformed request, not their bug. **One
+observation is not a defect; a controlled pair is.** The five-row table is what separated "their bug"
+from "our bad probe", and only one of the five rows actually does the separating.
+
+**Sent** 29.11 at 03:28:46 -0800 to `workflowalpha.ai@gmail.com`, subject *"Your 402 probed —
+envelope is correct, but the task parameter is ignored"*, and confirmed in `[Gmail]/Enviados` with
+the recipient and subject read back. The letter offers to re-run the five probes after they change it
+and send them the table, accepts the listing, and nominates the throwaway demo wallet
+`0xE50c5212e8211639C49276dA190E248B83935763` as the free-access test client.
+
+
