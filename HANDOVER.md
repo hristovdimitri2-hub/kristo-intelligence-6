@@ -10187,3 +10187,60 @@ correct the spec's `PaymentPayload` example and its echo-validation paragraph, w
 with the side that is ignored). It is adjacent to the closed `#3299`, which is about a client
 *forging* an `a` the facilitator never checks; this one is narrower and is measured against the
 service that is deployed today.
+
+
+## §AR — 402 Index: 26 rows, two of them scored, none of them ours to edit
+
+**29.11.2026.** Reached from a post by `@lightningenable` about an L402 explainer they paid for with
+69 L402 calls. Their companion page cites the x402 repo and 402 Index, so I read the index
+**directly** rather than their summary — and then looked for ourselves in it, which we had never
+done.
+
+**Their numbers, corrected at the source.** They published 1,387 L402 and 112,562 x402 endpoints as
+of 27.11. `GET https://402index.io/api/v1/health` on 29.11 says **118,332 endpoints / 5,561 distinct
+services / 4,113 providers**, split **x402 113,480 · MPP 3,446 · L402 1,406**. So x402 is about
+**81×** L402 by endpoint count. The health split is the part that matters to a seller:
+**healthy 41,610, degraded 4,182, down 1,151, unknown 71,389** — **60% of the directory is
+`unknown`**, and the index's own `last_health_check_run` is `null`. A row with no health is a row an
+agent sorting by reliability will not show.
+
+**What we look like there.** `?q=kristo` returns **26 rows for this host**, all x402, all
+`probe_status: probeable`, and:
+
+| | |
+| --- | --- |
+| `domain_verified = 1` | **0 of 26** |
+| `healthy` with `uptime_30d = 1` and a score | **2** — `/api/v1/whaleflow` (95), `/api/v1/signal` (90) |
+| `unknown`, `uptime_30d = None`, `reliability_score = None` | **24** |
+
+The other 24 include real paid routes (`/api/v1/verify-seller`, `/api/sales`, `/api/stats`,
+`/api/bot-status`, `/api/v1/seller-check`, `/api/arb/opportunities`) and eleven `/mcp#…` rows — four
+of which carry **doubled fragments** (`/mcp#get_trading_signal#get_trading_signal`). The doubled
+ones are not stray: `main.py` already records that the **eight `/mcp#tool#tool` Bazaar rows are
+indexed against `/mcp`** and that its GET must answer 402 for them, so they cannot simply be
+deleted. What is ours to fix is the ranking, not the rows.
+
+**Their documented tiers rank `domain_verified` listings first**, and a neighbouring provider
+(`x402.pokt-agent.com`) holds **14 domain-verified rows** in the same directory while we held none.
+So the fix is a domain claim: `POST /api/v1/claim` returned a verification hash and the URL
+`/.well-known/402index-verify.txt`. The file is the only proof available to us — the other path is a
+DNS TXT record and **this host is a Render subdomain, so the DNS zone is not ours**, the same
+constraint `/.well-known/api-reviews.txt` already documents.
+
+**Built the same way as the claim files that came before it:** `402index-verify.txt` in the
+repository root, streamed byte for byte by `index402_claim`, 404 while absent, and listed in the
+free-endpoint allowlist. The test hashes the served bytes, because the verifier compares a SHA-256
+and a trailing newline would fail it while looking perfectly correct to a human.
+
+**Not yet a win, and the distinction matters:** the claim is not complete until the file is live and
+`/claim/verify` returns `200`. A file at the right path that nobody has verified changes nothing.
+
+**The same page also confirms three of our own findings from the other rail, independently.**
+Lightning Enable bought media across 69 L402 calls and reported: *"the music arrived at half the
+length we ordered"* (settled ≠ delivered), *"two services sent payment challenges our client
+couldn't read"* (**2 of the 8 third-party services they audited** — the x402 equivalents were 4.8%
+of 189 for PayAPI and 5.5% of 200 for us, on a different rail and a tiny sample), and *"one of our
+own endpoints charged before validating the request"* — charge-before-validate, and **their own
+service**, disclosed against themselves. They also publish what is *not* in their signed records
+(approvals, refused prices, routing fees), which is the §157 digest-scope discipline arriving from
+a third direction.
