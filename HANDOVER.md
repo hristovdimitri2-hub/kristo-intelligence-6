@@ -11214,5 +11214,50 @@ produced a false "partial", and a failed XML parse produced a false "not our pro
 three wrong answers, one rule.
 
 
+## §BI — Ernest's invoice was not paid on the promised evening, and he was told so
+
+**29.11.2026, 19:00 EET.** The promise was explicit: the 27.11 letter accepting the invoice said
+*"payment tomorrow evening"*. The money did not arrive. Measured at the deadline, not assumed:
+
+| wallet | USDC |
+| :--- | :--- |
+| receiver `0xB4FcF8ef…fC844` | 1.4250 |
+| gas `0x5f6d3F20…0F0Ee74` (the one that would send) | 1.0773 |
+| demo `0xE50c5212…35763` | 0.0615 |
+| **total** | **2.5638** |
+
+Against an invoice of **15.0002 USDC** to `0xEe523a51…2A3a` (access code `gwVwSqqAjVAIQnfieK6Dyfob`),
+the shortfall is **$12.4364**. This is not a booking delay or a pending transfer: **the service cannot pay
+this bill out of what it holds.**
+
+**A letter went out the same minute** — 29.11 19:00:30 EET, confirmed in `[Gmail]/Enviados` as **message
+306** — and the decisions inside it are the part worth keeping.
+
+**He was told by us rather than left to find out.** He had said he would not remind us, and that is
+precisely why the note had to come from our side: a promise broken in silence is a different and worse
+thing than a promise broken with an explanation, and by choosing not to chase he had left our silence as
+the only failure mode still available.
+
+**No second payment date was given.** The first date was ours to give, and we gave it on an assumption
+about money arriving that we do not control. That was a mistake in the promise rather than in the payment,
+and repeating it would only compound it. What was committed instead is the part that is genuinely ours:
+**the transaction the moment funds land, and a letter on Tuesday 01.12 carrying either the hash or a
+straight account of where it stands.** A reminder is set for that, because a promise to write is kept by
+writing and is entirely within our control — which a promise to pay is not. That distinction is the whole
+of the letter's design.
+
+**The invoice was reaffirmed as accepted and undisputed** — amount correct, access code correct, 190 of 190
+rows matched with a block delta of zero — so a delay cannot be read as a dispute about the work.
+
+**The load-bearing detail is the address: `ernest-earnordie@agentmail.to`, NOT
+`ernest@nolimbsfighting.com`.** He writes *from* the latter and its mail arrives normally, which is exactly
+what makes it a trap: as a **recipient** it bounced seven times on 24–25.11 with
+`554 5.7.1 … does not exist`. An address copied from his own `From:` line fails, and a delay letter that
+never arrives is indistinguishable from being ignored — the one outcome this letter exists to prevent.
+
+**Still open, and it is the only thing in this project that cannot be built:** the money.
+
+
+
 
 
