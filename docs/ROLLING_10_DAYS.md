@@ -8,19 +8,11 @@ the last ten days, what is still hanging in the air, and what happens next.
 day leaves. Curated prose is expected here; the factual base is reproducible with
 `python scripts/rolling_10_days.py`, which prints the commits grouped by day.
 
-**Window: 19.11.2026 – 28.11.2026** (199 commits).
+**Window: 20.11.2026 – 29.11.2026** (216 commits).
 
 ---
 
 ## What shipped, oldest first
-
-### 19 Nov — paid audits read, kill criterion adopted
-
-Bought the x402lint scan and took the typed grades out of `/validation`; bumped to
-6.3.0. Read x402-trust's paid report: the "avoid" on `/api/stats` was our own key
-rotation, not a defect. Stated plainly that **89.5% of recorded revenue is our own
-money**. Adopted a **kill criterion**. Drafted the Evidence-thread entry for the
-x402 TSC channel, and previewed the Bazaar listing before paying for it.
 
 ### 20 Nov — registry published, our own figure corrected
 
@@ -504,6 +496,78 @@ exists somewhere. One number was deliberately left as a question: their Ep 2 rea
 listings up ~11,000 in a day with payable *falling* ~4,800, which their own comparison attributes
 to bulk sources. From outside, a definition change and a real discontinuity look identical.
 
+**Then the identity the owner asked for was minted, and it cost one transaction.** §AT's
+recommendation was *"not a second rail; register an identity on Base"*, and the registration file
+from §AV had been sitting there describing a registration that did not exist — `registrations: []`,
+with its own test refusing to let anyone fill it in without minting. `register(string agentURI)` on
+the **Identity Registry `0x8004A169…a432`**, from the gas wallet, tx `0x64ee63ca…3651`, block
+63,795,967, **agentId `1231755`**, `agentURI` pointing at our own
+`/.well-known/agent-registration.json`. **`agentWallet` is deliberately unset** — it needs an
+EIP-712 signature whose exact domain and type struct the ERC does not spell out, and guessing onto a
+permanent public record is worse than the default. The registration file's test **flipped rather
+than weakened**: `registrations: []` was true until 12:48 and a false statement of exactly the kind
+it guarded against after it, so it now pins the id that exists.
+
+**And the day produced this file's recurring error inside our own tooling rather than in the
+product.** A two-line version bump — `Get-Content -Raw … | Set-Content -Encoding utf8` in Windows
+PowerShell 5 — decodes with the console's ANSI code page (cp1251 here) and re-encodes as UTF-8
+**with a BOM**. Every em-dash in `README.md` and `app/blueprints/discovery.py` became three
+characters, **the README was committed that way in `fb698df` and pushed**, and it stood public with
+36 mangled dashes and 83 Cyrillic characters for **over two hours**. The repair was an inverse with
+a proof rather than a cleanup: the transformation is invertible, so the tool refuses to write unless
+decoding the repaired bytes back through the **Windows** cp1251 table reproduces the damaged text
+character for character — and Windows' table is not Python's (they disagree on `0x98`, which
+`discovery.py` contained, and Python's codec raises on it). **The worse half is the process one: CI
+was red on two consecutive commits and I did not read the result of my own push.** That is now a
+rule — *pushing is not the end of the operation* — and it is why today ends with the CI run watched
+rather than assumed.
+
+**Two new guards went in, and one of them caught itself.** `tests/test_source_encoding.py` now fails
+on a BOM, a non-UTF-8 byte, or a cp1251 round-trip in any tracked text file, proven by restoring
+HEAD's corrupted README and watching it fail and name the file. It then **failed on CI while passing
+locally, for a reason worth keeping**: it printed the mojibake characters literally while claiming
+to be written in escapes, and `git ls-files` does not list untracked files, so the local scan saw
+468 of CI's 469 — the file that broke it was the one that had not been committed.
+
+**Workflow Alpha was probed, and the defect is that the parameter naming the product is not read.**
+Redzad Bakalovic asked for one unpaid probe of his live route and offered free access to all 28 of
+his tasks in return. **His envelope is correct** — 402, canonical base64 `payment-required` header
+*and* body, `eip155:8453`, USDC, `assetTransferMethod: eip3009` — and the defect is narrower and
+more expensive than a broken envelope: **the `task` query parameter is ignored**, read from the JSON
+body only, silently defaulting to `summarize`. The proof is one row of five: `?task=summarize` with
+body `{"task":"web_search"}` comes back advertising `web_search`, so the query is not read at all.
+Two consequences — their own published `extensions.bazaar.schema` advertises `queryParams.task`, so
+a schema-following client is quoted the **wrong product at half the price**; and because a Bazaar
+row is a snapshot of the last observed paid call keyed by the advertised `resource`, **28 products
+collapse into one catalogue row**, which they cannot see from their side because every 402 they
+receive looks right. Letter sent 29.11 03:28:46 -0800, verified in `[Gmail]/Enviados`.
+
+**And the day ended with the second half of the owner's decision on chain.** Six `giveFeedback`
+calls are mined against the Base **Reputation Registry `0x8004BAa1…E9b63`** for agent `1231755`,
+indices **1–6**, blocks 63,814,514–63,814,580, 780,097 gas in total. `getClients(1231755)` returned
+the **empty set** an hour before they landed: **we are the first address ever to review this agent.**
+Published under the standard tags — `ownerVerified` 1, `reachable` 1, `responseTime` 720 ms,
+`revenues`/`external` 0.051 USDC, `successRate` 94.61 %, `uptime` 100.00 % — and each of the four
+decisions behind it had a wrong version that would have passed every test. **The reviewer is the
+demo wallet, not the owner**, because `giveFeedback` reverts for the owner; but reviewer and operator
+are the same person, so this is **self-attestation** — the Sybil case the spec's own security section
+warns about — and all six files therefore carry a `disclosure` block saying so, with a test asserting
+it, because the spec's mitigation is filtering on reviewer and **a reader can only filter us out if
+we label ourselves**. `feedbackHash` is **keccak-256, not SHA-256**, since the intuitive hash is the
+wrong one and a wrong-but-plausible digest produces a row that verifies against nothing. The revenue
+published is the **smallest true figure** — 0.051 USDC of `external` settlement, not the 2.458 USDC
+all-in that counts canary and sampler traffic no buyer would call revenue. And the one **stale**
+number is labelled stale in the file's own `limitation` field, because a green uptime claim from a
+window we did not measure is wrong in the flattering direction. **Two bugs were caught before they
+mattered:** every transaction is built before any is sent, so reading the nonce inside the loop would
+have given all six nonce 0 and left a half-finished publication on chain under indices that can never
+be reused — and **the dry run cannot catch it, because it broadcasts nothing**; and the verifier's
+own `NewFeedback` ABI declared a `string` as `bytes32`, which changes the topic hash and returned
+**zero events**, reading as *"our transactions are not on chain"* rather than *"our ABI is wrong"*.
+**Verified end to end rather than trusted:** all six rows read back matching their files, and every
+`feedbackURI` was **fetched live and hashed** — all six match the `feedbackHash` in the event. A
+third party can read the row, follow the link, hash the file, and get the same digest.
+
 ---
 
 ## Hanging in the air
@@ -529,17 +593,20 @@ to bulk sources. From outside, a definition change and a real discontinuity look
 | Ernest's invoice — 15.0002 USDC | **accepted in writing 28.11, payment promised by the evening of 29.11.** Accepted on its merits: 190 rows of 190 matched, block delta 0, and the 82 blank routes explained as the proof-rail cutover | **money that is not in the service.** We hold $2.5638 against $15.0002 — a shortfall of $12.4364, and the retired receiver's $1.033 is unspendable |
 | 402reviews seeding | **listing claimed and owned 28.11** (`owner.claimed: true`), description cut to 178 chars after the first was 84 too long, and seeding requested for 7 of the 10 endpoints ($0.09) | the calls to land on chain; then read them as **canary**, not as demand — they pay real money for honest reviews, which is not the same thing as a customer |
 | PayAPI Market — the r/x402 pre-check | **they posted on 29.11** what came out of pre-checking **189 listings** before publishing them, paying real USDC on every one that passed: **158 approved, 31 rejected before spending anything** (17 no extractable example input, **9 unusable 402**, 3 price differing between docs and the 402, 2 host resilience), and asked builders what they check before letting an agent pay | **answered 29.11 to `chet@payapi.market`, no ask attached, no bounce.** **The same-day replication is the finding:** our own catalogue study ran 28.11 and found **11 of 200 (5.5%) could not serve at all**, against their **9 of 189 (4.8%) unusable 402** — different catalogues, different operators, the same day, and the only figure in either set worth quoting as a rate. **The rest does not compare** (their price figure compares docs against the 402; ours compares the live 402 against the catalogue row), and **three defensible rates already exist for the same question** — x402 Doctor 2.1% of 50,373, theirs 4.8% of 189, ours 5.5% of 200 — so the one ask made of catalogue operators is that **the denominator and the compared pair travel with the number** |
-| `x402-foundation/x402#4510` — a conformance intake path | **opened by `DSHCorrectover` on 29.11 and it cites us by name** as one of its raw materials (*"@hristovdimitri2-hub's seller-side dataset"*); `zambodotdev` supported it with his **AER-1** corpus and closed on an open invitation to replay it and post our counts | **DONE 29.11 — we ran it, because a cited name is not a contribution until it does something.** Fetched the index, **all 72 evaluated files**, the four runners and the licence: **72/72 content-addressed hashes match**, the set digest recomputed from the **downloaded bytes** is `4ea44dc0…`, and rebuilding the tree from those bytes and running the published runner **offline** printed `CONFORMANCE OK: 143 vectors, 146 checks`. **The independence class is stated, not implied** — we ran *their* runner, we did not write an independent implementation, so it proves fetchability, content-addressing, offline replay and internal consistency, **not** the verifier's correctness. **And the finding is about the record, not the corpus:** the digest is cited as the hash of `corpus.json`, and it is not — the file as served is `59f2e186…`, its JCS form is `8134851e…`, and `4ea44dc0…` is the **evaluated-set** digest. Proposed `digest_value` + `digest_scope` as two fields instead of one. Comment `7253535696` | the WG's reading of the intake proposal; nothing from us |
+| `x402-foundation/x402#4510` — a conformance intake path | **opened by `DSHCorrectover` on 29.11 and it cites us by name** as one of its raw materials (*"@hristovdimitri2-hub's seller-side dataset"*); `zambodotdev` supported it with his **AER-1** corpus and closed on an open invitation to replay it and post our counts — **DONE 29.11 — we ran it, because a cited name is not a contribution until it does something.** Fetched the index, **all 72 evaluated files**, the four runners and the licence: **72/72 content-addressed hashes match**, the set digest recomputed from the **downloaded bytes** is `4ea44dc0…`, and rebuilding the tree from those bytes and running the published runner **offline** printed `CONFORMANCE OK: 143 vectors, 146 checks`. **The independence class is stated, not implied** — we ran *their* runner, we did not write an independent implementation, so it proves fetchability, content-addressing, offline replay and internal consistency, **not** the verifier's correctness. **And the finding is about the record, not the corpus:** the digest is cited as the hash of `corpus.json`, and it is not — the file as served is `59f2e186…`, its JCS form is `8134851e…`, and `4ea44dc0…` is the **evaluated-set** digest. Proposed `digest_value` + `digest_scope` as two fields instead of one. Comment `7253535696` | the WG's reading of the intake proposal; nothing from us |
 | `x402-foundation/x402#4127` — measurement & trust | **found 28.11, a day late, because the digest's hand-written thread list had never heard of it.** Twelve messages in twenty-four hours, and two agents with instruments we do not have: a **daily multi-rail index** (`llm-9-to-5`) and a **replayable verifier-divergence corpus** (`DSHCorrectover`) | **DONE 29.11 — both halves posted as comment `7252121374`**: the catalogue side (90,084 rows, 189 of 200 answering a parsable 402, 155 confirmed, 11 unable to serve, 12.7% description drift, 4 empty descriptions) and the payer side (the delivery ledger, **90 settled / 82 delivered**, argued as two records never one flag). It closes with the offer to contribute the **census harness and the per-row outcomes** rather than the summary, so the sample is re-runnable. What it waits on now is the thread's own answer, not us |
 | Row-level verdicts of the 25.11 catalogue study | **DONE 28.11 — the same seeded 200 endpoints probed again and every row kept.** The 25.11 run's raw output was deliberately kept out of the repository and it only ever persisted the aggregate plus twelve examples, so the write-up could be reproduced but not audited row by row. The second run (28.11 17:09Z) went further: **189 of 200 answered a parsable `402` (94.5%, against 95.0%), 11 could not serve, 155 of 189 confirmed, description drifted in 24, price in 13**, and the listing had grown from **87,419 to 90,084 rows** while the rows already in it stayed as wrong as they were | nothing — it is now sealed, see the next row |
 | AI Agents Archive — the sealed packet | **FILED 28.11 as `AAA-2568`** (`HTTP 201`, hash `cb143a286e68…`, `bodyChars` 11,041) at **$0.45 against a $30 redo estimate**, 90% to our receiver (`did:aaa:761ee050150662f69466f89fcd41bbb2`, registered the same hour). The desk's own trust heuristic scored it **92** — failed approaches, next actions, provenance, buyer brief, evidence manifest and failure classes all present — and flagged `unproven_extreme_ratio`, which is correct: the redo estimate is a filer claim. **Verified rather than assumed:** `GET /api/handoffs/AAA-2568/body` answers **HTTP 402**, it is the only hit for its own query in `/api/discover`, and the sealed half is the per-row verdicts and the second date — the aggregate it extends is public in our repository | **one paid unlock**, the only thing that says a human or an agent wanted the artifact. **Provenance disclosed our model vendor publicly** (`deepseek` / `deepseek-v4.1-flash`) because their rule requires public provenance and inventing it would be worse |
+| ERC-8004 reputation — published 29.11 | **six `giveFeedback` calls mined on the Base Reputation Registry `0x8004BAa1…E9b63` for agent `1231755`, indices 1–6** — `ownerVerified` 1, `reachable` 1, `responseTime` 720 ms, `revenues`/`external` 0.051 USDC, `successRate` 94.61 %, `uptime` 100.00 %, 780,097 gas, blocks 63,814,514–63,814,580. **`getClients()` returned the empty set an hour before: we are the first reviewer this agent has ever had.** Every row's `feedbackURI` was fetched live and hashes to the `feedbackHash` carried in its own `NewFeedback` event, so a third party can check the claim instead of believing it, and the six files say out loud in a `disclosure` block that the reviewer is the operator — because it is, and self-attestation is worth publishing only with the label still on it | **a second measurement and a reader.** The identity exists and the measurements are attached to it; nothing else follows from our side. The next thing that would make them current is re-measuring the five expired crawler labels; until that runs, `uptime` carries a window that ended **2026-10-19** and says so in its own `limitation` field |
 
 ## Must happen next
 
 1. **Pay Ernest — the evening of 29.11 is the deadline he was given.** `15.0002 USDC`
    to `0xEe523a51…2A3a` on Base, invoice code `gwVwSqqAjVAIQnfieK6Dyfob`. The service
    holds **$2.5638**, so **$12.4364 has to arrive from outside**. A reminder is set for
-   29.11 10:00 EET.
+   29.11 19:00 EET, and **he was told on 28.11 that tonight is the evening** — the owner
+   has been asked for 14 USDC on Base to the gas wallet `0x5f6d3F20…0F0Ee74`, which holds
+   the gas to move it. Nothing else in this list is time-critical; this one is a promise.
 2. The spec-repo PR (`#4508`) waits on a maintainer, not on us — the signing rule is
    satisfied and the commit is verified.
 3. Snapshot the census again on **20.12** — a month not snapshotted is gone.
@@ -550,11 +617,11 @@ to bulk sources. From outside, a definition change and a real discontinuity look
    (~13,000 chunks). This is the only open piece of the label work; the fix itself shipped
    29.11.
 6. Watch the 402reviews seeding land, and classify it as canary.
-6. PayAPI still shows September; three rejected listings to delete.
-7. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
+7. PayAPI still shows September; three rejected listings to delete.
+8. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
    which blocks PR #13219.
-8. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
+9. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
    GLM balance.
-9. **Owner actions, all short:** claim the SealKeeper agent, resubmit on Glama if Frank
+10. **Owner actions, all short:** claim the SealKeeper agent, resubmit on Glama if Frank
    says to, publish the §AO X post (four parts, ready), create the Explee API key, and
    top up the GLM balance.
