@@ -42,7 +42,7 @@ discovery_bp = Blueprint("discovery", __name__)
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1592
+SUITE_TESTS_PASSED = 1612
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2903,6 +2903,52 @@ def index402_claim():
             "402index-verify.txt not served yet: %s", exc)
         return Response("claim file not present\n", status=404,
                         mimetype="text/plain")
+
+
+@discovery_bp.route("/.well-known/search", methods=["GET", "QUERY", "POST"])
+def well_known_search():
+    """The Cloudflare *Search for Agents* convention, served from our own index.
+
+    Cloudflare's beta (25.11.2026) exposes `/.well-known/search` returning
+    Markdown rather than a generated answer, and advertises it in the page
+    `<head>` under `agent:endpoint`. It requires the domain to be onboarded to
+    Cloudflare, and **this host is a Render subdomain, so we cannot turn it on**
+    — but the convention is just an advertised URL, so we serve it ourselves and
+    advertise it ourselves.
+
+    Three request shapes, exactly the documented ones:
+      * `GET /.well-known/search?q=...`
+      * `QUERY` (or POST fallback) with `Content-Type: text/plain`, body = query
+      * `QUERY` (or POST fallback) with `Content-Type: application/json`,
+        body `{"q": "..."}`
+
+    A missing or unreadable query answers 400 with the shapes it accepts, rather
+    than an empty 200 — an agent that gets 200 with nothing learns "no results",
+    which is a different and wrong fact.
+    """
+    from services import agent_search
+
+    query = (request.args.get("q") or "").strip()
+    if not query and request.method in ("QUERY", "POST"):
+        query = agent_search.query_from_request_body(
+            request.mimetype, request.get_data() or b"").strip()
+
+    if not query:
+        return Response(
+            "Provide the search text as ?q=... (GET), or as a plain-text body, "
+            "or as {\"q\": \"...\"} with a JSON body. Example:\n"
+            "  GET /.well-known/search?q=whale%20flow\n",
+            status=400, mimetype="text/plain")
+
+    base_url = request.host_url.rstrip("/")
+    corpus = agent_search.build_corpus(base_url)
+    results = agent_search.search(corpus, query)
+    body = agent_search.render_markdown(query, results, len(corpus), base_url)
+    response = Response(body, mimetype="text/markdown")
+    response.headers["X-Search-Method"] = "keyword"
+    response.headers["X-Search-Corpus"] = str(len(corpus))
+    response.headers["X-Search-Results"] = str(len(results))
+    return response
 
 
 @discovery_bp.route("/api/mcp/manifest")

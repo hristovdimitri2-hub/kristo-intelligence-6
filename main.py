@@ -525,6 +525,12 @@ X402_FREE_ENDPOINTS = {
     # file is what moves us out of the tail of the largest paid-API directory
     # there is. See `index402_claim` for why the file is the only proof we have.
     "/.well-known/402index-verify.txt",
+    # Cloudflare's *Search for Agents* convention, served from our own index
+    # because the hosted version needs a domain onboarded to Cloudflare and this
+    # host is a Render subdomain. Free by definition: it retrieves our public
+    # documentation, so a paywall on it would be a paywall on the instructions
+    # for paying us. See `well_known_search`.
+    "/.well-known/search",
     # The settlement classifier. FREE ON PURPOSE: it is a statement about our
     # own ledger, and a statement nobody can read without paying is not a
     # statement. See `api_settlement_classes` for what it publishes and why the
@@ -5618,6 +5624,44 @@ def _x402_cors_preflight_response():
     resp.headers["Access-Control-Max-Age"] = "600"
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+@app.after_request
+def _agent_search_discovery(response):
+    """Advertise /.well-known/search the way the convention says agents look.
+
+    Cloudflare's *Search for Agents* (beta, 25.11.2026) publishes the endpoint in
+    the `<head>` of every HTML page as `agent:endpoint` / `agent:instructions` /
+    `agent:method` / `agent:documentation`. It can only be switched on for a
+    domain onboarded to Cloudflare, and this host is a Render subdomain — so the
+    endpoint is ours (`app/blueprints/discovery.py:well_known_search`) and so is
+    the advertisement, or an agent would have no way to find it.
+
+    HTML ONLY, and injected by string replace on `</head>`: setdefault-style
+    safety is not available for a body, so a response that does not contain
+    `</head>` is returned untouched rather than guessed at.
+    """
+    if not response.direct_passthrough and (response.mimetype or "") == "text/html":
+        try:
+            html = response.get_data(as_text=True)
+        except Exception:  # noqa: BLE001 — nothing here is worth failing a response
+            return response
+        if "</head>" in html and "agent:endpoint" not in html:
+            base_url = request.host_url.rstrip("/")
+            block = (
+                '<meta name="agent:instructions" content="Use this search API '
+                'to find relevant content across this site with keywords or '
+                'natural-language queries, instead of crawling individual '
+                'pages. Results are returned in Markdown." />\n'
+                '<meta name="agent:endpoint" content="%s/.well-known/search'
+                '?q={query}" />\n'
+                '<meta name="agent:method" content="GET" />\n'
+                '<meta name="agent:documentation" content="https://'
+                'developers.cloudflare.com/ai-search/how-to/search-for-'
+                'agents/" />\n' % base_url
+            )
+            response.set_data(html.replace("</head>", block + "</head>", 1))
+    return response
 
 
 @app.after_request

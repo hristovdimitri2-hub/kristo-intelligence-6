@@ -10354,3 +10354,48 @@ one thing we uniquely produce into the trust layer that the agent economy is sta
 the Robinhood Chain destinations reachable later at the *same contract addresses*. A registered
 identity is also what `@priors_trade` lends against, and what `@Hookrfun` gates a pool on: a
 reputation record is, in that ecosystem, the thing that makes an agent *bankable*.
+
+
+## §AU — Cloudflare's *Search for Agents*: we cannot switch it on, so we serve the convention
+
+**29.11.2026.** The owner pasted Cloudflare's announcement of **Search for Agents**, in beta since
+**25.11.2026** and available on every plan including free. Turn it on under *Quick Actions* on a
+domain, and Cloudflare indexes the site and exposes **`https://<domain>/.well-known/search`**,
+returning **relevant content in Markdown — not a generated answer** — and advertises the endpoint in
+every page's `<head>` as `agent:endpoint` / `agent:instructions` / `agent:method` /
+`agent:documentation` (and in YAML front matter for `Accept: text/markdown` under Markdown for
+Agents). It accepts `GET ?q=` and the **HTTP `QUERY`** method with either a plain-text body or
+`{"q": …}`. Billing begins **1 December** with a free monthly allowance; the Discover crawl limit is
+100,000 pages.
+
+**We cannot turn it on, and the reason is by now familiar.** The feature requires the domain to be
+onboarded to a Cloudflare account. **This host is a Render subdomain**, so we are not the DNS zone
+and not a Cloudflare customer for it — the same class of constraint that already rules out the
+DNS-based domain proofs at 402 Reviews, 402 Index and Agent Economy, each of which we solved the
+same way, with a file at a documented `/.well-known/` path.
+
+**So we took the only part that is actually ours: the convention.** The convention is an *advertised
+URL* — an agent reads `agent:endpoint` and calls it — so nothing about it requires Cloudflare.
+Built:
+
+* `services/agent_search.py` — the index and the ranker.
+* `GET|QUERY|POST /.well-known/search` — all three documented request shapes; a missing or
+  unreadable query answers **400 with the shapes it accepts** rather than an empty 200, because a
+  200-with-nothing teaches an agent "no results", which is a different and wrong fact.
+* `_agent_search_discovery` in `main.py` — the four `agent:*` meta tags injected into `<head>` on
+  HTML responses only, by string replace, because there is no `setdefault` for a response body.
+
+**It says what it is, and that is the part worth keeping.** The corpus is built from the two sources
+we already police with tests — the priced route table `REAL_X402_ROUTES`, so a price change reaches
+the index without a second edit, and repository README chunks split at headings — and **the response
+states its own method, its own corpus size, and that nothing was generated**. It is *keyword search*:
+weighted term frequency, title over URL over body, and a query of nothing but stopwords matches
+nothing rather than the whole site ranked alphabetically. Calling it "AI search" would be exactly
+the overclaiming this project keeps finding in other people's catalogues — Cloudflare's own AI
+Search does embeddings and RRF fusion, and we do not. **A miss also discloses scope** ("the index
+covers the priced route table and the README") so that a miss never reads as "this site has nothing".
+
+**20 tests**, and one of them is the only one that proves the feature exists end to end: it parses
+`agent:endpoint` back out of a served page, substitutes a query, calls the path, and requires 200.
+An endpoint nobody advertises is an endpoint nobody calls, and a test that only checks the route
+would have passed with the advertisement missing.
