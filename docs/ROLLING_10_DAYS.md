@@ -449,13 +449,38 @@ whichever comes first, with a **reciprocal** offer in its place (we read his exp
 one-page format, free) if a subscription is not the shape he wants. The format stays locked and
 it has already been proved against a real export, so waiting costs only the fee.
 
+**And a scheduled check from 25.11 fired, which turned into the day's second finding.** It asked
+whether anyone had paid the new **$0.25** data route. The answer is **no, and the way we found out
+is the part worth keeping**: the first run used this repository's own
+`scripts/recent_receiver_transfers.py`, which reported **"0 transfers in 3,000,000 blocks"** as a
+measured fact — and the zero was a **refusal**. A public Base node had answered
+`{"error": {"code": -32701, "message": "exceed maximum block range: 50000"}}`, which is a
+perfectly good HTTP 200 and not an exception, so `.get("result") or []` turned a refused range
+into an empty result. That is the class this project keeps finding in other people's code —
+*a refusal is not an absence* — sitting in our own scanner, on a route whose entire question is
+whether anybody paid. The scanner now **skips an endpoint that errors, falls through on network
+failures, and raises rather than reporting an empty scan from a refused one**; it scans in
+49,000-block chunks because the public caps differ (one refuses more than 50,000, another more
+than 50); and a second bug fell out of writing the test — the chunked loop over-read whenever the
+span was not a multiple of the chunk, so a 100,000-block request read 147,000. Four tests pin it,
+including that the scan stays inside the span it names. **The corrected measurement, on chain:**
+the receiver is the live `payTo` for `GET /api/v1/demand-census` (read from the 402's own
+`PAYMENT-REQUIRED`, `amount: "250000"`), and **4,018,000 blocks — 9.3 days — contain exactly one
+0.25 USDC transfer: our own gas wallet's canary on 26.11 05:52:44Z.** The only stranger payment in
+the window is 0.01 USDC on 25.11. **No third party has ever paid the $0.25 route**, and the
+receiver has taken nothing at all since 27.11. On the same check, Ernest's half closed itself:
+both of §L2's open questions were answered in the natural flow (his free seven-route benchmark
+arrived and was checked row by row; the referral was answered honestly rather than filled with a
+cold list), so **no reminder was owed and none was sent** — but *"name your share"*, asked on
+25.11, is **still unanswered by him**, and that is the one live question in that thread.
+
 ---
 
 ## Hanging in the air
 
 | idea | state | what it waits for |
 |---|---|---|
-| Demand census at $0.25 | **promoted into the vitrine 26.11 with the owner's yes** (§138): in all four catalogues, the eighth MCP tool and the eighth A2A skill; the advertised range on every route is now `$0.005–$0.25`. The canary that unlocked it was paid by **our own gas wallet**, so the route is catalogued for being payable, not for being wanted | **one third-party payment at $0.25** — the only thing that turns a canary into a sale; December-vs-November delta on 20.12 |
+| Demand census at $0.25 | **promoted into the vitrine 26.11 with the owner's yes** (§138): in all four catalogues, the eighth MCP tool and the eighth A2A skill; the advertised range on every route is now `$0.005–$0.25`. The canary that unlocked it was paid by **our own gas wallet**, so the route is catalogued for being payable, not for being wanted. **Measured on chain 29.11 rather than read off our own page:** the receiver is the live `payTo` (read from the 402's own `PAYMENT-REQUIRED`, `amount: "250000"`), and **4,018,000 blocks — 9.3 days, the route's whole promoted life — contain exactly one 0.25 USDC transfer: block 62409944, 26.11 05:52:44Z, from our own gas wallet.** The only stranger payment in the window is 0.01 USDC on 25.11, the whaleflow payer already in the PR record, and the receiver has taken nothing at all since 27.11 18:54:28Z | **one third-party payment at $0.25** — the only thing that turns a canary into a sale. It now has a date, a block range and a scan that cannot report a refusal as a zero; December-vs-November delta on 20.12 |
 | Discovery-truth report | **posted 25.11 16:46:47Z** as `wg-domain-discovery#19` and to the group's list; **both lists confirmed** (`main@` and `Domain-Discovery@`), so the post sits in the first-post moderation queue | the group's response to the three asks; the meeting of 30.11 18:00 EET, which we cannot attend — anything we want in it goes to the list first |
 | Signal engine record | **`docs/SIGNAL_RECORD.md` written 26.11 from the live feed** (272 issued, 99 scored, 1 hit / 12 misses / 86 flats, 1.0%) | the next declared checkpoint, **100 scored signals** — it supersedes the document |
 | SealKeeper (A2A directory) | **listed on its own since 26.11**: Bronze SEAL, uptime 100% (145/145), 7/7 skills, but `Owner not verified` and Trust Score 0 | the owner claiming it — the claim page needs a signed-in account, so it is not automatable from here |
