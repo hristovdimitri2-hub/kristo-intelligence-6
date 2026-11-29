@@ -402,6 +402,37 @@ def test_fetch_decodes_transfers_and_reports_full_coverage(monkeypatch):
     assert stats["chunks"] == 1 and node.calls == [(1, 500)]
 
 
+def test_fingerprint_uses_the_rpc_it_was_given(monkeypatch):
+    """The `rpc_url` argument was ignored: the connection went to BASE_RPC_URL or
+    the public node whatever the caller passed, so a run pinned to one endpoint
+    silently read another — and two shipped callers pass an explicit RPC. The
+    parameter is the first thing a reader believes, so it has to be the one used.
+    """
+    node = _FakeNode(max_width=10_000, latest=1_000)
+    seen = []
+
+    class RecordingWeb3:
+        to_checksum_address = staticmethod(lambda a: a)
+        to_hex = staticmethod(lambda b: "0x" + bytes(b).hex())
+
+        def __init__(self, provider, request_kwargs=None):
+            self.eth = node
+
+        def is_connected(self):
+            return True
+
+    RecordingWeb3.HTTPProvider = staticmethod(
+        lambda url, **kwargs: seen.append(url))
+    module = types.ModuleType("web3")
+    module.Web3 = RecordingWeb3
+    monkeypatch.setitem(sys.modules, "web3", module)
+
+    recon.fingerprint_payer("https://chosen.example/rpc", "0x" + "a" * 40,
+                            days=1, chunk_size=1000)
+
+    assert seen == ["https://chosen.example/rpc"]
+
+
 def test_fingerprint_never_calls_an_unread_payer_human(monkeypatch):
     """`human` feeds external_unique_payers (the launch signal) — so a window we
     could not read must classify as `unknown`, not as a human customer."""
