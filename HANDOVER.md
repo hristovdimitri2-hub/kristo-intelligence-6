@@ -11258,6 +11258,60 @@ never arrives is indistinguishable from being ignored — the one outcome this l
 **Still open, and it is the only thing in this project that cannot be built:** the money.
 
 
+## §BJ — A third party reproduced our reader byte for byte, and every hash he publishes for our files checks out
+
+**29.11.2026.** Abdellah (holistis) ran `our_own_reading.py` from the raw bytes of gist revision
+`af6af9ee149f` against `vectors.json` (`94b07672bfd9`), got **the same 22 / 14 / 0 / 5**, and reports that
+**our 13 tests pass on his machine**. He has added it to `RESULTS.md` as a second row carrying **our limits
+as we wrote them**, keeping the first row as history, and asked the only question that matters:
+*"if the wording is off anywhere, tell me and I will change it."*
+
+**Both corrections we filed in issue #127 were applied, essentially verbatim.** The uncheckable sentence now
+reads *"That state was never published, and the published reader cannot be run against v4…"*, and the second
+defect appears as *"An earlier, unpublished state of their reader answered 5 outside… it bound the payment by
+the from of the transfer rather than the payment's own payer, which made the binding unfalsifiable."* The
+document link was repointed to `6d1fe258a0fc` exactly as we asked. The two departures from our proposed text
+are phrasing only — *"the decide() of v4"* for *"v4's `decide()`"*, and *"the from of the transfer"* for
+*"the transfer's `from`"* — and both read better than ours.
+
+**Everything else was checked against bytes, because a published hash is a claim like any other.** All five
+hashes he publishes for **our** artifacts match exactly:
+
+| our file | revision | bytes | sha256 |
+| :--- | :--- | ---: | :--- |
+| `our_own_reading.py` | `af6af9ee149f` | 13 234 | `8980ceaab81d…` |
+| `test_settlement_pending_chain_before_delivery.py` | `af6af9ee149f` | 46 890 | `ccdfea67502f…` |
+| `OUR_OWN_READING.md` | `af6af9ee149f` | 4 335 | `b251b84a350d…` |
+| `CROSS_RUN_RESULT.md` | `af6af9ee149f` | 5 038 | `4630fe747ccb…` |
+| `OUR_OWN_READING.md` | `6d1fe258a0fc` | 5 230 | `c361f027ff92…` |
+
+The gist's own history confirms the revision list we had given him — `a8a47ff7596e`, `de75d2ed8c97`,
+`79c15d8178c2` and `af6af9ee149f` all carry identical reader bytes, and `af6af9ee149f` full is
+`af6af9ee149faf5e976b6664c0296bb9f46c5150`. His claim that the reader makes **"ten numbered reading
+decisions, two of them for states their file has no equivalent for"** was checked against the file and is
+exact: the header lists them 1–10, number 3 is `not_measured` and number 5 is a transfer with no readable
+`from`.
+
+**Confirmed publicly** on issue #127 (comment `7259891850`, HTTP 201, read back byte-identical at 2 967 bytes
+with the ellipsis and em dashes intact and no mojibake). **One question was left open rather than asserted:**
+the paragraph dates his reproduction **25 November**, while his message reads as though the run were current.
+If he re-ran it, the date is the one thing in the row worth changing — a dated record is only worth dating if
+the date is the day it happened.
+
+**What this is and is not, in both parties' words.** It removes one *translation*, not the author's stake: the
+vectors are his, the decision logic and the reader are ours. So it is still **not** the third party the
+paragraph says a second column needs. What it is, for the first time in this exchange, is **checkable** — a
+reader can fetch `af6af9ee149f`, hash the reader, run it against the set, get the four numbers, and read both
+limits in our own words rather than in a summary of them. That is the part this project can act on.
+
+**The instrument lesson arrived a fourth time in the same session.** Verifying his hashes, the first attempt
+404'd on every file because I put **short revision ids in a gist raw URL**, which requires the full
+40-character SHA. The fix was not to guess harder but to ask the gist API for its own revision history. Four
+wrong instruments in one day — a TLS probe, a guessed task list, an XML parser, and a URL builder — and one
+rule.
+
+
+
 
 
 
