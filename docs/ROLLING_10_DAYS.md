@@ -433,6 +433,20 @@ would have arrived as a customer; there is now an `inactive` class with a test k
 anyway, so two shipped callers pinned to `base-pokt.nodies.app` had been reading another node and the
 report named neither.
 
+**And the day ended by fixing a step that had already failed twice, both times the same way.** The
+suite size is a public claim in three places, and it is updated by hand whenever a test is added —
+which is why it broke twice on 29.11: first the PowerShell bump that rewrote `README.md` and
+`discovery.py` with a BOM and cp1251-mangled em-dashes, and then commit `dca26db`, which added a
+test, did not move the number, and **put CI red on main for about forty minutes without anyone
+reading the run**. The second is the worse of the two, because §AY had been written that morning
+saying *"pushing is not the end of the operation"* and it happened again two hours later — a lesson
+that is recorded and not applied is a note, not a lesson. `scripts/bump_suite_count.py` removes the
+manual step: it collects the count from pytest rather than trusting an argument, writes UTF-8 with no
+BOM and without touching line endings, refuses to write unless a digits-stripped comparison proves
+nothing but the number moved, and fails loudly if a fourth place to update ever appears. It was
+proved by **byte equality** rather than by argument — all three sites set to `4242`, repaired, and
+both files returned with an identical sha256 and every em-dash intact.
+
 **Two things went out against the record we had already published, and one was asked for by the
 owner.** The direct-settlement finding was folded into our own open PR as comment
 **`7252097418`** on `#4508`: the item says a row is a snapshot of the last **settled** echo, and
