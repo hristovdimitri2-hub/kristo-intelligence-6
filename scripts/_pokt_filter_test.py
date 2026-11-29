@@ -1,4 +1,4 @@
-﻿"""pokt recipient-filtered: 10blk vs 50blk at the canary block."""
+"""pokt recipient-filtered: 10blk vs 50blk at the canary block."""
 import os
 import sys
 

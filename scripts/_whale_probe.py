@@ -1,4 +1,4 @@
-﻿"""Live whale-scan diagnostic (read-only)."""
+"""Live whale-scan diagnostic (read-only)."""
 import os
 import sys
 import tempfile

@@ -42,7 +42,7 @@ discovery_bp = Blueprint("discovery", __name__)
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1638
+SUITE_TESTS_PASSED = 1643
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1430,6 +1430,18 @@ def demand_census_sample():
 # endpoint" failure the card exists to avoid.
 A2A_PROTOCOL_VERSION = "0.3.0"
 A2A_AGENT_VERSION = "1.0.0"
+
+# ── ERC-8004 agent identity ─────────────────────────────────────────────────
+#: The agentId minted on Base, 29.11.2026, block 63,795,967, tx
+#: `0x64ee63ca5796590cbaf07b942b06573d7060fe50b585e45e472512505b203651`.
+#: It is a constant rather than a lookup because the registration file is served
+#: on every request and a chain read per request would be a new failure mode for
+#: a fact that changes once.
+ERC8004_AGENT_ID = 1231755
+#: `{namespace}:{chainId}:{identityRegistry}` — the spec's globally unique agent
+#: identifier. The registry address is the same on every supported chain.
+ERC8004_AGENT_REGISTRY = (
+    "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432")
 
 #: Tasks live in memory and expire. This surface is a discovery convenience, not
 #: a system of record, and a task that outlives its process is gone — saying so
@@ -3002,9 +3014,14 @@ def agent_registration():
         # route answers a standard x402 v2 challenge.
         "x402Support": True,
         "active": True,
-        # EMPTY ON PURPOSE — see the docstring. Filled the day an identity is
-        # minted on the Identity Registry, not before.
-        "registrations": [],
+        # MINTED 29.11.2026, block 63,795,967, tx 0x64ee63ca…203651. The empty
+        # list this replaced was correct until then and would now be a false
+        # statement of the same kind it was guarding against — an on-chain fact
+        # reported wrongly, checkable in one call.
+        "registrations": [{
+            "agentId": ERC8004_AGENT_ID,
+            "agentRegistry": ERC8004_AGENT_REGISTRY,
+        }],
         # "reputation" is the model we can actually supply evidence for: the
         # seller audit measures reachability, uptime, success rate and response
         # time, which are the spec's own suggested reputation tags.
