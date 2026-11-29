@@ -10232,8 +10232,13 @@ repository root, streamed byte for byte by `index402_claim`, 404 while absent, a
 free-endpoint allowlist. The test hashes the served bytes, because the verifier compares a SHA-256
 and a trailing newline would fail it while looking perfectly correct to a human.
 
-**Not yet a win, and the distinction matters:** the claim is not complete until the file is live and
-`/claim/verify` returns `200`. A file at the right path that nobody has verified changes nothing.
+**It is done, and it worked.** Deployed, `GET /.well-known/402index-verify.txt` returned **200 with
+the exact 64 bytes committed**, `POST /api/v1/claim/verify` returned **`{"status": "verified",
+"services_count": 27}`**, and a re-read of the directory shows **all 27 of our rows now carry
+`domain_verified = 1`** — verified domains are the tier their docs rank first, and it also gives us
+PATCH/DELETE rights over our own listings, which we did not have an hour earlier. The one thing not
+yet measured is whether the ranking change brings a call; that is a claim for a later reading, not
+for today.
 
 **The same page also confirms three of our own findings from the other rail, independently.**
 Lightning Enable bought media across 69 L402 calls and reported: *"the music arrived at half the
