@@ -28,7 +28,7 @@ hexbytes==2.0.0
 
 # ── HTTP / APIs ────────────────────────────────────────────────────────────
 requests==2.34.2
-certifi==2026.10.23
+certifi==2026.11.20
 stripe==15.6.2
 python-telegram-bot==22.8
 
