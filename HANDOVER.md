@@ -11311,6 +11311,49 @@ wrong instruments in one day — a TLS probe, a guessed task list, an XML parser
 rule.
 
 
+## §BK — Our digest finding became a normative spec rule, and we reviewed the PR that implements it
+
+**30.11.2026.** The finding we filed in `x402-foundation/x402#4510` — that the digest cited as the hash of
+`corpus.json` is not its hash, because **one file has three defensible hashes** (`59f2e186…` raw bytes,
+`8134851e…` its RFC 8785 JCS form, `4ea44dc0…` the evaluated-set aggregate) — has been **confirmed by the
+other party and turned into a rule**.
+
+**Confirmed, in their words.** Brennan Zambo, 29.11: *"we checked you on our side and you are right on both
+points. Recalculated just now: the bytes served in corpus.json hash to `59f2e186…`, not `4ea44dc0…`."*
+`logout2login`, the authors of the v3.3.4.3 schema whose grep first found the missing intake path, confirmed
+acceptance of the three rules and supported the path.
+
+**Implemented.** `DSHCorrectover` opened **PR #4525** — `specs/conformance/INTAKE.md`, +71/−0 in one file.
+**§3 of that file is our rule, adopted almost verbatim:** aggregates MUST be declared as `digest_value` +
+`digest_scope`, and *"a bare checksum without `digest_scope` is 'a checksum with a footnote' and is not
+accepted as a content-addressed aggregate."* That is our phrasing, in a normative document. §6 names us:
+*"independent measurement contributions from @hristovdimitri2-hub…; day-one three-way replay dry run on the
+AER-1 corpus: 72/72 evaluated files hash-matched."*
+
+**We read the file rather than the description** — commit `e3fd1bd37b7520643e8a8065dbb9f53ac7c24544`, 3,298
+bytes, sha256 `1391135fe42ce639…` — and filed two things on PR #4525 (comment `7271094718`, read back
+byte-identical at 2,103 bytes):
+
+* **An addition we are uniquely placed to argue for.** `digest_scope` requires the byte construction but
+  **not the canonicalisation**. An undeclared canonicalisation is exactly the bug that produced the rule —
+  a reader who recomputes JCS where the author meant raw concludes the set is broken, and every one of the
+  three hashes above was computed correctly by somebody. Adding `canonicalisation` (`raw` or `RFC 8785 JCS`)
+  to the required list costs one word and would have caught our own case.
+* **A question about §2.1, not an objection.** §2.1 requires cases to be *"fixed and synthetic — no real
+  per-seller data"*, while #4510 names the **seller settlement rows** as one of three ready datasets. As
+  drafted, the settlement rows read as admissible in #4510 and inadmissible in §2.1, so the two documents
+  should say which category they are in. Our dataset is offered either way — the row-level settle/deliver
+  export is live at `/api/v1/settlements/export` (167 rows, 167 settled, 158 delivered, 9 gap) with the
+  sha256 recomputable from the response alone.
+
+**The role discipline both sides are keeping, and it is worth recording because it is easy to overstate.**
+`logout2login` states plainly that *"acceptance, ownership and maintenance are the responsibility of the
+WG"* and that they remain contributors; PR #4525 says the same — *"ownership sits with
+@x402-foundation/core"*. We are contributors too. The honest reading is that **a rule we proposed is now in
+the Working Group's hands, not ours** — which is what a contribution looks like when it lands, and is not
+the same thing as having shipped anything.
+
+
 
 
 
