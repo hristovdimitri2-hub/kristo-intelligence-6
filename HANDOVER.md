@@ -11353,6 +11353,31 @@ WG"* and that they remain contributors; PR #4525 says the same — *"ownership s
 the Working Group's hands, not ours** — which is what a contribution looks like when it lands, and is not
 the same thing as having shipped anything.
 
+**Both of our points were adopted the same morning, in two further commits, and each was verified in the
+bytes at its own commit rather than taken from the comment announcing it.**
+
+* **`c04e560`** — 3,779 bytes, sha256 `e19491e77b23d1f7…`, `verified: true, reason: valid`. §3 gained the
+  **canonicalisation dimension**, and it was generalised **better than we proposed**. We suggested one word
+  appended to a list; instead an undeclared canonicalisation became *"the same failure mode"* as a bare
+  checksum, so the bare-checksum case is now a **special case of one general rule** rather than a clause
+  beside it. Their sentence is the part worth keeping: *"You hit the bug, so the rule inherits your case;
+  that is the correct provenance for a normative clause."*
+* **`ba6c196`** — 4,100 bytes, sha256 `e37f3d437b7c284d…`, `verified: true`, **single-commit branch head**.
+  §2 gained the **category note** we asked for, and it names our dataset explicitly rather than leaving it
+  implicit: *"Evidence datasets — e.g. the seller-side settlement rows named in #4510 — are a separate
+  category with their own provenance and criteria, and are not admissible as conformance cases unless
+  re-derivable as synthetic fixtures."*
+
+**The §2.1 ambiguity was closed by naming the category, not by moving our rows into it — and that is the
+better fix.** Our settle/deliver export is real production data, and §2.1 is right to keep real per-seller
+data out of conformance cases; the honest resolution was to say which category it is in, which is exactly
+what a question should produce. Closing comment `7271585960` confirms both in the bytes.
+
+**What it is, stated so it cannot be overread: PR #4525 is `OPEN`, `MERGEABLE`, `REVIEW_REQUIRED`.** It is
+not merged, and the decision is the Working Group's. A rule we proposed is in their hands, in a draft they
+may still amend or reject — which is what a contribution looks like when it lands, and is not the same
+thing as having shipped anything.
+
 
 
 
