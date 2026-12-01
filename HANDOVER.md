@@ -14420,3 +14420,52 @@ resubmit it".
 
 **`PayAINetwork/docs#122` is live:** `state OPEN`, `createdAt 2026-12-01T16:54:54Z`, `comments []`. The owner's
 second *"yes"* arrived after the request had already been filed, so it was confirmed rather than repeated.
+
+
+## §CX — The five letters from PayAPI, the correction to §CV, and a five-day miss that was a window problem
+
+**01.12.2026, 23:55 EET.** The owner asked for every letter from Chet Parker. **There are eleven, five of them
+substantive, and three had never been read** — including one from 16 November that answers questions this file
+has been re-deriving from the outside ever since.
+
+### The chronology, which was only visible once all five were read together
+
+| when | what |
+|---|---|
+| **16.11 09:11** | **the Seller Audit card goes live** — they paid `GET /api/v1/verify-seller`, **$0.01 to the OLD payTo `0xd4cdA900…`**, `tx 0x2541c190…`, and confirmed the response was *"a genuine seller audit … 3,024,001 blocks scanned, not served from cache … **Not an echo**"* |
+| **20.11 12:15** | *"A change of receiver does not auto-update the badge… update the form row at `payapi.market/list` … **Do not create a second card from email. One product, one card.**"* |
+| **20.11 16:28** | **the listing was blocked**: *"Challenge pays out to `0xB4FcF8ef…`, which does not match the wallet on record (`0xd4cdA900…`). Funds would go to a different address."* |
+| **23.11 09:27** | Chet **fixed the provider wallet** to `0xB4FcF8ef…`; the Seller Audit card now shows $0.05 and its example uses the new wallet |
+| **24.11 18:32** | ours: the price is correct; the page text and reliability are still on September data; please delete the three rejected listings |
+| **26.11 16:23** | his reply: the two route records still held the **$0.003** September price and were **updated to $0.01**; **all seven routes probed and clean**; the four missing routes **join the card by test, no deposit**; the reliability window **has not been recomputed**; the three rejected listings **are not public and nothing has been removed yet** |
+
+**Three open items come out of that, and all three are his to close:** the four route tests, the reliability
+window he flagged himself, and the three deletions. **All three were asked about again at 17:17:22Z**, in a single
+letter to `chet@payapi.market` with a copy to `chetparker@outlook.com`.
+
+### §CV was wrong, and the letter says so
+
+**§CV reported: *"three rejected listings — not found"*, from a walk of all 4,570 public rows.** Chet's 26 November
+letter says: *"**they are not public.** I have noted your request to delete them. Nothing has been removed yet."*
+**They exist. They are simply not public, exactly as he said.**
+
+**And §CV's own sentence is the defect:** *"Either they were removed already, or they live behind a login this read
+cannot see."* **The second branch was correct and the conclusion took the first.** A public catalogue cannot
+support a claim about a provider's private account, and the walk was presented as though it could. **The
+correction is in the record and in the letter to him**, because a correction made only in our own file is half a
+correction when the other party has already been told the wrong thing.
+
+**§CV's other half stands:** `price.max 0.05` and `endpoints_count 3` are stale, and Chet's letter explains
+both — the page text is built from `verified_routes`, and the four routes join by test.
+
+### And the miss, which was not inattention
+
+**The 26 November letter sat unread for five days because the mailbox reads were 24-hour windows.** The digest is
+correct and the windows were correct; **what was missing was any read that looks further back than a day for a
+human thread that was never answered.** Chet's letter needed no reply from us and so never appeared as
+outstanding — and it contained the only account of what happened on 20–23 November.
+
+**The lesson is the same one §CA wrote and §CP sharpened, one layer out again:** *a 24-hour window is a sample of
+a mailbox the same way a contiguous page is a sample of a catalogue.* **The fix is not a longer window — it is a
+read that asks "which human threads have no reply from us", regardless of age.** That is written down here as the
+instrument to build, and not claimed as built.
