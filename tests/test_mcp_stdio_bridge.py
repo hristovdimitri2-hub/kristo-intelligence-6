@@ -46,7 +46,11 @@ def bridge():
 
 
 def _line(bridge, client, payload):
-    return bridge.handle_line(json.dumps(payload), client)
+    # `public_base()` mirrors what `run()` does. Without it this helper would
+    # exercise a path no real run takes and the endpoints would come back as
+    # `http://localhost/...` — the defect that `test_the_tool_endpoints_are_not_
+    # localhost` exists to catch, hidden inside the helper meant to find it.
+    return bridge.handle_line(json.dumps(payload), client, bridge.public_base())
 
 
 def test_initialize_reaches_the_real_handler(bridge, client):
@@ -94,6 +98,44 @@ def test_the_bridge_advertises_exactly_the_tools_the_app_serves(bridge, client):
         "app: %s" % (sorted(advertised - served), sorted(served - advertised)))
     assert len(advertised) >= 8, (
         "the app serves fewer tools than the eight a directory was told about")
+
+
+def test_the_tool_endpoints_are_not_localhost(bridge, client):
+    """The defect the BUILT IMAGE showed, and reading the code did not.
+
+    The bridge posts to `/mcp` through Flask's test client with no host, so the
+    app builds each tool's `x402.endpoint` from a request that came from
+    `localhost`. Running the built image returned
+
+        http://localhost/api/stats      http://localhost/api/v1/demand-census
+
+    for all eight tools — in the exact metadata a directory reads to decide
+    whether the server works, and for a host no buyer can pay. `public_base()`
+    reads `APP_PUBLIC_URL`, which the rest of the service already uses for its own
+    public address, and falls back to the deployment the endpoints live on.
+    """
+    reply = _line(bridge, client, {"jsonrpc": "2.0", "id": 21,
+                                   "method": "tools/list"})
+    endpoints = [tool["x402"]["endpoint"]
+                 for tool in reply["result"]["tools"]]
+    assert endpoints, "no tool endpoints to check"
+    offenders = [e for e in endpoints
+                 if "localhost" in e or "127.0.0.1" in e or "0.0.0.0" in e]
+    assert not offenders, (
+        "these tool endpoints advertise a host nothing can pay: %s" % offenders)
+    for endpoint in endpoints:
+        assert endpoint.startswith("https://"), (
+            "%s is not https, so a paying agent cannot use it" % endpoint)
+
+
+def test_the_public_base_can_be_overridden_and_never_ends_with_a_slash(
+        bridge, monkeypatch):
+    """One knob, the same one the rest of the service uses."""
+    monkeypatch.setenv("APP_PUBLIC_URL", "https://example.test/")
+    assert bridge.public_base() == "https://example.test"
+    monkeypatch.delenv("APP_PUBLIC_URL", raising=False)
+    assert bridge.public_base() == bridge.DEFAULT_PUBLIC_BASE
+    assert not bridge.public_base().endswith("/")
 
 
 def test_tools_call_returns_x402_instructions_not_execution(bridge, client):
