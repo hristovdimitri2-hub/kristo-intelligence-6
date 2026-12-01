@@ -12174,6 +12174,15 @@ six days. **Chased once more with the 404 as the evidence, and posted the same o
 answer is no, the PR should be withdrawn rather than left open — a listing is worth having, but not at the cost
 of a maintainer's time and not with a badge that advertises an absence.
 
+**And that conclusion was wrong within the hour, which is why the correction is here rather than deleted.** The owner pasted Glama's own Discord `#general` log, and it answers the question the PR comment was asking:
+
+* **Every `/mcp/servers/` listing in that log is repository-backed.** Glama's API returns a `repository.url` for `altcheck`, `mcp-behave`, `lognexus`, `cmdshellmcp`, `OpenDocKit`, `outask` and `mailgate` — and **no servers record at all** for the hosted ones (`justroadmap`, `diagramreply`, both announced as connectors). So the feature that decides which list a server lands in is **the repository, not the transport**, and we have one.
+* **An independent project's submission notes document the flow in three minutes:** sign in at glama.ai with GitHub, open `/mcp/servers/add`, paste the repository URL, submit — and *"Glama runs an MCP Inspector session against `https://pos.do/mcp`"*. **A repository plus a REMOTE MCP URL is exactly the shape that qualifies, which is our shape.**
+
+**The reason our own note called the submission path browser-only is that the measurement was made anonymously**, and the form needs a signed-in session. That is a good measurement of the wrong thing: it recorded the absence of a control it could not see, and then stood for three weeks as evidence that no control existed. **So this is not blocked on Glama — it is a three-minute owner step** — and the PR comment that asked the maintainer to rule on the requirement has been withdrawn (`7308588694`).
+
+**Two things were done about it and one of them did not work.** The repository was missing the `mcp-server` and `model-context-protocol` GitHub topics that the same notes name as what Glama's crawler looks for, and both were added with the ten existing topics kept. But `glama.json` has been in the repo root since 17.09.2026 with the right maintainer, and the `mcp` topic was already set, and the record was still not recreated: **a removal sticks, and the crawler does not undo one.**
+
 ### Explee — one owner action, and it is deliberately not mine to take
 
 The key is issued at `explee.com/app-auto-gtm/api-keys`. The signup is **email+password or Google**, i.e. a new
