@@ -1,0 +1,33 @@
+name: Scheduled notification probe
+
+# TEMPORARY. DELETE AFTER THE RESULT IS RECORDED.
+#
+# The label/census alarm rests on one sentence: "a red scheduled run sends mail to
+# the inbox every session reads first". Three real GitHub failure emails exist in
+# that inbox, but all three are `push`-triggered runs — and GitHub's rule for
+# SCHEDULED workflows is that a failure notifies whoever last changed the cron,
+# which is documentation rather than something the mailbox can show.
+#
+# So this fires on a schedule alone and fails on purpose, to see whether the mail
+# arrives. It deliberately has NO `push` trigger: a workflow that ran on push and
+# failed would attach a failing check to the commit and block Render's
+# `checksPass` deploy gate, which is a real cost for a probe.
+on:
+  schedule:
+    # Chosen to be the next few minutes from the push that adds this file.
+    - cron: "48 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: This failure is deliberate
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fail on purpose, so the notification path can be observed
+        run: |
+          echo "This run is a probe. It is meant to fail."
+          echo "If a mail arrives for it, the alarm's last unverified link is closed."
+          exit 1
