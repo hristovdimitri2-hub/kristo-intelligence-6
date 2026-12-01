@@ -12897,3 +12897,85 @@ DexScreener, and the signal track record travels with every response and matches
 restart behaviour was correct** — *"right after your restart, signal and arb returned 503 with 'no payment
 taken', and they really didn't charge us."* That is §BL's `503 never an empty table` rule holding under a
 deploy, observed from outside.
+
+
+## §BX — The replay defect, read from our own logs: the sale was recorded, the client got nothing, and the retry was refused
+
+**01.12.2026, 15:40 EET.** 402reviews reported that three parallel calls settled and were answered
+`401 replay_detected`. §BW recorded the report; this is what our own logs say happened, and it is worse than
+"a guard misfired" — **it is a guard that fired correctly on a retry whose first attempt had already been
+recorded as delivered.**
+
+### The ninety seconds, unfiltered
+
+```
+07:27:38.607  challenge_core / precheck / _local_recover_signer -> locally verified   (request 1)
+07:27:38.646  challenge_core / precheck / _local_recover_signer -> locally verified   (request 2)
+07:27:38.675  challenge_core / precheck / _local_recover_signer -> locally verified   (request 3)
+07:27:38.858  find_settlement_by_nonce  0.242s
+07:27:38.932  find_settlement_by_nonce  0.278s
+07:27:39.019  find_settlement_by_nonce  0.328s
+07:27:39.136  challenge_core / precheck / _local_recover_signer -> locally verified   (request 4)
+07:27:39.397  find_settlement_by_nonce  0.254s
+07:27:39.476  self-broadcast FAILED — authorization would revert (('execution reverted', 'no data'))
+07:27:39.535  self-broadcast FAILED — authorization would revert (('execution reverted', 'no data'))
+07:27:39.656  self-broadcast FAILED — authorization would revert (('execution reverted', 'no data'))
+07:27:40.230  standard x402 settled via cdp: tx=0x6e1220e7…   (/api/sales)
+07:27:40.301  standard x402 settled via cdp: tx=0x1fc605e4…   (/api/v1/verify-seller)
+07:27:40.677  standard x402 settled via cdp: tx=0x32211169…   (/api/bot-status)
+07:27:43.065  C2: depth shortfall resolved after a 2.5s wait … -> ACCEPTED   (/api/sales)
+07:27:43.113  C2: depth shortfall resolved after a 2.5s wait … -> ACCEPTED   (/api/v1/verify-seller)
+07:27:43.531  C2: depth shortfall resolved after a 2.5s wait … -> ACCEPTED   (/api/bot-status)
+07:27:45.164  Recorded real sale: USDC $0.005000 (tx=0x6e1220e7…)      <- DELIVERED, in our ledger
+07:27:45.653  Recorded real sale: USDC $0.050000 (tx=0x1fc605e4…)
+07:27:46.200  Recorded real sale: USDC $0.005000 (tx=0x32211169…)
+07:27:49.066  standard x402 REPLAY blocked: tx=0x6e1220e7… path=/api/sales
+07:27:49.115  standard x402 REPLAY blocked: tx=0x1fc605e4… path=/api/v1/verify-seller
+07:27:49.532  standard x402 REPLAY blocked: tx=0x32211169… path=/api/bot-status
+```
+
+### What that sequence actually is
+
+**The claim was never wrong about the hash.** Each of the three was claimed once, by its own first attempt,
+and each was recorded as a **real sale** — the ledger says we were paid and we delivered. **The 401s at
+07:27:49 are three RETRIES of the same three requests**, carrying the same payment payload and therefore the
+same three hashes, and `claim_payment_tx` refused them because the hash was already consumed. **By its own
+rule that refusal is correct: one tx hash, one paid call.**
+
+**The defect is upstream of the guard.** Between the client's request and its answer sat:
+
+* **four parallel requests** from one payer, each with its own nonce, all verified locally;
+* **three self-broadcast attempts that failed** — `authorization would revert (('execution reverted', 'no data'))`
+  — each falling through to CDP;
+* **a 2.5-second C2 confirmation-depth wait** on all three, because our node's head was behind the settling
+  block;
+* and **a `find_settlement_by_nonce` scan** on each.
+
+**That is ~9 to 11 seconds from request to sale recorded.** The client gave up and retried, the retry met a
+consumed hash, and the answer was `401 replay_detected` with no data.
+
+### The part that is a real defect rather than a slow path
+
+**`mark_payment_delivered` runs from `after_request`, so "delivered" means "we sent it", not "they received
+it".** All three are stamped delivered, which is why `_admit_undelivered_payment` — the recovery path that
+exists precisely for *"a paid call whose response never went out"* — did **not** admit the retry. **The one
+mechanism built for this case was disarmed by a stamp that cannot tell the two apart.**
+
+**So the honest statement of the bug is:** a payer whose response is lost in transit is charged, has the call
+recorded as delivered, and is refused when it asks again. **The fix is idempotent replay** — the same payment
+presented for the same endpoint returns the same response rather than a refusal — and that needs a response
+cache keyed by the claim, not a one-line change to the guard. **It is not attempted here, and it should not be
+attempted by relaxing the guard:** a guard relaxed to admit a retry also admits a genuine second call, which is
+the double-spend it exists to stop.
+
+### What was already right, and is worth keeping
+
+**The C2 depth wait is not the bug and must not be removed.** It fired because our node's head was behind the
+settling block — *"block 64598423, head 64598424 → 64598437"* — and waiting 2.5 seconds for two more
+confirmations is the difference between serving on a settlement that could still reorg and not. **The same
+mechanism produced the behaviour 402reviews called correct:** *"right after your restart, signal and arb
+returned 503 with 'no payment taken', and they really didn't charge us."*
+
+**And the retry itself was handled honestly.** The service did not settle again, did not double-charge, and did
+not serve data it had not been paid for. **The failure is that the payer was left with nothing for a payment
+we had already booked** — which is a delivery problem, not a payment problem.
