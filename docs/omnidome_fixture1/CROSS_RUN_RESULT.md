@@ -32,6 +32,34 @@ Nothing in the set is delivered that the vectors do not allow. The 14 difference
 are all a hold where the reference refuses, or a refusal where the reference
 leaves the case open — neither of which delivers.
 
+## The second reading, by the party that owns the vectors
+
+**The run above is not a second opinion, and this file said so from the start:** the
+adapter is theirs, the file is ours, and the machine was ours. **The second opinion
+came from `holistis` on 26 November** and it is recorded here because he offered the
+fact needed to record it correctly, and because the artifact it names is **not** the
+one named above.
+
+| | the run above | the second reading |
+|---|---|---|
+| **who ran it** | us | `holistis` (the vector set's author) |
+| **on what** | their adapter, unmodified | **a reader of his own**, from the gist's bytes |
+| **against which artifact** | gist revision `c1cd82cc059b`, SHA-256 `3d76d803…`, **11 tests** | **v5, SHA-256 `ccdfea67502fd2204502dfe72b4bc5e83ed8ece67b1ed19c690d580e91d0d666`, 46 890 bytes, 13 tests** |
+| **the tally** | 22 / 14 / 0 / 5 | **22 / 14 / 0 / 5** |
+
+**The line above stays as history and is not corrected by this column** — he asked
+for exactly that, and the `REVISIONS` block inside the artifact still carries
+`c1cd82cc059b` and `3d76d803…` both. **What the second reading adds is the pair that
+the first one could not supply:** the same tally reached by a reader that is not
+ours, against the artifact as it stands rather than as it stood.
+
+**His limit, in his words and unedited:** *"this is my reading of your set with my
+logic — it removes one translation, not my stake in it."* **That is the correct
+description and it is narrower than "independent verification":** what agrees is the
+decision logic under a second mapping, and the vector set remains his in both
+directions. The limits listed under *What this does not show* below apply to his run
+as much as to ours, except the first — which his run is the only thing that answers.
+
 ## Why this run is worth recording at all
 
 Not because it produced a new number, but because it is a **reproduction of a
