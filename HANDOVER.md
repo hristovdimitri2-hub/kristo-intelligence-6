@@ -12746,3 +12746,68 @@ assumed: not that we did not try the address, but that the address refuses mail.
 `GET /api/discover?q=<problem>&sort=savings` — where sealed work is found, and a **sandbox** for testing without
 USDC. That is a channel this project has a genuine filing for and has never used, and it is recorded here rather
 than acted on because it is not what §AN is.
+
+
+## §BV — The deploy-failure hypothesis is dead: the service was healthy throughout, and Render's API will not say why
+
+**01.12.2026, 15:00 EET.** §BS recorded a hypothesis — *"the outgoing and incoming instances overlap, the shared Postgres
+link is contended, and the new instance's import-time database work does not complete, so `/health` never answers"* —
+and labelled it as a hypothesis precisely so this could happen. **It is wrong, and the logs say so in three ways.**
+
+### The new instance booted, bound the port and served
+
+```
+11:19:27  ==> Running 'gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120 main:app'
+11:19:27  [61] [INFO] Starting gunicorn 26.2.0
+11:19:27  [61] [INFO] Listening at: http://0.0.0.0:10000 (61)
+11:19:27  [80] [INFO] Booting worker with pid: 80
+11:19:54  "GET /api/arb/opportunities HTTP/1.1" 402        <- serving paid traffic
+```
+
+**There is no import-time hang.** The worker booted, bound port 10000 and answered requests. The failure came
+fourteen minutes later, at **11:34:03**, and Render's own record gives `"reason": {}` — nothing.
+
+### `/health` answered 200 on every single poll
+
+```
+=== Render's own poller (Render/1.0) ===
+  84 line(s)   statuses seen: {'200': 84}
+```
+
+and over the tail window, **88 more polls, all 200**, running to 11:35:40 — **past the failure**. So the health
+check was not failing either. **Both halves of the §BS hypothesis are dead: not the import, and not `/health`.**
+
+### Both instances were alive and interleaved, which is how they can be told apart
+
+```
+11:26:35  Arb Radar scan #8:  20 opportunities found (block=64670086)
+11:26:35  Arb Radar scan #23: 20 opportunities found (block=64670086)
+11:27:38  Arb Radar scan #9:  20 opportunities found (block=64670402)
+11:27:38  Arb Radar scan #24: 20 opportunities found (block=64670402)
+```
+
+**Two instances, each with its own scan counter, both healthy, both working.** The outgoing one is on its low
+numbers and the incoming one on its high ones, which is the closest thing to an instance label the stream
+offers — and the log entries carry labels for `resource`, `build`, `level` and `type`, but **the runtime lines
+carry no build or instance label at all**, so the two cannot be attributed per line. The two entries that DO
+carry a build label are the build's own two lines.
+
+**That is why the question cannot be closed from here.** A stream that mixes two instances with no way to tell
+them apart cannot say which one a given `/health` 200 belongs to, and both were demonstrably alive.
+
+### What is actually established, and what is not
+
+**Established:** three deploys failed on 01.12 — `2babec74` (09:41:27), `1b017aba` (11:01:44) and `6eb4d294`
+(11:34:03) — each **~15 minutes after its build finished**, which is Render's documented start-command timeout;
+successful deploys complete the same phase in **23–36 seconds**; the service was healthy throughout all three;
+memory sat at **139–152 MB against a 512 MB limit**; and production never served a failed deploy, because the
+gate refuses to deploy a red commit and a failed deploy leaves the previous version running.
+
+**Not established:** why Render failed them. **Two hypotheses have now been disproven by measurement** — memory,
+and the import-time hang with its Postgres contention. The API returns an empty `reason`, the log stream does
+not label instances, and the app was up in every window that can be read.
+
+**The next step is not another hypothesis, it is a surface this file has never looked at: the Render dashboard's
+Deploys page**, which shows a per-deploy view with the failure reason the REST API does not return. That is an
+owner action of about thirty seconds, and it is worth taking before any further guess — **because the honest
+summary of this section is that two guesses have been spent and both were wrong.**
