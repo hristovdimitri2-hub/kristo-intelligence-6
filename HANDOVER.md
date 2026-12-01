@@ -11383,3 +11383,186 @@ thing as having shipped anything.
 
 
 
+
+
+## §BL — The trust layer says CC, and it is right; and a closure that removed nothing
+
+**01.12.2026.** Three things arrived in the same window and they point the same way, so they are recorded
+together: a rating downgrade that is **accurate**, a GitHub issue that was **closed as completed with nothing
+removed**, and the first artefact built specifically to let a third party check a claim of ours that a
+counterparty could not check alone.
+
+### The rating fell to CC, and disputing it would have been the wrong move
+
+`agenteconomy.report` downgraded `kristo-intelligence-api.onrender.com` from **CCC to CC** on 01.12, below
+its trust line (`BBB`), with the sentence *"speculative, unproven adoption or reliability."* The two figures
+behind it come from their free daily snapshot, which is the only per-resource read anybody gives us on our own
+listings:
+
+| signal | AER's number | what it means |
+| :--- | ---: | :--- |
+| organic paying agents | **0** of 2 paying wallets | *"wallets that also pay other services, less sweepers and swarm wallets"* |
+| real settlement (14d) | **$0.03** | per-payer-day above $1 counted as $1; store and automated volume excluded |
+| uptime | 100% | our probe answers |
+| track record | 89 days | age of the listing |
+| network centrality | 0.0 | organic sub-graph, sybil-resistant |
+
+**Three independent measurements of one fact.** Ours: 46 of 167 rows settled inside 14 days, $0.88 all-in, and
+almost all of it is our own key. Ernest's, from his own audit: *"of the single biggest earning route, only
+$0.04 is non-self."* AER's, from on-chain data, catalogues and a liveness probe: **$0.03**. The three agree to
+within a cent, arrived at by three different methods over three different windows, and that agreement is the
+finding — not the tier.
+
+**The rating was not disputed, and that was a decision rather than a shrug.** It is accurate. A dispute is
+available (their policy has a corrections channel and answers in 7 days), and using it on a number that is
+right would be the single cheapest way to make every other number we publish suspect. What *was* filed is the
+one part of their page that is wrong — see below.
+
+### The part of their page that IS wrong, and the correction filed
+
+Their snapshot lists **28 resources** for this host. Of those, **15 are the single path `/mcp`**, and **six of
+the fifteen are CDP Bazaar rows keyed to the payTo we rotated on 10.11** (`0xd4cdA900…`) plus **one duplicate**
+under the current payTo. They are entries we cannot serve, cannot correct and cannot delete, and each is a
+duplicate of a live resource — sitting in a denominator that is computed per resource.
+
+A correction was filed through their own policy, whose *"What can be corrected → Data"* clause names *"the
+wrong payTo wallet"* precisely. It carries the two documented discovery-API calls that reproduce it, says
+what the correct value is (21 rows under the current payTo, 8 of them `/mcp`), and **explicitly does not
+dispute the tier, the rating or any settlement figure**. The letter says why in one line: *"we have zero
+organic paying agents in the window and $0.03 of real settlement; those are correct, and they are the numbers
+I would want a reader to see before paying us."*
+
+### A closure is a claim, and the index is the evidence
+
+`coinbase/cdp-sdk#881` asked CDP to delist **seven** Bazaar rows: six under the retired payTo and one
+duplicate under the current one. Ethan Oroshiba **closed it as completed** on 30.11 and advised: *"if your
+endpoints are no longer intended to be used, I suggest returning 404 on these paths… the Bazaar liveness
+check removes them after ~18 hours."*
+
+**Re-measured against the live index on 01.12: all seven rows are still served, `lastUpdated` unchanged**
+(every retired row still `2026-11-10T07:17Z`). Twenty days, no movement.
+
+**And the advice cannot be applied to this report, which is the part worth keeping.** The six stale rows are
+not retired paths — they are the **live** path indexed under a receiver we no longer control:
+
+```
+retired payTo  .../mcp#get_market_stats#get_market_stats   -> probes GET /mcp
+current payTo  .../mcp#get_market_stats                    -> probes GET /mcp
+```
+
+The HTTP path is `/mcp` for all fourteen rows. The fragment is not sent to a server, so a liveness check
+cannot distinguish a stale row from a live one by URL — and a 404 on `/mcp` would 404 the eight live rows with
+it. **The row is keyed by `(payTo, resource-with-fragment)` while liveness is decided by the path**, and there
+is no path we can retire without retiring the working tool. That is presumably why nothing has moved.
+
+Posted as comment `7303147171`, read back byte-identical at 4,583 bytes, with three asks: delete the six
+index-side, delete the duplicate index-side, or **confirm that deletion is not available** — which is a usable
+answer and would end the asking. For future rotations, the advice that *does* apply was adopted: a genuinely
+retired route will answer **`410 Gone` with a `Sunset` header (RFC 8594)**, so a liveness check reads it as a
+declared retirement instead of a mistake.
+
+### The third dimension, built rather than agreed with
+
+Ernest's 30.11 addendum asked for two things and both are now shipped, as **`GET /api/v1/settlement-routes`**,
+free and keyless:
+
+* **`route=null` as a LABELLED row**, in his words: *"an empty cell is often read as zero or as a defect."*
+  The label is `route=null (no matching attempt)`.
+* **One row per route with `calls | usdc | own_key | external | canary | sampler` and column totals**, so
+  *"$0.04 non-self on the biggest route"* is reachable from the raw columns without trusting either party.
+
+The join and its limit are in the document rather than a footnote: `onchain_sales` is the transfer
+(evidence), `payment_attempts.path` is our own log keyed by the same hash (testimony), and `eth_getLogs` can
+see the money move and can never see the path. An unreadable ledger answers **503, never an empty table**.
+
+**The arithmetic is a pure function.** `build_route_table` folds `(route, class, calls, usdc)` rows, precisely
+so that the property that matters — the columns sum to the totals — is testable without a database. Sixteen
+tests in `tests/test_settlement_routes.py`, one of which builds a **temporary SQLite store** and exercises the
+JOIN for real, because the local ledger has no `payment_attempts` table and the fallback was silently masking
+the joined query. That test exists because of the recorded lesson: on 29.11 a method added to `HistoryStore`
+and never delegated to `DashboardStore` reached production as a 500 while every stubbed unit test was green.
+
+**One guard had to be corrected to land it, and the correction is real rather than convenient.**
+`test_group_by_survives_both_dialects` rejected `GROUP BY 1, 2` — which PostgreSQL defines as legal
+**positional** grouping, where the ordinal refers to an item of the select list and a select item is a legal
+grouping key by construction. So the checker now resolves ordinals against the select list, **refuses** an
+ordinal that names an aggregate or runs past the end of the list, and **refuses a mixed list outright** rather
+than half-checking it — a false positive on SQL PostgreSQL accepts, which is the safe direction for a guard.
+The 14.09 regression it exists for is still pinned, and the ordinal path is now itself pinned by assertions in
+the same test.
+
+### The promised letter, and the discrepancy it had to carry
+
+The 29.11 letter committed in writing to *"write to you again on Tuesday 1 December with either that hash or a
+straight account of where this stands."* **The letter went out on 01.12.** It leads with the fact that
+changed: **the shortfall is closed** — the owner's two Coinbase purchases on 30.11 (7.41824 + 8.473632 =
+**15.891872 USDC**) against a **15.0002** invoice. It says the transfer is the next action and that it is ours
+to execute, and it gives **no date**, for the second time and deliberately: the first date was ours to give
+and was given on money we did not control.
+
+It also had to carry a discrepancy Ernest could not have seen. His addendum is sourced to *"your
+11-27T20:26Z export (190 of 190 rows, complete=true)"* — a **chain reconciliation**. The pin we now serve at
+`/api/v1/settlements/export` is **a different document with a different job**: one row per consumed claim,
+**167 rows, every one of them carrying a route** (a claim cannot exist without a path), `document_sha256`
+`183be322…`, total 2.371000 USDC. **Both numbers are right and neither is the other**, and the 23-row
+difference is described in the letter as *"a reading of the two counts, not a row-by-row join I have made"* —
+labelled as a reading so it cannot be over-read as a measurement. That is the §BE rule applied to our own
+prose rather than to somebody else's.
+
+He was told the two things he asked for are now built, and his offer to book the ~8.5 as a partial credit was
+**declined**, because the remainder did not run slow and the invoice should be settled by the exact amount
+that identifies it.
+
+### The one question in the #4525 thread we were uniquely placed to answer
+
+`logout2login` asked the PR author four questions. **Question 4 was *"could you point us to a concrete replay
+tool / reference implementation / test vectors"*** — and we are the only party in that thread who has actually
+run the dry run §6 names us for. Re-measured the same morning rather than quoted from the thread:
+
+```
+GET https://zambo.dev/aer1/corpus.json   -> 15,748 bytes
+sha256(raw bytes as served)      59f2e186674d9bb0d9297193493a32417b4a44c1c80c755474620109ce64f306
+sha256(RFC 8785 canonical form)  8134851eabc32ec6fd1b5c20be9aaa4c38294088300418be6843969f1e38fd72
+published evaluated_set_digest   4ea44dc07125a6f9b7fa472450a30fb56265771cfe87b1772a02b03d1fc166f2
+```
+
+**Three defensible hashes for one file, still reproducing on 01.12.** Then **72 of 72** evaluated files
+fetched with every per-file `sha256` matching, the evaluated-set digest recomputed from the formula in
+`digest_algorithm`, and the published runner executed offline stdlib-only: **`CONFORMANCE OK: 143 vectors, 146
+checks`**.
+
+**The part that answers the question rather than the thread:** reconstructing the tree is fiddly and §2 does
+not describe it — the index's `files` list **deliberately excludes the runner**, which is a separate download
+named under `downloads`, so a reader who fetches exactly the addressed files gets a tree the runner cannot
+start from. Any intake format claiming offline replay should say which of its own artefacts are addressed and
+which are fetched beside them. And the limit is stated rather than glossed: running the author's runner
+against the author's corpus establishes fetchable, content-addressed, replayable offline and internally
+consistent — it does **not** establish verifier correctness. Comment `7303231141`.
+
+Three things §2 owes a reader were named: the runner and its own sha256, the corpus and evaluated-set digests
+separately (the §3 rule, earning its place twice), and the expected counts.
+
+### The pattern in all three, which is why they are one entry
+
+**In every case the artefact said one thing and the bytes said another, and the bytes won.** A rating page
+whose headline figure is right and whose resource count is wrong. An issue closed as *completed* whose seven
+rows are all still served, and a remedy that cannot be applied to the case it was offered for. A corpus whose
+published digest is correct and which is not the hash of the file it is printed beside. Three instruments,
+three answers that were only correct when read against the thing itself — which is the same rule this project
+has now learned five times, arriving on the sixth.
+
+### Owner actions, and there is exactly one new one
+
+**A GitLab personal access token** (`glpat-…`, scope **`read_api`**, minted by an account in
+**`kristo-group3`**). The mirror at `kristo-group3/kristo-intelligence-6` has failed `run_tests` on **every
+commit from `c1a9d08c` (29.11 11:25) through `e3d1dd60` (30.11 07:40)**, plus the dependabot branch, and the
+job log cannot be read without it: anonymously the project is 404, its web and `/-/jobs/<id>/raw` paths return
+Cloudflare 403, and the token the owner pasted on 29.11 is a **feed** token that 401s on every `/api/v4`
+endpoint. The `.gitlab-ci.yml` is **ours** — it installs `nodejs` on `python:3.12-slim` precisely because
+**nine tests SKIP without node**, and a skip is not a failure, so that gate went green while blind to a broken
+dashboard renderer. Either fix it or turn its CI off, but a permanently red pipeline in the mailbox is how a
+team learns to ignore red. **Low-stakes by measurement:** the namespace has **98 of 400 shared runner minutes
+(25%)** left and no check that matters depends on it — GitHub CI is the gate.
+
+The other two stand unchanged from §BJ: the **`$0.02` route purchase** promised to Redzad (money, not
+intent), and the **SealKeeper claim / Glama resubmit / Explee key / GLM top-up** line.

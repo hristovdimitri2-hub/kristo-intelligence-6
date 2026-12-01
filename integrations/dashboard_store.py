@@ -641,6 +641,77 @@ def _adaptive_get_logs(w3, from_block: int, to_block: int, topics: list,
 # where "durable" and "fail-closed" must both hold, so `claim_payment_tx` REFUSES
 # a payment when the backend cannot be reached — an unreachable lock is treated
 # as a locked door, never as an open one.
+#: The label a row with no matching attempt carries, in the words the second
+#: party asked for on 30.11.2026. An empty cell in a published table reads as
+#: zero to one reader and as a defect to the next; `route=null (no matching
+#: attempt)` reads as the one thing it is — a rail that carried no path yet.
+ROUTE_NULL_LABEL = "route=null (no matching attempt)"
+
+#: The payer-class columns the route table publishes, in the order it publishes
+#: them. Named once so the aggregate, the document and the tests cannot drift.
+ROUTE_TABLE_CLASSES = ("own_key", "canary", "sampler", "external")
+
+
+def build_route_table(rows, null_label: str = ROUTE_NULL_LABEL,
+                      class_columns=ROUTE_TABLE_CLASSES) -> dict:
+    """Fold (route, class, calls, usdc) rows into the published route table.
+
+    A PURE FUNCTION ON PURPOSE. The shape that matters here is arithmetic — the
+    columns must add up to the totals, or the table is a claim rather than a
+    checkable statement — and arithmetic that can only be exercised through a
+    database is arithmetic nobody tests. `settlement_route_summary` does the
+    SQL; this does the folding.
+
+    `row["route"]` of `None` or `""` is the labelled null row, never dropped and
+    never silently zeroed. A class not named in `class_columns` is still
+    published rather than discarded: an unrecognised class is a fact about the
+    taxonomy, and hiding it would make the columns fail to sum without saying why.
+
+    Keys are read BY NAME. Postgres hands back `dict_row` and SQLite hands back
+    `sqlite3.Row`, and only the second supports integer indexing — `row[0]` has
+    already cost this file one live-only `KeyError` logged as "unavailable: 0".
+    """
+    table: Dict[str, Dict[str, Any]] = {}
+    for row in rows or []:
+        route = row["route"] or None
+        entry = table.setdefault(route, {
+            "route": route,
+            "route_label": route if route else null_label,
+            "calls": 0,
+            "usdc": 0.0,
+            "classes": {name: {"calls": 0, "usdc": 0.0}
+                        for name in class_columns},
+        })
+        calls = int(row["calls"] or 0)
+        usdc = round(float(row["usdc"] or 0.0), 6)
+        entry["calls"] += calls
+        entry["usdc"] = round(entry["usdc"] + usdc, 6)
+        name = row["cls"] or "external"
+        bucket = entry["classes"].setdefault(name, {"calls": 0, "usdc": 0.0})
+        bucket["calls"] += calls
+        bucket["usdc"] = round(bucket["usdc"] + usdc, 6)
+
+    routes = sorted(table.values(), key=lambda e: (-e["usdc"], e["route_label"]))
+    totals = {"calls": 0, "usdc": 0.0,
+              "classes": {name: {"calls": 0, "usdc": 0.0}
+                          for name in class_columns}}
+    for entry in routes:
+        totals["calls"] += entry["calls"]
+        totals["usdc"] = round(totals["usdc"] + entry["usdc"], 6)
+        for name, bucket in entry["classes"].items():
+            slot = totals["classes"].setdefault(name, {"calls": 0, "usdc": 0.0})
+            slot["calls"] += bucket["calls"]
+            slot["usdc"] = round(slot["usdc"] + bucket["usdc"], 6)
+
+    return {
+        "routes": routes,
+        "totals": totals,
+        "class_columns": list(class_columns),
+        "null_label": null_label,
+        "null_routes": sum(1 for e in routes if e["route"] is None),
+    }
+
+
 class FairLock:
     """A FIFO lock. Waiters are served in the order they ARRIVED.
 
@@ -2594,6 +2665,71 @@ class HistoryStore:
             "own_share_of_usdc": (round(1 - (third_usdc / total_usdc), 6)
                                   if total_usdc else None),
         }
+    def settlement_route_summary(self) -> dict:
+        """Revenue by ROUTE and payer class, joined on the transaction hash.
+
+        WHY THIS EXISTS. Two tables were already published and neither could be
+        checked against the third dimension. `settlement_class_summary` splits
+        the money by what the payer is; the route table in the audit export
+        splits it by path. Posted separately, each is a claim. Posted together,
+        a reader can add up the columns and reach the sentence that actually
+        matters — `/api/v1/verify-seller` is ~45% of all dollars and ~$0.04 of
+        it is non-self — **without trusting either party**. That sentence is
+        the finding, and it is only credible from raw columns.
+
+        THE JOIN, and its limits, stated rather than implied. The money is
+        `onchain_sales` (the durable table, the transfer). The route is
+        `payment_attempts.path`, keyed by the same transaction hash (the seller's
+        log, the testimony). `eth_getLogs` can see the transfer and can never see
+        the path, so the route half is **testimony that happens to be joinable to
+        evidence** — never a second derivation of it. A row whose hash matches no
+        attempt is not missing data to be back-filled from the chain: it is a
+        pre-cutover proof-rail transfer, and it is published as
+        `ROUTE_NULL_LABEL` so a reader cannot read the absence as a zero.
+
+        Best-effort by construction: a deployment without `payment_attempts`
+        (the SQLite development copy) still answers, with every row on the null
+        label, rather than failing the whole table.
+
+        Read-only, two bounded grouped aggregates. The route comes from the same
+        correlated lookup `settlement_rows` already uses and which the
+        reconciliation export has run in production since 27.11 — NOT from a
+        grouped join, because a grouped subquery beside the outer `GROUP BY` gave
+        this file's static dialect check nothing to parse (it reads the first
+        `GROUP BY` it finds, which was the subquery's) while being no cheaper.
+        The folding is `build_route_table`, a pure function, so the arithmetic
+        that makes the columns sum is testable without a database.
+        """
+        joined = """
+            SELECT CASE WHEN g.route IS NULL OR g.route = ''
+                        THEN NULL ELSE g.route END          AS route,
+                   CASE WHEN g.payer_class IS NULL OR g.payer_class = ''
+                        THEN 'external' ELSE g.payer_class END AS cls,
+                   COUNT(*)                                     AS calls,
+                   COALESCE(SUM(g.amount_usdc), 0)              AS usdc
+              FROM (SELECT s.amount_usdc AS amount_usdc,
+                           s.payer_class AS payer_class,
+                           (SELECT p.path FROM payment_attempts p
+                             WHERE lower(p.tx_hash) = lower(s.tx_hash)
+                             LIMIT 1) AS route
+                      FROM onchain_sales s) g
+             GROUP BY 1, 2"""
+        plain = """
+            SELECT NULL                                        AS route,
+                   CASE WHEN payer_class IS NULL OR payer_class = ''
+                        THEN 'external' ELSE payer_class END   AS cls,
+                   COUNT(*)                                     AS calls,
+                   COALESCE(SUM(amount_usdc), 0)                AS usdc
+              FROM onchain_sales GROUP BY 1, 2"""
+        try:
+            rows = self._run(joined, (), "all")[0]
+        except Exception as exc:                              # noqa: BLE001
+            log.info("settlement_route_summary: no route join (%s); "
+                     "every row is on the null label", exc)
+            rows = self._run(plain, (), "all")[0]
+
+        return build_route_table(rows)
+
     def set_durable_meta(self, key: str, value: str) -> None:
         """Persist small operational state in the DURABLE store (see dashboard_meta)."""
         self._run(
@@ -3797,6 +3933,17 @@ HYBRID since 14.09:
         know that to read it.
         """
         return self.history.settlement_class_summary()
+
+    def settlement_route_summary(self) -> dict:
+        """Revenue by route — see HistoryStore.settlement_route_summary.
+
+        DELEGATED, and the reason is the recorded one one screen down: `main`
+        holds a `DashboardStore` while the ledger lives in `HistoryStore`, and
+        forgetting the pass-through is a live-only failure that unit tests with
+        a stubbed store cannot see. `test_settlement_routes.py` therefore asserts
+        against the REAL store rather than a double.
+        """
+        return self.history.settlement_route_summary()
 
     def purge_old_whale_events(self, days: int = WHALE_RETENTION_DAYS_DEFAULT) -> int:
         """Retention pass — see HistoryStore.purge_old_whale_events (30 days)."""
