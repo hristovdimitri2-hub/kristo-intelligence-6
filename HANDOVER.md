@@ -14469,3 +14469,74 @@ outstanding — and it contained the only account of what happened on 20–23 No
 a mailbox the same way a contiguous page is a sample of a catalogue.* **The fix is not a longer window — it is a
 read that asks "which human threads have no reply from us", regardless of age.** That is written down here as the
 instrument to build, and not claimed as built.
+
+
+## §CY — Glama answered the question on 2 November, and the answer has been in the mailbox for a month
+
+**02.12.2026, 00:20 EET.** The owner said the Glama correspondence could be read if it seemed important.
+**There are eighteen messages, and the substantive answer to the question this file has been asking since September
+was in the fourth of them.**
+
+### The answer, in Frank Fiegel's words on 2 November
+
+> *"The `hristovdimitri2-hub/kristo-intelligence-6` entry isn't stuck by accident. **It's the "runs from source"
+> entry from September, which was taken down when you asked us to switch it to a hosted endpoint.** The record
+> still exists but isn't published, which is why re-submitting the repo is rejected as a duplicate, and the hosted
+> form sends you to your existing connector.*
+>
+> ***As I wrote on Oct 17, for a hosted server the connector is the right listing**, and yours is healthy and
+> scored: [the connector].*
+>
+> ***If the repo itself can now be built and run from source (a Dockerfile that starts the server without secrets
+> and answers `tools/list`), I've passed your request to re-open the server entry on to the team.***
+>
+> *For the awesome-mcp-servers PR, **we don't provide support via email. Please ask in the MCP Discord.**"*
+
+**And six hours later, after we showed that the Dockerfile condition was met:**
+
+> ***"Please re-submit"***
+
+**So the question §BT answered by inference from the Add Server dialog was answered directly by Glama on
+2 November:** the connector is the right listing *for a hosted server*, **and the `/mcp/servers/` record is
+reopenable on exactly one condition — that the repository builds and runs from source and answers `tools/list`.**
+**`Dockerfile.glama` and `scripts/mcp_stdio_bridge.py` are that condition, and Frank's instruction after seeing
+them was to re-submit.**
+
+### And then Glama's own letters contradict each other
+
+| when | what Glama said |
+|---|---|
+| **2.11 12:07** | *"for a hosted server the connector is the right listing"* … *"I've passed your request to re-open the server entry on to the team"* |
+| **2.11 23:15** | ***"Please re-submit"*** |
+| **3.11** | two submissions as `kristo-intelligence-v3`, both **not approved** |
+| **17.11 06:15** | *"has an existing listing that needs review … **Do not resubmit or remove anything to work around this**"* |
+| **1.12 12:25** | **the same letter, word for word** |
+
+**"Please re-submit" on 2 November and "do not resubmit" on 17 November and again today are not compatible
+instructions**, and nothing in the correspondence says which supersedes which. **The operative one is the most
+recent and the most specific** — it names the existing listing and asks for a reply rather than a submission —
+**and the reply went at 12:42 UTC today.** But the contradiction is Glama's and it is worth stating plainly rather
+than quietly obeying the later one.
+
+### What else the eighteen contain, now that they have all been read
+
+* **Most of the "Fin from Glama" letters are Intercom echoes of OUR OWN messages**, not replies. `Fin` is their
+  helpdesk and it returns the ticket text back. **Four of the eighteen are ours**, which is why the thread reads
+  as though Glama answered four times when it answered twice.
+* **The PR route is not email.** *"For the awesome-mcp-servers PR, we don't provide support via email. Please ask
+  in the MCP Discord: `discord.com/invite/TFE8FmjCdS`."* **That is an open action this file has never taken.**
+* **On 7 November the connector was marked unhealthy** — *"Timed out: the check did not finish within 30 seconds"*
+  — and Glama's own fix is a *Test Connection* on the test profile. **It is healthy now** (100.0% uptime, last
+  tested today), so that one closed itself.
+* **The 17 November badge rendered *"kristo-intelligence – MCP server rated B on Glama"***, while the same URL
+  today renders *"This MCP server is not listed on Glama"*. **So the record was alive on 17 November and is gone
+  now** — which is the measurement §BU already recorded, and it is confirmed from the other side by our own
+  message rather than by a fresh fetch.
+
+### And the miss, again, in the same shape
+
+**§CX recorded that a 26 November letter sat unread for five days because the reads were 24-hour windows. This is
+worse and it is the same cause: a 2 November letter holding the direct answer sat unread for a month.** The
+instrument §CX named — *a read that asks "which human threads have no reply from us", regardless of age* — would
+have surfaced Frank's letter immediately, because it is a human reply to a thread we opened. **It is still not
+built, and this is the second round in a row where that omission cost something.**
