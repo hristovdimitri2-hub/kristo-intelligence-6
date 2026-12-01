@@ -13026,3 +13026,73 @@ have says why one of four would differ.**
 is not yet explained.** It is not the place for a third hypothesis. **The instrument that would settle it is the
 `payment_guards` rows themselves** — one row per claimed hash, with `endpoint`, `consumed_at`, `delivered_at`
 and `retry_claimed_at` — and reading those four rows is the next step, not another reading of the log.
+
+
+## §BZ — The instrument was built and immediately found something the logs could not: the three refused hashes have NO claim row
+
+**01.12.2026, 16:30 EET.** §BY said the four `payment_guards` rows were the instrument that would settle the
+asymmetry, and that they were not reachable from any surface. **So the surface was built** —
+`sections.guards.recent_claims`, operator-read only, absent rather than null for a free caller — and it answered
+in one read.
+
+### What it says
+
+```
+consumed_at            endpoint             delivered   tx (short)
+2026-12-01T07:28:42    /api/arb/opportunities  True      0xe28021a55f6e
+2026-12-01T07:28:29    /api/v1/signal          True      0xcb12ef39ec63
+2026-12-01T07:27:42    /api/stats              True      0xb62bb3042b76
+2026-12-01T07:27:21    /api/v1/whaleflow       True      0x3a380bc4e2f2
+...
+2026-11-24T06:46:41    /api/stats              True      0x84660463e577
+```
+
+**Four claims from that morning, and the three 402reviews says were refused are not among them:**
+
+```
+0x1fc605e4…d1acb0   verify-seller  $0.05   ABSENT
+0x6e1220e7…e330bb   sales          $0.005  ABSENT
+0x32211169…cc83f4   bot-status     $0.005  ABSENT
+```
+
+**The four that were served are present; the three that were refused are absent.** That correlation is the
+whole finding, and it inverts §BX and §BY both: **the refusals were not "a claim that had already been
+delivered" — there was no claim at all.**
+
+### Why that is a contradiction, stated precisely
+
+`claim_payment_tx` refuses only after `INSERT … ON CONFLICT (tx_hash) DO NOTHING` reports **`rowcount == 0`**,
+which the database returns when the row **is already there**. The log for each of the three says exactly that
+path ran — `standard x402 REPLAY blocked`, which sits after the insert and after the exception branch, so the
+statement neither failed nor raised.
+
+**And the rows are not there now.** Three facts rule out the obvious explanations:
+
+* **Nothing deletes them.** `DELETE FROM payment_guards` appears twice in the whole repository, both in the
+  lock probe, both scoped to its own `__lock_probe__` sentinel. There is no `DROP TABLE` and no `TRUNCATE`
+  anywhere.
+* **`_run` commits.** The Postgres path calls `conn.commit()` before returning, so an inserted row is not
+  sitting in an uncommitted transaction.
+* **The table is the same one.** Four claims from the same ninety seconds are present, so this is not a wiped
+  or recreated store.
+
+**So a row that the database reported as present at 07:27:49 is not present now, and no code in this repository
+removes it.** That is the state of the evidence. **It is not explained, and this file is not going to explain it
+with a third guess** — two have already been spent on this defect, both wrong, and §BY recorded why.
+
+### The one path that does not need a row, and why it is NOT being changed
+
+`claim_payment_tx` consults `self._claimed_cache` **before** the database, and `_remember_claim(tx)` is called
+on the refusal branch as well as the success branch — so a hash refused once is refused from memory for the
+life of the process, without a round trip. **That is a real path to a refusal with no row**, and it is
+deliberately left alone: `rowcount == 0` from `ON CONFLICT DO NOTHING` *is* the database saying the row is
+there, so caching on that branch is justified, and **removing it on the strength of an observation I cannot
+explain is exactly the third guess.** The docstring's own claim — *"the cache can never grant access on its
+own"* — is still true, and it is about granting.
+
+### What the instrument changed
+
+**It cost one deploy and one read to turn "no surface can say what happened" into a fact that contradicts the
+previous two explanations.** That is the argument for building the instrument rather than reasoning toward a
+better hypothesis, and it is now permanent: the next time a payment is refused, the row — or its absence — is
+one admin read away.
