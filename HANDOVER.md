@@ -12629,3 +12629,70 @@ repository has a rule about instruments being checked before their readings are 
 
 **Three of the four assertions are about the workflows; the fourth is about the scanner.** That is the shape
 every guard here should have and most of them did not.
+
+
+## §BT — The Add Server dialog has two tabs, and the tab decides which record you get
+
+**01.12.2026, 14:10 EET.** The owner opened the dialog and sent a screenshot, and it answers the question this file
+has now got wrong twice. Its own text:
+
+> **Runs from source** — *"For servers whose source code is on GitHub and that users run themselves. The repository
+> must contain the server's implementation, not only documentation. **If your server is hosted and users connect to
+> a URL, use the 'Hosted endpoint' tab.**"*
+>
+> **Hosted endpoint** — the other tab.
+
+### So the two records are two tabs, and we qualify for the one that matters
+
+| tab | what it produces | what it needs |
+|---|---|---|
+| **Runs from source** | the `/mcp/servers/<owner>/<repo>` record — **the one the maintainer's gate wants** | a public GitHub repo containing the server's implementation, and a Dockerfile after approval |
+| Hosted endpoint | a `/mcp/connectors/…` record | a URL |
+
+**And the repository already IS a source server.** `Dockerfile.glama` wraps `scripts/mcp_stdio_bridge.py` into a
+container that answers MCP over stdin/stdout — no port, no listening socket, no dependency on the Render
+deployment — and `tests/test_mcp_stdio_bridge.py` asserts that the **production** `Dockerfile` and the `Procfile`
+never reference the bridge, so waking it up stays a deliberate, separate change. It was built for exactly this
+submission and then never used.
+
+**Measured rather than assumed, because the file's own comment was stale:** `Dockerfile.glama` said introspection
+returns *"all 3 tools (get_market_stats, get_onchain_sales, get_bot_status)"*, and the app has served eight for
+some time. Running the bridge with `initialize` and `tools/list` on stdin returns **8 tools, exit code 0, two
+frames** — it forwards to the real Flask app rather than holding a list, so the count follows by construction.
+**That matters because a directory scores this server from the definitions it reads: a stale count is a stale
+score.** The comment is corrected, and the test that was supposed to catch this asserted only that the three old
+tools were a **subset** — which is exactly what let the drift hide. It now asserts **equality**.
+
+### The two wrong answers this replaces, and what each got right
+
+**§BP said a hosted endpoint may not be allowed a `/mcp/servers/` record at all.** Wrong — but it was wrong in the
+right direction: the tab for a hosted URL is *not* Runs from source.
+
+**§BQ said the deciding feature is the repository, not the transport.** Right, and incomplete. It is a repository
+**containing a server users run**, and the distinction only became visible when the dialog said so. Every
+`/mcp/servers/` listing in the Discord log is repository-backed and every hosted one is a connector, which is
+consistent with both — and it is why the community data could not settle it on its own.
+
+**The lesson is the one this file keeps re-learning in a new costume:** a page that renders is not a page that
+offers a control, and a form whose fields cannot be seen anonymously cannot be described from an anonymous fetch.
+**§BQ's own note said the measurement was made anonymously and then stood for three weeks as evidence that no
+control existed** — and the same anonymity hid the two tabs.
+
+### The values, so the next reader does not have to derive them
+
+```
+Name                    kristo-intelligence
+Description             Pay-per-call DeFi intelligence for AI agents on Base: live market
+                        stats, trading signals, whale flow, cross-DEX arbitrage, seller
+                        verification and a demand census. Eight MCP tools, paid per call
+                        in USDC over x402 — no API keys and no signup.
+GitHub Repository URL   https://github.com/hristovdimitri2-hub/kristo-intelligence-6
+```
+
+**And when the approval email asks for a Dockerfile, the answer is `Dockerfile.glama`, not `Dockerfile`.** The
+plain `Dockerfile` is the production HTTP image Render runs; the Glama one is the stdio server. They are separate
+files on purpose, and sending the wrong one would build an image with no stdio transport at all.
+
+**Verified as of this writing:** the record still does not exist —
+`GET /api/mcp/v1/servers/hristovdimitri2-hub/kristo-intelligence-6` with our key returns **404**, and
+`?query=hristovdimitri2` returns **0 records**. The form has not been submitted yet.
