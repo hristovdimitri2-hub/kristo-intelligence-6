@@ -3375,7 +3375,7 @@ class HistoryStore:
             "stats_error": None,
         }
 
-    def recent_payment_claims(self, limit: int = 25) -> list:
+    def recent_payment_claims(self, limit: int = 200) -> list:
         """The most recent C1 claim rows, WITH their delivery state.
 
         WHY THIS EXISTS, and it is a missing instrument rather than a feature. On
@@ -3390,6 +3390,14 @@ class HistoryStore:
         taken, `delivered_at` whether a response went out for it,
         `retry_claimed_at` whether a recovery was admitted, and `endpoint` binds
         the claim to a route (H2).
+
+        THE LIMIT IS 200 AND NOT 25, and that is a correction to this method's own
+        first version. With `limit=25` the operator read returned the newest 25 of
+        **171** rows, and a reader — this one — concluded that three hashes were
+        "absent from the table" when the truth was "absent from the newest 25".
+        **A truncated list is not evidence of absence**, and the payload now
+        carries `claims_returned` and `claims_total` beside it so the difference
+        is visible without counting by hand.
 
         ADMIN-ONLY BY CONSTRUCTION. A row carries `tx_hash`, and the hash is what
         `/api/sales` sells — F-01's rule, which is why the caller must not put

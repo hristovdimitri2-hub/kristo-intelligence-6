@@ -58,6 +58,32 @@ def test_the_paid_read_carries_the_claim_rows(dash):
     assert isinstance(guards["recent_claims"], list)
 
 
+def test_the_list_says_how_much_of_the_table_it_is(dash):
+    """A TRUNCATED LIST IS NOT EVIDENCE OF ABSENCE, and this cost a wrong reading.
+
+    The first version returned the newest 25 of 171 rows, and the conclusion
+    drawn from it was that three hashes were *"absent from the table"* when they
+    were only absent from the newest 25. The two counts travel with the list so
+    the difference is visible without counting by hand.
+    """
+    payload = dash._canonical_dashboard_payload(include_sales_detail=True)
+    guards = _guards(payload)
+    assert "claims_returned" in guards and "claims_total" in guards, (
+        "the claim list must carry how many rows it returned and how many the "
+        "table holds, or a partial read looks like a complete one")
+    assert guards["claims_returned"] == len(guards["recent_claims"])
+    assert guards["claims_total"] == guards["consumed_total"]
+
+
+def test_the_free_read_carries_neither_the_rows_nor_their_counts(dash):
+    """The counts are admin-only too: they belong to the rows they describe."""
+    guards = _guards(dash._canonical_dashboard_payload())
+    for key in ("recent_claims", "claims_returned", "claims_total"):
+        assert key not in guards, (
+            "%s is part of the claim-row read and must be ABSENT from a free "
+            "payload, not empty" % key)
+
+
 def test_the_store_returns_the_columns_the_question_needs(tmp_path):
     """Built on a real store, because the local ledger has no payment_guards."""
     store_module = importlib.import_module("integrations.dashboard_store")

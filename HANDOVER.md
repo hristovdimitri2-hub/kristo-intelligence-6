@@ -13096,3 +13096,54 @@ own"* — is still true, and it is about granting.
 previous two explanations.** That is the argument for building the instrument rather than reasoning toward a
 better hypothesis, and it is now permanent: the next time a payment is refused, the row — or its absence — is
 one admin read away.
+
+
+## §CA — §BZ read a truncated list and called it absence; the third correction on one defect
+
+**01.12.2026, 16:50 EET.** §BZ reported that the three refused hashes are *"ABSENT"* from `payment_guards`, and drew
+a contradiction from it. **The instrument was honest and the reading was not.**
+
+### What the read actually covered
+
+`recent_payment_claims(25)` returns the newest **25** rows of a table holding **171**. §BZ printed 25 rows, did not
+see three hashes among them, and wrote **"ABSENT"** — a claim about the whole table, made from a twelfth of it.
+**The three may be in the other 146**, and nothing in that read says otherwise.
+
+**The payload already said so and I did not read it:** `consumed_total: 171` sat three lines above a list of 25.
+**A truncated list is not evidence of absence**, and the number that would have shown it was in the same
+response.
+
+### The fix, and it is to the instrument rather than to the reasoning
+
+```
+recent_payment_claims(limit: int = 200)      # was 25
+sections.guards.claims_returned              # how many rows the list carries
+sections.guards.claims_total                 # how many the table holds
+```
+
+**The two counts travel WITH the list**, so the difference between "not here" and "not anywhere" is visible
+without counting by hand — which is exactly the mistake, and it is the kind a payload should make impossible
+rather than a kind a reader should be careful about. `claims_total` is admin-only alongside the rows it
+describes.
+
+**A third reading is now possible and has not been taken:** with the limit at 200 the operator read returns the
+whole table, and the three hashes are either in it or are not.
+
+### Three corrections on one defect, and the pattern is not the defect
+
+**§BX** concluded the guard was right and the delivery stamp had failed.
+**§BY** found that the access log does not support it — one client, one batch, three refusals and one success —
+and said the claim rows were the instrument.
+**§BZ** built the instrument, read a twelfth of it, and called the rest absent.
+**§CA**, this one, is that §BZ read a partial list.
+
+**Every one of the four was a reading of a real measurement, and three of them were wrong about what the
+measurement covered.** That is a different failure from the ones this file usually records: not a description
+mistaken for evidence, but **a *sample* mistaken for a *population*** — and the sample was never hidden. The
+count was printed beside the list in the same payload, and in the log window the missing access lines were
+visible as missing.
+
+**The rule worth keeping is narrower than "measure twice":** when a list is the instrument, **say what fraction
+of the whole it is, in the same breath as the list.** This file has the same shape elsewhere and should be read
+with it in mind — §BO's "seventeen sellers" was a sample of one wallet's behaviour, and §BY's "three and one"
+was a sample of four requests.
