@@ -831,7 +831,13 @@ and `1685` is gone from it.
    completed **09:19:49Z**, Render's deploy created **09:19:52.958Z** — **3.1 seconds after the
    last check, not at push time**. The "before" is the same comparison on the three previous
    commits, where the deploy always preceded CI completion. The evidence is GitHub and Render
-   agreeing about the same second. See `HANDOVER.md` §BN.
+   agreeing about the same second. See `HANDOVER.md` §BN. **Re-audited 01.12 against eight
+   deploys, and one of them is an open question:** `89edf3b5` has the deploy record *created*
+   at 10:59:57Z, 44 seconds BEFORE its last check completed at 11:00:41Z, while it did not
+   *start* until 11:01:44Z. The other seven either started 3–6 seconds after their checks
+   completed or predate the setting. **`createdAt` and `startedAt` are two different claims**
+   and only one of them can settle whether the gate held, so the setting is being tested
+   behaviourally rather than read back.
 4. **The one that is actually about money: nobody who is not us pays us.** The trust
    rating fell to **CC** this morning on **0 organic paying agents** and **$0.03 of real
    settlement in 14 days**, measured independently three ways. Nothing else in this list
