@@ -8,7 +8,7 @@ the last ten days, what is still hanging in the air, and what happens next.
 day leaves. Curated prose is expected here; the factual base is reproducible with
 `python scripts/rolling_10_days.py`, which prints the commits grouped by day.
 
-**Window: 22.11.2026 – 01.12.2026** (205 commits).
+**Window: 22.11.2026 – 01.12.2026** (209 commits).
 
 ---
 
@@ -712,6 +712,29 @@ The gap in the draft was named: the index's `files` list **deliberately excludes
 runner**, so a reader who fetches exactly the addressed files gets a tree the runner
 cannot start from. Comment `7303231141`.
 
+**And the red pipeline that had failed on every commit for a day was ours, not GitLab's.**
+The job's own image has no `git`: `python:3.12-slim`, named by our own `.gitlab-ci.yml`,
+prints nothing for `command -v git`, and `tests/test_source_encoding.py` reads the
+repository through it. Reproduced inside that image with the job's own `before_script` —
+**`4 failed, 1680 passed, 1 skipped in 848.27s`**, all four failures in the one file, all
+`FileNotFoundError: [Errno 2] No such file or directory: 'git'`, everything else green.
+**That is the red pipeline, byte for byte**, and it explains the timing exactly: green to
+26.11, red on every pipeline from the day the guard landed on 29.11 — including
+**`e080aa9e`, whose GitHub CI passed**, because GitHub's runner has git and that image does
+not. **The second half of the defect was in the test:** the skip it carries is written for a
+tree without git, and a missing *binary* raises out of `subprocess.run` **before there is a
+return code to test** — so the skip never fired and four tests died with a traceback naming
+`subprocess.py` rather than the cause. **Widening the skip would have been worse than the
+bug** — the byte-level audit would have stopped running, silently, on exactly the machines
+nobody watches — so it now **fails with one sentence that names the fix**, and a regression
+test asserts the outcome is a *failure* and not a *skip*, so a later tidy-up into
+`pytest.skip` goes red and says which of the two it got. `.gitlab-ci.yml` installs `git`
+and asserts `git --version` beside the existing `node --version` — which exists for the same
+reason and the opposite symptom: without node, nine tests *skipped* and the gate stayed
+green while blind. **Same image, same class of absence, both symptoms, one defect — a check
+whose environment is never asserted.** Suite 1685 → 1686, and the three published copies of
+the number were moved by `scripts/bump_suite_count.py --write`.
+
 ---
 
 ## Hanging in the air
@@ -738,7 +761,7 @@ cannot start from. Comment `7303231141`.
 | Revenue by route and payer class | **SHIPPED 01.12 as `GET /api/v1/settlement-routes`**, free and keyless: one row per route with `calls \| usdc \| own_key \| external \| canary \| sampler`, column totals, `share_of_usdc` per row, and **`route=null (no matching attempt)` as a LABELLED row** — which was Ernest's explicit ask, not ours | **nothing from us.** The live table still has to be read back from production after the deploy, since the local ledger has no `payment_attempts` and the join was only exercised against a temporary database |
 | Agent Economy Report — the catalogue correction | **filed 01.12** to `contact@agenteconomy.report` through their own corrections policy (*"Data… the wrong payTo wallet"*): of the **28 resources** they list for this host, **15 are the single path `/mcp`** and **six are Bazaar rows keyed to the payTo we rotated on 10.11 plus one duplicate**. The letter carries the two discovery-API calls that reproduce it and **explicitly does not dispute the tier, the rating or any settlement figure** | **their answer, quoted at 7 days.** The rating itself is **not** waiting on anything: it is CC because we have **0 organic paying agents** and **$0.03 of real settlement in 14 days**, and no correction can or should change that |
 | Bazaar delisting — `coinbase/cdp-sdk#881` | **re-opened in substance 01.12** (comment `7303147171`): the issue was closed as *completed* on 30.11 with **all seven rows still served in the live index**, `lastUpdated` unchanged — twenty days, no movement. The advised remedy **cannot be applied**: the six stale rows and the eight live ones share the HTTP path `/mcp`, so there is no path to 404 without killing the working tool. The gap is named precisely — **the row is keyed by `(payTo, resource-with-fragment)` while liveness is decided by the path** | **CDP's answer**, and specifically that "deletion is not available" is an acceptable one. The duplicate rows also inflate our resource count in every catalogue that reads the discovery API |
-| GitLab mirror — a permanently red pipeline | **measured 01.12: `run_tests` has failed on EVERY commit from `c1a9d08c` (29.11 11:25) through `e3d1dd60` (30.11 07:40)**, plus the dependabot branch, in **`kristo-group3/kristo-intelligence-6`** (a pull mirror of this repository — our commits, our account). The `.gitlab-ci.yml` is **ours** and is a deliberate gate: it installs `nodejs` on `python:3.12-slim` because **nine tests SKIP without node**, and a skip is not a failure | **an owner action, and exactly one: a GitLab personal access token (`glpat-…`) with scope `read_api`, minted by an account in `kristo-group3`.** Without it the job log is unreadable — the project is 404 anonymously, its web and `/-/jobs/<id>/raw` paths return Cloudflare 403, and the token pasted on 29.11 is a **feed** token that 401s on every `/api/v4` endpoint. **Low-stakes by measurement:** 98 of 400 shared runner minutes remain and no check that matters depends on it |
+| GitLab mirror — a permanently red pipeline | **measured 01.12: `run_tests` has failed on EVERY commit from `c1a9d08c` (29.11 11:25) through `e3d1dd60` (30.11 07:40)**, plus the dependabot branch, in **`kristo-group3/kristo-intelligence-6`** (a pull mirror of this repository — our commits, our account). The `.gitlab-ci.yml` is **ours** and is a deliberate gate: it installs `nodejs` on `python:3.12-slim` because **nine tests SKIP without node**, and a skip is not a failure | **CLOSED 01.12.2026 — no token was needed, and none was ever the problem.** The job's own image has no `git` and our own guard needed it. Reproduced inside `python:3.12-slim` with the job's own `before_script` (`4 failed, 1680 passed`, all four `FileNotFoundError: 'git'`), fixed in three lines by installing `git` and asserting `git --version`, and the guard now fails with a sentence that names the tool instead of a traceback naming `subprocess.py`. Suite 1685 → 1686. See 01 Dec above and `HANDOVER.md` §BN. The token would have shown us this log on the first read — but `docker run` in the job's own base image answered it in one command, before a line was changed. **Low-stakes by measurement:** 98 of 400 shared runner minutes remain and no check that matters depends on it |
 | 402reviews seeding | **listing claimed and owned 28.11** (`owner.claimed: true`), description cut to 178 chars after the first was 84 too long, and seeding requested for 7 of the 10 endpoints ($0.09) | the calls to land on chain; then read them as **canary**, not as demand — they pay real money for honest reviews, which is not the same thing as a customer |
 | PayAPI Market — the r/x402 pre-check | **they posted on 29.11** what came out of pre-checking **189 listings** before publishing them, paying real USDC on every one that passed: **158 approved, 31 rejected before spending anything** (17 no extractable example input, **9 unusable 402**, 3 price differing between docs and the 402, 2 host resilience), and asked builders what they check before letting an agent pay | **answered 29.11 to `chet@payapi.market`, no ask attached, no bounce.** **The same-day replication is the finding:** our own catalogue study ran 28.11 and found **11 of 200 (5.5%) could not serve at all**, against their **9 of 189 (4.8%) unusable 402** — different catalogues, different operators, the same day, and the only figure in either set worth quoting as a rate. **The rest does not compare** (their price figure compares docs against the 402; ours compares the live 402 against the catalogue row), and **three defensible rates already exist for the same question** — x402 Doctor 2.1% of 50,373, theirs 4.8% of 189, ours 5.5% of 200 — so the one ask made of catalogue operators is that **the denominator and the compared pair travel with the number** |
 | `x402-foundation/x402#4510` — a conformance intake path | **opened by `DSHCorrectover` on 29.11 and it cites us by name** as one of its raw materials (*"@hristovdimitri2-hub's seller-side dataset"*); `zambodotdev` supported it with his **AER-1** corpus and closed on an open invitation to replay it and post our counts — **DONE 29.11 — we ran it, because a cited name is not a contribution until it does something.** Fetched the index, **all 72 evaluated files**, the four runners and the licence: **72/72 content-addressed hashes match**, the set digest recomputed from the **downloaded bytes** is `4ea44dc0…`, and rebuilding the tree from those bytes and running the published runner **offline** printed `CONFORMANCE OK: 143 vectors, 146 checks`. **The independence class is stated, not implied** — we ran *their* runner, we did not write an independent implementation, so it proves fetchability, content-addressing, offline replay and internal consistency, **not** the verifier's correctness. **And the finding is about the record, not the corpus:** the digest is cited as the hash of `corpus.json`, and it is not — the file as served is `59f2e186…`, its JCS form is `8134851e…`, and `4ea44dc0…` is the **evaluated-set** digest. Proposed `digest_value` + `digest_scope` as two fields instead of one. Comment `7253535696` | the WG's reading of the intake proposal; nothing from us |
@@ -754,12 +777,21 @@ cannot start from. Comment `7303231141`.
    block 64599773, `status 0x1`, verified on chain and the hash sent to
    `ernest-earnordie@agentmail.to`. The shortfall that made it impossible on 29.11 closed
    on 30.11 when the money arrived from outside. **Nothing here is time-critical any more.**
-2. **The one new owner action: a GitLab PAT** (`glpat-…`, `read_api`, member of
-   `kristo-group3`) so the `run_tests` log can be read, or a decision to turn that
-   mirror's CI off. A red pipeline nobody can read is how a team learns to ignore red.
-3. **The second owner action: set Render's auto-deploy to *after CI checks pass*.**
+2. **DONE 01.12 — the GitLab pipeline was our own bug, and it is fixed.** No token was
+   ever needed: `python:3.12-slim` ships no `git`, and `tests/test_source_encoding.py`
+   reads the repository through it. Reproduced inside that image with the job's own
+   `before_script` — **`4 failed, 1680 passed, 1 skipped`**, all four
+   `FileNotFoundError: 'git'`, everything else green. Fixed by installing `git` and
+   asserting `git --version` next to the existing `node --version`, and the guard now
+   **fails with a sentence that names the missing tool** instead of a traceback naming
+   `subprocess.py`. Suite **1685 → 1686**. See `HANDOVER.md` §BN.
+3. **The one remaining owner action: set Render's auto-deploy to *after CI checks pass*.**
    `d4755bd` went live at 07:04:46 and CI failed on it afterwards — a red commit served
-   production, so CI is not a gate on this service, only a notification.
+   production, so CI is not a gate on this service, only a notification. **Tried by API on
+   01.12 and it cannot be done there:** `PATCH {"autoDeploy": "afterCiChecksPass"}` returns
+   **HTTP 200** and the setting reads back **`'no'`** — the unknown value is not rejected,
+   auto-deploy is switched **off entirely**. It was restored to `'yes'` and verified.
+   Dashboard only: **Settings → Build & Deploy → Auto-Deploy → "After CI Checks Pass"**.
 4. **The one that is actually about money: nobody who is not us pays us.** The trust
    rating fell to **CC** this morning on **0 organic paying agents** and **$0.03 of real
    settlement in 14 days**, measured independently three ways. Nothing else in this list

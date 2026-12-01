@@ -97,12 +97,46 @@ def tracked_text_files():
     postmortem, not a guard. The cost is that a stray untracked file with a BOM
     will fail the local suite until it is fixed or ignored — and that is the
     correct direction to be wrong in.
+
+    It bit a THIRD time on 01.12.2026, and this one was not about which files are
+    read but about whether the reader exists. The GitLab pipeline in this
+    repository runs on `python:3.12-slim`, and that image has no git: measured,
+    `command -v git` prints nothing. Every pipeline since this module landed has
+    therefore failed, and failed for a reason unrelated to the commit under test.
+    The `returncode != 0` skip below cannot help, because the exception is raised
+    by the missing binary rather than returned by it. Hence the `except OSError`
+    around the call: it does not turn the failure into a skip, it turns it into a
+    sentence that says what to install. `.gitlab-ci.yml` installs git and asserts
+    it, so the job now fails at the top with one line if a future image drops it
+    again.
     """
     paths = set()
     for args in (["git", "ls-files"],
                  ["git", "ls-files", "--others", "--exclude-standard"]):
-        result = subprocess.run(args, cwd=REPO, capture_output=True, text=True,
-                                encoding="utf-8")
+        try:
+            result = subprocess.run(args, cwd=REPO, capture_output=True,
+                                    text=True, encoding="utf-8")
+        except OSError as exc:
+            # A MISSING BINARY IS NOT A MISSING TREE, and it must not be allowed
+            # to read as one. `subprocess.run` raises FileNotFoundError when `git`
+            # is not on PATH, and that happens BEFORE the `returncode != 0` branch
+            # below -- so the skip written for a non-git tree never fires and the
+            # four tests in this module die with a traceback naming subprocess.py
+            # rather than the cause. Measured on 01.12.2026 twice: with git removed
+            # from PATH (4 failed), and inside `python:3.12-slim`, which is the
+            # image the GitLab job uses and which ships no git at all.
+            #
+            # The temptation is to make this a skip, because a skip is green and
+            # green is comfortable. That would be the exact mistake
+            # `test_the_repository_has_files_to_check` exists to prevent: the audit
+            # would check nothing on precisely the machines where nobody is
+            # watching it. So it FAILS, in one sentence that names the fix.
+            pytest.fail(
+                "cannot run %r: %s. This audit reads the repository through git, "
+                "so an environment without git cannot run it. Install git -- the "
+                "GitLab job installs it explicitly -- or run this module where it "
+                "exists. A missing tool must not read as a passing check."
+                % (args[0], exc))
         if result.returncode != 0:
             pytest.skip("not a git working tree")
         paths.update(line.strip() for line in result.stdout.splitlines()
@@ -182,3 +216,35 @@ def test_every_tracked_text_file_is_valid_utf8():
         except UnicodeDecodeError as exc:
             offenders.append("%s (%s)" % (path, exc))
     assert not offenders, "not valid UTF-8: %s" % ", ".join(offenders)
+
+
+def test_a_missing_git_fails_loudly_rather_than_skipping(monkeypatch):
+    """The regression test for the GitLab pipeline, which was red for a day.
+
+    `python:3.12-slim` ships no git. `subprocess.run(["git", ...])` then raises
+    FileNotFoundError, which escapes before the `returncode != 0` branch written
+    to skip a non-git tree — so instead of skipping, or failing with a reason,
+    the four tests above died with a traceback pointing at subprocess.py. Every
+    pipeline since this module landed failed that way, including commits whose
+    GitHub CI was green, because GitHub's runner has git and GitLab's image does
+    not.
+
+    The assertion is deliberately about the KIND of outcome and not the wording.
+    A failure is a failure; a skip is a green that checked nothing. If someone
+    later "tidies" the OSError branch into `pytest.skip`, this test goes red and
+    says which of the two it got.
+    """
+    def git_is_not_installed(*_args, **_kwargs):
+        raise FileNotFoundError(2, "The system cannot find the file specified",
+                                "git")
+
+    monkeypatch.setattr(subprocess, "run", git_is_not_installed)
+    with pytest.raises(BaseException) as caught:
+        list(tracked_text_files())
+    assert type(caught.value).__name__ == "Failed", (
+        "a missing git must FAIL this audit, not skip it: got %s (%s). A skip "
+        "here is a green that read no files at all."
+        % (type(caught.value).__name__, caught.value))
+    assert "git" in str(caught.value), (
+        "the failure must name the missing tool, or the reader has to guess: %s"
+        % caught.value)

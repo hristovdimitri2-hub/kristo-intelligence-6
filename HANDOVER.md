@@ -11724,3 +11724,140 @@ the service still holds **$2.5638** of its own and did not pay this bill out of 
 The same 14 days that produced this payment produced **$0.03** of organic settlement, which is why the trust
 rating fell to **CC** this morning (§BL). Paying our auditor on time is not evidence of demand, and it would
 be a mistake to read it as one.
+
+
+## §BN — Task (2) closed: the GitLab pipeline was red because the job's own image has no git
+
+**01.12.2026, 10:20 EET.** The owner asked for the last two open tasks to be closed. This is the first, and
+it was closed by fixing the cause rather than by waiting for the credential the row had asked for. **No GitLab
+personal access token was needed, and the reason is that the failing job was never about GitLab.**
+
+### Reproduced inside the job's own image, before anything was changed
+
+`.gitlab-ci.yml` in this repository is ours and it names its own image: `python:3.12-slim`. Everything below
+was run in exactly that image, with exactly the `before_script` the file had at the time.
+
+```
+$ docker run --rm python:3.12-slim sh -c "command -v git || echo 'GIT: NOT PRESENT'"
+GIT: NOT PRESENT
+
+$ # the job's own before_script, then the suite
+=== is git present? ===
+GIT: NOT PRESENT
+=== PYTEST ===
+4 failed, 1680 passed, 1 skipped, 1 warning in 848.27s (0:14:08)
+
+FAILED tests/test_source_encoding.py::test_the_repository_has_files_to_check
+FAILED tests/test_source_encoding.py::test_no_tracked_text_file_is_a_cp1251_round_trip
+FAILED tests/test_source_encoding.py::test_no_tracked_text_file_starts_with_a_byte_order_mark
+FAILED tests/test_source_encoding.py::test_every_tracked_text_file_is_valid_utf8
+
+E   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+    /usr/local/lib/python3.12/subprocess.py:1955
+```
+
+**That is the red pipeline, byte for byte.** Four failures, all in one file, everything else green — and the
+file is the repository-hygiene audit added on 29.11.2026.
+
+### Why the history looks the way it does
+
+The timing is not a coincidence, and it is what made this findable: GitLab was green to 26.11 and red on
+**every** pipeline from 29.11, the day `tests/test_source_encoding.py` landed. One commit settles it —
+**`e080aa9e`: GitHub CI passed on it and GitLab failed on it.** Both pipelines run the same suite from the
+same commit; the difference is the runner. GitHub's image has git, `python:3.12-slim` does not.
+
+So this was never a GitLab problem, a permissions problem or a token problem. It was **our own job image
+missing a tool our own test needs** — and the credential the previous session went looking for would have
+shown us exactly this log on the first read.
+
+### The defect inside the test, which is the more interesting half
+
+The audit reads the repository through git, and it already knew that could fail:
+
+```python
+result = subprocess.run(["git", "ls-files"], ...)
+if result.returncode != 0:
+    pytest.skip("not a git working tree")
+```
+
+**The skip was written for a tree without git. It does not cover a machine without the binary**, and the two
+are not the same event: a missing executable raises `FileNotFoundError` *out of* `subprocess.run`, before
+there is a return code to examine. So on the one machine where the tool was absent the skip never fired, and
+four tests died with a traceback that named `subprocess.py` rather than the cause.
+
+**The tempting fix is to widen the skip, and that would have been worse than the bug.** This module opens
+with the sentence *"a test that silently checks nothing is worse than no test"* and carries
+`test_the_repository_has_files_to_check` for exactly that reason. A skip on a missing git would mean the
+byte-level audit of every committed file **stops running on precisely the machines nobody is watching**, and
+reports green while doing it. So the branch fails instead:
+
+```
+Failed: cannot run 'git': [WinError 2] The system cannot find the file specified. This audit reads the
+repository through git, so an environment without git cannot run it. Install git -- the GitLab job installs
+it explicitly -- or run this module where it exists. A missing tool must not read as a passing check.
+```
+
+**A regression test now pins the kind of outcome rather than the wording**, which is the part that will still
+be doing its job in a year. `test_a_missing_git_fails_loudly_rather_than_skipping` monkeypatches
+`subprocess.run` to raise `FileNotFoundError` and asserts the result is a **failure**, not a skip. It is
+written against `type(exc).__name__ == "Failed"` deliberately: if somebody later tidies the branch into
+`pytest.skip`, the test goes red and says which of the two it got.
+
+### The fix
+
+```yaml
+- apt-get update && apt-get install -y --no-install-recommends nodejs git
+...
+- node --version
+# GIT IS NOT IN python:3.12-slim EITHER, and this one is worse than node
+# because it does not skip — it fails.
+- git --version
+```
+
+Three lines. **The assertion is the part that matters**, and the file already knew this: the `node --version`
+line above it exists because `node` was missing from the same image and nine tests were *skipping* silently
+because of it — a gate that was green while blind. This is the same image, the same class of absence, and the
+opposite symptom: a gate that failed loudly for a reason unrelated to the commit under test.
+
+**Both are one defect: a check whose environment is never asserted.** A missing tool can make a gate skip or
+make it fail, and neither outcome has anything to do with the commit. The fix in both cases is to assert the
+tool at the top of the job, where the message is one line and the cause is obvious. Verified in the image
+after the change: `git version 2.47.3` is printed by the assertion, and the four encoding failures are gone.
+
+**Suite 1685 → 1686.** The three published copies of the number were moved by
+`scripts/bump_suite_count.py --write`, which collects the real count from pytest rather than trusting a typed
+argument, and refuses to write if the rewrite changes anything but digits.
+
+### Task (3), the Render setting: attempted by API, and the API does not refuse
+
+The second task was to make Render deploy **only after CI passes**. The API cannot do it, and the way it
+cannot do it is worth recording, because the failure is silent:
+
+```
+PATCH /v1/services/srv-d9maroe7bikc73adkaug   {"autoDeploy": "afterCiChecksPass"}
+-> HTTP 200
+GET   the same service                          autoDeploy: 'no'
+```
+
+**It returns 200 and sets the wrong thing.** The unknown value is not rejected — auto-deploy is **switched off
+entirely**, a different state from the one asked for and a worse one: no deploy at all rather than a gated one.
+It was restored to `'yes'` immediately and the read-back verified, because a 200 from an API that ignores the
+value is not evidence that anything was set.
+
+**So this one stays an owner action, and it is one click:** Render dashboard → the service → **Settings →
+Build & Deploy → Auto-Deploy → "After CI Checks Pass"**. The value exists in the dashboard and not in the API.
+
+### The two lessons, and the second one is older than this file
+
+**The first:** a red gate that has failed on every commit for a day is not noise, it is a fact about the
+repository — and this one was misread twice, first as "GitHub CI is the gate" (corrected in row 65) and then
+as "we need a credential to read it". **The log was not needed. The image was.** `docker run` in the job's own
+base image answered the question in one command, before a single line was changed, and it is the cheapest
+diagnostic in this file.
+
+**The second is the §BC lesson with the sign flipped, and it now has both halves.** §BC said *green CI says
+nothing about what is serving*. Row 65 added *red CI says nothing either, because Render deploys on push and
+the red arrives after the deploy*. This section adds the third: **red CI on a second pipeline says nothing
+about the commit either, because it can be about the pipeline.** A gate is an instrument, and like every
+instrument in this file it has to be checked before its reading is believed — §BE, §BI and §BM all say the
+same thing about units, forms and screens.
