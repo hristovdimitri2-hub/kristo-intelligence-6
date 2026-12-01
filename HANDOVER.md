@@ -14606,3 +14606,56 @@ not Part 1, **so Part 1 was relabelled 485 and Part 1b 215.** Both wrong.
 **The second fix pairs each label with the block that follows it rather than with a block at an index**, and all
 four now read: **215, 253, 259, 267** — every one inside 280. **A count taken by position instead of by
 association is the same defect as a hash copied by hand, in a smaller container.**
+
+
+## §DA — The watchlist: not one of the fifteen is on an x402 rail, and that changes the pitch rather than the list
+
+**02.12.2026, 01:00 EET.** A watchlist of fifteen projects — trading agents, RWA infrastructure, AI security —
+was checked against the two x402 directories that support search, because **a project already selling over x402
+is a different conversation from one that has never heard of it.**
+
+### The measurement
+
+```
+PayAI's /discovery/search     0 hits for 14 of the 15
+                              (2 unrelated hits for "due.network": a workers.dev and an
+                               appwrite host, neither of them due.network)
+PayAPI Market search_apis     count=0 for all 15
+```
+
+**Not one of them sells over x402.** `@HyperOddX`, `@obzidian_ai`, `@yieldseekerxyz`, `@LiteXfun`,
+`@Featherlend`, `@Borsa_HL`, `@listendotmoney`, `@Metagood_com`, `@fractalizedio`, `@etherfuse`,
+`@KeyringNetwork`, `@redsentinel_ai`, `@coldvisionxyz` — **none appears in either index, and none of the two
+"due.network" hits is the project.**
+
+### What that does and does not mean
+
+**It does not mean they would not buy.** They are trading agents and DeFi infrastructure, and a trading agent
+that needs on-chain flow is a plausible buyer of one. **It means the conversation has to start one step earlier**,
+because they have no wallet, no facilitator and no directory habit to build on.
+
+**And it sharpens which of them are worth a letter.** A cold pitch of *"market data over x402"* has two problems
+against this list: **CoinGecko and DexScreener are free**, so the data is not the hook; and **our own census puts
+the base rate at ten payers from 457 agents that arrived**, so the rail is not the hook either. **What is left is
+the one thing on our shelf that is useful to a project which has never touched x402:**
+
+**`verify_seller_receiver` audits any USDC receiver on Base** — distinct payers, repeat payers, concentration,
+probes versus customers — and it answers a question these projects will hit the moment they pay or get paid
+on-chain, whether or not they use x402 to do it. **It is the only tool here that is useful before adoption rather
+than after.**
+
+**The two closest fits are the ones whose own product is trust:** `@redsentinel_ai` (crowdsourced security for AI
+agents) and `@KeyringNetwork` (trust and compliance infrastructure for on-chain markets). **Both would read it as
+a competitor or as a data source, and which one is not knowable from outside** — so a letter to them has to lead
+with the method and the free artifact rather than with the API.
+
+**And `@due_network` is the third**: *"borderless accounts and payments using stablecoins and fiat in 80+
+countries"* — **a payments business screens the receivers it pays**, and that is the tool's exact job.
+
+### What was not done
+
+**No letter was written and none was sent.** The list arrived without an instruction, the measurement says the
+pitch is not the obvious one, and **a fifteen-project cold mailing written from a guess about their stack is the
+kind of thing this file has spent a day learning not to do.** What is recorded is the measurement and the two
+fits; the decision to write is the owner's, and the drafts that exist (`§AO`, `§AN`, `§AP`) are for named
+recipients with a measured reason.
