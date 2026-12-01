@@ -12600,3 +12600,32 @@ tests/test_python_version_is_one_place.py -> three assertions
 
 The test is written to fail on **any** workflow that types a version, and it caught the `label-windows.yml`
 added earlier the same day. **Suite 1697 → 1700.**
+
+### And the test for it failed in CI, for a reason that is the same defect one level down
+
+The first version of `tests/test_python_version_is_one_place.py` imported **`yaml`** to parse the workflows. It
+passed here. In CI it failed **collection** with exit code 2:
+
+```
+[failure] ERROR tests/test_python_version_is_one_place.py
+[failure] Process completed with exit code 2.
+```
+
+**PyYAML is in neither `requirements.txt` nor `requirements-dev.txt`.** It is on this machine and not in the
+job, so the module imported locally and could not import there. **That is the "green locally, blind in CI" shape
+this file has recorded four times, this time caught by CI rather than by a reader** — and the guard that was
+supposed to protect production is what tripped it.
+
+**The deploy gate did its job on a real red commit, which is worth recording because it was not planned.** The
+suite failed at 11:29:15Z and **no deploy record for `ae7462d` exists at all** — the first time this gate has
+refused a commit that genuinely failed rather than one deliberately built to have no checks. Production stayed
+on `89edf3b5` throughout.
+
+**The fix is not to add PyYAML.** `tests/test_dependency_hygiene.py` reads `ci.yml` as text for the same reason,
+and a test is not worth a runtime dependency. The module now reads the workflows with `re` and asserts the
+things that matter, including one assertion that the pattern **matches a typed version and not the
+file-reading spelling** — because a pattern that matched nothing would make the other three vacuous, and this
+repository has a rule about instruments being checked before their readings are believed.
+
+**Three of the four assertions are about the workflows; the fourth is about the scanner.** That is the shape
+every guard here should have and most of them did not.
