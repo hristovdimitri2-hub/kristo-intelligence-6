@@ -14260,3 +14260,58 @@ once, now, in its own.
 spelled with an uppercase B at position 26 in two places … EIP-55 exists so that exactly that mistake is
 detectable, and I had written the address by hand instead of reading it from where it lives. It is fixed."* **A
 bug report that hides how the reporter found it is half a bug report.**
+
+
+## §CU — "I don't understand what a 'demand prior' is": a coined term sent to a stranger as though it were shared
+
+**01.12.2026, 23:00 EET.** OMA3's executive director replied to §CD's letter, and the reply is worth more than the
+answer it withholds:
+
+> *"I don't understand what a 'demand prior' is. **Did you use AI to write it?** Your email? If so, can you tell it
+> to write something clearer? Yes, for now you need to create an organization for yourself. I am not one. I am not
+> sure where you are, so I don't know how hard that is. **Have you done it? Did you visit the link? From your
+> questions, it looks like you didn't.**"*
+
+### The failure is the term, and it is ours
+
+**"Demand prior" is a phrase this project coined.** It is used throughout `HANDOVER.md` and the census write-up as
+though it were a term of art, and **it was then used in a first-contact letter to a standards body as though it
+were one they would recognise.** He did not, because it is not. **A coined term in a first letter is a barrier
+wearing the costume of precision** — the writer sounds exact and the reader is handed a decoding job before they
+can disagree.
+
+**And the letter's own opening line made it worse:** *"I hold the prior that an offer scheme needs and that no
+directory publishes"* — the phrase used twice before it is defined once. **A reader who does not know the term
+cannot tell whether they disagree with the claim or with the vocabulary**, which is exactly the position he was
+put in.
+
+### The three answers, and the one that cost something
+
+**He asked whether an AI wrote it, and the reply says yes.** *"I run this service with AI agents and one of them
+drafts my correspondence. That is not the problem with the letter and I am not offering it as an excuse: the
+problem is that it used a phrase I made up — 'demand prior' — as though it were a term you would recognise."*
+**A direct question from a stranger gets a direct answer**, and the honest one costs nothing here: this project
+is about agents transacting, and being coy about an agent drafting a letter would be the strangest possible
+position.
+
+**He asked whether the organization exists and whether the link was visited.** The link was visited; **the
+organization will not be created**, and the reply says so plainly rather than leaving it ambiguous a second
+time: *"this is one person running one service, and inventing a company to satisfy a membership form is not
+something I want to do or to ask you to overlook. So the join link is a no, and I should have said so in the
+first letter instead of leaving it ambiguous."*
+
+**And the question is re-asked without the jargon:**
+
+> *"Does an authorization layer for signed offers have any use for a 'did anyone actually buy' number beside the
+> signature — or is that out of scope for what you are building?"*
+
+**With the sentence that makes a no acceptable:** *"I asked twice because the first time I asked badly, not
+because I think you owe me a yes."*
+
+### What this is an instance of
+
+**It is the fourth time today that something was written from this project's frame rather than the reader's** —
+§CK's truncated mail answered as though it were whole, §CO's row read as a fact about the catalogue, §CP's ratio
+published as a catalogue figure, and now a term of art sent to someone who does not use it. **The first three were
+measurements reported as something larger; this one is vocabulary used as though it were shared.** The remedy is
+the same in all four: **say what the reader needs to know in the words they already have.**
