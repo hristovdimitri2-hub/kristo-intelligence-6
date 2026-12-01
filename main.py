@@ -10723,10 +10723,23 @@ def _start_background_threads():
                               name="requests-snapshot-warmer")
     t_snap.start()
 
-    # Memory watch — a diagnostic, not a fix. Render kills this service for
-    # exceeding its 512 MB limit about five times a day at a measured ~1.2 MB/min,
-    # and nothing outside the process can say WHAT is growing. This writes one
-    # line every five minutes naming every counter that ought to be flat.
+    # Memory watch — a diagnostic, not a fix, and the number it was written for
+    # has since been measured and does not hold.
+    #
+    # It was written because "Render kills this service for exceeding its 512 MB
+    # limit about five times a day at a measured ~1.2 MB/min". Read on 01.12.2026
+    # from the service's own logs, the thread reports:
+    #
+    #     10:48:06  memory watch: rss_mb=139.4 threads=15
+    #     10:48:49  memory watch: rss_mb=148.8 threads=15
+    #     10:53:06  memory watch: rss_mb=142.1 threads=15
+    #
+    # **139-149 MB against a 512 MB limit, and flat.** So the kills are not
+    # happening now, and a comment claiming five a day is a stale claim of exactly
+    # the kind this project keeps correcting elsewhere: it would send the next
+    # reader looking for a leak that is not there. The thread stays — it is cheap,
+    # it is the only thing that can name what is growing, and 1.2 MB/min would
+    # still reach the limit in about five hours if it ever resumed.
     if os.getenv("KRISTO_MEMORY_WATCH", "1") != "0":
         threading.Thread(target=_memory_watch_loop, daemon=True,
                          name="memory-watch").start()

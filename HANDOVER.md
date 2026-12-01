@@ -12487,3 +12487,116 @@ trap is worth keeping, because it has two halves and only one of them is obvious
 
 The next commit is the same tree plus this paragraph, and its message says "the skip phrase" rather than
 spelling it. **A rule about commit messages can only be tested by committing.**
+
+
+## §BS — Two deploys failed on a 15-minute start timeout, and the reason was not the one the code believed
+
+**01.12.2026, 13:30 EET.** Render sent two failure notices, for `2babec74` (09:25) and `1b017aba` (10:46).
+Both are documentation-only commits, so neither could have broken the build — and the events show the build
+did not break. **The start did.**
+
+### What actually happened, from the event stream
+
+```
+2babec74  build_ended 09:26:25   deploy_ended 09:41:27  failed   = 15 min 02 s
+1b017aba  build_ended 10:46:42   deploy_ended 11:01:44  failed   = 15 min 41 s
+the five that succeeded:          build_ended -> deploy_ended    = 23-36 s
+```
+
+**Fifteen minutes is Render's documented start-command timeout**, and the same phase takes under forty seconds
+when it works. So the failure is bimodal rather than gradual: the new instance either comes up almost
+immediately or never passes its `/health` check at all. The API returns `"reason": {}` for both, so the events
+alone do not say why.
+
+**Production was never at risk, and that is measured rather than assumed:** while both failures sat there,
+`/validation` served **1697/1697 tests green** and the live MCP `serverInfo.version` read **6.3.2**. A failed
+deploy leaves the previous version serving, which is exactly what the gate is for.
+
+### The `89edf3b5` mystery is solved, and my own explanation was wrong
+
+§BR concluded that `89edf3b5`'s deploy "started 63 seconds after its checks completed" because **the gate held
+it**. The event stream says otherwise:
+
+```
+11:01:44.20541Z  deploy_ended   dep-dc7aaqqjnfac739m22n0   deployStatus: failed     <- 1b017aba
+11:01:44.848594Z deploy_started dep-dc7ahb37kmjc738h6cq0   newCommit: 89edf3b5…
+```
+
+**It started 0.64 seconds after the failed deploy released the slot.** That is Render's overlapping-deploy
+**Wait** policy — "allow the in-progress deploy to finish, then proceed to the most recently triggered deploy" —
+and it has nothing to do with CI checks. The 63-second gap was a dead deploy, not a gate.
+
+**Both facts survive, and they are about different things.** The gate is real and was proven behaviourally: a
+commit with zero check runs gets **no deploy record at all**. But `startedAt` is gated by *two* things — the
+checks and the previous deploy finishing — so it can never be used on its own as evidence about CI. **§BR
+replaced one wrong field with another wrong conclusion, and the event stream is what settled it.**
+
+### The memory claim in the code is stale, and it was the obvious suspect
+
+`main.py` carried this, and it was the first thing worth checking:
+
+> *"Render kills this service for exceeding its 512 MB limit about **five times a day** at a measured
+> ~1.2 MB/min."*
+
+The service's own logs, read across the failure window:
+
+```
+10:48:06  memory watch: rss_mb=139.4 threads=15
+10:48:49  memory watch: rss_mb=148.8 threads=15
+10:53:06  memory watch: rss_mb=142.1 threads=15
+```
+
+**139–149 MB against a 512 MB limit, and flat.** So the kills are not happening, and the comment was sending
+the next reader after a leak that is not there. It is corrected in place with the measurement, and the thread
+stays: it is cheap, it is the only thing that can name what is growing, and at 1.2 MB/min it would still reach
+the limit in about five hours if it ever resumed.
+
+### What the logs do show, and it is the leading hypothesis rather than a conclusion
+
+Immediately before the failure:
+
+```
+10:45:25  WARNING | request log write failed (TimeoutError): shared Postgres link busy for 2s;
+                    refusing instead of queueing every caller behind it
+10:45:30  WARNING | request log write failed (OperationalError): the connection is closed
+```
+
+And in the fifteen minutes the new instance was supposed to be booting, **it produced no log output at all** —
+every line in that window belongs to the instance already serving. So it never reached the point of logging a
+boot, which puts the hang in `main:app`'s import, where the durable store, the verified-sales seed and the
+whale-retention pass all touch Postgres.
+
+**The hypothesis, labelled as one:** the outgoing and incoming instances overlap during a zero-downtime deploy,
+the shared Postgres link is contended, and the new instance's import-time database work does not complete — so
+`/health` never answers and the deploy times out. It fits the Postgres warnings, the silence, and the
+bimodality. **It is not established**, and it is recorded as a hypothesis because the next occurrence is where
+it can be tested: the log window of the *new* instance is the thing to capture.
+
+### And the divergence that was found on the way, which IS fixed
+
+The build log says:
+
+```
+==> Using Python version 3.14.3 (default)
+```
+
+**Production runs Python 3.14.3. Every test runs on 3.12.** Render's version table explains it exactly: a
+service created on **2026-07-31** defaults to 3.14.3, and nothing in this repository ever pinned a version —
+`ci.yml` typed `python-version: "3.12"` and Render was left to its default.
+
+**That is the same defect as the GitLab job installing its own dependency set: two places that must agree,
+with nothing making them.** It is not proven to be the cause of the timeouts — most deploys succeed on 3.14.3 —
+but it is a defect on its own terms, because an interpreter that serves traffic and an interpreter that runs
+the suite are two environments, and "the tests pass" says nothing about the one that serves.
+
+**Fixed with one file both sides read:**
+
+```
+.python-version            ->  3.12
+.github/workflows/ci.yml   ->  python-version-file: ".python-version"
+.github/workflows/label-windows.yml -> the same
+tests/test_python_version_is_one_place.py -> three assertions
+```
+
+The test is written to fail on **any** workflow that types a version, and it caught the `label-windows.yml`
+added earlier the same day. **Suite 1697 → 1700.**
