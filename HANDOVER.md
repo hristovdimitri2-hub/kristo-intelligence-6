@@ -13739,3 +13739,73 @@ cut, and that *"the reply you got declined a thing you had not finished offering
 **The decline of the referral programme was correct and remains correct.** What was wrong was answering a
 two-part letter as though the second part were the whole, and the fix is in the reader rather than in the
 intention to read more carefully next time.
+
+
+## §CL — The Smoke Monkey mail cites a package that exists, and the near-miss was asking whether the repository did
+
+**01.12.2026, 20:00 EET.** An outreach mail from Smoke Monkey Canvas opens by citing our work — *"Me topé con tu
+trabajo en `kristo-x402-client` (Cliente x402 sin dependencias para la API de Kristo Intelligence: utiliza el
+protocolo estándar PAYMENT-SIGNATURE (EIP-3009, se liquida en ~2 s) y recurre al protocolo smart-wallet
+(X-Payment-Proof)… Firma como máximo…)"* — and then pitches their canvas. **It asks for nothing**: no question,
+no request, a feedback invitation and an unsubscribe link.
+
+### The citation is real, and it was nearly called fabricated
+
+**`kristo-x402-client` is not a repository.** `GET /repos/hristovdimitri2-hub/kristo-x402-client` is **404**, the
+account holds **22 repositories and none has that name**, and a GitHub repository search for it returns
+**0**. **Read to that point, the honest-sounding conclusion is "a mail-merge invented a plausible repository"** —
+and it would have been wrong, because the wrong question was asked.
+
+**The right question is whether the thing he describes exists, and it does:**
+
+```
+kristo-intelligence-6/packages/x402-client/          <- the npm package
+kristo-intelligence-6/packages/x402-client-python/   <- the Python package
+kristo-intelligence-6/docs/x402-client-example.js
+```
+
+**And the description is accurate down to the detail.** Our own
+`packages/x402-client/README.md` says:
+
+```
+| Standard (x402 v2) — preferred | PAYMENT-SIGNATURE | EIP-3009 transferWithAuthorization,
+|                                                    settled through a facilitator | ~2 seconds |
+| Smart wallets and exchange withdrawals | X-Payment-Proof | a plain ERC-20 USDC transfer | ~2.5 s |
+```
+
+and, under 1.1.2, *"signs **at most once per request**"* — which is the phrase in his parenthesis. **He read the
+README.** *"Does the repository exist"* and *"does the described thing exist"* are different questions, and the
+second is the one a citation is a claim about.
+
+### Both client packages are honest, which was checked rather than assumed
+
+Because the citation made the packages worth looking at:
+
+```
+npm   kristo-x402-client   EXISTS   latest 1.1.2   1.0.0, 1.1.0, 1.1.1, 1.1.2   modified 2026-11-15
+PyPI  kristo-x402-client   HTTP 404
+PyPI  kristo_x402_client   HTTP 404
+```
+
+**A Python package declared at `name = "kristo-x402-client", version = "1.1.2"` that is not on PyPI is a
+published promise unless the README says so — and it says so:**
+
+> `pip install git+https://github.com/…/kristo-intelligence-6.git#subdirectory=packages/x402-client-python`
+>
+> **"Not on PyPI yet. The JavaScript twin is published as `kristo-x402-client` on npm…"**
+
+**No defect, and the check is recorded because "I looked and it was fine" is a result too.** The npm twin is
+published and current at 1.1.2.
+
+### And the digest's bulk rule is right, so it was not relaxed
+
+The mail landed in the *people* bucket rather than the bulk one, and the standing instruction says to fix the
+rule rather than ignore it. **The rule is behaving as designed:** `is_bulk` keys on `List-Unsubscribe`, `List-Id`,
+`List-Post` and `Precedence`, and **this message carries none of them** — its unsubscribe is body text, sent from
+a personal Gmail with a Gmail `Message-ID`. **It is indistinguishable from a personal message by its headers,
+which is what the rule reads.**
+
+**The obvious relaxation — treat "unsubscribe" in the body as bulk — was rejected on purpose.** A false positive
+would file a real reply as bulk, and **the cost is asymmetric: one extra marketing mail costs a sentence to read,
+while one hidden human reply costs the thing the digest exists to prevent.** The rule stays as it is, and the
+tradeoff is written down so the next person does not relax it by accident.
