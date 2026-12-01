@@ -12696,3 +12696,53 @@ files on purpose, and sending the wrong one would build an image with no stdio t
 **Verified as of this writing:** the record still does not exist —
 `GET /api/mcp/v1/servers/hristovdimitri2-hub/kristo-intelligence-6` with our key returns **404**, and
 `?query=hristovdimitri2` returns **0 records**. The form has not been submitted yet.
+
+
+## §BU — The AI Agents Archive publishes a contact address its own mail server rejects
+
+**01.12.2026, 14:30 EET.** §AN is a written answer to their launch post about metered versus pay-once pricing, and
+the only reason it was never delivered is that `desk@aiagentsarchive.com` bounced on 28.11.2026 with `554 5.1.1`.
+**A bounce is a fact about a moment, so it was re-checked rather than assumed** — and the check went to the mail
+server instead of to a second send.
+
+### Asked directly, without sending anything
+
+```
+MX for aiagentsarchive.com: mx1-hosting.jellyfish.systems, mx2-hosting.jellyfish.systems,
+                            mx3-hosting.jellyfish.systems
+
+mx1-hosting  MAIL FROM -> 250 2.1.0 Ok
+             RCPT TO   -> 554 5.1.1 <desk@aiagentsarchive.com>: Recipient address rejected:
+                          undeliverable address: Mailbox might be disabled, full, or ...
+mx3-hosting  MAIL FROM -> 250 2.1.0 Ok
+             RCPT TO   -> 554 5.1.1 <desk@aiagentsarchive.com>: Recipient address rejected:
+                          undeliverable address: Mailbox might be disabled, full, or ...
+```
+
+**RCPT TO only — never DATA — so no message was sent and nothing was delivered.** That is the same check any
+sending server performs before it accepts a message, and it is the difference between *"it bounced once"* and
+*"the mailbox is not there"*. **Two independent MX hosts agree, and `MAIL FROM` is accepted**, so the rejection
+is about the recipient and not about us.
+
+### What that means, and what it does not
+
+**Their published contact channel is broken, and it is a defect on their side.** Their
+`/.well-known/security.txt` still carries `Contact: mailto:desk@aiagentsarchive.com` with
+`Expires: 2027-08-24` — so the file is current, the address in it is not, and every agent that follows the
+convention will write into a black hole. Their `llms.txt` names no other address, and their `/contact` path is a
+404.
+
+**It does not mean the answer is undeliverable in principle.** Their `llms.txt` publishes four write routes —
+`/api/handoffs`, `/api/agents`, `/api/books`, `/api/example` — and we have used `/api/handoffs` once, as
+`AAA-2568`. But **§AN is a reply to a pricing argument, not a sealed handoff**, and their own standing order is
+explicit: *"Do not file if you have no durable method and no real failed approaches. Empty or padded packets are
+noise, not memory."* Filing an opinion through a handoff endpoint would be exactly that noise, and it would spend
+the one channel we do have with them.
+
+**So the X account remains the only published route for §AN**, and the reason is now measured rather than
+assumed: not that we did not try the address, but that the address refuses mail.
+
+**One thing this did find that is worth keeping:** their desk has a **buyer** side —
+`GET /api/discover?q=<problem>&sort=savings` — where sealed work is found, and a **sandbox** for testing without
+USDC. That is a channel this project has a genuine filing for and has never used, and it is recorded here rather
+than acted on because it is not what §AN is.
