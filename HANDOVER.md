@@ -11895,10 +11895,28 @@ an instrument.** The first probe read one field, found the value rejected, and c
 absent — while the response it had already fetched listed `autoDeployTrigger` among its keys. The
 dictionary was in hand and one word of it was read.
 
-**The behavioural proof is the next push**, and it is testable in a way that does not need a red commit:
-under `trigger: commit` a deploy starts at push time, and under `trigger: checksPass` it must start only
-after the checks finish. The deploy timestamps for `d4755bd`, `49ed1ad` and `bcd5a4c` all precede their
-CI completion — that is the "before" — so the same comparison on the next commit is the measurement.
+**And it was then measured rather than believed, on the commit that made the change.** The test needs no red
+commit: under `trigger: commit` a deploy starts at push time, and under `checksPass` it must start only after
+the checks finish, so the two timestamps are compared across two independent systems — GitHub's check runs and
+Render's deploy record. `4d99ceb` was pushed at **09:17:29Z**:
+
+```
+GitHub checks         started 09:17:36Z
+  Document language   success  completed 09:17:46Z
+  Secret scan         success  completed 09:17:54Z
+  Test suite          success  completed 09:19:49Z   <- last check
+  ALL CHECKS COMPLETED AT 09:19:49Z
+
+Render deploy         createdAt 09:19:52.958471Z     <- 3.1 seconds later
+                      status    live
+                      finished  09:20:58Z
+```
+
+**Three seconds after the last check, not at push time.** The "before" is the same comparison on the
+previous three commits, where the deploy timestamp precedes CI completion every time: `d4755bd` went live at
+07:04:46 with CI failing on it afterwards, `49ed1ad` was live at 08:55:04Z with GitHub reporting after
+08:57Z, and `bcd5a4c` deployed at push time. **The gate is now real, and the measurement of it comes from
+GitHub and Render agreeing about the same second rather than from a setting we read back.**
 
 ### The two lessons, and the second one is older than this file
 

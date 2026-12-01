@@ -8,7 +8,7 @@ the last ten days, what is still hanging in the air, and what happens next.
 day leaves. Curated prose is expected here; the factual base is reproducible with
 `python scripts/rolling_10_days.py`, which prints the commits grouped by day.
 
-**Window: 22.11.2026 – 01.12.2026** (209 commits).
+**Window: 22.11.2026 – 01.12.2026** (212 commits).
 
 ---
 
@@ -805,9 +805,12 @@ and `1685` is gone from it.
    off entirely** (restored immediately). The value belongs to **`autoDeployTrigger`**, which
    was in the same response all along: `PATCH {"autoDeployTrigger": "checksPass"}` returns 200
    and **reads back `checksPass`**, with `autoDeploy` still `'yes'`. **A field name is an
-   instrument** — the first probe read one field of a dictionary it already held. The
-   behavioural proof is the next push: under `trigger: commit` a deploy starts at push time,
-   and under `checksPass` it must start only after the checks finish. See `HANDOVER.md` §BN.
+   instrument** — the first probe read one field of a dictionary it already held. **And the gate
+   was then MEASURED, not believed:** `4d99ceb` pushed **09:17:29Z**, GitHub's last check
+   completed **09:19:49Z**, Render's deploy created **09:19:52.958Z** — **3.1 seconds after the
+   last check, not at push time**. The "before" is the same comparison on the three previous
+   commits, where the deploy always preceded CI completion. The evidence is GitHub and Render
+   agreeing about the same second. See `HANDOVER.md` §BN.
 4. **The one that is actually about money: nobody who is not us pays us.** The trust
    rating fell to **CC** this morning on **0 organic paying agents** and **$0.03 of real
    settlement in 14 days**, measured independently three ways. Nothing else in this list
