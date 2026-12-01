@@ -13679,3 +13679,63 @@ characters, and the file holds 6,678 characters in 6,830 bytes because of its mu
 reported 6,830 and the file was 6,830; the 6,804 in between was a measurement of the wrong unit.** It is written
 down because "two copies of a document differ by 26 bytes" is the kind of thing that is either chased or
 believed, and believing it would have left a false note in this file.
+
+
+## §CK — I answered a truncated email, and the paragraph I never read was the only one that mattered
+
+**01.12.2026, 19:30 EET.** Blockchain IQ's founder offered a revenue share to parties who list their x402
+endpoints. We declined on 01.12 at 14:02 UTC, on the grounds that *"we do not run a directory or a marketplace, so
+there is nowhere for us to list your endpoints"*. **That sentence is true and it answered the wrong half of the
+mail.** The last paragraph of the same message says:
+
+> *"One more thing to watch for: we're also preparing a **Blockchain IQ Marketplace**, launching soon, where
+> **we'll list other providers' x402 endpoints** alongside our own. More to come on that shortly."*
+
+**They are building the discovery surface that would list US**, and a discovery surface with traffic is the one
+thing this service has never had. **The reply declined an offer that had not finished being made.**
+
+### Why it was missed, and it was not inattention
+
+**The mail was read with `--body 2500`. It is about 3,900 characters.** `body_text` in `scripts/inbox_digest.py`
+ends with `"\n".join(lines)[:limit]` — **it truncates silently**, so the read looked complete and the missing
+part was the end. The standing instruction says to read a reply in full before summarising it, **and the tool
+made a partial read indistinguishable from a full one.** The reply is the one in `docs/OUTREACH_DRAFTS.md`, sent
+and read back, and it is a correct answer to the first two-thirds of a three-part letter.
+
+**This is the same defect as §CA, one layer down.** §CA was *"a truncated list called absence"* and it produced
+the rule *"say what fraction of the whole it is, in the same breath as the list"*. **That rule was written about
+a payload and this was a mail reader, so it did not fire** — which is the useful part: **the rule was correct and
+its scope was too narrow.** A partial read is a partial read whatever the container.
+
+### The fix, in the reader rather than in the resolution to be careful
+
+`fetch_msgs.py` now fetches the whole body, prints the slice, and **announces the slice**:
+
+```
+  ... [TRUNCATED: 2500 of 3891 characters shown; 1391 withheld]
+  ... re-read with --body 3991 for the rest
+```
+
+**A truncated read that does not say so is worse than no read**, because it produces an answer with the
+confidence of a complete one. **The default `--body` is 20,000 and was fine; the failure was that overriding it
+downward left no trace.**
+
+### The correction, sent
+
+**A follow-up went to `jeremy@blockchainiq.co` at 15:52 UTC** and it leads with the error rather than burying it:
+that the reply was written before reading to the end, that the marketplace paragraph was the last one and was
+cut, and that *"the reply you got declined a thing you had not finished offering."* Then the half that matters:
+
+* **We want to be listed**, with what we bring — eight MCP tools and seven paid routes on Base, live since
+  August, $0.005–$0.25, no keys and no signup.
+* **The indexing write-up, offered before they ingest anyone**, because it names two ways a Bazaar declaration is
+  silently voided by an index — a `#toolName` fragment appended to the resource, and an unknown key inside
+  `accepts[0]`. **A marketplace that reads `extensions.bazaar` inherits both defects on day one.**
+* **The demand census, given rather than sold**, and with the uncomfortable half said out loud: 457 distinct
+  agents in thirty days, twelve payments, nine wallets that are not ours. *"A marketplace sized for an audience
+  that does not exist yet is a different product from one sized for the audience that does."*
+* **The referral decline stands**, unchanged and for the reason already given.
+
+**The decline of the referral programme was correct and remains correct.** What was wrong was answering a
+two-part letter as though the second part were the whole, and the fix is in the reader rather than in the
+intention to read more carefully next time.
