@@ -832,12 +832,14 @@ and `1685` is gone from it.
    last check, not at push time**. The "before" is the same comparison on the three previous
    commits, where the deploy always preceded CI completion. The evidence is GitHub and Render
    agreeing about the same second. See `HANDOVER.md` §BN. **Re-audited 01.12 against eight
-   deploys, and one of them is an open question:** `89edf3b5` has the deploy record *created*
-   at 10:59:57Z, 44 seconds BEFORE its last check completed at 11:00:41Z, while it did not
-   *start* until 11:01:44Z. The other seven either started 3–6 seconds after their checks
-   completed or predate the setting. **`createdAt` and `startedAt` are two different claims**
-   and only one of them can settle whether the gate held, so the setting is being tested
-   behaviourally rather than read back.
+   deploys and then SETTLED behaviourally:** a commit carrying no check runs gets **no deploy
+   record at all**, which is Render's own documented rule and proves the trigger is
+   *After CI Checks Pass* rather than *On Commit*. **And the anomaly was explained, twice
+   wrongly first:** `89edf3b5`'s record was *created* at 10:59:57Z, 44 seconds before its last
+   check completed, but it did not *start* until 11:01:44Z — **0.64 seconds after a FAILED
+   deploy released the slot**, which is Render's overlapping-deploy **Wait** policy and nothing
+   to do with CI. **`startedAt` is gated by two things and can never be evidence about CI on
+   its own.** See `HANDOVER.md` §BR, §BS and §BV.
 4. **The one that is actually about money: nobody who is not us pays us.** The trust
    rating fell to **CC** this morning on **0 organic paying agents** and **$0.03 of real
    settlement in 14 days**, measured independently three ways. Nothing else in this list
@@ -863,7 +865,12 @@ and `1685` is gone from it.
    05:10 UTC. It is offline and returns before any RPC is resolved, so the job holds no secrets and
    installs nothing. Re-measuring is `python scripts/remeasure_labels.py`; the five on 29.11 took
    about fourteen minutes.
-9. Watch the 402reviews seeding land, and classify it as canary.
+9. **DONE 01.12 — the seeding landed, and this line was right when §BO was wrong.**
+   It said *"classify it as canary"*; §BO read the same seven transfers as *"a customer, not a
+   probe"* and had to withdraw it when 402reviews named the wallet as its own refund address
+   (§BW). **Seven calls, $0.09 — exactly the amount this list already recorded — and three of
+   them were charged without delivering $0.06.** The classification was written down before the
+   traffic arrived and the reading of the traffic ignored it.
 10. PayAPI still shows September; three rejected listings to delete.
 11. **Glama `/mcp/servers/` — blocked on Glama, and now measured to be.** PR #13219 is
     `open`, `mergeable: clean`, and waiting since 24.11 on a maintainer whose rule is *"we
