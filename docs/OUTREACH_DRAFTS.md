@@ -3097,6 +3097,19 @@ second half nobody publishes** — and the number is free, public and ours to gi
 under their own post reaches the audience the post reached**, which is the same audience
 §AO was written for.
 
+**Part 1c — for a Base-ecosystem post that lists "payment infrastructure for AI agents" as a pillar (248 characters):**
+
+```
+@joydeepbarik12 @base The third pillar is measurable today. One small Base seller: 200 settlements, $2.56 — and $2.26 of that is the operator's own keys. Ten strangers paid $0.14. Free: kristo-intelligence-api.onrender.com/api/v1/settlement-classes
+```
+
+**Why 1c exists, and what it must not become.** A post describing Base's direction is not a
+claim to be corrected, and a reply that reads as *"actually, your ecosystem is empty"* would
+be both rude and wrong — **the pillar is real and this service is standing on it.** The reply
+agrees with the direction and supplies the one number the post does not carry, from a service
+running on the rail the post is about. **The endpoint's own caveat travels with it:** *"This is
+OUR ledger, not the ecosystem's… nothing here is a claim about any other seller's traffic."*
+
 **Part 2 — the class to check in their own figure (259 characters):**
 
 ```

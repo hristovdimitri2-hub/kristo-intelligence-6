@@ -14704,3 +14704,40 @@ logging goes to stderr, no secrets, no database, no network.
 
 **And it ends the way a question should:** *"If the answer is 'a hosted server cannot have that record', that is
 a complete answer and I will stop asking."*
+
+
+## §DC — A third ecosystem post, and the one number it does not carry
+
+**02.12.2026, 01:40 EET.** A Base-ecosystem post lists what Base is building toward, and the third of its five
+bullets is **"payment infrastructure for AI agents"**. **This service is that bullet, and it holds the only public
+measurement of whether agents actually pay** — so the reply was written rather than the post admired.
+
+### Part 1c, 248 characters
+
+```
+@joydeepbarik12 @base The third pillar is measurable today. One small Base seller: 200 settlements, $2.56 — and $2.26 of that is the operator's own keys. Ten strangers paid $0.14. Free: kristo-intelligence-api.onrender.com/api/v1/settlement-classes
+```
+
+**And what it must not become, written down beside it.** A post describing Base's direction is not a claim to be
+corrected, and a reply reading *"actually, your ecosystem is empty"* would be **both rude and wrong — the pillar
+is real and this service is standing on it.** The reply agrees with the direction and supplies the one number the
+post does not carry, from a service running on the rail the post is about, **with the endpoint's own caveat
+travelling alongside it:** *"This is OUR ledger, not the ecosystem's… nothing here is a claim about any other
+seller's traffic."*
+
+### The pattern, named because it is now three in a row
+
+**`@x402`'s "Agents pay in the request. Not in a form."**, then the watchlist, then this.** Each is an ecosystem
+statement that this project can answer with a measurement, and **each answer is the owner's to post** — this
+session holds no X credentials, and §AO, §DB and §DC now all end at the same place.
+
+**That is worth stating as a pattern rather than three separate notes:** the drafts are accumulating faster than
+they are being sent, and **an unsent draft has exactly the value of no draft.** Four are now ready:
+**§AO Part 1** (215), **Part 1b** for `@x402` (253), **Part 1c** for a Base post (248), and the **MCP Discord
+question** for PR #13219.
+
+### And every label is now measured rather than written
+
+**215, 253, 248, 259, 267 — zero mismatches**, checked by pairing each label with the block that follows it rather
+than with a block at an index. **Part 1c was added without a count at all**, which the check caught by skipping
+it: *a part with no count is a part nobody measures.*
