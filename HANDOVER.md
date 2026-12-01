@@ -14315,3 +14315,65 @@ because I think you owe me a yes."*
 published as a catalogue figure, and now a term of art sent to someone who does not use it. **The first three were
 measurements reported as something larger; this one is vocabulary used as though it were shared.** The remedy is
 the same in all four: **say what the reader needs to know in the words they already have.**
+
+
+## §CV — PayAPI Market: we are settlement-verified there, two fields are stale, and the "three rejected listings" do not exist
+
+**01.12.2026, 23:20 EET.** A Reddit post about adding Circle's Arc chain surfaced a fourth discovery surface, and its
+comment named the numbers: **`payapi.market`, 4,505 APIs, 3,283 settlement-verified, free to list, 0% take.** This
+project already knows the name — `services/connectors.py` says *"this is the observability PayAPI's review asked
+for"* and `docs/ROLLING_10_DAYS.md` has carried an open line for days: *"PayAPI still shows September; three
+rejected listings to delete."* **Both halves of that line are now answered, and one of them is wrong.**
+
+### We are there, and we are verified
+
+**The whole catalogue was walked — 4,570 of 4,570, one hundred per cent — and we have exactly one entry:**
+
+```
+id               6278cdce-f93a-45c7-9829-ffbe570f4df5
+name             Kristo Intelligence — DeFi Signals API
+provider         Dimitri Hristov
+base_url         https://kristo-intelligence-api.onrender.com
+listing_url      https://payapi.market/api/kristo-intelligence-defi-signals-api
+network          base
+payment_verified true
+verified_routes  [{"path": "/api/stats", "test_payment_usdc": 0.005,
+                   "test_payment": "Verified with a $0.005 test payment on 2 Sep 2026",
+                   "tx_hash": "0xb8a52dcd61962af4b2d15d6f166b6c5038bbe9c40c171b37508a199bd40a45e6"}]
+```
+
+**`payment_verified: true` with an on-chain receipt is the settlement-verified badge**, and their definition is
+exactly the one this project keeps arguing for: *"PayAPI paid one route from its own wallet and published the
+on-chain receipt."* **They paid us $0.005 on 2 September and published the hash.**
+
+### "Still shows September" is right; "three rejected listings" is not
+
+**The line is half correct and half wrong, and the wrong half has been sitting in the rolling window as a task.**
+
+* **September — confirmed.** The verification payment is **2 Sep 2026**, and two fields are stale with it:
+  **`price.max` reads `0.05` while our top route is `$0.25`**, and **`endpoints_count` reads `3`** while the
+  service sells **seven paid HTTP routes and eight MCP tools.** A buyer filtering the catalogue by price would
+  see us as a five-cent service and never see the census.
+* **Three rejected listings — not found.** The full walk returns **exactly one entry of ours, and it is
+  verified.** There is no rejected entry in the public catalogue. **Either they were removed already, or they
+  live behind a login this read cannot see** — and the difference matters, because the line has been carried as
+  outstanding work.
+
+### The update path exists, and it was not used
+
+**`submit_listing` is the tool**, and it is unusually well-shaped for this: *"Price, payTo, network, description
+and name are **read from the HTTP 402** when you omit them"*, and it accepts **up to 20 paid routes in one call**.
+**So resubmitting our seven routes would refresh both stale fields from the source rather than by hand** — which
+is the correct way to fix a stale catalogue row.
+
+**It was not submitted, and the reason is one word: the tool says "List", not "update".** We already hold a
+listing with `payment_verified: true`, and **a second entry on somebody else's marketplace is worse than a stale
+field** — the catalogue would show two of us, one of them unverified-looking, and cleaning that up is their work
+and not ours. **Nothing in `llms.txt`, `llms-full.txt` or the tool's own description says whether resubmission
+upserts or appends**, so the safe order is to ask them first, in one line, and then submit once.
+
+### And a note on how the number was reached
+
+**The first read was page one of forty-six and found one entry; the full walk found the same one.** That is worth
+saying because the answer would have been the same either way and the method was still wrong — **and because
+"three rejected listings" is exactly the kind of claim that a one-page read would have appeared to confirm.**
