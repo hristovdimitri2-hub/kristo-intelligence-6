@@ -99,6 +99,9 @@ def main() -> int:
     ap.add_argument("--json-out", default="", help="write the report here")
     ap.add_argument("--dry-run", action="store_true",
                     help="list what would be re-measured and stop")
+    ap.add_argument("--check", action="store_true",
+                    help="exit 1 if any behavioural label is outside its window; "
+                         "offline, so a scheduled job can run it")
     args = ap.parse_args()
 
     today = args.today or datetime.now(timezone.utc).date().isoformat()
@@ -113,6 +116,16 @@ def main() -> int:
               % (entry["label"], entry["address"], entry["window_days"],
                  entry["expired_on"], entry["days_overdue"]))
     print()
+    # A label is a published claim about behaviour, and its window is the whole of
+    # what makes it true. Past the window the claim is not weakened, it is FALSE —
+    # and the failure mode is silence, because nothing on the site changes when a
+    # window lapses. This is the exit code that makes the silence audible: a
+    # scheduled run that goes red sends mail to the inbox the session reads first.
+    if args.check:
+        print("FAIL: %d behavioural label(s) are running on evidence that expired."
+              % len(stale))
+        print("Re-measure with: python scripts/remeasure_labels.py")
+        return 1
     if args.dry_run:
         print("dry run: nothing measured")
         return 0

@@ -1,0 +1,41 @@
+name: Label windows
+
+# Two dated claims that lapse silently, and both alarms live here because both are
+# the same defect: a promise whose only reminder is a line in a document a reader
+# has to notice.
+#
+# 1. A behavioural payer label is a published claim whose whole truth is its
+#    window. Past the window it is not weaker, it is FALSE — and nothing on the
+#    site changes when a window lapses. The five labels re-measured on 29.11
+#    expire on 06.12 (one 7-day window), 12.12 (one 13-day) and 29.12 (three
+#    30-day).
+# 2. The demand census is a monthly product: the delta between two snapshots IS
+#    what is sold, and a month that is never snapshotted can never be measured
+#    again. From the 20th of a month the archive must hold that month's snapshot.
+#
+# Both checks are deliberately OFFLINE and standard-library only, so this job
+# needs no secrets and no dependencies. Re-measuring the labels is
+# `python scripts/remeasure_labels.py`; taking the census is
+# `python scripts/build_demand_census.py`.
+on:
+  schedule:
+    # 05:10 UTC — before the working day, so a red run is in the inbox by morning.
+    - cron: "10 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Dated claims are inside their own window
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Any label running on evidence that expired?
+        run: python scripts/remeasure_labels.py --check
+      - name: Is this month's demand-census snapshot taken?
+        run: python scripts/check_census_snapshot.py
