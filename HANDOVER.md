@@ -13834,7 +13834,7 @@ from the post.**
 ### And two that the post implies and do not work
 
 * **`hackathons.solana.com/hackathons/prediction-markets` returns 404.** The pasted URL is mangled — it contains
-  Cyrillic characters inside the path (`/perпазари` for "prediction markets"), which is the
+  Cyrillic characters inside the path (the path spells "prediction markets" in Cyrillic characters), which is the
   paste corrupting it rather than the site. **The hackathon index itself answers 200**, so the hackathon exists
   and the link to it does not.
 * **`solana.com/request-for-startups` returns 429**, repeatedly. It exists and is rate-limiting, so it was not
