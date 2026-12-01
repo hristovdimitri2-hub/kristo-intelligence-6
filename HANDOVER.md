@@ -12979,3 +12979,50 @@ returned 503 with 'no payment taken', and they really didn't charge us."*
 **And the retry itself was handled honestly.** The service did not settle again, did not double-charge, and did
 not serve data it had not been paid for. **The failure is that the payer was left with nothing for a payment
 we had already booked** — which is a delivery problem, not a payment problem.
+
+
+## §BY — §BX's conclusion is not supported: the access log shows one client, one batch, three refusals and one success
+
+**01.12.2026, 16:10 EET.** §BX concluded that *"the guard was right and the delivery stamp is what failed"*. **The
+access log does not support that**, and it is a better instrument than the application log I reasoned from,
+because it records what was actually sent to whom.
+
+### The same four requests, twice, and the second time one of them works
+
+```
+07:27:37.928  10.195.181.241  /api/bot-status                              402   5487  node
+07:27:37.930  10.195.181.241  /api/sales                                   402   5367  node
+07:27:37.935  10.195.181.241  /api/stats                                   402   5265  node
+07:27:37.992  10.195.181.241  /api/v1/verify-seller?receiver=0x6293…&days=7 402 6722  node
+...
+07:27:49.758  10.196.32.115   /api/sales                                   401    413  node
+07:27:49.759  10.195.181.241  /api/v1/verify-seller?receiver=0x6293…&days=7 401  413  node
+07:27:49.761  10.195.84.164   /api/bot-status                              401    413  node
+07:27:49.770  10.195.181.241  /api/stats                                   200  19458  node
+```
+
+**One client, one batch of four, and in the same second three are refused and one is served.** `/api/stats`
+answers **200 with 19,458 bytes** while the other three answer **401 with 413**.
+
+**That asymmetry is the finding, and §BX did not explain it — it did not look at it.** §BX reasoned from the
+application log, which shows the settlement, the C2 wait, the recorded sale and the refusal, and read that as
+*"the payer's first attempt delivered and its retry was correctly refused"*. **The access log shows something
+that reading cannot account for:** if the first attempts of all four had claimed and delivered, all four
+retries would be refused; if none had, all four would be served. **Three and one is neither.**
+
+### What is established, and what is now explicitly open
+
+**Established:** the client's four unpaid requests at 07:27:37 got 402s; its four paid requests at 07:27:49 got
+**three 401s and one 200**; the settlements and the recorded sales in between are real and are in the ledger;
+and the round trip for all four was about **twelve seconds**, which is long enough that a retry is the
+reasonable thing for a client to do.
+
+**Not established, and §BX claimed it:** that the delivery stamp is what refused the three. **The logs do not
+show it and the access log argues against a single mechanism.** The candidates that remain are that the first
+paid attempt of three of the four completed a claim while `/api/stats`' did not — and **nothing in the logs I
+have says why one of four would differ.**
+
+**The honest state of this defect is therefore: real, reproduced from our own traffic, with an asymmetry that
+is not yet explained.** It is not the place for a third hypothesis. **The instrument that would settle it is the
+`payment_guards` rows themselves** — one row per claimed hash, with `endpoint`, `consumed_at`, `delivered_at`
+and `retry_claimed_at` — and reading those four rows is the next step, not another reading of the log.
