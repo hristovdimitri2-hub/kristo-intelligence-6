@@ -11583,7 +11583,46 @@ is that the tool which reads is the tool that writes, and this session's reader 
 and prints cp1251.** The second half of the same lesson arrived in the same hour — a shell that says "the suite
 passed" is reporting the suite it ran, on the tree it saw, which is not the tree that gets committed.
 
-### Owner actions, and there is exactly one new one
+### Render deploys on push, not on CI — so the red commit served production
+
+Verified at the end of the day rather than assumed, and it turned up something that is not about this change.
+
+**Production is live on `b2b8bd6`**, the exact head, and `GET /api/v1/settlement-routes` was read back from it:
+**192 rows / 2.458000 USDC**, class totals `own_key 142 / 2.25`, `canary 19 / 0.08`, `sampler 20 / 0.077`,
+`external 11 / 0.051` — **every column sums to its published total**, checked in the live response rather than in
+a test.
+
+**And it reproduces Ernest's independent addendum to the cent, which is the check worth having.** His route
+table was built from a 190-row export by a party who trusts neither our aggregate nor our arithmetic; the live
+endpoint says:
+
+| quantity | Ernest, 30.11 | live endpoint, 01.12 |
+| :--- | ---: | ---: |
+| rows with no matching attempt | **82** | **82** |
+| dollars on that row | **0.584000** | **0.584000** |
+| `/api/v1/verify-seller`, dollars | **1.100000** | **1.100000** |
+| of that route, non-self dollars | **0.040000** | **0.040000** |
+
+**The one thing that moved is the thing we agreed to move.** He split that route `2 canary / 2 external`; the
+live table says `3 canary / 1 external` — and the dollars are identical at **$0.040000**, because the re-tag
+accepted on 28.11 moved one one-cent row between two classes. An independent reconstruction and our own
+published table now agree on the row, the route and the cent, and the only difference is the correction Ernest
+himself asked for. That is what the labelled `route=null` row was always for: it went from *"82 blanks we
+cannot explain"* to a line a reader can add up.
+
+**THE FINDING THAT IS NOT ABOUT THIS CHANGE.** Render's `autoDeploy` is `yes`, it tracks `main`, and **it does
+not wait for GitHub Actions.** The deploy list proves the sequence: `d4755bd` went **live at 07:04:46**, and CI
+**failed on that same commit** a minute or two later. A commit whose CI was red served production for the whole
+window. Nothing was wrong with it — the failure was a missing BOM check in a test file — but the ordering means
+that **on this service, a red CI is not a gate, it is a notification that arrives after the fact.** The same
+was true of the two deploys before it.
+
+Render does support the gate: a GitHub-backed service can be set to **auto-deploy *after CI checks pass*** in
+the service's settings, which is a dashboard change and therefore an owner action. Until it is set, the only
+thing standing between `main` and production is `main` being correct — which is exactly the property the last
+four days have shown cannot be assumed.
+
+### Owner actions, and there are two, both one click
 
 **A GitLab personal access token** (`glpat-…`, scope **`read_api`**, minted by an account in
 **`kristo-group3`**). The mirror at `kristo-group3/kristo-intelligence-6` has failed `run_tests` on **every
@@ -11594,7 +11633,13 @@ endpoint. The `.gitlab-ci.yml` is **ours** — it installs `nodejs` on `python:3
 **nine tests SKIP without node**, and a skip is not a failure, so that gate went green while blind to a broken
 dashboard renderer. Either fix it or turn its CI off, but a permanently red pipeline in the mailbox is how a
 team learns to ignore red. **Low-stakes by measurement:** the namespace has **98 of 400 shared runner minutes
-(25%)** left and no check that matters depends on it — GitHub CI is the gate.
+(25%)** left and no check that matters depends on it.
 
-The other two stand unchanged from §BJ: the **`$0.02` route purchase** promised to Redzad (money, not
-intent), and the **SealKeeper claim / Glama resubmit / Explee key / GLM top-up** line.
+**Set Render's auto-deploy to *after CI checks pass*.** Measured above: `d4755bd` went live at 07:04:46 and CI
+failed on it afterwards, so **GitHub CI is not currently a gate on this service in any sense** — it is a
+notification that arrives after production has already changed. The setting exists on any GitHub-backed Render
+service and it is a dashboard change. This is the second of the two actions, and it is the one that would have
+prevented a red commit serving for five minutes.
+
+The other one stands unchanged from §BJ: the **`$0.02` route purchase** promised to Redzad (money, not
+intent), alongside the **SealKeeper claim / Glama resubmit / Explee key / GLM top-up** line.
