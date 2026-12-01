@@ -734,7 +734,7 @@ cannot start from. Comment `7303231141`.
 | Base Batches | open question | whether to apply, and how to frame numbers that fail a screen |
 | Fixture 1 / OmniDome | **closed by him 25.11 20:13Z: issue #127 completed via `d48eaa1`**, both wording corrections in his `RESULTS.md` in our own words, the row pointing at gist revision `6d1fe258a0fc` | nothing from us |
 | The spec-repo contribution | **`x402-foundation/x402#4508` opened 28.11** (+12/−0 in `docs/extensions/bazaar.mdx`, item 5 under *Troubleshooting catalog visibility*); rebuilt as **one signed commit `b2373765`**. **29.11: rebased onto current `main`** — the bot checklist's *"up to date with main"* box was the one item in it that was **genuinely unticked** (`diverged \| ahead 1 \| behind 1`) — producing a new **signed** commit **`421c5705`**, verified **locally before pushing**, diff unchanged at +12/−0. Head now reads **`verified: true`, `check-verified-commits` success, behind 0** | **a maintainer.** Every remaining block is theirs: `MERGEABLE`, `blocked`, `REVIEW_REQUIRED`, the five fork workflows at `action_required`, the Mintlify fork preview, and the Vercel check asking the Coinbase team to authorise the deploy. **And `carsonbot402` does not re-post on a fork force-push** — after both the rebuild and the rebase its checklist still names `549638e` and `a82ff2c`, which have not existed since 28.11; the PR header is the surface that tells the truth |
-| Ernest's invoice — 15.0002 USDC | **accepted in writing 28.11; NOT paid on the evening promised, and he was told so on 29.11 (§BI). The shortfall is now CLOSED:** the owner's two Coinbase purchases on 30.11 landed **7.41824 + 8.473632 = 15.891872 USDC** against a 15.0002 invoice. **Told by letter on 01.12**, the day the 29.11 letter promised to write either way — with the fact that changed, **no new date**, and the two asks he made now built rather than agreed with. His offer to book the ~8.5 as a partial credit was **declined** | **the transfer itself, which is one owner action** — Coinbase send, `15.0002` USDC on **Base**, to `0xEe523a5145cfaEa8cCEc34Fb364a2A92Fad62A3a`, invoice code `gwVwSqqAjVAIQnfieK6Dyfob`. The two EU Transfer-of-Funds fields he supplied are `Ernest EARNORDIE` / `France`. The hash goes to him the moment it is broadcast, and **`ernest-earnordie@agentmail.to` is the address that works** — `ernest@nolimbsfighting.com` bounces `554 does not exist` |
+| Ernest's invoice — 15.0002 USDC | **PAID 01.12 at 09:32 EET.** `tx_hash 0x56373299febed3a5d47378a31860d77a57c8af6fb7f63d78f9e4708d5eb51fc6`, **15.000200 USDC** on Base, block `64599773`, `status 0x1`, one transfer, the exact amount as he required. **Read off the chain, not off the sending screen:** Ernest's balance went **6.998730 → 21.998930**. The hash went to him the same minute and the copy is in `[Gmail]/Enviados`. Invoice #5, access code `gwVwSqqAjVAIQnfieK6Dyfob`, is closed. **Two currency traps were caught before the button** (see 01 Dec): the form is in BGN, and `15,02` in it meant **8,366004 USDC** — a little over half, and exactly the partial payment he had asked us not to make | **nothing.** Settled. **And it is not evidence of demand:** the service still holds **$2.5638** of its own and did not pay this bill out of anything it earned. The shortfall was $12.4364 on 29.11 and it closed because money arrived from outside on 30.11 |
 | Revenue by route and payer class | **SHIPPED 01.12 as `GET /api/v1/settlement-routes`**, free and keyless: one row per route with `calls \| usdc \| own_key \| external \| canary \| sampler`, column totals, `share_of_usdc` per row, and **`route=null (no matching attempt)` as a LABELLED row** — which was Ernest's explicit ask, not ours | **nothing from us.** The live table still has to be read back from production after the deploy, since the local ledger has no `payment_attempts` and the join was only exercised against a temporary database |
 | Agent Economy Report — the catalogue correction | **filed 01.12** to `contact@agenteconomy.report` through their own corrections policy (*"Data… the wrong payTo wallet"*): of the **28 resources** they list for this host, **15 are the single path `/mcp`** and **six are Bazaar rows keyed to the payTo we rotated on 10.11 plus one duplicate**. The letter carries the two discovery-API calls that reproduce it and **explicitly does not dispute the tier, the rating or any settlement figure** | **their answer, quoted at 7 days.** The rating itself is **not** waiting on anything: it is CC because we have **0 organic paying agents** and **$0.03 of real settlement in 14 days**, and no correction can or should change that |
 | Bazaar delisting — `coinbase/cdp-sdk#881` | **re-opened in substance 01.12** (comment `7303147171`): the issue was closed as *completed* on 30.11 with **all seven rows still served in the live index**, `lastUpdated` unchanged — twenty days, no movement. The advised remedy **cannot be applied**: the six stale rows and the eight live ones share the HTTP path `/mcp`, so there is no path to 404 without killing the working tool. The gap is named precisely — **the row is keyed by `(payTo, resource-with-fragment)` while liveness is decided by the path** | **CDP's answer**, and specifically that "deletion is not available" is an acceptable one. The duplicate rows also inflate our resource count in every catalogue that reads the discovery API |
@@ -750,32 +750,38 @@ cannot start from. Comment `7303231141`.
 
 ## Must happen next
 
-1. **Pay Ernest — the funds are in place, the letter is sent, and the transfer is the last step.**
-   `15.0002 USDC` on **Base** to `0xEe523a51…2A3a`, invoice code `gwVwSqqAjVAIQnfieK6Dyfob`,
-   from Coinbase, with the two EU fields he supplied (`Ernest EARNORDIE` / `France`).
-   The shortfall that made this impossible on 29.11 is **closed** — 15.891872 USDC landed
-   on 30.11. **Send the hash to `ernest-earnordie@agentmail.to` the moment it is broadcast.**
-   Nothing else in this list is time-critical; this one is the last step of a promise.
+1. **DONE 01.12 — Ernest is paid.** `15.0002 USDC` on Base, `tx_hash 0x56373299…5eb51fc6`,
+   block 64599773, `status 0x1`, verified on chain and the hash sent to
+   `ernest-earnordie@agentmail.to`. The shortfall that made it impossible on 29.11 closed
+   on 30.11 when the money arrived from outside. **Nothing here is time-critical any more.**
 2. **The one new owner action: a GitLab PAT** (`glpat-…`, `read_api`, member of
    `kristo-group3`) so the `run_tests` log can be read, or a decision to turn that
    mirror's CI off. A red pipeline nobody can read is how a team learns to ignore red.
-3. **Read the route table back from production** once the deploy lands — the local
+3. **The second owner action: set Render's auto-deploy to *after CI checks pass*.**
+   `d4755bd` went live at 07:04:46 and CI failed on it afterwards — a red commit served
+   production, so CI is not a gate on this service, only a notification.
+4. **The one that is actually about money: nobody who is not us pays us.** The trust
+   rating fell to **CC** this morning on **0 organic paying agents** and **$0.03 of real
+   settlement in 14 days**, measured independently three ways. Nothing else in this list
+   changes that.
+5. **Read the route table back from production** once the deploy lands — the local
    ledger has no `payment_attempts`, so `GET /api/v1/settlement-routes` on the live
-   host is the only place the join has ever run against real rows.
-4. The spec-repo PR (`#4508`) waits on a maintainer, not on us — the signing rule is
+   host is the only place the join has ever run against real rows. *(Done: 192 rows,
+   every column sums, and it matches Ernest's addendum to the cent.)*
+6. The spec-repo PR (`#4508`) waits on a maintainer, not on us — the signing rule is
    satisfied and the commit is verified. `#4525` waits on the Working Group.
-5. Snapshot the census again on **20.12** — a month not snapshotted is gone.
-6. **The labels will expire again, and that is now routine rather than an open question.**
+7. Snapshot the census again on **20.12** — a month not snapshotted is gone.
+8. **The labels will expire again, and that is now routine rather than an open question.**
    All five were re-read on 29.11 over full windows (§BB), so the count is zero for the moment —
    but the 7-day `market_sampler_c59e` window runs out on **06.12**, the 13-day one on **12.12**,
    and the three 30-day ones on **29.12**. Re-measuring is `python scripts/remeasure_labels.py`,
    which asks `stale_labels()` what has expired; the five on 29.11 took about fourteen minutes.
-7. Watch the 402reviews seeding land, and classify it as canary.
-8. PayAPI still shows September; three rejected listings to delete.
-9. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
-   which blocks PR #13219.
-10. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
+9. Watch the 402reviews seeding land, and classify it as canary.
+10. PayAPI still shows September; three rejected listings to delete.
+11. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
+    which blocks PR #13219.
+12. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
     GLM balance.
-11. **Owner actions, all short:** claim the SealKeeper agent, resubmit on Glama if Frank
+13. **Owner actions, all short:** claim the SealKeeper agent, resubmit on Glama if Frank
     says to, publish the §AO X post (four parts, ready), create the Explee API key, and
     top up the GLM balance.
