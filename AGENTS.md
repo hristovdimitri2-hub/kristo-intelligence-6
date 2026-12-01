@@ -1,0 +1,56 @@
+# Standing instructions for this repository
+
+These are read at the start of every session that works in this checkout. They are not
+documentation; they are rules about how work here is done.
+
+## 1. `docs/OPEN_TASKS.md` is the list, and every report ends with it
+
+`HANDOVER.md` is the record of what happened. `docs/NEXT_ACTIONS.md` is the full work
+list, and it is long. **`docs/OPEN_TASKS.md` is what is still owed**, and it is the only
+one that has to be current.
+
+**Every report to the owner ends with the open tasks**, in Bulgarian, grouped the way
+that file groups them: waiting on a third party, the owner's own, dated, and open
+questions with no owner.
+
+The reason is his, and it is worth quoting because it is the whole point:
+
+> *"Some­times we start several tasks and then get tangled and I cannot finish them.
+> The tasks that remain should stay in your memory and you should always remind me
+> what they are, so they do not simply get forgotten."*
+
+**So a report that does not end with the list is an incomplete report**, however much
+work it describes. And **the list is rebuilt from the current state rather than
+appended to** — a task that is done is removed, not marked, because a list that grows
+is a list nobody reads.
+
+## 2. Before saying a task is done, read the live surface
+
+Recorded here because it has been wrong often enough to be a rule. The corollaries this
+project has earned:
+
+* **A truncated list is not evidence of absence.** Say what fraction of the whole a
+  list is, in the same breath as the list — and the order matters too, because a tenth
+  of a list grouped by provider is not a tenth of the list.
+* **A partial read is a partial read whatever the container.** A 24-hour mailbox window
+  is a sample of a mailbox the same way a contiguous page is a sample of a catalogue.
+  Look for **human threads with no reply from us**, regardless of age.
+* **A value copied by hand is a value that will diverge.** Read it from where it lives.
+  EIP-55 exists so a mistyped address is detectable, and writing one in the wrong case
+  removes that protection for every reader who copies it onward.
+* **A limit is a number, and a draft has to be checked against it.** Two thousand
+  characters is a limit; a 2,164-character message is not a message.
+* **An unsent draft has the value of no draft.**
+
+## 3. Language
+
+**Reports to the owner are Bulgarian. Every committed document is English**, and
+`scripts/doc_language_audit.py` is the guard. **Run it and gate on its exit code** —
+`Select-Object -Last N` can hide the one line that names an offender, which is how a
+red check was pushed once already.
+
+## 4. The owner's list of things not to touch without asking
+
+Prices, `payTo`, the receiver address, commission, the 402 envelope, `secrets/`,
+`config.py`, `.env`. The RPC URL is a credential and is never printed. Creating a new
+credential in his name is his step, not this session's.

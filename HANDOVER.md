@@ -1,9 +1,16 @@
 # Handover — Kristo Intelligence
 
-**Last change: 24.11.2026.** This document is written to be read by a new session
+**Last change: 01.12.2026.** This document is written to be read by a new session
 that has none of the conversations that produced it. Every section is dated and
 says whether it is a **measurement** or an **inference**; where the two disagree,
 believe the measurement and say so.
+
+> **What is still owed is `docs/OPEN_TASKS.md`, and it is the short one.** This file is
+> the record of what happened and it is deliberately long; `docs/NEXT_ACTIONS.md` is the
+> full work list and it is longer. **`docs/OPEN_TASKS.md` is the only list that has to be
+> current**, and `AGENTS.md` requires every report to end with it. **If the two ever
+> disagree about what is outstanding, believe `OPEN_TASKS.md`** — it is rebuilt from the
+> live state, and this file is a history.
 
 **Language rule (owner, 24.11.2026).** Every document in this repository is
 written in **English**. Reports to the owner are written in **Bulgarian**. This
