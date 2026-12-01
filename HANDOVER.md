@@ -12811,3 +12811,89 @@ not label instances, and the app was up in every window that can be read.
 Deploys page**, which shows a per-deploy view with the failure reason the REST API does not return. That is an
 owner action of about thirty seconds, and it is worth taking before any further guess — **because the honest
 summary of this section is that two guesses have been spent and both were wrong.**
+
+
+## §BW — §BO was wrong: the "customer" was the review service we hired, and three of its seven calls were charged without delivering
+
+**01.12.2026, 15:10 EET.** 402reviews wrote at 12:27 UTC with the seeding report. It corrects a conclusion this file
+published four hours earlier, and it reports a bug in our own service that took their money.
+
+### The wallet §BO called a buyer is theirs
+
+§BO read seven USDC transfers from one address on the morning of 01.12, found that the same wallet had bought
+from **seventeen** sellers across the ecosystem, and concluded: *"That is a customer, not a probe."*
+
+**It is the wallet of the review service we engaged.** 402reviews names it in their own letter as the address to
+refund to:
+
+```
+402reviews names : 0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea
+§BO's payer      : 0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea
+same address     : True
+```
+
+And the arithmetic was in our own list the whole time: `docs/NEXT_ACTIONS.md` records the seeding as **"seeding
+requested for 7 of the 10 endpoints ($0.09)"** — and the seven transfers §BO found total **exactly $0.09**. **The
+number was already written down; §BO did not connect it to the seven hashes it had just read.**
+
+**The lesson is about the inference, not the arithmetic.** §BO reasoned *"it buys from seventeen sellers, so it is
+a buyer"* — and buying from many sellers is precisely what a paid-review service does. **A wallet's behaviour
+elsewhere is not evidence about what it is doing here**, and this file has the vocabulary for it already: §BO was
+looking at **canary traffic**, and it called it demand because the traffic was external. *External* and *organic*
+are different axes and only one of them is visible on chain.
+
+**What survives from §BO:** the technical findings are untouched — the EIP-7702 delegation, the seven relaying
+EOAs with ~2M nonces, the fact that in those 81 seconds it paid only us, and the honest size of the whole ledger
+($0.141 external in 86 days). **What does not survive is the sentence that read a paying stranger into it.** The
+Agent Economy Report's *"0 organic paying agents"* stands, and §BO's claim that AER "is no longer the last word"
+is withdrawn.
+
+### And three of the seven calls were charged without delivering
+
+Their report, and it is checkable because they give the hashes:
+
+```
+/api/v1/verify-seller  $0.050  0x1fc605e4…d1acb0   status 0x1  paid 0.050000  match True
+/api/sales             $0.005  0x6e1220e7…e330bb   status 0x1  paid 0.005000  match True
+/api/bot-status        $0.005  0x32211169…cc83f4   status 0x1  paid 0.005000  match True
+                                                              total to refund: 0.060000 USDC
+```
+
+**All three settled on Base and all three returned `401 replay_detected` with no data.** Their own diagnosis:
+*"Calls sent one at a time worked fine, so it looks like the replay check trips over a settlement it just made
+when several requests arrive together. Agents often call in parallel, so it's worth fixing."*
+
+**That is a real defect and it is ours.** The replay guard exists to refuse a *reused* settlement — the same
+authorisation presented twice — and it fired on **three distinct authorisations with three distinct nonces**
+because they arrived together. A guard that cannot tell "the same payment again" from "three payments at once"
+refuses paying customers, and this is the first time it has cost money rather than a log line.
+
+**The refund is $0.06 and they gave the method:** three separate USDC transfers on Base to the address above,
+then each hash attached to its review at `https://providers.402reviews.xyz/merchants`, which stops the review
+counting as *"charged, no result"*. **We owe it, and the amount is small enough that not paying it would be a
+choice rather than a constraint.**
+
+### The smaller findings, all of them ours to check
+
+* **whaleflow: every counterparty came back `unknown`**, including Morpho and the zero address used for mints
+  and burns. The list also stops at 50 transfers, which covered about **6 hours rather than 24**.
+* **arb: 20 rows, but only 10 distinct.** The data was about 4 minutes old, and the profit estimate leaves out
+  swap fees.
+* **stats: 2 of the 10 `dex_pairs_base` pairs are on PulseChain, not Base** — a pair list that is not the chain
+  it claims to be.
+* **verify-seller needs `?receiver=`**; their request note said no endpoint takes parameters, so they sent none.
+  Our OpenAPI says otherwise, which is why this one is a note about their form rather than about us.
+* They also disclose that **their form cut our note off at 1,000 characters without warning** and now allows
+  2,000 with a counter.
+
+**None of these is the bug above, and all four are the same class this project measures in other people's
+catalogues:** a field that is present, plausible and wrong. `unknown` for Morpho is not a missing value, it is a
+claim; a 6-hour window labelled as a day is the window defect this file already owns; and a pair on the wrong
+chain is the price-misstatement class at one remove.
+
+**What was said to be right, and is worth keeping:** signal and stats prices matched CoinGecko within 0.12%,
+Fear & Greed matched alternative.me, three whaleflow transfers matched the chain exactly, arb prices matched
+DexScreener, and the signal track record travels with every response and matches the public feed. **And the
+restart behaviour was correct** — *"right after your restart, signal and arb returned 503 with 'no payment
+taken', and they really didn't charge us."* That is §BL's `503 never an empty table` rule holding under a
+deploy, observed from outside.
