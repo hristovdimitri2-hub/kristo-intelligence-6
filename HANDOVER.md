@@ -13165,3 +13165,51 @@ visible as missing.
 of the whole it is, in the same breath as the list.** This file has the same shape elsewhere and should be read
 with it in mind — §BO's "seventeen sellers" was a sample of one wallet's behaviour, and §BY's "three and one"
 was a sample of four requests.
+
+
+## §CB — Every surface changed on 01.12, verified from the live side
+
+**01.12.2026, 16:45 EET.** The objective's own rule is that a closure is verified against the live surface rather
+than recorded from intent. Fifteen commits touched four surfaces today, so each was asked rather than assumed.
+
+```
+=== production ===
+  /validation          HTTP 200   1724/1724 tests green
+  /mcp initialize      HTTP 200   serverInfo.version 6.3.2
+  /settlement-routes   HTTP 200   14 routes   totals 199 calls
+
+=== the official MCP registry ===
+  version 6.3.2   max_usd 0.25   tools 8
+
+=== Glama ===
+  /mcp/servers record  HTTP 404   STILL ABSENT — awaiting their review
+  connector listing    HTTP 200
+
+=== the repository's own alarms ===
+  remeasure_labels.py --check      exit 0   "no expired behavioural labels"
+  check_census_snapshot.py         exit 0   "not due until the 20th"
+
+=== the last deploy ===
+  688ce08e  live   created 2026-12-01T13:37:54Z
+```
+
+**What each line is evidence of, and it is not the same as "the code was written":**
+
+* **1724/1724** is the count `scripts/bump_suite_count.py` collected, served back by the deployed service — so
+  the published number and the real suite agree *in production*, not only locally. It was 1685 at the start of
+  the day and the three published copies have moved five times.
+* **`serverInfo.version 6.3.2`** is the registry republish's version, answering over the wire. **6.3.1 was
+  serving this morning**, so the bump is live and not merely committed.
+* **`max_usd 0.25` and `tools 8`** are the two fields the stale registry entry had wrong — it said `0.05` and
+  seven — read back from the registry itself rather than from `server.json`.
+* **`/mcp/servers` is still 404.** This is the one item on the day's list that is **not** closed, and it is
+  closed by Glama's review rather than by anything here. The reply they asked for was sent at 12:42 UTC.
+* **Both alarms exit 0 with the right message**, which is the *passing* direction — the direction that matters
+  is that they exit 1 on the right day, and that was verified separately by running them with a fixed clock
+  (`--today 2026-12-06` → 1, `--today 2026-12-05` → 0, `--today 2026-12-30` → 1).
+* **`688ce08` is live**, which is the last commit of the day.
+
+**One thing the sweep does NOT show, and it is the honest limit of it:** none of these surfaces says anything
+about whether the three refused calls from 402reviews are explained. They are not — §BZ, §CA and this section
+all read the same unexplained absence, and it needs either Render's dashboard for the external database URL or
+Render support.
