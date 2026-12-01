@@ -50,6 +50,28 @@ import sys
 _HEADERS = {"Accept": "application/json, text/event-stream",
             "Content-Type": "application/json"}
 
+#: The base URL the tool definitions must advertise.
+#:
+#: WHY THIS EXISTS, and it was found by running the built image rather than by
+#: reading the code. The bridge posts to `/mcp` through Flask's test client with
+#: no host, so the request the app sees comes from `localhost` — and the app
+#: builds each tool's `x402.endpoint` from the request. The image therefore
+#: advertised **`http://localhost/api/stats`**, `http://localhost/api/sales` and
+#: six more, in the exact metadata a directory reads to decide whether the server
+#: works. Measured on the built image, 01.12.2026.
+#:
+#: `APP_PUBLIC_URL` is what the rest of the service already uses for its own
+#: public address (`stripe_checkout`, `sentinel`, `telegram_sales`), so it is the
+#: same knob and not a new one. The default is the deployment those endpoints
+#: actually live on: a buyer cannot pay `http://localhost/...`, and advertising it
+#: would be a worse answer than advertising the real host.
+DEFAULT_PUBLIC_BASE = "https://kristo-intelligence-api.onrender.com"
+
+
+def public_base() -> str:
+    return ((os.getenv("APP_PUBLIC_URL") or "").strip().rstrip("/")
+            or DEFAULT_PUBLIC_BASE)
+
 _PROTOCOL_OUT = None
 
 
@@ -72,9 +94,14 @@ def _client():
     return app.test_client()
 
 
-def forward(message: dict, client) -> dict:
-    """Hand one JSON-RPC message to the real /mcp handler and return its answer."""
-    resp = client.post("/mcp", json=message, headers=_HEADERS)
+def forward(message: dict, client, base_url: str = None) -> dict:
+    """Hand one JSON-RPC message to the real /mcp handler and return its answer.
+
+    `base_url` is what stops the tool definitions from advertising `localhost`;
+    see `public_base` above for the measurement that found it.
+    """
+    kwargs = {"base_url": base_url} if base_url else {}
+    resp = client.post("/mcp", json=message, headers=_HEADERS, **kwargs)
     try:
         return resp.get_json()
     except Exception:                                    # pragma: no cover
@@ -82,7 +109,7 @@ def forward(message: dict, client) -> dict:
                 "error": {"code": -32603, "message": "internal error"}}
 
 
-def handle_line(line: str, client):
+def handle_line(line: str, client, base_url: str = None):
     """The reply for one stdin line, or None when nothing must be written.
 
     None means "no frame on stdout": blank lines and JSON-RPC notifications
@@ -102,15 +129,16 @@ def handle_line(line: str, client):
     if "id" not in message or str(message.get("method", "")).startswith(
             "notifications/"):
         return None
-    return forward(message, client)
+    return forward(message, client, base_url)
 
 
 def run(in_stream=None, out_stream=None, client=None) -> int:
     """Serve JSON-RPC over the given streams until stdin ends."""
     out = out_stream if out_stream is not None else _reserve_stdout()
     active_client = client if client is not None else _client()
+    base_url = public_base()
     for line in (in_stream if in_stream is not None else sys.stdin):
-        reply = handle_line(line, active_client)
+        reply = handle_line(line, active_client, base_url)
         if reply is None:
             continue
         out.write(json.dumps(reply) + "\n")

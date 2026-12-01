@@ -72,7 +72,20 @@ ENV PATH="/home/kristo/.local/bin:${PATH}" \
     PYTHONPATH=/app \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    KRISTO_DISABLE_BACKGROUND_THREADS=true
+    KRISTO_DISABLE_BACKGROUND_THREADS=true \
+    APP_PUBLIC_URL=https://kristo-intelligence-api.onrender.com
 
 # MCP stdio transport: newline-delimited JSON-RPC on stdin/stdout.
 ENTRYPOINT ["python", "scripts/mcp_stdio_bridge.py"]
+
+# APP_PUBLIC_URL ABOVE IS LOAD-BEARING, and it was found by running the built
+# image rather than by reading this file. The bridge posts to `/mcp` through
+# Flask's test client with no host, so the app saw a request from `localhost` and
+# built every tool's `x402.endpoint` from it. The image advertised
+#
+#     http://localhost/api/stats      http://localhost/api/v1/demand-census   ...
+#
+# for all eight tools — in the exact metadata a directory reads to decide whether
+# the server works, and for an endpoint no buyer can pay. Measured on the built
+# image 01.12.2026, then fixed in `scripts/mcp_stdio_bridge.py:public_base` and
+# pinned here.
