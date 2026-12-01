@@ -508,6 +508,10 @@ X402_FREE_ENDPOINTS = {
     "/llms.txt", "/agents.json", "/robots.txt", "/sitemap.xml",
     "/mcp.json", "/api/telegram-webhook", "/api/dashboard-stats",
     "/api/dashboard/data",
+    # Revenue by route and payer class. FREE for the same reason
+    # `/api/v1/settlement-classes` is: it is a statement about our own ledger,
+    # and a statement nobody can read without paying is not a statement.
+    "/api/v1/settlement-routes",
     "/api/connectors", "/api/v1/quickstart", "/favicon.ico", "/favicon.svg",
     "/.well-known/x402-trust.txt",
     # Lumière PayCheck's payout-wallet declaration. Their monitor watches the
@@ -3982,6 +3986,98 @@ def api_settlement_classes():
             "smallest by volume. 'sampler' means a crawler paid us because we "
             "are in its crawl set — a heartbeat, not a buyer. 'own_key' is us. "
             "The honest summary of a young x402 seller is usually this shape."
+        ),
+    })
+
+
+
+@app.route("/api/v1/settlement-routes")
+def api_settlement_routes():
+    """Revenue by ROUTE and payer class — the third dimension, checkable.
+
+    WHY IT IS PUBLIC AND WHY IT IS FREE. Two tables were already published and
+    neither could be checked against the third dimension: payer class says what
+    the payer is, the audit export says what the path was. Posted separately,
+    each is a claim by us. Posted together, a reader can add up the columns and
+    reach the sentence that matters — one route is ~45% of all dollars and ~$0.04
+    of it is non-self — from the raw numbers, trusting neither us nor a
+    counterparty. That is a statement about our own ledger, and a statement
+    nobody can read without paying is not a statement.
+
+    A ROW WITH NO MATCHING ATTEMPT IS LABELLED, NOT BLANK. The label is
+    `route=null (no matching attempt)`, in the words the second party asked for
+    on 30.11.2026: an empty cell reads as zero to one reader and as a defect to
+    the next, and the pre-cutover proof rail is neither.
+
+    WHAT THE ROUTE HALF IS. `onchain_sales` is the transfer — evidence.
+    `payment_attempts.path` is our own log, keyed by the same hash — testimony.
+    `eth_getLogs` can see the money move and can never see the path, so the route
+    is joinable to evidence and is never a second derivation of it. The document
+    says so in its own words rather than in a footnote, because a reader who
+    assumes otherwise will over-trust the column.
+
+    An unreadable ledger answers 503, never an empty table: "we settled nothing"
+    and "we cannot read our ledger" are different facts and only one of them is
+    ours to publish.
+    """
+    _record_request("api_settlement_routes", True)
+    try:
+        summary = dashboard_db.settlement_route_summary()
+    except Exception as exc:
+        log.warning("settlement routes unavailable: %s", redact_rpc(exc))
+        return _safe_jsonify({
+            "ok": False,
+            "error": "ledger_unreadable",
+            "message": (
+                "The settlement ledger could not be read just now. This is NOT "
+                "an empty table: no claim is made here about how many calls "
+                "settled, because we do not know. Retry shortly."
+            ),
+        }), 503
+
+    total = (summary["totals"] or {}).get("usdc") or 0.0
+    routes = []
+    for entry in summary["routes"]:
+        routes.append({
+            "route": entry["route"],
+            "route_label": entry["route_label"],
+            "calls": entry["calls"],
+            "usdc": entry["usdc"],
+            "share_of_usdc": (round(entry["usdc"] / total, 6)
+                              if total else None),
+            "classes": entry["classes"],
+        })
+    return _safe_jsonify({
+        "ok": True,
+        "source": "real_blockchain",
+        "as_of": datetime.now(timezone.utc).isoformat(),
+        "window": "all_time",
+        "routes": routes,
+        "totals": summary["totals"],
+        "class_columns": summary["class_columns"],
+        "null_label": summary["null_label"],
+        "method": (
+            "One row per route. `onchain_sales` is the money, read from Base "
+            "(ERC-20 Transfer monitoring): that is the transfer, and it is "
+            "evidence. The route is `payment_attempts.path`, keyed by the same "
+            "transaction hash: that is our own log, and it is testimony. The two "
+            "are joinable and neither is derivable from the other — eth_getLogs "
+            "shows the money moving and can never show the path that produced it. "
+            "Payer classes come from the payer's on-chain behaviour, never from a "
+            "self-report, exactly as /api/v1/settlement-classes states."
+        ),
+        "reading_it": (
+            "Add the columns: rows and USDC both total, and so does each class. "
+            "The labelled null row is not a defect and not a zero — it is the "
+            "pre-cutover proof rail, where the money arrived and no served call "
+            "wrote a path. Read the payer classes before reading the total: a "
+            "route can be the largest by dollars and almost entirely self-paid, "
+            "and this table is built so that a reader sees both at once."
+        ),
+        "caveat": (
+            "This is OUR ledger, not the ecosystem's. It is what one small "
+            "seller can say about itself, offered as a worked example of the "
+            "method rather than as a market measurement."
         ),
     })
 

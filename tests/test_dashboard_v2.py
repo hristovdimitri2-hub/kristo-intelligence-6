@@ -1138,6 +1138,42 @@ def _group_by_violations(sql: str) -> list:
         if stop in grouped_raw.upper():
             grouped_raw = grouped_raw[:grouped_raw.upper().index(stop)]
     grouped = {c.strip().strip('"').lower() for c in split_top(grouped_raw)}
+
+    # PostgreSQL's POSITIONAL grouping (`GROUP BY 1, 2`) is well-defined and this
+    # check was rejecting it. The ordinal refers to an item of the select list,
+    # and a select item is a legal grouping key by construction — so `GROUP BY 1`
+    # cannot produce the GroupingError class this guard exists to catch. The one
+    # thing an ordinal can be is out of range, or an aggregate, and both are
+    # checked rather than waved through.
+    #
+    # A MIXED list is refused outright rather than half-checked. Resolving an
+    # ordinal against the select list is only worth doing when the whole clause
+    # is ordinals; a clause like `GROUP BY 1, lower(sender)` would otherwise have
+    # its named half checked and its ordinal half silently ignored, which is the
+    # wrong way to be wrong. Refusing is a false positive on SQL PostgreSQL
+    # accepts, and it is the safe direction for a guard.
+    #
+    # Added 01.12.2026, when a new aggregate in `dashboard_store` grouped by the
+    # ordinals of two folded CASE expressions. Repeating those expressions in the
+    # GROUP BY to satisfy the checker would have been SQL that is harder to read
+    # and no more correct.
+    if grouped and any(re.fullmatch(r"\d+", c) for c in grouped):
+        if not all(re.fullmatch(r"\d+", c) for c in grouped):
+            return ["GROUP BY mixes ordinals with column names: %s"
+                    % ", ".join(sorted(grouped))]
+        selected_items = split_top(selected)
+        for ordinal in sorted(grouped, key=int):
+            position = int(ordinal) - 1
+            if not 0 <= position < len(selected_items):
+                return ["GROUP BY %s (no such select item)" % ordinal]
+            body = re.split(r"\s+as\s+", selected_items[position].strip(),
+                            flags=re.I)[0].lower()
+            if any(fn in body for fn in ("count(", "sum(", "min(", "max(",
+                                         "avg(")):
+                return ["GROUP BY %s (an aggregate is not a grouping key)"
+                        % ordinal]
+        return []
+
     grouped_plain = {c.split("(")[0].strip().lower() for c in grouped}
     bad = []
     for item in split_top(selected):
@@ -1187,6 +1223,25 @@ def test_group_by_survives_both_dialects():
     buggy = ("SELECT sender, COUNT(*) AS n FROM onchain_sales "
              "GROUP BY lower(sender)")
     assert _group_by_violations(buggy) == ["sender"]
+    # ...and that accepting POSITIONAL grouping did not turn the checker off.
+    # An ordinal is legal; an ordinal that names an aggregate is not; an ordinal
+    # past the end of the select list is not; and a mixed list is refused rather
+    # than half-checked.
+    assert _group_by_violations(
+        "SELECT upper(sender), COUNT(*) AS n FROM onchain_sales "
+        "GROUP BY 1") == []
+    assert _group_by_violations(
+        "SELECT COUNT(*) AS n FROM onchain_sales GROUP BY 1") != []
+    assert _group_by_violations(
+        "SELECT COUNT(*) AS n FROM onchain_sales GROUP BY 2") != []
+    mixed = _group_by_violations(
+        "SELECT upper(sender), COUNT(*) AS n FROM onchain_sales "
+        "GROUP BY 1, lower(sender)")
+    assert mixed and "mixes ordinals" in mixed[0], mixed
+    # The named half on its own is still checked, exactly as before.
+    assert _group_by_violations(
+        "SELECT upper(sender), COUNT(*) AS n FROM onchain_sales "
+        "GROUP BY lower(sender)") == ["upper(sender)"]
 
 
 def test_whales_section_is_honest_when_the_window_is_empty(client):

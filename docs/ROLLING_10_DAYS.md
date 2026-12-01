@@ -8,24 +8,11 @@ the last ten days, what is still hanging in the air, and what happens next.
 day leaves. Curated prose is expected here; the factual base is reproducible with
 `python scripts/rolling_10_days.py`, which prints the commits grouped by day.
 
-**Window: 20.11.2026 – 29.11.2026** (216 commits).
+**Window: 22.11.2026 – 01.12.2026.**
 
 ---
 
 ## What shipped, oldest first
-
-### 20 Nov — registry published, our own figure corrected
-
-Published `server.json` 6.3.0 to the official MCP Registry. **Corrected our own
-published MCP fragment count** after Abdellah re-counted it — a public correction
-of a number we had put our name to. Assembled the grant submission pack. Diagnosed
-PayAPI: the card is bound to the retired wallet and misprices us at 0.01.
-
-### 21 Nov — what a forum post actually yields
-
-Ran the first OmniDome boost. Registered the agent there as promised in the
-thread. **Measured what an r/x402 post yields: five calls a month, one payer.**
-Replied in both radar threads with measured volumes and two reproductions.
 
 ### 22 Nov — fixtures for third parties
 
@@ -616,6 +603,117 @@ third party can read the row, follow the link, hash the file, and get the same d
 
 ---
 
+### 30 Nov — our finding became a rule, and both of our amendments were adopted the same morning
+
+The digest finding filed in `x402-foundation/x402#4510` — that **one file has three
+defensible hashes** and the citation carried none of them — was **confirmed by the
+other party and turned into a normative rule.** Brennan Zambo, 29.11: *"we checked
+you on our side and you are right on both points… the bytes served in corpus.json
+hash to `59f2e186…`, not `4ea44dc0…`."* `DSHCorrectover` opened **PR #4525**
+(`specs/conformance/INTAKE.md`, +71/−0), and **§3 of that file is our rule adopted
+almost verbatim** — aggregates MUST declare `digest_value` + `digest_scope`, and *"a
+bare checksum without `digest_scope` is 'a checksum with a footnote'."*
+
+**We read the file rather than the description.** Commit `e3fd1bd3…`, 3,298 bytes,
+sha256 `1391135fe42ce639…`, and filed two things: the **canonicalisation** dimension
+(a `digest_scope` that requires the byte construction but not the canonicalisation
+is exactly the bug that produced the rule), and a **question about §2.1**, which
+requires conformance cases to be synthetic while #4510 names our real settlement
+rows as ready evidence.
+
+**Both were adopted the same morning, each verified in the bytes at its own commit.**
+`c04e560` added canonicalisation and **generalised it better than we proposed** — an
+undeclared canonicalisation became *"the same failure mode"* as a bare checksum, so
+our case is now a special case of one general rule. `ba6c196` added the **category
+note** naming our dataset explicitly. Their sentence is the one to keep: *"You hit
+the bug, so the rule inherits your case; that is the correct provenance for a
+normative clause."* **What it is, stated so it cannot be overread: PR #4525 is
+`OPEN`, `MERGEABLE`, `REVIEW_REQUIRED`. A rule we proposed is in the Working Group's
+hands, not ours** — which is what a contribution looks like when it lands, and is
+not the same thing as having shipped anything.
+
+### 01 Dec — the trust layer says CC and it is right; a closure that removed nothing; and the third dimension shipped
+
+Three things arrived in the same window and **in every one of them the artefact said
+one thing and the bytes said another.**
+
+**The rating fell to CC, and disputing it would have been the wrong move.**
+`agenteconomy.report` downgraded us from CCC: **0 organic paying agents** of 2 paying
+wallets, **$0.03 of real settlement in 14 days**, below its trust line. **Three
+independent measurements of one fact** — ours (46 of 167 rows settled in 14 days,
+$0.88 all-in, almost all of it our own key), Ernest's (*"of the single biggest
+earning route, only $0.04 is non-self"*) and AER's ($0.03, from chain data,
+catalogues and a liveness probe) — and the agreement is the finding, not the tier.
+**The rating was not disputed, because it is accurate, and using a corrections
+channel on a number that is right is the cheapest way to make every other number we
+publish suspect.** What *was* corrected is the one part of their page that is wrong:
+their snapshot lists **28 resources** for this host, **15 of them the single path
+`/mcp`**, and **six of those are Bazaar rows keyed to the payTo we rotated on 10.11
+plus one duplicate** — entries we cannot serve and cannot delete, sitting in a
+per-resource denominator. Filed through their own policy (*"Data… the wrong payTo
+wallet"*) with the two discovery-API calls that reproduce it, and the letter says
+in one line that it does **not** dispute the tier, the rating or any settlement
+figure.
+
+**A GitHub issue was closed as "completed" with nothing removed.** `coinbase/cdp-sdk#881`
+asked for seven stale Bazaar rows to be delisted. Ethan Oroshiba closed it as
+completed on 30.11 and advised returning 404 so the liveness check removes them.
+**Re-measured against the live index on 01.12: all seven rows still served,
+`lastUpdated` unchanged — twenty days, no movement.** And **the advice cannot be
+applied to this report, which is the useful part:** the six stale rows are not
+retired paths, they are **the live path indexed under a receiver we no longer
+control.** `.../mcp#get_market_stats#get_market_stats` and `.../mcp#get_market_stats`
+both probe `GET /mcp`; a fragment is not sent to a server, so no liveness check can
+tell them apart by URL, and a 404 on `/mcp` would 404 the eight live rows with it.
+**The row is keyed by `(payTo, resource-with-fragment)` while liveness is decided by
+the path** — presumably why nothing has moved. Comment `7303147171`, with three
+asks: delete the six index-side, delete the duplicate, **or confirm deletion is not
+available**, which is a usable answer. For future rotations the advice that *does*
+apply was adopted: a genuinely retired route answers **`410 Gone` with `Sunset`
+(RFC 8594)**, not 404.
+
+**And the third dimension Ernest asked for is now published rather than agreed
+with.** `GET /api/v1/settlement-routes`, free and keyless: one row per route with
+`calls | usdc | own_key | external | canary | sampler` and column totals, plus
+**`route=null (no matching attempt)` as a LABELLED row** in his own words — *"an
+empty cell is often read as zero or as a defect."* The join and its limit are in the
+document: `onchain_sales` is the transfer (evidence), `payment_attempts.path` is our
+own log keyed by the same hash (testimony), and `eth_getLogs` can see the money move
+and never the path. **The arithmetic is a pure function** (`build_route_table`) so
+the property that matters — the columns sum — is testable without a database; 16 new
+tests, one of which builds a **temporary SQLite store** and exercises the join for
+real, because the local ledger has no `payment_attempts` and the fallback was
+masking it. **One guard had to be corrected to land it, and the correction is real
+rather than convenient:** `test_group_by_survives_both_dialects` rejected
+`GROUP BY 1, 2`, which PostgreSQL defines as legal **positional** grouping. The
+checker now resolves ordinals against the select list, refuses an ordinal naming an
+aggregate or running past the end, and refuses a mixed list outright rather than
+half-checking it. The 14.09 regression is still pinned.
+
+**Two promises were kept by writing rather than by hoping.** The 29.11 letter
+committed in writing to *"write to you again on Tuesday 1 December with either that
+hash or a straight account of where this stands"* — **the letter went out on 01.12**,
+leading with the fact that changed: **the shortfall is closed** (the owner's two
+Coinbase purchases on 30.11, 7.41824 + 8.473632 = **15.891872 USDC**, against a
+**15.0002** invoice). It gives **no date**, for the second time and deliberately. It
+also had to carry a discrepancy Ernest could not see: his addendum is sourced to a
+**190-row chain reconciliation**, while the pin we serve is a **different document
+with a different job** — 167 rows, every one carrying a route, `document_sha256`
+`183be322…`. **Both numbers are right and neither is the other**, and the 23-row
+difference is labelled in the letter as *"a reading of the two counts, not a
+row-by-row join I have made"*, so it cannot be over-read as a measurement. And on
+`x402-foundation/x402#4525`, `logout2login`'s **question 4** — *"point us to a
+concrete replay tool"* — was answered with a **fresh measurement** rather than a
+quote from the thread: the corpus re-fetched at 15,748 bytes, `59f2e186…` raw,
+`8134851e…` canonicalised, `4ea44dc0…` published, **72/72** per-file hashes matched,
+and the published runner run offline stdlib-only printing `CONFORMANCE OK: 143
+vectors, 146 checks`. **Three defensible hashes for one file, still reproducing.**
+The gap in the draft was named: the index's `files` list **deliberately excludes the
+runner**, so a reader who fetches exactly the addressed files gets a tree the runner
+cannot start from. Comment `7303231141`.
+
+---
+
 ## Hanging in the air
 
 | idea | state | what it waits for |
@@ -636,7 +734,11 @@ third party can read the row, follow the link, hash the file, and get the same d
 | Base Batches | open question | whether to apply, and how to frame numbers that fail a screen |
 | Fixture 1 / OmniDome | **closed by him 25.11 20:13Z: issue #127 completed via `d48eaa1`**, both wording corrections in his `RESULTS.md` in our own words, the row pointing at gist revision `6d1fe258a0fc` | nothing from us |
 | The spec-repo contribution | **`x402-foundation/x402#4508` opened 28.11** (+12/−0 in `docs/extensions/bazaar.mdx`, item 5 under *Troubleshooting catalog visibility*); rebuilt as **one signed commit `b2373765`**. **29.11: rebased onto current `main`** — the bot checklist's *"up to date with main"* box was the one item in it that was **genuinely unticked** (`diverged \| ahead 1 \| behind 1`) — producing a new **signed** commit **`421c5705`**, verified **locally before pushing**, diff unchanged at +12/−0. Head now reads **`verified: true`, `check-verified-commits` success, behind 0** | **a maintainer.** Every remaining block is theirs: `MERGEABLE`, `blocked`, `REVIEW_REQUIRED`, the five fork workflows at `action_required`, the Mintlify fork preview, and the Vercel check asking the Coinbase team to authorise the deploy. **And `carsonbot402` does not re-post on a fork force-push** — after both the rebuild and the rebase its checklist still names `549638e` and `a82ff2c`, which have not existed since 28.11; the PR header is the surface that tells the truth |
-| Ernest's invoice — 15.0002 USDC | **accepted in writing 28.11, payment promised by the evening of 29.11.** Accepted on its merits: 190 rows of 190 matched, block delta 0, and the 82 blank routes explained as the proof-rail cutover | **money that is not in the service.** We hold $2.5638 against $15.0002 — a shortfall of $12.4364, and the retired receiver's $1.033 is unspendable |
+| Ernest's invoice — 15.0002 USDC | **accepted in writing 28.11; NOT paid on the evening promised, and he was told so on 29.11 (§BI). The shortfall is now CLOSED:** the owner's two Coinbase purchases on 30.11 landed **7.41824 + 8.473632 = 15.891872 USDC** against a 15.0002 invoice. **Told by letter on 01.12**, the day the 29.11 letter promised to write either way — with the fact that changed, **no new date**, and the two asks he made now built rather than agreed with. His offer to book the ~8.5 as a partial credit was **declined** | **the transfer itself, which is one owner action** — Coinbase send, `15.0002` USDC on **Base**, to `0xEe523a5145cfaEa8cCEc34Fb364a2A92Fad62A3a`, invoice code `gwVwSqqAjVAIQnfieK6Dyfob`. The two EU Transfer-of-Funds fields he supplied are `Ernest EARNORDIE` / `France`. The hash goes to him the moment it is broadcast, and **`ernest-earnordie@agentmail.to` is the address that works** — `ernest@nolimbsfighting.com` bounces `554 does not exist` |
+| Revenue by route and payer class | **SHIPPED 01.12 as `GET /api/v1/settlement-routes`**, free and keyless: one row per route with `calls \| usdc \| own_key \| external \| canary \| sampler`, column totals, `share_of_usdc` per row, and **`route=null (no matching attempt)` as a LABELLED row** — which was Ernest's explicit ask, not ours | **nothing from us.** The live table still has to be read back from production after the deploy, since the local ledger has no `payment_attempts` and the join was only exercised against a temporary database |
+| Agent Economy Report — the catalogue correction | **filed 01.12** to `contact@agenteconomy.report` through their own corrections policy (*"Data… the wrong payTo wallet"*): of the **28 resources** they list for this host, **15 are the single path `/mcp`** and **six are Bazaar rows keyed to the payTo we rotated on 10.11 plus one duplicate**. The letter carries the two discovery-API calls that reproduce it and **explicitly does not dispute the tier, the rating or any settlement figure** | **their answer, quoted at 7 days.** The rating itself is **not** waiting on anything: it is CC because we have **0 organic paying agents** and **$0.03 of real settlement in 14 days**, and no correction can or should change that |
+| Bazaar delisting — `coinbase/cdp-sdk#881` | **re-opened in substance 01.12** (comment `7303147171`): the issue was closed as *completed* on 30.11 with **all seven rows still served in the live index**, `lastUpdated` unchanged — twenty days, no movement. The advised remedy **cannot be applied**: the six stale rows and the eight live ones share the HTTP path `/mcp`, so there is no path to 404 without killing the working tool. The gap is named precisely — **the row is keyed by `(payTo, resource-with-fragment)` while liveness is decided by the path** | **CDP's answer**, and specifically that "deletion is not available" is an acceptable one. The duplicate rows also inflate our resource count in every catalogue that reads the discovery API |
+| GitLab mirror — a permanently red pipeline | **measured 01.12: `run_tests` has failed on EVERY commit from `c1a9d08c` (29.11 11:25) through `e3d1dd60` (30.11 07:40)**, plus the dependabot branch, in **`kristo-group3/kristo-intelligence-6`** (a pull mirror of this repository — our commits, our account). The `.gitlab-ci.yml` is **ours** and is a deliberate gate: it installs `nodejs` on `python:3.12-slim` because **nine tests SKIP without node**, and a skip is not a failure | **an owner action, and exactly one: a GitLab personal access token (`glpat-…`) with scope `read_api`, minted by an account in `kristo-group3`.** Without it the job log is unreadable — the project is 404 anonymously, its web and `/-/jobs/<id>/raw` paths return Cloudflare 403, and the token pasted on 29.11 is a **feed** token that 401s on every `/api/v4` endpoint. **Low-stakes by measurement:** 98 of 400 shared runner minutes remain and no check that matters depends on it |
 | 402reviews seeding | **listing claimed and owned 28.11** (`owner.claimed: true`), description cut to 178 chars after the first was 84 too long, and seeding requested for 7 of the 10 endpoints ($0.09) | the calls to land on chain; then read them as **canary**, not as demand — they pay real money for honest reviews, which is not the same thing as a customer |
 | PayAPI Market — the r/x402 pre-check | **they posted on 29.11** what came out of pre-checking **189 listings** before publishing them, paying real USDC on every one that passed: **158 approved, 31 rejected before spending anything** (17 no extractable example input, **9 unusable 402**, 3 price differing between docs and the 402, 2 host resilience), and asked builders what they check before letting an agent pay | **answered 29.11 to `chet@payapi.market`, no ask attached, no bounce.** **The same-day replication is the finding:** our own catalogue study ran 28.11 and found **11 of 200 (5.5%) could not serve at all**, against their **9 of 189 (4.8%) unusable 402** — different catalogues, different operators, the same day, and the only figure in either set worth quoting as a rate. **The rest does not compare** (their price figure compares docs against the 402; ours compares the live 402 against the catalogue row), and **three defensible rates already exist for the same question** — x402 Doctor 2.1% of 50,373, theirs 4.8% of 189, ours 5.5% of 200 — so the one ask made of catalogue operators is that **the denominator and the compared pair travel with the number** |
 | `x402-foundation/x402#4510` — a conformance intake path | **opened by `DSHCorrectover` on 29.11 and it cites us by name** as one of its raw materials (*"@hristovdimitri2-hub's seller-side dataset"*); `zambodotdev` supported it with his **AER-1** corpus and closed on an open invitation to replay it and post our counts — **DONE 29.11 — we ran it, because a cited name is not a contribution until it does something.** Fetched the index, **all 72 evaluated files**, the four runners and the licence: **72/72 content-addressed hashes match**, the set digest recomputed from the **downloaded bytes** is `4ea44dc0…`, and rebuilding the tree from those bytes and running the published runner **offline** printed `CONFORMANCE OK: 143 vectors, 146 checks`. **The independence class is stated, not implied** — we ran *their* runner, we did not write an independent implementation, so it proves fetchability, content-addressing, offline replay and internal consistency, **not** the verifier's correctness. **And the finding is about the record, not the corpus:** the digest is cited as the hash of `corpus.json`, and it is not — the file as served is `59f2e186…`, its JCS form is `8134851e…`, and `4ea44dc0…` is the **evaluated-set** digest. Proposed `digest_value` + `digest_scope` as two fields instead of one. Comment `7253535696` | the WG's reading of the intake proposal; nothing from us |
@@ -648,29 +750,32 @@ third party can read the row, follow the link, hash the file, and get the same d
 
 ## Must happen next
 
-1. **Pay Ernest — the evening of 29.11 is the deadline he was given.** `15.0002 USDC`
-   to `0xEe523a51…2A3a` on Base, invoice code `gwVwSqqAjVAIQnfieK6Dyfob`. The service
-   holds **$2.5638**, so **$12.4364 has to arrive from outside**. A reminder is set for
-   29.11 19:00 EET, and **he was told on 28.11 that tonight is the evening** — the owner
-   has been asked for 14 USDC on Base to the gas wallet `0x5f6d3F20…0F0Ee74`, which holds
-   the gas to move it. Nothing else in this list is time-critical; this one is a promise.
-2. The spec-repo PR (`#4508`) waits on a maintainer, not on us — the signing rule is
-   satisfied and the commit is verified.
-3. Snapshot the census again on **20.12** — a month not snapshotted is gone.
-4. **The Domain Discovery meeting is 30.11 18:00 EET.** The mailing-list post sits in
-   moderation with 0 comments, so anything we want in that meeting goes to the list.
-5. **The labels will expire again, and that is now routine rather than an open question.**
+1. **Pay Ernest — the funds are in place, the letter is sent, and the transfer is the last step.**
+   `15.0002 USDC` on **Base** to `0xEe523a51…2A3a`, invoice code `gwVwSqqAjVAIQnfieK6Dyfob`,
+   from Coinbase, with the two EU fields he supplied (`Ernest EARNORDIE` / `France`).
+   The shortfall that made this impossible on 29.11 is **closed** — 15.891872 USDC landed
+   on 30.11. **Send the hash to `ernest-earnordie@agentmail.to` the moment it is broadcast.**
+   Nothing else in this list is time-critical; this one is the last step of a promise.
+2. **The one new owner action: a GitLab PAT** (`glpat-…`, `read_api`, member of
+   `kristo-group3`) so the `run_tests` log can be read, or a decision to turn that
+   mirror's CI off. A red pipeline nobody can read is how a team learns to ignore red.
+3. **Read the route table back from production** once the deploy lands — the local
+   ledger has no `payment_attempts`, so `GET /api/v1/settlement-routes` on the live
+   host is the only place the join has ever run against real rows.
+4. The spec-repo PR (`#4508`) waits on a maintainer, not on us — the signing rule is
+   satisfied and the commit is verified. `#4525` waits on the Working Group.
+5. Snapshot the census again on **20.12** — a month not snapshotted is gone.
+6. **The labels will expire again, and that is now routine rather than an open question.**
    All five were re-read on 29.11 over full windows (§BB), so the count is zero for the moment —
    but the 7-day `market_sampler_c59e` window runs out on **06.12**, the 13-day one on **12.12**,
    and the three 30-day ones on **29.12**. Re-measuring is `python scripts/remeasure_labels.py`,
-   which takes no argument because it asks `stale_labels()` what has expired; the five on 29.11
-   took about fourteen minutes.
-6. Watch the 402reviews seeding land, and classify it as canary.
-7. PayAPI still shows September; three rejected listings to delete.
-8. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
+   which asks `stale_labels()` what has expired; the five on 29.11 took about fourteen minutes.
+7. Watch the 402reviews seeding land, and classify it as canary.
+8. PayAPI still shows September; three rejected listings to delete.
+9. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
    which blocks PR #13219.
-9. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
-   GLM balance.
-10. **Owner actions, all short:** claim the SealKeeper agent, resubmit on Glama if Frank
-   says to, publish the §AO X post (four parts, ready), create the Explee API key, and
-   top up the GLM balance.
+10. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
+    GLM balance.
+11. **Owner actions, all short:** claim the SealKeeper agent, resubmit on Glama if Frank
+    says to, publish the §AO X post (four parts, ready), create the Explee API key, and
+    top up the GLM balance.
