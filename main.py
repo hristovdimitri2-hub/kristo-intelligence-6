@@ -9493,8 +9493,14 @@ def _canonical_dashboard_payload(include_crm: bool = False,
     guard_claims = _step("payment_guard_stats", _db.payment_guard_stats)
     # Read only for a caller allowed to see the hash, so a free request does not
     # pay for a query whose answer it will not be given.
+    #
+    # `claims_returned` and `claims_total` travel WITH the list, because the first
+    # version of this read returned the newest 25 of 171 rows and a reader — this
+    # one — concluded that three hashes were absent from the table when they were
+    # only absent from the newest 25. **A truncated list is not evidence of
+    # absence**, and the two numbers make the truncation visible.
     guard_claim_rows = (_step("recent_payment_claims",
-                              lambda: _db.recent_payment_claims(25))
+                              lambda: _db.recent_payment_claims(200))
                         if include_sales_detail else [])
 
     onchain_total = sales["total_usdc"]
@@ -9730,7 +9736,9 @@ def _canonical_dashboard_payload(include_crm: bool = False,
                 # only record of whether an attempt claimed a hash, delivered a
                 # response, or was admitted as a recovery. `consumed_total` says
                 # how many; this says what happened to each.
-                **({"recent_claims": guard_claim_rows}
+                **({"recent_claims": guard_claim_rows,
+                    "claims_returned": len(guard_claim_rows),
+                    "claims_total": guard_claims["consumed_total"]}
                    if include_sales_detail else {}),
                 # Set when even reading the lock's telemetry failed: the numbers
                 # above are then UNKNOWN, not zero (they are None/{}).
