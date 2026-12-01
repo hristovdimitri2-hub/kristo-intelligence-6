@@ -13959,3 +13959,67 @@ listing path is a browser action behind `Sign in` and `Register agent`, and it i
 that actually paid"*. The page shows a `Rating` column and a `Paid calls · 7d` column, which is consistent with
 that claim and is not proof of it. **A rating column is a rating column**; whether its inputs are restricted to
 payers is a rule inside the product, and this file does not have it.
+
+
+## §CP — The 60/40 is withdrawn: the Bazaar index is provider-clustered, so no contiguous window measures it
+
+**01.12.2026, 21:30 EET.** A contributor re-measured the listing by hand — *"one request, first 200 rows, no
+pagination"* — and reported **GET 144 / POST 56**, against the **60/40** this project published from 10,000 rows.
+**His caveat was the correct one and it is stronger than either of us put it.**
+
+### His number reproduces exactly, and then it stops being a number about the catalogue
+
+```
+offset    GET   POST   GET%          one page of 200 at each offset
+0         144     56    72%          <- his window, row for row
+200       143     57    72%
+1000      122     78    61%
+2000      102     98    51%
+5000      120     80    60%
+10000       0    200     0%
+20000       9    191     4%
+50000     200      0   100%
+pooled    840    760    52.5%        (1,600 rows)
+```
+
+**0% and 100% are not sampling noise**, so the boundary was looked for rather than argued about:
+
+```
+offset 9900     0 GET  100 POST   commerce-southeast.halowerk.com
+offset 10000    0 GET  100 POST   commerce-south.halowerk.com
+offset 10100    0 GET  100 POST   commerce-south.halowerk.com
+offset 49800  100 GET    0 POST   agent-data.centorprat.workers.dev
+offset 50000  100 GET    0 POST   agent-data.centorprat.workers.dev
+```
+
+**The index is ordered so that one provider's rows are contiguous, and a provider's rows share a method.** The
+all-POST window is three `halowerk.com` hosts; the all-GET window is one `centorprat.workers.dev` host with 100
+rows of it.
+
+### What follows, and it is a withdrawal rather than a correction
+
+**"What fraction of the listing is POST" is not answerable from a contiguous window at all** — not from his 200,
+and not from the 10,000 the 60/40 came from. A window that size is a sample of a handful of providers, and the
+proportion moves with the **offset** because the rows are grouped. **The 60/40 is withdrawn as a catalogue
+figure**, and the reply asks that his 72/28 not stand as one either.
+
+**What survives is the sentence that needs no ratio:** *the method lives only inside the extension, on every row
+either of us read, and a plain GET to the listed resource therefore cannot cover the layer.* **His 0/200 and
+200/200 establish that at every offset checked, and it does not depend on any split.**
+
+**This is the third withdrawal of a published number in three days** — §BO's "customer", §BW's consequence, and
+now this ratio — and the shape is identical each time: **a measurement that was real, reported as though it were
+about a population, by someone who had not asked what the population was.** §CA wrote the rule (*"say what
+fraction of the whole it is, in the same breath as the list"*) and this case adds the missing half: **the fraction
+is not the only thing that matters, the ORDER does too**, because a tenth of a list that is grouped by provider
+is not a tenth of the list.
+
+### The reply, and the one addition to his three fixes
+
+**Posted at `x402-foundation/wg-domain-discovery#19` (comment `7317351547`).** His three fixes are agreed — mirror
+`method` at the top level, **fail loudly instead of defaulting silently**, and do not branch on `type` (his
+200/200 `http` is the evidence, since `type` describes transport and not verb).
+
+**The addition: whoever publishes that top-level `method` should also publish a stable ordering or a provider
+key.** The same grouping that broke both our ratios will break anyone sampling the listing to check a claim about
+it — and two people measured the same catalogue an hour apart, got 72/28 and 60/40, and neither was careless.
