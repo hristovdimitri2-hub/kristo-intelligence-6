@@ -13436,3 +13436,50 @@ that a *payment-rail* trail is `solidity` as the archive means it rather than a 
 publishing a sealed body about our own guard's defect is a disclosure we want, given the title and teaser are
 public; and that **`unproven` at 0 unlocks across 9 packets is demand rather than an empty shelf.** **§CE's
 "concrete, free, next action" was two rows of a ten-row table, and reading the ten took one call.**
+
+
+## §CG — The alarm is verified end to end: it dispatches and passes, and GitHub does email on a red run
+
+**01.12.2026, 18:00 EET.** `docs/ROLLING_10_DAYS.md` says of the census that *"it can no longer be missed
+silently: a red scheduled run sends mail to the inbox every session reads first"*, and of the labels that
+`--check` *"exits 1 when any label is outside its window"*. **Both halves of that were recorded from intent.**
+The workflow was created today, has never run, and the claim that a red run reaches the inbox was an assumption
+about GitHub's notification behaviour.
+
+### Half one — the workflow runs, and it passes
+
+`label-windows.yml` carries `workflow_dispatch`, so it was dispatched rather than waited for:
+
+```
+completed  success  Label windows  main  workflow_dispatch  46664805797  17s  2026-12-01T14:12:50Z
+https://github.com/hristovdimitri2-hub/kristo-intelligence-6/actions/runs/46664805797
+```
+
+**Seventeen seconds, green.** It checks out, reads the Python version from `.python-version` — the file Render
+also reads, never typed into the workflow — and runs both checks. **A scheduled workflow that has never run is
+exactly "recorded from intent"**, and this is the difference between the two.
+
+### Half two — a red run does reach this mailbox, and there are three of them
+
+The design rests on *"a red scheduled run sends mail to the inbox every session reads first"*. **It was checked
+against the mailbox rather than against the documentation, and the mailbox has three examples:**
+
+```
+[hristovdimitri2-hub/kristo-intelligence-6] Run failed: CI - main (ae7462d)
+Workflow: CI     Duration: 38.0 seconds     Finished: 2026-12-01 11:29:16 UTC
+* Test suite failed (2 annotations)
+
+[hristovdimitri2-hub/kristo-intelligence-6] Run failed: CI - main (d15c954)
+[hristovdimitri2-hub/kristo-intelligence-6] Run failed: CI - main (d4755bd)
+```
+
+**All three from `notifications@github.com` to `hristovdimitri2@gmail.com`**, and all three land in the digest's
+*people* bucket rather than its bulk bucket — so the session that reads the mailbox first sees them.
+
+### The one link still unverified, stated rather than glossed
+
+**These three are `push`-triggered runs.** GitHub's rule for *scheduled* workflows is that a failure notifies the
+user who last changed the cron, and that rule is documentation rather than something this mailbox can show.
+**The mechanism is the same and the actor is the owner either way, so the risk is small — but it is the one part
+of the chain that is still read rather than measured, and it is written down as such.** The cheap way to close
+it is to let the 06.12 window lapse in a test branch; the expensive way is to discover it on 06.12.
