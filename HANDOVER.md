@@ -11643,3 +11643,84 @@ prevented a red commit serving for five minutes.
 
 The other one stands unchanged from §BJ: the **`$0.02` route purchase** promised to Redzad (money, not
 intent), alongside the **SealKeeper claim / Glama resubmit / Explee key / GLM top-up** line.
+
+
+## §BM — The invoice is paid: 15.0002 USDC, verified on chain, and the form was in the wrong currency twice
+
+**01.12.2026, 09:32 EET (07:32 UTC).** The promise made on 27 November, broken on 29 November and
+re-stated this morning is discharged. Invoice #5, access code `gwVwSqqAjVAIQnfieK6Dyfob`, is settled.
+
+```
+tx_hash    0x56373299febed3a5d47378a31860d77a57c8af6fb7f63d78f9e4708d5eb51fc6
+amount     15.000200 USDC        (exact, one transfer, as he asked)
+to         0xEe523a5145cfaEa8cCEc34Fb364a2A92Fad62A3a
+from       0xbf2f1213f47e76f1c1d9b7a536f2cb8b347d59b4   (Coinbase's sending address)
+network    Base (eip155:8453)    block 64599773
+status     0x1 (success)         gas used 56,206        1 log
+```
+
+**Read off the chain, not off the screen.** The Coinbase confirmation said *"Has enviado 26,92 BGN —
+15,0002 USDC"*, and that is a claim like any other: `eth_getLogs` on USDC over blocks 64,596,901–64,599,901
+returned one incoming transfer to Ernest, `15.000200` USDC, `EXACT 15.0002: YES`, and the receipt was then
+read separately for its own `status` — `0x1`, 199 confirmations — because *"the log exists"* and *"the
+transaction succeeded"* have been different things in this project before. The last check is the one that
+cannot be argued with:
+
+```
+Ernest USDC balance, before   6.998730
+Ernest USDC balance, after   21.998930
+difference                   15.000200
+```
+
+**The hash went to him the same minute** — `ernest-earnordie@agentmail.to`, 3,068 characters, read back in
+`[Gmail]/Enviados`. The letter carries the transaction, the balance arithmetic, an account of the delay that
+does not re-litigate it, and the two things he asked for now live rather than agreed with.
+
+### The two things the owner could not have known, and both were currency
+
+**The Coinbase send form is denominated in BGN, not in the asset, and it does not say so.** The first
+screenshot read:
+
+```
+Enviar 15,02 BGN en USDC   ->   8,366004 USDC
+```
+
+**The owner had typed the invoice amount, `15,02`, into a field that was in leva.** Pressing the button would
+have sent **8.366 USDC instead of 15.0002** — a little over half, an amount that identifies no invoice, and
+precisely the partial payment Ernest had explicitly asked us not to make. The form's own largest text is the
+fiat figure; the asset amount is the small line underneath. **Nothing about the screen was broken and nothing
+about it was ambiguous to the person using it** — the unit simply was not where the eye lands.
+
+**And the second attempt was still not exact.** With 26,93 BGN the form produced `15,001518 USDC` — off by
+0.001318, about a quarter of a cent. It was caught the same way, by reading the small line rather than the
+big one, and the reason it is unavoidable through fiat is that **the rate drifts**: two screenshots five
+minutes apart gave 1.795240 and 1.795152 BGN per USDC. So a fiat entry can never be guaranteed to land on a
+specific atomic amount, and the only reliable instrument is to switch the entry unit to the asset. The owner
+found it at 26,92 BGN, which lands on `15,0002` exactly.
+
+**There is a rule in this, and it is the same one as §BE, §BI and every instrument failure in this file: a
+unit is an instrument.** Three screenshots, three different amounts, all of them reading as "the amount" to
+anyone looking at the largest number on the screen — `15,02`, `26,93`, `26,92` — and only the fourth
+character of the small grey line distinguishes the one that pays an invoice from the two that do not. The
+owner sent the screenshot before pressing anything; that is what made the difference, and it is worth
+recording that the catch came from him showing his work rather than from anything automatic on our side.
+
+### And the letter that did not send
+
+The first send attempt **failed** — `socket.gaierror: [Errno 11001] getaddrinfo failed` on `smtp.gmail.com` —
+after printing the recipient, subject and body size but **before** printing `sent. the copy is in
+[Gmail]/Enviados`. The retry succeeded on the first attempt. **The distinction that mattered is that the
+program says "sent" only after the SMTP transaction completes**, so the absent line was the evidence, and a
+tool that printed "sent" before connecting would have produced a letter nobody received and a record saying
+otherwise. The copy was then read back out of `[Gmail]/Enviados` rather than assumed.
+
+### What is settled and what is not
+
+**Settled:** the invoice, the amount, the access code, and the question of whether this service pays its
+bills. The shortfall was **$12.4364 on 29.11** and it closed because money arrived from outside on 30.11 —
+the service still holds **$2.5638** of its own and did not pay this bill out of anything it earned.
+
+**Not settled, and now the first line of the work:** **nobody who is not us has paid us anything to speak of.**
+The same 14 days that produced this payment produced **$0.03** of organic settlement, which is why the trust
+rating fell to **CC** this morning (§BL). Paying our auditor on time is not evidence of demand, and it would
+be a mistake to read it as one.
