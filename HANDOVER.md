@@ -13626,3 +13626,56 @@ That Telegraph's settlements are fake. **They are real on-chain transfers**, 1,8
 97% come from three wallets — **which is a concentration finding, not a fraud finding.** Nor is it concluded that
 PayAI's index being stale is PayAI's fault: **it is a consequence of our own fallback order, and the fix is ours
 to make.**
+
+
+## §CJ — The column `holistis` asked for was never added, and the file it belongs to had not been touched since 25.11
+
+**01.12.2026, 19:00 EET.** The TSC thread was re-read with the gist open beside it, and the difference between
+what the thread says and what our files contain is the finding.
+
+### What he asked, and what our file said
+
+His message contains one concrete instruction:
+
+> *"Two things for your results file. The line you already have stays correct as history: it names `c1cd82cc059b`
+> and `3d76d803`, and the REVISIONS block still carries both. **If you add the new column, the artifact it ran
+> against is v5 at `ccdfea67`.**"*
+
+**`docs/omnidome_fixture1/CROSS_RUN_RESULT.md` named `c1cd82cc059b` / `3d76d803…` — the v4 revision, 11 tests —
+and had exactly one commit in its history, `29c4451` of 25 November.** `0b9882e` recorded that his hashes check
+out, and **it did not add the column.** So the file described a run against v4 while the second reading was
+against v5, and the two documents disagreed about which artifact the agreement was about.
+
+**And the file argued against itself in a way only the column could fix.** It says, in its own words:
+*"It is not independent. The vector set and the adapter are theirs; the file is ours; the run was ours on our own
+machine. It confirms a published run, it does not create a second opinion."* **That sentence was true of the run
+it described and false of the pair once his run existed** — a second reading by the party that owns the vectors,
+from the gist's bytes, on his machine.
+
+### The column, and what it is careful not to claim
+
+| | the run above | the second reading |
+|---|---|---|
+| **who ran it** | us | `holistis` (the vector set's author) |
+| **on what** | their adapter, unmodified | **a reader of his own**, from the gist's bytes |
+| **against which artifact** | `c1cd82cc059b`, `3d76d803…`, **11 tests** | **v5, `ccdfea67502fd220…`, 46 890 bytes, 13 tests** |
+| **the tally** | 22 / 14 / 0 / 5 | **22 / 14 / 0 / 5** |
+
+**The existing line is untouched**, exactly as he asked — the `REVISIONS` block still carries both hashes and the
+new column does not correct it, it sits beside it. **And his own limit travels with the row, unedited:** *"this is
+my reading of your set with my logic — it removes one translation, not my stake in it."* **That is narrower than
+"independent verification" and the column says so**, because the vector set is his in both directions and only
+the reader changed.
+
+### Published in both places, and checked rather than assumed
+
+The gist is the surface a collaborator reads; the repository is where CI checks it. **Both now carry it** — the
+gist at revision **12** (`updated_at 2026-12-01T15:47:51Z`, `CROSS_RUN_RESULT.md` 6,830 bytes).
+
+**And the two copies were compared rather than trusted.** The gist's raw bytes and the repository's file hash
+identically — **`ecf6f42d2c3c0a8b…`, 6,830 bytes, 126 lines, 0 CRLF, no BOM** — after a size difference was
+noticed and chased. **The difference was mine:** a script printed `len()` of a decoded string, which counts
+characters, and the file holds 6,678 characters in 6,830 bytes because of its multi-byte dashes. **The gist
+reported 6,830 and the file was 6,830; the 6,804 in between was a measurement of the wrong unit.** It is written
+down because "two copies of a document differ by 26 bytes" is the kind of thing that is either chased or
+believed, and believing it would have left a false note in this file.
