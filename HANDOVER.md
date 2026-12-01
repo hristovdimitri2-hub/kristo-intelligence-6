@@ -12221,6 +12221,28 @@ channel in this project with a mechanism behind it rather than a habit.
 
 **Suite 1686 → 1697.**
 
+### The GLM top-up — the fifth item that was not a task
+
+Listed as an owner action, and it is not one. `config.py` resolves the model key as
+`GLM_API_KEY or OPENROUTER_API_KEY`, and the service carries `OPENROUTER_API_KEY` among its 42
+variables. Read from Render and never printed, and then measured against OpenRouter itself:
+
+```
+GET  https://openrouter.ai/api/v1/key   -> limit $50   usage $0   limit_remaining $50
+POST https://openrouter.ai/api/v1/chat/completions (openai/gpt-4o-mini)
+     -> HTTP 200, cost $0.0000026
+```
+
+**The balance is not empty; it is untouched.** So `services/ai_engine.py` is not on its
+deterministic offline fallback, the bulletins have a real model behind them, and there is nothing
+for the owner to pay. The line that said otherwise — *"Oracle/Foresight waits on the GLM
+balance"* — was the **only** mention of Oracle/Foresight anywhere in the documentation, so the
+blocker was stale on both sides: an empty balance that was full, and an item with no other record.
+
+**That is five of the six items on the list that were not what the list said they were.** Two were
+already done or already impossible, two were drafts or blockers that had gone stale, and one was a
+payment that had a condition attached which had since been met.
+
 ### What the pass actually taught
 
 **Three of the six items were not tasks.** One was already done and our own record said otherwise; one was a
