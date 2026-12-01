@@ -12360,3 +12360,104 @@ and they help the crawler for the *next* record rather than this one.
 own published description of our own prices was wrong by a factor of five, in the one document that exists to
 be ingested by machines.** Every one of the four was found by reading a primary source instead of a summary
 of it — a container, the chain, the live site, and the registry's own API.
+
+
+## §BR — The 5 December CDP maintenance window, and the one field that settles whether the deploy gate holds
+
+**01.12.2026, 13:20 EET.** Two things arrived in the same batch of screenshots: a scheduled Coinbase
+maintenance window, and a question I had left open an hour earlier about my own measurement of the Render
+gate.
+
+### 05.12.2026, 15:00–19:00 UTC — CDP is down for four hours, and it is the facilitator we prefer
+
+The Coinbase Developer Platform status feed carries:
+
+```
+Scheduled Maintenance: Coinbase.com
+DEC 5, 07:00 - 11:00 PST
+```
+
+`07:00–11:00 PST` is **15:00–19:00 UTC**, which is **17:00–21:00 EET**. The notice is explicit about the part
+that matters to a seller: *"Crypto receives and incoming bank transfers may be delayed. Some transactions
+already in progress may be delayed and will resume processing after the maintenance is complete."*
+
+**This is not the first time, and the first time is why we are ready.** `tests/test_facilitator_chain_is_a_real_fallback.py`
+opens with the previous one:
+
+> *"Scheduled System Maintenance — November 14. Nov 14, 10:00 - 18:00 PST … That is up to FOUR HOURS in which
+> CDP — the facilitator our settlements prefer — may not answer. **Until 09.11 the fallback behind it did not
+> work at all, so a CDP outage meant no payments, full stop.**"*
+
+The defect was measured rather than guessed, by calling PayAI directly:
+
+```
+HTTP 400
+{"errorReason":"invalid_payload",
+ "errorMessage":"accepted: Invalid input: expected object, received undefined"}
+```
+
+**x402 v2 names the chosen option `accepted`, one object. Our 402 ships `accepts`, an array.** CDP tolerates the
+array; PayAI does not. So the chain was a fallback only for clients that spell the field the spec way, and
+everyone echoing our own 402 verbatim — which is most agents — had exactly one usable facilitator.
+
+**`_with_accepted` fills the field in from the terms the server itself offered**, which is reconstruction
+rather than falsification: the server built the 402, so it knows which options it gave. And it is applied
+**before the chain**, not inside one branch:
+
+```
+services/connectors.py:1224    payload = _with_accepted(payload, requirements)
+```
+
+**Measured on the production configuration** (both `FACILITATOR_CDP_API_KEY_ID` and `FACILITATOR_CDP_API_KEY_SECRET`
+are set on the service, which is what flips the order):
+
+```
+_cdp_rail_ready() -> True
+chain order       -> cdp  https://api.cdp.coinbase.com/platform/v2/x402
+                     payai https://facilitator.payai.network
+```
+
+**So the 05.12 window is covered by design:** CDP is tried first, PayAI settles if it does not answer, and the
+payload is in a shape both can read. **Nothing needs changing and nothing needs doing** — this is recorded
+because a scheduled four-hour outage of the settlement path is exactly the kind of fact that should be in the
+file *before* it happens rather than looked up during it.
+
+**Two things it does NOT cover, stated so they are not assumed away.** The fallback is for **settlement**; a
+buyer whose *own* funds are moving through Coinbase during those four hours is in the same queue as everyone
+else, and nothing on our side can hurry that. And **no payment is pending from us** — Ernest's invoice was
+settled on 01.12 and Redzad's route was paid the same morning, so there is no send of ours sitting inside the
+window.
+
+### And the deploy gate: the field that settles it is `startedAt`, not `createdAt`
+
+§BQ left this open. Eight deploys were re-audited and one of them disagreed with the other seven:
+
+```
+89edf3b5   deploy CREATED 10:59:57Z   last check completed 11:00:41Z   -> 44s BEFORE
+dd4006e8   deploy CREATED 10:36:56Z   last check completed 10:36:52Z   ->  4s after
+```
+
+**`createdAt` and `startedAt` are two different claims and I was reading the wrong one.** For `89edf3b5` the
+record was created at 10:59:57Z and the build did not **start** until 11:01:44Z — **63 seconds after the last
+check completed**. Every other deploy had the two timestamps identical to the millisecond, which is why the
+distinction was invisible until one of them separated them.
+
+**It was settled behaviourally rather than by reading the API back**, because Render's own documentation gives
+the rule to test:
+
+> *"Render does **not** trigger a deploy if: Zero checks are detected for the new commit."*
+
+So a commit carrying `[skip ci]` produces zero check runs, and if the setting really is **After CI Checks
+Pass** rather than **On Commit**, Render must refuse to deploy it. It did:
+
+```
+commit ef7f91e: 0 check run(s)
+deploys: no record for ef7f91e at all
+```
+
+**Zero checks, no deploy, and no red pipeline and no red main to get the answer** — which is what made this
+test worth running where the earlier ones were not.
+
+**The gate holds, and the correction is to my own instrument rather than to Render.** `_tools/render_gate_proof.py`
+compares `createdAt`; it should compare `startedAt`. **A script that answers a question is an instrument too,
+and this one had a one-field error that made a working gate look broken for an hour.**
