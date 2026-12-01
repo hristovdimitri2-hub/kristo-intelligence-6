@@ -11824,6 +11824,41 @@ make it fail, and neither outcome has anything to do with the commit. The fix in
 tool at the top of the job, where the message is one line and the cause is obvious. Verified in the image
 after the change: `git version 2.47.3` is printed by the assertion, and the four encoding failures are gone.
 
+### Confirmed by GitLab itself, and not by us
+
+The fix was pushed as `49ed1ad` at 10:52 EET and the pipeline ran on the mirror's next sync. GitLab's own
+notification is the closing evidence, because it is the one measurement that does not come from this
+repository:
+
+```
+kristo-intelligence-6 | Fixed pipeline for main | 49ed1add
+Pipeline has been fixed and #3136648551 has passed!
+Commit: 49ed1add
+successfully completed 1 job in 1 stage.
+```
+
+**"Fixed" is the word that matters.** GitLab sends that subject only when a pipeline that was failing on the
+previous commit succeeds, so it is a statement about the *transition* and not merely about this run — which is
+exactly the claim being made here. The two emails above it in the same thread are the "before": `ccb2bb02`
+failed, `e080aa9e` failed, and every commit before them did too.
+
+**Three independent confirmations now agree, and each was produced a different way:** the reproduction inside
+`python:3.12-slim` (4 failed with no git, 0 failed with it), GitHub Actions on the same commit (all three jobs
+green), and GitLab's own pipeline result. The one thing none of the three is: a claim by this repository about
+itself.
+
+### The Render half of the same day, and it repeated itself while being fixed
+
+Worth recording because it happened *during* this work. `49ed1ad` was **live in production at 08:55:04Z**, and
+GitHub CI did not report on it until after 08:57Z. So the commit that fixes the "red CI arrives after the
+deploy" problem was itself deployed before its CI finished — the mechanism in row 65 is not historical, it is
+the standing behaviour of this service. It was safe here only because the change had been verified locally and
+in the job's own image first, which is the whole reason that verification is done before the push.
+
+And the live surface was then read rather than assumed: `/validation` on production now serves
+**`1686/1686 tests green`**, and `1685` is gone from it. That is the §BC discipline — the deploy record says
+which commit *should* be serving; the served bytes say which one *is*.
+
 **Suite 1685 → 1686.** The three published copies of the number were moved by
 `scripts/bump_suite_count.py --write`, which collects the real count from pytest rather than trusting a typed
 argument, and refuses to write if the rewrite changes anything but digits.
