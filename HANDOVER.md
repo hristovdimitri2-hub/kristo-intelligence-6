@@ -13483,3 +13483,65 @@ user who last changed the cron, and that rule is documentation rather than somet
 **The mechanism is the same and the actor is the owner either way, so the risk is small — but it is the one part
 of the chain that is still read rather than measured, and it is written down as such.** The cheap way to close
 it is to let the 06.12 window lapse in a test branch; the expensive way is to discover it on 06.12.
+
+
+## §CH — Someone else's Bazaar question, answered by measuring their endpoint instead of ours
+
+**01.12.2026, 18:15 EET.** A third party posted a support request: their resource was indexed, merchant
+discovery now returns 0, and they want to know whether an indexing, eligibility or retention rule is missing and
+whether re-indexing needs another paid transaction. **The question is about their code and their row, so it was
+answered by measuring their endpoint and the index — not by reasoning from our own row, which is the failure mode
+this file keeps recording.**
+
+### Their 402 declares the bazaar extension — in the header, not the body
+
+```
+GET .../api/wallet-intelligence?address=0x8D72…   ->  HTTP 402   Content-Length: 28
+PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6Miwi…       ->  base64 of the whole challenge
+```
+
+**The body is 28 bytes and carries no `extensions` block at all**; the bazaar declaration is only in the
+base64 `PAYMENT-REQUIRED` header. **A reader that looks at the body alone sees no discovery metadata**, which is
+worth knowing before blaming the index. `?wallet=`, `?walletAddress=` and `?wallet_address=` all return
+**400 `valid_wallet_address_required`**; the parameter is **`address`**, and the bare URL returns 400 rather than
+402 — so a crawler that probes the endpoint without a parameter never reaches a payment challenge.
+
+### Two measured differences from every working row in the index
+
+**The whole index was scanned rather than sampled:** it reports **`total: 92204`**, and **12,100** rows were read
+before the cap. **That is 13%, and it is called 13% here** — the mistake §CA named and §CF repeated.
+
+```
+their resource     .../api/wallet-intelligence?address=0x8D72…
+                   rows carrying a query string in `resource`:   9 of 12,100
+
+their queryParams  {"query": {"address": "0x0000…0001"}}
+a control row      {"address": "0xd8da…6045", "contract": "0xdac1…ec7", "network": "ethereum"}
+                   rows keying `queryParams` on `address`:     130
+                   rows using a `query` wrapper:                 0 found
+```
+
+**The rows the index holds keep `resource` free of the query and describe the parameters in `queryParams`, so
+one endpoint is one row** — `api.onesource.io/api/chain/erc20-balance` is one row whatever address is passed.
+**Theirs is the other way round**, which makes the advertised resource a different URL per wallet address, and
+their `queryParams` has one level more nesting than any row the index contains.
+
+### What was answered, and what was refused
+
+**Answered with measurement:** their payTo has **0 rows** in the merchant index; their host appears **0 times in
+12,100 of 92,204**; the query string in `resource` is a 9-in-12,100 shape; the `query` wrapper is a 0-in-12,100
+shape; and the extension is in the header rather than the body.
+
+**Refused, and said so:** that any of this *causes* the disappearance. **The measured facts are differences from
+the index's own convention; the causal claim is not one this file can make**, and the reply says which is which.
+**Also refused:** the "re-index without another paid transaction" question got the honest answer — the row is
+refreshed by a settled call, we have measured that a **direct `transferWithAuthorization`** refreshes our own row
+without a facilitator, and **no instance of a row appearing with no settlement at all has been observed.**
+
+### And the alarm's last link is still open, for a new reason
+
+The scheduled-notification probe did not fire at its 14:48 UTC cron — **26 minutes late and still absent** when
+checked. **GitHub does not guarantee a newly added scheduled workflow runs at its first opportunity**, which is
+the documented behaviour and also the reason the probe exists. **So the honest state is: the probe is
+inconclusive, and the same uncertainty now applies to `label-windows.yml`, whose first scheduled run is
+2026-12-02 05:10 UTC.** That is worth knowing before 06.12 rather than on it.
