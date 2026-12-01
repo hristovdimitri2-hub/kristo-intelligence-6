@@ -12461,3 +12461,29 @@ test worth running where the earlier ones were not.
 **The gate holds, and the correction is to my own instrument rather than to Render.** `_tools/render_gate_proof.py`
 compares `createdAt`; it should compare `startedAt`. **A script that answers a question is an instrument too,
 and this one had a one-field error that made a working gate look broken for an hour.**
+
+### And the commit that documents the skip phrase was skipped by the skip phrase
+
+The change above was pushed as `84bd86d` with a message that explains the test, and the explanation quotes the
+phrase the test uses. **GitHub matches a skip phrase anywhere in the commit message, including inside prose
+that is describing it**, so the commit produced **zero check runs**:
+
+```
+check runs for 84bd86d: 0
+FOUND: "documented rule: a commit carrying [skip ci] produces zero check runs, so After CI"
+```
+
+**The document was skipped by the thing it documents.** Render then did exactly what its own rule says about
+zero checks and did not deploy it — which is the gate working, on a commit that never asked to be exempt.
+
+Nothing was broken: the change is documentation, and the same tree is verified by the next commit. But the
+trap is worth keeping, because it has two halves and only one of them is obvious:
+
+* **The phrase is matched anywhere**, so a commit message that *quotes* it is exempted. A message cannot
+  describe the mechanism and use it at the same time.
+* **The file contents are not read**, only the message. So the phrase belongs in a document and not in the
+  message that adds it — which is a rule that has to be remembered at exactly the moment it is least
+  convenient to remember it.
+
+The next commit is the same tree plus this paragraph, and its message says "the skip phrase" rather than
+spelling it. **A rule about commit messages can only be tested by committing.**
