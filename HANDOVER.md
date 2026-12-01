@@ -12262,3 +12262,101 @@ six days and cannot be unblocked from here at all. **Only two were work that cou
 found a defect in our own client, and the Glama probe found that the gate is a record whose absence Glama's own
 API reports. That is the same shape as §BL, §BN and §BO: **the instrument is what needs checking, and the
 answer is usually about the instrument rather than the thing it was pointed at.**
+
+
+## §BQ — The official registry was advertising our top price as $0.05, and one of our tools as absent
+
+**01.12.2026, 13:00 EET.** The owner pasted a Glama Discord log — somebody asking Glama to list their server
+by citing its **official registry entry** and tool catalogue. That answered the Glama question (§BP) and then
+turned up something worse in the same direction.
+
+### What the log answered, and what it cost to have asked
+
+Every `/mcp/servers/` listing in that log is **repository-backed** — Glama's API returns a `repository.url`
+for `altcheck`, `mcp-behave`, `lognexus`, `cmdshellmcp`, `OpenDocKit`, `outask` and `mailgate` — while the
+hosted ones (`justroadmap`, `diagramreply`) have **no servers record at all**. So the feature that decides
+which list a server lands in is the repository, not the transport, and we have one. And an independent
+project's submission notes give the flow in three minutes: sign in at glama.ai with GitHub, open
+`/mcp/servers/add`, paste the repository URL, submit — *"Glama runs an MCP Inspector session against
+`https://pos.do/mcp`"*. **A repository plus a remote MCP URL is exactly the shape that qualifies, which is
+our shape.**
+
+**So the Glama block was never Glama's.** Our own note called the submission path browser-only because **the
+measurement was made anonymously** and the form needs a signed-in session: it recorded the absence of a
+control it could not see, and then stood for three weeks as evidence that no control existed. The PR comment
+asking the maintainer to rule on the requirement has been withdrawn (`7308588694`).
+
+### And in the same message, the registry
+
+The message cites `registry.modelcontextprotocol.io` as the basis for a directory listing, which made the
+registry worth reading for ourselves rather than assuming. **We are in it, and the entry was stale:**
+
+```
+                       published        repository
+version                6.3.1            6.3.2
+pricing.max_usd        0.05             0.25
+tools                  7                8
+get_demand_census      ABSENT           0.25
+```
+
+**`get_demand_census` was promoted to $0.25 on 26.11 and the registry row was never republished**, because
+`HANDOVER.md` §8991 records the version bump as *"the durable habit"* and deliberately deferred it:
+confirming the definitions in SealKeeper's dashboard had cleared a held SEAL without touching code.
+
+**That deferral had a cost that was not visible from here.** A directory that ingests the registry entry is
+told our most expensive read costs a fifth of what it does and that one of our eight tools does not exist —
+and *"3.7% misstate the price"* is a defect this project measures in **other people's** catalogues.
+
+### Republished, and the version bump was the only way
+
+The registry refuses a duplicate version, and says so precisely:
+
+```
+Error: publish failed: server returned status 400:
+"invalid version: cannot publish duplicate version:
+ io.github.hristovdimitri2-hub/kristo-intelligence@6.3.1 already exists"
+```
+
+So `6.3.1 → 6.3.2` in `discovery.py:SERVICE_VERSION`, in the generator's `VERSION` and in the test that pins
+them; `server.json` regenerated from `X402_PRICE_MAP` rather than retyped, which is what the generator exists
+for. **And the bump is also the correct answer rather than only the permitted one:** the tool surface changed,
+and a change announced by a version cannot be classified *Silent* by SealKeeper in the first place.
+
+**Read back rather than believed:**
+
+```
+version                6.3.2
+pricing.max_usd        0.25
+tools                  8, including get_demand_census at 0.25
+```
+
+**Every field now matches the repository, and the diff shows no difference at all.**
+
+### The publish, and why it ran in a container
+
+`mcp-publisher` takes `login github --token=PAT`, which is how GitHub Actions authenticates without a
+browser — so this needed no browser either. **The Windows build could not write its own token file:**
+
+```
+Error: failed to save token: open C:\Users\AlienWare\.config\mcp-publisher\token.json: Access is denied
+```
+
+`Access is denied` on a path this shell creates and deletes files in without difficulty, which is the
+unsigned-binary protection rather than a permissions problem. The Linux build has no such trouble, so the
+publish runs it in `debian:stable-slim` with the repository mounted. **The token travels through the
+environment and is never printed**, and the whole sequence — `validate`, `login`, `publish` — is one script
+so the credential is not left in a file.
+
+**One thing that did NOT work, and it is the honest half:** `glama.json` has been in the repo root since
+17.09.2026 with the right maintainer and the `mcp` GitHub topic was already set, and Glama's record still was
+not recreated after the 17.11 removal. **A removal sticks, and the crawler does not undo one.** The
+`mcp-server` and `model-context-protocol` topics the same notes name were added anyway, because they are free
+and they help the crawler for the *next* record rather than this one.
+
+### The shape of the whole day, because it has repeated four times
+
+§BN found that a red gate was about the gate. §BO found that a count of payments is not a count of people.
+§BP found that an owner action was not needed and a blocker was not a blocker. **And this one found that our
+own published description of our own prices was wrong by a factor of five, in the one document that exists to
+be ingested by machines.** Every one of the four was found by reading a primary source instead of a summary
+of it — a container, the chain, the live site, and the registry's own API.
