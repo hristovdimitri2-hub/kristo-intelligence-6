@@ -1,0 +1,91 @@
+"""Is this month's demand-census snapshot taken?
+
+WHY THIS EXISTS. The census is a monthly product: the delta between two snapshots
+IS the thing that is sold, and a month that is never snapshotted is a month that
+can never be measured again — the listing changes and the chain moves on. The
+second snapshot is due on 20.12.2026 and it is the first one that produces a
+delta at all, because November is the only month archived so far.
+
+Until now the only reminder was a line in `docs/ROLLING_10_DAYS.md` that a reader
+had to notice, which is the same silent failure the label windows had. So this is
+the alarm for it, in the same shape: offline, standard library only, and an exit
+code that `.github/workflows/label-windows.yml` reads on a daily schedule.
+
+THE RULE, and it is deliberately monthly rather than date-specific: from the 20th
+of a month, `snapshots/archive/` must hold a snapshot dated in that month. Before
+the 20th there is nothing to fail, so the alarm cannot cry wolf; from the 20th it
+stays red until the snapshot exists.
+
+Usage:
+    python scripts/check_census_snapshot.py                 # uses today
+    python scripts/check_census_snapshot.py --today 2026-12-21
+"""
+from __future__ import annotations
+
+import argparse
+import pathlib
+import re
+import sys
+from datetime import date, datetime
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+ARCHIVE = REPO / "snapshots" / "archive"
+
+#: The day of the month the snapshot is due. Before it the month is still running
+#: and a snapshot taken early would measure a partial month.
+DUE_DAY = 20
+
+NAME = re.compile(r"demand_census_(\d{4})-(\d{2})-(\d{2})\.json$")
+
+
+def archived_months(archive: pathlib.Path = ARCHIVE) -> set:
+    """Every year-month that has an archived snapshot, read from the filenames."""
+    months = set()
+    if not archive.is_dir():
+        return months
+    for path in archive.iterdir():
+        match = NAME.search(path.name)
+        if match:
+            months.add("%s-%s" % (match.group(1), match.group(2)))
+    return months
+
+
+def check(today: date, archive: pathlib.Path = ARCHIVE) -> int:
+    month = "%04d-%02d" % (today.year, today.month)
+    have = archived_months(archive)
+    if month in have:
+        print("census snapshot for %s: present (%d month(s) archived)"
+              % (month, len(have)))
+        return 0
+    if today.day < DUE_DAY:
+        print("census snapshot for %s: not due until the %dth (today is the %dth); "
+              "%d month(s) archived" % (month, DUE_DAY, today.day, len(have)))
+        return 0
+    print("census snapshot for %s: MISSING and overdue" % month)
+    print("  archived months: %s" % (", ".join(sorted(have)) or "(none)"))
+    print()
+    print("FAIL: no demand-census snapshot has been archived for %s, and the "
+          "snapshot is due by the %dth." % (month, DUE_DAY))
+    print("A month that is never snapshotted cannot be measured again — the "
+          "listing changes and the chain moves on.")
+    print("Take it with: python scripts/build_demand_census.py")
+    print("Then archive it as snapshots/archive/demand_census_%s.json"
+          % today.isoformat())
+    return 1
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--today", default="",
+                        help="YYYY-MM-DD, for a fixed clock")
+    parser.add_argument("--archive", default="",
+                        help="override the archive directory (for tests)")
+    args = parser.parse_args(argv)
+    today = (datetime.strptime(args.today, "%Y-%m-%d").date() if args.today
+             else datetime.now().date())
+    archive = pathlib.Path(args.archive) if args.archive else ARCHIVE
+    return check(today, archive)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

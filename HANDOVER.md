@@ -12069,3 +12069,165 @@ it was left alone rather than churned. **If the owner wants it unmistakable, the
 the payer count beside the payment count** ("7 payments · 1 client"), which needs the raw rows plumbed into
 `_daily_sales_series`; the public history deliberately carries no address, so it is a small piece of work and
 not a one-word edit.
+
+
+## §BP — Closing the list: three closed, one taken to its limit, two left with one action each, and the two dated ones turned into alarms
+
+**01.12.2026, 12:00 EET.** The owner read §BO and said: *"for the tasks you said are not finished, I suggest we
+start closing all of them."* Worked in the order they were listed. **Every closure below is a measurement, and
+two of the six were not what the list said they were.**
+
+### SealKeeper — closed, and it was already closed
+
+**Two of our own documents contradicted each other and both were being carried forward.** `NEXT_ACTIONS.md`
+row 7 recorded the claim as **DONE 26.11** with `Owner verified` on all three records, a claim token and a
+sha256. `ROLLING_10_DAYS.md` said `Owner not verified`, Trust Score 0, "the claim page needs a signed-in
+account". One of them had to be wrong, and the live site decided it rather than either document:
+
+```
+/agents?q=kristo&filter=claimed      -> 1–1 shown
+/services?q=kristo&filter=claimed    -> 1–2 shown
+```
+
+`filter=claimed` is SealKeeper's own `Owner verified` control, so a record that survives it is claimed. **All
+three records survive it, and the ROLLING row was the stale one.** The claim file is still served byte for
+byte: `/.well-known/sealkeeper-claim.txt`, 43 bytes, sha256 `fc8b6323…`.
+
+Live state, for the record: agent `kristo-intelligence` **Bronze SEAL, 19 tasks in the last 7 days, Trust
+Score 200**; service `…-onrender-com` (x402) **Bronze SEAL**, 25 checks; service `…-onrender-838051` (MCP)
+**Silver SEAL with no valid checks in the last 7 days**. That last one is a change worth watching rather than
+a task: it was **52 of 52** on 26.11.
+
+**The lesson is about the file, not the directory.** A stale row in a rolling document is not harmless — it
+sends the next session to fix something that is not broken, and it is only caught because the other document
+happened to disagree. **When two of our own records conflict, the tie-break is a live measurement, not the
+more recent edit.**
+
+### Redzad's $0.02 — paid, and both findings are corrections
+
+The ask was conditional — *"pay the $0.02 route once the invoice settles"* — and the invoice settled this
+morning. Paid, and the receipt read off Base rather than off their response:
+
+```
+tx          0x15961cbd652a0d43a30fa9faf4d47651032390a7787d4b407d57925989f5b400
+block       64644050        status 0x1        gas 86,262
+method      0xe3ee160e  (transferWithAuthorization)
+transfer    0.020000 USDC   from 0xE50c5212… (our demo wallet)  to 0x37239DF5… (their payTo)
+submitted   0x772003a2e9c2ccc8af956870a37a66f64f8cec38
+our balance 0.061515 -> 0.041515 USDC     (exactly -0.02)
+```
+
+**Finding one is against us, and it cost three attempts.** Their verifier answered
+`HTTP 402 {"reason":"malformed Payment-Signature payload"}` to the payload our own client sends and our own
+server accepts. The payload was not malformed — it was **base64url with the `=` padding stripped**. The
+byte-identical payload *with* the padding returned **HTTP 200**. **One `=` character was the whole difference
+between accepted and rejected.** RFC 4648 §5 permits omitting padding and real clients omit it; our server
+accepts both alphabets and both paddings precisely because we have been bitten from the other side. Either
+policy is defensible. Calling something well-formed "malformed" is not.
+
+**Finding two is against their own hypothesis.** Redzad's conclusion was that a payment settled by a direct
+`transferWithAuthorization` rather than through the CDP facilitator moves the money without writing a
+catalogue row. **Our payment settled exactly that way and their row moved:**
+
+```
+resource     https://hermesmicroservice.theworkpc.com/task
+lastUpdated  2026-12-01T09:59:46.335Z     (60 ms after their own settled_at)
+```
+
+So the rule is not *who settles*. It is the **`extensions.bazaar` block the client echoes in the payment
+payload**, read by whichever facilitator settles and participates in the index. Our client echoes it by
+default; a client that does not writes no row no matter who settles. **That matters commercially for them: the
+row is a function of the caller, not of their server**, and no work on their side can write one for a caller
+that omits the block.
+
+**Finding three is the collapse we predicted in §AZ, now measured.** Their 402 advertises
+`…/task?task=web_search`. The index holds **exactly one row** for their payTo, and its resource is `…/task`
+with **no query**. Twenty-eight tasks, one row. Their per-task descriptions fixed the prose half of the
+problem; this is the other half, and it is not fixable in a description.
+
+**One coincidence worth recording:** the facilitator that submitted our payment, `0x772003a2…`, is **one of the
+seven** that relayed this morning's mystery buyer. The facilitator set is small enough to meet itself.
+
+### Glama — taken to its limit, and the limit is Glama
+
+The PR is `open` and `mergeable: clean`, waiting since 24.11 on a maintainer whose stated rule is *"we
+prioritize servers that link back to their Glama listing"*. Our `/mcp/servers/` record **was removed at our own
+written request on 17.11 and has not been restored.** Two new measurements decide it:
+
+```
+GET /api/mcp/v1/servers/hristovdimitri2-hub/kristo-intelligence-6
+    Authorization: Bearer <our key>
+-> HTTP 404  {"error":{"code":"not_found","message":"Server not found"}}
+
+https://glama.ai/api/mcp/openapi.json -> 9 paths, exactly one write method:
+    POST /v1/telemetry/usage
+```
+
+**The record does not exist, and the API has no endpoint that could create it.** The connector listing is
+healthy and rated A — ownership verified, uptime 100%, TDQS A 4.4/5.0 across 8 tools, tested 2026-12-01 09:26
+— and its badge is already in the README, but the maintainer's gate is the `/mcp/servers/` badge, which
+renders *"This MCP server is not listed on Glama"*.
+
+Two tickets (#160097735, #160212386) have had nothing but the automatic *"we'll pick up your ticket soon"* for
+six days. **Chased once more with the 404 as the evidence, and posted the same on the PR** (comment
+`7307774949`), asking one question: **does a hosted endpoint have a `/mcp/servers/` record at all?** If the
+answer is no, the PR should be withdrawn rather than left open — a listing is worth having, but not at the cost
+of a maintainer's time and not with a badge that advertises an absence.
+
+### Explee — one owner action, and it is deliberately not mine to take
+
+The key is issued at `explee.com/app-auto-gtm/api-keys`. The signup is **email+password or Google**, i.e. a new
+credential in the owner's name, and **`secrets/` is on the list of things not to touch without explicit
+approval**. So it stays his, and it is about two minutes: sign up, copy the `X-API-Key`, and everything after
+that — the three-domain test, the 40 member domains, the people search — is a script.
+
+**This is the one place where "don't ask, just do it" stops**, and it stops for a stated reason rather than a
+feeling: the owner delegated decisions, and separately named the things that are not mine. Creating an account
+and writing a credential is the second kind.
+
+### The §AO X post — rewritten, because part of it had become false
+
+Part 1 as drafted on 28.11 said *"the repeat payers are crawlers and verifiers, **not buyers**"*. **That
+sentence is now false**, and it is false because of this morning: one wallet that buys from seventeen sellers
+bought from us seven times. So the draft was not merely stale in its numbers — **it asserted the opposite of
+what the chain now shows.** The four parts carry today's numbers (199 payments / $2.55, of which **$2.41 is our
+own keys and crawlers**) and each is inside 280 characters. §AN, the letter that bounced, carries the same
+stale sentence and is flagged in place in case it is ever re-sent to a different address.
+
+**A draft that is a day old is a claim that has not been re-measured**, and this one had a sentence in it that
+the morning's work had already overturned.
+
+### The two dated tasks — turned into alarms, because a note is not a mechanism
+
+The census on 20.12 and the label windows on 06.12 / 12.12 / 29.12 were lines in a document a reader had to
+notice. **That is the same silent failure mode in both cases: nothing on the site changes when a month is
+skipped or a window lapses.** So both became exit codes, read by one new scheduled workflow:
+
+```yaml
+# .github/workflows/label-windows.yml — daily, 05:10 UTC, no secrets, no dependencies
+- run: python scripts/remeasure_labels.py --check
+- run: python scripts/check_census_snapshot.py
+```
+
+`remeasure_labels.py` gained **`--check`**, which exits 1 when any behavioural label is outside its window and
+**returns before `resolve_rpc` is called** — asserted by a test, because the order of two statements is the
+whole guarantee that the scheduled job needs no credential. `check_census_snapshot.py` is new: from the 20th of
+a month, `snapshots/archive/` must hold that month's snapshot, and before the 20th there is nothing to fail so
+the alarm cannot cry wolf. **11 new tests, both directions of both alarms, against a throwaway archive** so
+they do not depend on which months the real repository happens to have taken.
+
+**A red scheduled run sends mail to the inbox that every session reads first**, which is the only reminder
+channel in this project with a mechanism behind it rather than a habit.
+
+**Suite 1686 → 1697.**
+
+### What the pass actually taught
+
+**Three of the six items were not tasks.** One was already done and our own record said otherwise; one was a
+draft whose central claim the morning had falsified; one was blocked on a third party that has not answered in
+six days and cannot be unblocked from here at all. **Only two were work that could be done and finished.**
+
+**And the two that could be finished both produced a correction rather than a confirmation.** The payment
+found a defect in our own client, and the Glama probe found that the gate is a record whose absence Glama's own
+API reports. That is the same shape as §BL, §BN and §BO: **the instrument is what needs checking, and the
+answer is usually about the instrument rather than the thing it was pointed at.**

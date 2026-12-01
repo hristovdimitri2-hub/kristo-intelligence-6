@@ -773,7 +773,7 @@ and `1685` is gone from it.
 | Demand census at $0.25 | **promoted into the vitrine 26.11 with the owner's yes** (§138): in all four catalogues, the eighth MCP tool and the eighth A2A skill; the advertised range on every route is now `$0.005–$0.25`. The canary that unlocked it was paid by **our own gas wallet**, so the route is catalogued for being payable, not for being wanted. **Measured on chain 29.11 rather than read off our own page:** the receiver is the live `payTo` (read from the 402's own `PAYMENT-REQUIRED`, `amount: "250000"`), and **4,018,000 blocks — 9.3 days, the route's whole promoted life — contain exactly one 0.25 USDC transfer: block 62409944, 26.11 05:52:44Z, from our own gas wallet.** The only stranger payment in the window is 0.01 USDC on 25.11, the whaleflow payer already in the PR record, and the receiver has taken nothing at all since 27.11 18:54:28Z | **one third-party payment at $0.25** — the only thing that turns a canary into a sale. It now has a date, a block range and a scan that cannot report a refusal as a zero; December-vs-November delta on 20.12 |
 | Discovery-truth report | **posted 25.11 16:46:47Z** as `wg-domain-discovery#19` and to the group's list; **both lists confirmed** (`main@` and `Domain-Discovery@`), so the post sits in the first-post moderation queue | the group's response to the three asks; the meeting of 30.11 18:00 EET, which we cannot attend — anything we want in it goes to the list first |
 | Signal engine record | **`docs/SIGNAL_RECORD.md` written 26.11 from the live feed** (272 issued, 99 scored, 1 hit / 12 misses / 86 flats, 1.0%) | the next declared checkpoint, **100 scored signals** — it supersedes the document |
-| SealKeeper (A2A directory) | **listed on its own since 26.11**: Bronze SEAL, uptime 100% (145/145), 7/7 skills, but `Owner not verified` and Trust Score 0 | the owner claiming it — the claim page needs a signed-in account, so it is not automatable from here |
+| SealKeeper (A2A directory) | **CLAIMED, and this row was wrong about it until 01.12.** It said `Owner not verified`, Trust Score 0, and that the claim needed a signed-in account — while `docs/NEXT_ACTIONS.md` row 7 recorded the claim as DONE on 26.11. **The live site decided it:** filtering by SealKeeper's own `Owner verified` control, `/agents?q=kristo&filter=claimed` returns **1–1 shown** and `/services?q=kristo&filter=claimed` returns **1–2 shown**, so all three records are claimed. The claim file is still served exactly (`/.well-known/sealkeeper-claim.txt`, 43 bytes, sha256 `fc8b6323…`). Live today: agent `kristo-intelligence` **Bronze SEAL, 19 tasks in 7 days, Trust Score 200**; service `…-com` (x402) Bronze SEAL, 25 checks; service `…-838051` (MCP) Silver SEAL with **no valid checks in 7 days** | **nothing from us.** One thing to watch rather than to do: the MCP service's checks have stopped — it was 52 of 52 on 26.11 |
 | Listing-truth monitoring as a product | **the market priced it on 27.11: one cent, not $10 a month** — Pathmint sells a `$0.01` ping and a `$0.02` listing-check — and the cheap detector **refused a validly signed payment**, so it cannot be bought yet | nothing from us: buy the detector when it accepts money, and price attestation only when a buyer asks for it |
 | Marx / Engels programme | requested 25.11 | stage 1 delivered; stages 2–3 are reading and synthesis |
 | §O to HIVE402, §P to the nine trust-layer vendors | **all ten sent** — Hosannaith, x402r and Tanilo on 25.11, the six registry-found vendors on 26.11 07:46 EET | **checked 29.11, and the answer is the same for all ten: not one reply.** For HIVE402 the check went further than the inbox: the letter is in `[Gmail]/Enviados` once (**25.11 09:45 EET**, `To: tim@scriptmasterlabs.com`, `Cc: ScriptMasterLabs@gmail.com`), **every bounce in the window was read and attributed** — 7 × Ernest's old address and 1 × the AI Agents Archive desk, all `554 does not exist` — and **neither Script Master Labs address is among them**, so their mail was accepted and the silence is after delivery. **Their site has no contact form either:** the footer's only contact is the same Gmail address already on the Cc, so the reserved fallback does not exist. **No follow-up sent**, on the rule already applied to the vendors: a delivered letter that goes unanswered is an answer. **What checking their catalog produced instead is a real finding** — see 29 Nov |
@@ -841,18 +841,43 @@ and `1685` is gone from it.
    every column sums, and it matches Ernest's addendum to the cent.)*
 6. The spec-repo PR (`#4508`) waits on a maintainer, not on us — the signing rule is
    satisfied and the commit is verified. `#4525` waits on the Working Group.
-7. Snapshot the census again on **20.12** — a month not snapshotted is gone.
-8. **The labels will expire again, and that is now routine rather than an open question.**
-   All five were re-read on 29.11 over full windows (§BB), so the count is zero for the moment —
-   but the 7-day `market_sampler_c59e` window runs out on **06.12**, the 13-day one on **12.12**,
-   and the three 30-day ones on **29.12**. Re-measuring is `python scripts/remeasure_labels.py`,
-   which asks `stale_labels()` what has expired; the five on 29.11 took about fourteen minutes.
+7. **DONE 01.12 — the census is no longer a reminder, it is an alarm.**
+   `scripts/check_census_snapshot.py` (new, offline, stdlib only) fails from the
+   **20th of any month** until `snapshots/archive/` holds that month's snapshot, and
+   `.github/workflows/label-windows.yml` runs it daily at 05:10 UTC. The December
+   snapshot is still due on **20.12** and is still the first one that produces a real
+   delta — November is the only month archived — but it can no longer be missed
+   silently: a red scheduled run sends mail to the inbox every session reads first.
+8. **The labels will expire again — and that is now an ALARM, not a note.** All five
+   were re-read on 29.11 over full windows (§BB), so the count is zero for the moment; the
+   7-day `market_sampler_c59e` window runs out on **06.12**, the 13-day one on **12.12**, and the
+   three 30-day ones on **29.12**. **`python scripts/remeasure_labels.py --check` now exits 1 when
+   any label is outside its window**, and `.github/workflows/label-windows.yml` runs it daily at
+   05:10 UTC. It is offline and returns before any RPC is resolved, so the job holds no secrets and
+   installs nothing. Re-measuring is `python scripts/remeasure_labels.py`; the five on 29.11 took
+   about fourteen minutes.
 9. Watch the 402reviews seeding land, and classify it as canary.
 10. PayAPI still shows September; three rejected listings to delete.
-11. Glama `/mcp/servers/` is still missing and its submission path is browser-only,
-    which blocks PR #13219.
+11. **Glama `/mcp/servers/` — blocked on Glama, and now measured to be.** PR #13219 is
+    `open`, `mergeable: clean`, and waiting since 24.11 on a maintainer whose rule is *"we
+    prioritize servers that link back to their Glama listing"*. Our `/mcp/servers/` record was
+    removed at our own written request on 17.11 and has not been restored: `GET
+    /api/mcp/v1/servers/hristovdimitri2-hub/kristo-intelligence-6` **with our API key** returns
+    **HTTP 404 `not_found`**, and `https://glama.ai/api/mcp/openapi.json` declares nine paths with
+    exactly one write method — **there is no create-server endpoint**. The connector listing is
+    healthy and rated A and its badge is already in the README, but the maintainer's gate is the
+    `/mcp/servers/` badge, which renders *"not listed"*. Chased Glama with the 404 as the evidence
+    and posted the same on the PR (comment `7307774949`), asking one question: does a hosted
+    endpoint have a `/mcp/servers/` record at all? **If the answer is no, the PR should be
+    withdrawn rather than left open.**
 12. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
     GLM balance.
-13. **Owner actions, all short:** claim the SealKeeper agent, resubmit on Glama if Frank
-    says to, publish the §AO X post (four parts, ready), create the Explee API key, and
-    top up the GLM balance.
+13. **Owner actions, all short, and now only three of them.** **SealKeeper is DONE** — it
+    was claimed on 26.11 and the stale row saying otherwise is corrected above. **The §AO X post is
+    rewritten and ready**: part 1 as drafted on 28.11 said *"the repeat payers are crawlers and
+    verifiers, not buyers"*, and that is now false — this morning one wallet that buys from 17
+    sellers bought from us seven times. The four parts carry today's numbers and each is inside 280
+    characters. **Still his:** publish that post (four parts, `docs/OUTREACH_DRAFTS.md` §AO),
+    create the Explee API key (`explee.com/app-auto-gtm/api-keys`, email+password or Google, free $30
+    credit, ~2 minutes — deliberately not done here because it means a new credential in his
+    name and `secrets/` is not mine to write), and top up the GLM balance.

@@ -3028,27 +3028,31 @@ Delivered as copy-paste text for that reason, in four parts, each inside the 280
 post mentioning them. We cannot check from here whether a matching X post exists, because X does
 not answer unauthenticated reads — so the owner should place it where their own thread is.
 
-**Part 1 — the answer to the question they actually asked (192 characters):**
+**Rewritten 01.12.2026, and the reason matters.** Part 1 as drafted on 28.11 said *"the repeat
+payers are crawlers and verifiers, **not buyers**"*, and that sentence is now false. On the morning
+of 01.12 a single wallet bought from us seven times — an EIP-7702 smart agent wallet that has
+bought from **seventeen** distinct sellers in this ecosystem and paid **only us** in that
+81-second window. So the draft was not merely stale in its numbers; **it asserted the opposite of
+what the chain now shows.** Part 1 carries the new fact rather than the old claim, and the
+counters move from 190 payments / 17 addresses to the measured 199 / $2.55, of which $2.41 is our
+own keys and crawlers.
+
+**Part 1 — the answer to the question they actually asked (249 characters):**
 
 ```
-@aiagentsarchive Metered mostly bills machines that return: 190 payments, 17 outside addresses,
-and the repeat payers are crawlers and verifiers, not buyers. Pay-once is right for sealed work.
+@aiagentsarchive Metered mostly bills machines that return. Our ledger: 199 payments, $2.55, and $2.41 of that is our own keys and crawlers. This morning one wallet that buys from 17 sellers bought from us 7 times. Pay-once is right for sealed work.
 ```
 
-**Part 2 — the class to check in their own figure (216 characters):**
+**Part 2 — the class to check in their own figure (259 characters):**
 
 ```
-One class to check in your $14.08: a third party's verification payment is neither self-test nor a
-buyer. Two rows of my published "13 external settlements" were a counterparty's paid probes; the
-honest figure is 11.
+One class to check in your $14.08: a third party's verification payment is neither self-test nor a buyer. Two rows of my published "13 external settlements" were a counterparty's paid probes. The honest figure was 11 across 9 payers; it is 18 across 10 today.
 ```
 
 **Part 3 — the replay rule (267 characters):**
 
 ```
-On replay under the exact scheme: the signed nonce is the idempotency key and
-authorizationState(payer, nonce) is the record. Persist it before you send, check it before you
-re-sign. A client that retries after a timeout pays twice unless it remembers what it signed.
+On replay under the exact scheme: the signed nonce is the idempotency key and authorizationState(payer, nonce) is the record. Persist it before you send, check it before you re-sign. A client that retries after a timeout pays twice unless it remembers what it signed.
 ```
 
 **Part 4 — the free artifact (79 characters, plus a URL):**
@@ -3056,6 +3060,10 @@ re-sign. A client that retries after a timeout pays twice unless it remembers wh
 ```
 Free, no signup: kristo-intelligence-api.onrender.com/api/v1/settlement-classes
 ```
+
+**The letter §AN carries the same stale sentence and the same stale counters.** It bounced on
+28.11 (`554 5.1.1`), so it was never delivered and cannot be corrected in someone's inbox — but if
+it is ever re-sent to a different address, it needs the same two corrections before it goes.
 
 ## AP. Workflow Alpha — the probe they asked for, and the one thing in their 402 that is wrong (28.11.2026)
 
