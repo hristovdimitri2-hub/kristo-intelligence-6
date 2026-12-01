@@ -14093,3 +14093,42 @@ traffic.**
 
 **`uptime 24h: 78.15%` is worth its own line** — that is the fallback facilitator's own reported availability,
 and it is the number that matters on 05.12 when CDP is down for four hours.
+
+
+## §CR — "No problem, I'm happy to help you": the offer answered with one concrete ask
+
+**01.12.2026, 22:00 EET.** The contributor replied to §CP's comment with a single line — *"No problem, I'm happy
+to help you."* — which offers help without saying with what, and **an offer answered with "nothing" is an offer
+wasted.** So it was answered with the one thing that would actually help, posted as
+`x402-foundation/wg-domain-discovery#19` comment `7317694344`.
+
+### What was asked, and why it is the right ask
+
+**The listing's ordering.** His measurement and ours disagree — 72/28 against 60/40 — **not because either was
+careless but because the rows are grouped by provider**, so a contiguous window measures a handful of services
+rather than the catalogue. Three questions, each of which makes a claim about the listing checkable by anyone:
+
+1. **Is the order stable and declared?** If `/discovery/resources` returns rows in a documented order, say what
+   it is. **If it is not guaranteed, say that too** — *"the order is unspecified"* is a complete answer and it
+   tells every sampler to stratify instead of paginating.
+2. **Is there a key a sampler can stratify on?** Host is one and it is already visible; a declared `provider` or
+   `registryId` would be better, because host is a proxy for the thing that actually groups the rows.
+3. **If `method` is mirrored top-level as he proposed, this particular question becomes moot** — one field
+   instead of two, and the grouping stops mattering *for that measurement*. **It would still matter for
+   everything else sampled from the listing**, which is why the ask is about the ordering rather than about the
+   field.
+
+### And something offered back
+
+The reply points at `docs/INDEXING_WRITEUP.md` — public, and it says outright that **the 405 figure in the title
+is a count of what the row *declares*, not a run against anyone**, which is the distinction a reviewer would
+otherwise have to take on trust. And it offers the script:
+
+> *"If a re-runnable script is more useful to you than a document, say so and I will publish the one that
+> produced it; it is about eighty lines and reads nothing but `/discovery/resources`."*
+
+**The offer is deliberately conditional, because the script is not ready to publish.** It prints the **60/40 that
+§CP withdrew**, so committing it verbatim would republish a number this file has retracted. **What it needs first
+is the offset stratification and the removal of the flat-ratio claim** — which is the same correction the
+measurement taught, applied to the tool instead of the text. **That is written down here so the offer is not
+mistaken for something already done.**
