@@ -14540,3 +14540,69 @@ worse and it is the same cause: a 2 November letter holding the direct answer sa
 instrument §CX named — *a read that asks "which human threads have no reply from us", regardless of age* — would
 have surfaced Frank's letter immediately, because it is a human reply to a thread we opened. **It is still not
 built, and this is the second round in a row where that omission cost something.**
+
+
+## §CZ — The AO draft was false a second time, in the opposite direction, and the Foundation handed us the hook
+
+**02.12.2026, 00:45 EET.** The x402 Foundation posted on 01.12 at 19:04 — *"Agents pay in the request. **Not in a
+form.**"* — with 454 views. **It is the cleanest statement of the rail's promise anyone has made, and it is a
+claim whose second half nobody publishes.** Checking our own draft against it found that the draft had become
+false again.
+
+### The draft asserted the thing §BW had withdrawn
+
+**Part 1, as rewritten on 01.12, read:**
+
+> *"Our ledger: 199 payments, $2.55, and $2.41 of that is our own keys and crawlers. **This morning one wallet
+> that buys from 17 sellers bought from us 7 times.** Pay-once is right for sealed work."*
+
+**That wallet was 402reviews — the paid-review service we commissioned ourselves.** §BW withdrew it the same day,
+and the draft was rewritten from an earlier reading before §BW landed. **So the sentence was corrected from *"the
+repeat payers are not buyers"* to *"there is a buyer"*, and both were wrong**, which is worth stating plainly:
+**the first draft was wrong in one direction and the second in the other, and both errors came from reading a
+number without asking what class it belonged to.**
+
+### Part 1 now carries no claim about who a payer is
+
+**It states the split and lets the reader conclude.** Read live at **2026-12-01T17:26:33Z** from
+`/api/v1/settlement-classes`:
+
+```
+own_key    2 payers   143 settlements   $2.260
+external  10 payers    18 settlements   $0.141
+canary     4 payers    19 settlements   $0.080
+sampler    4 payers    20 settlements   $0.077
+                          200 settlements $2.558
+third-party total: 18 payers, 57 settlements, $0.298 = 11.6% of the money
+```
+
+**And the endpoint's own caveat is better than anything this file would have written for it:**
+
+> *"This is OUR ledger, not the ecosystem's. It is what one small seller can say about itself, and it is offered as
+> a worked example of the method rather than as a market measurement. **Nothing here is a claim about any other
+> seller's traffic.**"*
+
+**That is the sentence that makes the number usable in someone else's thread**, and it is why the reply can go
+under the Foundation's post without being an accusation.
+
+### Part 1b, which is the one the Foundation's post earns
+
+**A reply to `@x402`'s own post, 253 characters:**
+
+```
+@x402 The rail works. Whether agents use it is a separate measurement. Our ledger as one small seller: 200 settlements, $2.56, of which $2.26 is our own keys. Ten strangers paid $0.14. Free: kristo-intelligence-api.onrender.com/api/v1/settlement-classes
+```
+
+**It agrees with the first half and measures the second.** The post has 454 views and a reply under it reaches
+exactly the audience §AO was written for, **which is why this is a better placement than a standalone post** — and
+it is still the owner's to send, because this project holds no X credentials.
+
+### And the labels were wrong twice, in the two ways they can be
+
+**The character counts beside each part were written by hand and did not match the text.** They were then
+corrected by indexing the fenced blocks **by position** — and the first block in the section is the ledger table,
+not Part 1, **so Part 1 was relabelled 485 and Part 1b 215.** Both wrong.
+
+**The second fix pairs each label with the block that follows it rather than with a block at an index**, and all
+four now read: **215, 253, 259, 267** — every one inside 280. **A count taken by position instead of by
+association is the same defect as a hash copied by hand, in a smaller container.**
