@@ -3056,20 +3056,46 @@ Delivered as copy-paste text for that reason, in four parts, each inside the 280
 post mentioning them. We cannot check from here whether a matching X post exists, because X does
 not answer unauthenticated reads — so the owner should place it where their own thread is.
 
-**Rewritten 01.12.2026, and the reason matters.** Part 1 as drafted on 28.11 said *"the repeat
-payers are crawlers and verifiers, **not buyers**"*, and that sentence is now false. On the morning
-of 01.12 a single wallet bought from us seven times — an EIP-7702 smart agent wallet that has
-bought from **seventeen** distinct sellers in this ecosystem and paid **only us** in that
-81-second window. So the draft was not merely stale in its numbers; **it asserted the opposite of
-what the chain now shows.** Part 1 carries the new fact rather than the old claim, and the
-counters move from 190 payments / 17 addresses to the measured 199 / $2.55, of which $2.41 is our
-own keys and crawlers.
+**Rewritten TWICE, and the second rewrite is the one that matters.** Part 1 as drafted on
+28.11 said *"the repeat payers are crawlers and verifiers, **not buyers**"*. It was rewritten
+on 01.12 to say the opposite — that a wallet buying from seventeen sellers had bought from us
+seven times, so there **was** a buyer. **§BW withdrew that the same day: the wallet was
+402reviews, the paid-review service we commissioned ourselves.** So the first draft was
+wrong in one direction and the second in the other, and both errors came from reading a
+number without asking what class it belonged to.
 
-**Part 1 — the answer to the question they actually asked (249 characters):**
+**Part 1 below is the third version and it carries no claim about who a payer is.** It
+states the split, which `/api/v1/settlement-classes` computes from the ledger and publishes
+with its own caveat, and it lets the reader draw the conclusion. Read live at
+**2026-12-01T17:26:33Z**:
 
 ```
-@aiagentsarchive Metered mostly bills machines that return. Our ledger: 199 payments, $2.55, and $2.41 of that is our own keys and crawlers. This morning one wallet that buys from 17 sellers bought from us 7 times. Pay-once is right for sealed work.
+own_key    2 payers   143 settlements   $2.260   our own keys, exercising the rail
+external  10 payers    18 settlements   $0.141   no evidence against them
+canary     4 payers    19 settlements   $0.080   a third party verifying us
+sampler    4 payers    20 settlements   $0.077   crawl infrastructure, a heartbeat
+                          -----------   ------
+                          200 settlements $2.558
+third-party total: 18 payers, 57 settlements, $0.298 = 11.6% of the money
 ```
+
+**Part 1 — the answer to the question they actually asked (215 characters):**
+
+```
+@aiagentsarchive Metered mostly bills machines that return. Our ledger as one small seller: 200 settlements, $2.56 — and $2.26 of that is our own keys. Ten strangers paid us $0.14. Pay-once is right for sealed work.
+```
+
+**Part 1b — for `@x402`'s own post, "Agents pay in the request. Not in a form." (253 characters):**
+
+```
+@x402 The rail works. Whether agents use it is a separate measurement. Our ledger as one small seller: 200 settlements, $2.56, of which $2.26 is our own keys. Ten strangers paid $0.14. Free: kristo-intelligence-api.onrender.com/api/v1/settlement-classes
+```
+
+**Why 1b exists.** The Foundation posted that line on 01.12 at 19:04 with 454 views, and it
+is the cleanest statement of the rail's promise anyone has made. **It is also a claim whose
+second half nobody publishes** — and the number is free, public and ours to give. **A reply
+under their own post reaches the audience the post reached**, which is the same audience
+§AO was written for.
 
 **Part 2 — the class to check in their own figure (259 characters):**
 
