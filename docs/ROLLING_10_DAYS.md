@@ -797,13 +797,17 @@ and `1685` is gone from it.
    `subprocess.py`. Suite **1685 → 1686**. **Confirmed by GitLab itself:** `Fixed pipeline
    for main | 49ed1add`, pipeline `#3136648551` passed — a subject GitLab sends only when a
    failing pipeline succeeds. See `HANDOVER.md` §BN.
-3. **The one remaining owner action: set Render's auto-deploy to *after CI checks pass*.**
-   `d4755bd` went live at 07:04:46 and CI failed on it afterwards — a red commit served
-   production, so CI is not a gate on this service, only a notification. **Tried by API on
-   01.12 and it cannot be done there:** `PATCH {"autoDeploy": "afterCiChecksPass"}` returns
-   **HTTP 200** and the setting reads back **`'no'`** — the unknown value is not rejected,
-   auto-deploy is switched **off entirely**. It was restored to `'yes'` and verified.
-   Dashboard only: **Settings → Build & Deploy → Auto-Deploy → "After CI Checks Pass"**.
+3. **DONE 01.12 — Render now deploys only after CI checks pass, and it was set by API.**
+   `d4755bd` went live at 07:04:46 and CI failed on it afterwards, so CI was a notification,
+   not a gate. **The first attempt concluded the API could not do it, and that conclusion was
+   wrong:** the service has **two** fields, and `PATCH {"autoDeploy": "afterCiChecksPass"}`
+   put a non-boolean into the boolean one — **HTTP 200, read back `'no'`, auto-deploy switched
+   off entirely** (restored immediately). The value belongs to **`autoDeployTrigger`**, which
+   was in the same response all along: `PATCH {"autoDeployTrigger": "checksPass"}` returns 200
+   and **reads back `checksPass`**, with `autoDeploy` still `'yes'`. **A field name is an
+   instrument** — the first probe read one field of a dictionary it already held. The
+   behavioural proof is the next push: under `trigger: commit` a deploy starts at push time,
+   and under `checksPass` it must start only after the checks finish. See `HANDOVER.md` §BN.
 4. **The one that is actually about money: nobody who is not us pays us.** The trust
    rating fell to **CC** this morning on **0 organic paying agents** and **$0.03 of real
    settlement in 14 days**, measured independently three ways. Nothing else in this list

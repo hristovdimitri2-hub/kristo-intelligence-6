@@ -11863,24 +11863,42 @@ which commit *should* be serving; the served bytes say which one *is*.
 `scripts/bump_suite_count.py --write`, which collects the real count from pytest rather than trusting a typed
 argument, and refuses to write if the rewrite changes anything but digits.
 
-### Task (3), the Render setting: attempted by API, and the API does not refuse
+### Task (3), the Render setting: set by API after all, and the first attempt was wrong
 
-The second task was to make Render deploy **only after CI passes**. The API cannot do it, and the way it
-cannot do it is worth recording, because the failure is silent:
+The second task was to make Render deploy **only after CI passes**. The first attempt concluded it could not
+be done through the API. **That conclusion was wrong, and how it was wrong is the useful part.**
+
+The service object carries **two** fields, and the first attempt used the wrong one:
 
 ```
-PATCH /v1/services/srv-d9maroe7bikc73adkaug   {"autoDeploy": "afterCiChecksPass"}
--> HTTP 200
-GET   the same service                          autoDeploy: 'no'
+autoDeploy        : "yes"        <- whether to auto-deploy at all
+autoDeployTrigger : "commit"     <- WHAT TRIGGERS it
+
+PATCH {"autoDeploy": "afterCiChecksPass"}    -> HTTP 200    read back: 'no'
 ```
 
-**It returns 200 and sets the wrong thing.** The unknown value is not rejected — auto-deploy is **switched off
-entirely**, a different state from the one asked for and a worse one: no deploy at all rather than a gated one.
-It was restored to `'yes'` immediately and the read-back verified, because a 200 from an API that ignores the
-value is not evidence that anything was set.
+**A non-boolean in the boolean field is not rejected; it disables auto-deploy entirely** — a different state
+from the one asked for and a worse one, since it means no deploy at all rather than a gated one. It was
+restored to `'yes'` immediately and the read-back verified, because a 200 from an API that ignores a value is
+not evidence that anything was set.
 
-**So this one stays an owner action, and it is one click:** Render dashboard → the service → **Settings →
-Build & Deploy → Auto-Deploy → "After CI Checks Pass"**. The value exists in the dashboard and not in the API.
+`afterCiChecksPass` was never a value of `autoDeploy`. It is a value of **`autoDeployTrigger`**, and that
+field was visible in the same response the whole time:
+
+```
+PATCH {"autoDeployTrigger": "checksPass"}    -> HTTP 200    read back: autoDeploy='yes' trigger='checksPass'
+```
+
+**So the setting is now `autoDeploy: yes` + `autoDeployTrigger: checksPass`, and no dashboard click is
+needed.** The mistake is worth more than the fix, and it belongs beside §BE, §BI and §BM: **a field name is
+an instrument.** The first probe read one field, found the value rejected, and concluded the capability was
+absent — while the response it had already fetched listed `autoDeployTrigger` among its keys. The
+dictionary was in hand and one word of it was read.
+
+**The behavioural proof is the next push**, and it is testable in a way that does not need a red commit:
+under `trigger: commit` a deploy starts at push time, and under `trigger: checksPass` it must start only
+after the checks finish. The deploy timestamps for `d4755bd`, `49ed1ad` and `bcd5a4c` all precede their
+CI completion — that is the "before" — so the same comparison on the next commit is the measurement.
 
 ### The two lessons, and the second one is older than this file
 
