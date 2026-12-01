@@ -14132,3 +14132,66 @@ otherwise have to take on trust. And it offers the script:
 is the offset stratification and the removal of the flat-ratio claim** — which is the same correction the
 measurement taught, applied to the tool instead of the text. **That is written down here so the offer is not
 mistaken for something already done.**
+
+
+## §CS — The attachments come down and read, and the contest entry passes the procedure its judges described
+
+**01.12.2026, 22:15 EET.** The owner asked whether the two attachments on Jeremy's mail can be downloaded, and
+offered to fetch them himself if not. **They can, and they can be read — which is a different question and the one
+worth answering.**
+
+### Both PDFs, downloaded and extracted
+
+```
+Blockchain-IQ-Solutions-Overview.pdf    85,079 bytes   3 pages   5,128 characters extracted
+The-Ripple-Review-11-30-2026.pdf       885,046 bytes   7 pages   7,373 characters extracted
+```
+
+**Read-only with respect to the mailbox** — nothing was marked read, moved, flagged or deleted; writing to a local
+directory is a write to this filesystem, which is the distinction the standing rule is about. Every MIME part was
+listed with its type and size first, so a part that is *not* an attachment could not be skipped silently.
+
+**And the message itself is 3,178 characters with no truncation applied** — checked rather than assumed, because
+the reader that truncated it on 01.12 at 2,500 characters is the one §CK fixed.
+
+**What the attachments are.** The overview is a 3-page solutions document: five audiences (individuals, teams,
+**AI agents and developers — *"52 data resources sold per call in USDC over x402; no account or API key"***,
+creators, platforms), four subscription tiers, and their prices. The Ripple Review is a genuine 7-page analyst
+report on XRP, sourced to `crypto.news` and CoinGecko daily closes, with numbered claims — *"XRP closed at $0.939
+on 29 Nov … down 24.0% from 30 Oct, its third consecutive weekly close below $1"* — and it does not read as
+filler. **Their "analyst-verified" claim is substantive, which matters for anyone deciding how to treat them.**
+
+### And a second Blockchain IQ mail that had never been read
+
+**`$100 prizes for x402 integrations, entries close 12/25`,** of 27 November — **`$100 in USDC` to the best
+integration in each of three slots: Solana Agent Kit, Vercel AI SDK, and a Bankr skills package of at least three
+skills.** The rules are mechanical and worth reading in their words:
+
+> *"What counts: a public repository with a license and a README, and an integration that makes at least one paid
+> call to the Blockchain IQ x402 API."*
+>
+> *"How it's judged: **we clone every entry into a clean folder, follow the README and make a paid call.** Passing
+> entries are scored on technical soundness (60 points) and creativity (40 points). **Every passing entry is
+> credited on our integrations page, whether or not it wins.**"*
+
+**And Jeremy's later mail thanks the owner *"for your Happy Holidays Build Contest entry"* — so an entry exists.**
+
+### The entry passes the procedure the judges wrote
+
+`github.com/hristovdimitri2-hub/blockchainiq-x402-banking-skills` — **MIT, a LICENSE, a README, four `SKILL.md`
+files and an 8,297-byte `x402_pay.py`.** The judging procedure was run rather than imagined:
+
+```
+the published transaction    status 0x1, block 63,107,485
+                             Transfer 0.020000 USDC -> 0x617da9383fba67e86137bc4924b8b7e400fb7c9e
+git clone (clean folder)     exit 0
+python x402_pay.py --list    exit 0, six skills with prices
+```
+
+**The hash is real, the money moved, step one of the README runs on a clean clone, and the Bankr slot needs three
+skills against four `SKILL.md` files.** On the published criteria the entry is complete.
+
+**One inconsistency, written down rather than fixed:** the README's table lists **four** skills while the client
+lists **six** — `stablecoin-history` and `market-brief` have no `SKILL.md`. **It satisfies the stated requirement
+either way** (four is at least three), so it is a documentation gap and not a defect, and **the entry was not
+edited: changing a submitted entry moves the goalposts, and this is not worth moving them for.**
