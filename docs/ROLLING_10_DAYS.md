@@ -8,7 +8,7 @@ the last ten days, what is still hanging in the air, and what happens next.
 day leaves. Curated prose is expected here; the factual base is reproducible with
 `python scripts/rolling_10_days.py`, which prints the commits grouped by day.
 
-**Window: 22.11.2026 – 01.12.2026.**
+**Window: 22.11.2026 – 01.12.2026** (205 commits).
 
 ---
 
