@@ -69,6 +69,33 @@ def test_tools_list_advertises_the_paid_tools(bridge, client):
         assert tool["x402"]["price_usdc"] > 0
 
 
+def test_the_bridge_advertises_exactly_the_tools_the_app_serves(bridge, client):
+    """EQUALITY, not a superset — and the difference is what let a drift hide.
+
+    The assertion above is a superset check, so it kept passing while the app grew
+    from three tools to eight. `Dockerfile.glama` said in its own comment that
+    introspection returns "all 3 tools (get_market_stats, get_onchain_sales,
+    get_bot_status)" long after that stopped being true, and a directory scores
+    this server from the definitions it reads: **a stale count is a stale score.**
+
+    The bridge FORWARDS to the real Flask app rather than holding a list, so the
+    two cannot disagree by construction. That is an argument, and this is the
+    measurement — the same rule the repository applies everywhere else.
+    """
+    from app.blueprints.discovery import _mcp_tools
+
+    served = {tool["name"] for tool in
+              _mcp_tools("https://kristo-intelligence-api.onrender.com")}
+    reply = _line(bridge, client, {"jsonrpc": "2.0", "id": 20,
+                                   "method": "tools/list"})
+    advertised = {tool["name"] for tool in reply["result"]["tools"]}
+    assert advertised == served, (
+        "the bridge and the app disagree — only in the bridge: %s; only in the "
+        "app: %s" % (sorted(advertised - served), sorted(served - advertised)))
+    assert len(advertised) >= 8, (
+        "the app serves fewer tools than the eight a directory was told about")
+
+
 def test_tools_call_returns_x402_instructions_not_execution(bridge, client):
     reply = _line(bridge, client, {
         "jsonrpc": "2.0", "id": 3, "method": "tools/call",
