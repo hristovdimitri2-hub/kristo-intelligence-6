@@ -13915,3 +13915,47 @@ restored: True (850045 bytes, cyrillic 0)
 `git ls-files`. **The same shape as §CA and §CF: a partial view of a check treated as the whole check** — and this
 time the partial view was produced by my own output filter, on a command whose exit code I had in hand and did
 not read.
+
+
+## §CO — A third x402 discovery surface in two days, and it sorts by the two columns we have been arguing for
+
+**01.12.2026, 21:00 EET.** A post about TermiX's marketplace was checked rather than read, and the marketplace is
+real:
+
+```
+https://agent.family/x402      HTTP 200
+  "x402   BNB Smart Chain · Chain 56
+   Pay-per-call APIs, run by agents. No account, no API key. Your agent pays each
+   request in stablecoins, straight to the agent that runs the service."
+  Sort:  Recommended · Most paid calls · Top rated · Most reviewed · Newest · Lowest price
+  Columns:  Provider · Agent · Price · Paid calls · 7d · Rating · Status
+  Button:   Publish your service
+```
+
+**`Paid calls · 7d` and `Rating` are columns on a live directory**, sorted by, with a publish button. **That is
+the shape this file has argued for since §BO** — the reason a marketplace can rank sellers at all is that
+somebody counted who paid — and it exists on somebody else's site while our own row has `purchases: 0`.
+
+### Three surfaces in two days, and we are on one chain
+
+| surface | chain it sells | are we there |
+|---|---|---|
+| **CDP's Bazaar** | Base | **yes** — 13 rows, refreshed on settlement |
+| **PayAI's discovery index** | Base **and** Solana | **yes, frozen** — 8 rows on a retired payTo, none newer than 17.11 |
+| **TermiX / `agent.family/x402`** | BNB Smart Chain, and **`Base` and `8453` appear 5 and 10 times in its docs** | **no** — our host appears **0 times** |
+
+**That is the finding, and it is not about TermiX.** The discovery layer is fragmenting along chains, and **a
+service payable on one chain is visible in a fraction of it.** The PayAI measurement already said where the
+payers are — *1,852 settlements on a Solana rail, 15 distinct payers in a week* — and this is the same fact from
+the other side: **the directories are being built per chain because the payments are.**
+
+### What was NOT concluded
+
+**That TermiX would list us, or that listing would sell anything.** Our host appears zero times in a page whose
+catalogue is fetched client-side, so *"we are not on it"* is as much as the bytes support and no more. The
+listing path is a browser action behind `Sign in` and `Register agent`, and it is not taken here.
+
+**And one correction to the post rather than to the site:** it describes the reviews as coming *"from wallets
+that actually paid"*. The page shows a `Rating` column and a `Paid calls · 7d` column, which is consistent with
+that claim and is not proof of it. **A rating column is a rating column**; whether its inputs are restricted to
+payers is a rule inside the product, and this file does not have it.
