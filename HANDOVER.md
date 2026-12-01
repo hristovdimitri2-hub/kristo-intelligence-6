@@ -13862,3 +13862,56 @@ it has a commercial component, because the same ledger is what `/api/v1/demand-c
 that already exists and is already published.** What it would cost is not money: it is **a second paywall on a
 second rail**, weeks of measurement, and the honest possibility that the Solana census says the same thing the
 Base one does. **That is a decision, not a task, and it is not taken here.**
+
+
+## §CN — I pushed a commit whose own language check had failed, and the cause was reading a window of the check instead of its exit code
+
+**01.12.2026, 20:45 EET.** `86252dd` was committed and pushed **with `doc_language_audit.py` printing `not-English:
+docs/NEXT_ACTIONS.md` in the same command.** The commit is the defect; the cause is worse than the commit.
+
+### Two failures, and only one of them is the Cyrillic
+
+**The Cyrillic was mine and it was avoidable.** To show that the pasted hackathon URL was corrupted, the corrupted
+characters were written into the document literally — `the six Cyrillic letters that spell "prediction markets"`, "prediction markets" in
+Cyrillic — instead of being described. **A committed document is English, and the rule exists precisely for this:
+the illustration of a defect is not an exception to the rule it illustrates.** Both documents were fixed to **0
+Cyrillic characters** in `02c3947`, and the replacement reads *"the path spells "prediction markets" in Cyrillic
+characters"*.
+
+**The failure that matters is that the check ran, printed a failure, and the commit went out anyway.** The command
+was:
+
+```
+python scripts/doc_language_audit.py 2>&1 | Select-Object -Last 4
+```
+
+**`Select-Object -Last 4` showed four lines and the audit had emitted five.** With two offenders the output is:
+
+```
+not-English: HANDOVER.md              <- cut off by -Last 4
+not-English: docs/NEXT_ACTIONS.md
+markdown files with Cyrillic: 2       <- cut off
+exempt (generated owner-facing, ...): docs/AP2_RADAR.md
+```
+
+**So one of the two offenders was hidden by the way the check was read, and the exit code — which was 1 — was
+never looked at.** The fix is not "be careful": the fixed command **gates on `$LASTEXITCODE` and refuses to
+commit when it is non-zero**, and that is what ran for `02c3947`.
+
+### And the guard itself was probed rather than assumed
+
+Before blaming the guard, one Cyrillic character was written into `HANDOVER.md`, the real audit was run, and the
+file was restored:
+
+```
+probe written: HANDOVER.md now holds 1 Cyrillic character(s)
+audit exit: 1
+not-English lines: ['not-English: HANDOVER.md']
+VERDICT: the guard DOES cover HANDOVER.md
+restored: True (850045 bytes, cyrillic 0)
+```
+
+**The guard was never the problem**, and proving that took one probe rather than an argument about
+`git ls-files`. **The same shape as §CA and §CF: a partial view of a check treated as the whole check** — and this
+time the partial view was produced by my own output filter, on a command whose exit code I had in hand and did
+not read.
