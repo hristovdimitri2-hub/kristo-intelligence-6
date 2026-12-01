@@ -25,8 +25,11 @@ The two assertions below are the general form of that failure. They are cheap,
 they name the offending file, and they hold for any future file -- which is the
 point, because the next occurrence will be in a file nobody thought to check.
 
-They run against the WORKING TREE, which is what a reviewer reads and what gets
-committed. In CI that is exactly the committed content.
+They run against the WORKING TREE -- tracked files **plus untracked files git
+would not ignore** -- which is what a reviewer reads and what gets committed. In
+CI that is exactly the committed content; locally it means the guard fires before
+the commit rather than after the push. See `tracked_text_files` for why the
+untracked half was added on 01.12.2026.
 
 The companion check for the *other* half of the same accident -- Cyrillic text
 in a committed document -- already exists as `scripts/doc_language_audit.py` in
@@ -72,15 +75,39 @@ BINARY = {
 
 
 def tracked_text_files():
-    """Every tracked file that is meant to be text, as repo-relative paths."""
-    result = subprocess.run(["git", "ls-files"], cwd=REPO,
-                            capture_output=True, text=True, encoding="utf-8")
-    if result.returncode != 0:
-        pytest.skip("not a git working tree")
-    for line in result.stdout.splitlines():
-        path = line.strip()
-        if not path:
-            continue
+    """Every file we might commit that is meant to be text.
+
+    TRACKED **AND UNTRACKED-BUT-NOT-IGNORED**. The first version was
+    `git ls-files` alone, and the docstring below has recorded the consequence
+    since 29.11.2026: *"a scan built on tracked files cannot check the file that
+    is about to become one."* That was not a hypothetical — it had already bitten
+    once, when this very module was committed.
+
+    It bit again on 01.12.2026, in exactly the predicted way. A new test file was
+    written cleanly, then rewritten once with a PowerShell pipeline that added a
+    BOM. The full suite was run locally and passed **1685 green**, the guard
+    included, because the file was still untracked; it was staged, committed and
+    pushed minutes later, and CI failed on the one assertion that exists to catch
+    this. The local green was real and blind at the same time.
+
+    So the walk now includes paths git reports as untracked and not ignored.
+    IN CI THE TWO SETS ARE THE SAME, so this changes nothing there. LOCALLY IT
+    MEANS THE GUARD FIRES BEFORE THE COMMIT RATHER THAN AFTER THE PUSH, which is
+    the entire point: a check that only runs once the damage is irreversible is a
+    postmortem, not a guard. The cost is that a stray untracked file with a BOM
+    will fail the local suite until it is fixed or ignored — and that is the
+    correct direction to be wrong in.
+    """
+    paths = set()
+    for args in (["git", "ls-files"],
+                 ["git", "ls-files", "--others", "--exclude-standard"]):
+        result = subprocess.run(args, cwd=REPO, capture_output=True, text=True,
+                                encoding="utf-8")
+        if result.returncode != 0:
+            pytest.skip("not a git working tree")
+        paths.update(line.strip() for line in result.stdout.splitlines()
+                     if line.strip())
+    for path in sorted(paths):
         if os.path.splitext(path)[1].lower() in BINARY:
             continue
         if os.path.isfile(os.path.join(REPO, path)):
@@ -95,11 +122,12 @@ def read_bytes(path):
 def test_the_repository_has_files_to_check():
     """A test that silently checks nothing is worse than no test.
 
-    This audit walks whatever git tracks, so if the walk ever returns an empty
-    list the two tests below would pass while proving nothing.
+    This audit walks whatever git tracks, plus whatever is untracked and not
+    ignored, so if the walk ever returns an empty list the tests below would pass
+    while proving nothing.
     """
     files = list(tracked_text_files())
-    assert len(files) > 100, "only %d tracked text files found" % len(files)
+    assert len(files) > 100, "only %d text files found" % len(files)
     assert "README.md" in files, "README.md is not tracked?"
     assert "app/blueprints/discovery.py" in files
 
