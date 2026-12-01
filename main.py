@@ -9491,6 +9491,11 @@ def _canonical_dashboard_payload(include_crm: bool = False,
         lambda: _db.whaleflow_summary(window_hours=24, limit=25))
     guards = _step("guard_stats", _db.guard_stats)
     guard_claims = _step("payment_guard_stats", _db.payment_guard_stats)
+    # Read only for a caller allowed to see the hash, so a free request does not
+    # pay for a query whose answer it will not be given.
+    guard_claim_rows = (_step("recent_payment_claims",
+                              lambda: _db.recent_payment_claims(25))
+                        if include_sales_detail else [])
 
     onchain_total = sales["total_usdc"]
     # Priority-0 guard: the on-chain total must NEVER contain off-chain money.
@@ -9713,6 +9718,20 @@ def _canonical_dashboard_payload(include_crm: bool = False,
                 "consumed_by_endpoint": guard_claims["by_endpoint"],
                 "last_claim_at": guard_claims["last_claim_at"],
                 "last_claim_endpoint": guard_claims["last_claim_endpoint"],
+                # ADMIN-ONLY, and ABSENT rather than null for everyone else —
+                # the same rule `crm_stripe` follows. A claim row carries
+                # `tx_hash`, which is what `/api/sales` sells (F-01), so it
+                # travels only on a read that already carries the payer and the
+                # route.
+                #
+                # WHY IT IS HERE AT ALL: on 01.12.2026 four parallel paid calls
+                # settled, three were refused `401 replay_detected` and one was
+                # served, and **no surface could say why** — the claim row is the
+                # only record of whether an attempt claimed a hash, delivered a
+                # response, or was admitted as a recovery. `consumed_total` says
+                # how many; this says what happened to each.
+                **({"recent_claims": guard_claim_rows}
+                   if include_sales_detail else {}),
                 # Set when even reading the lock's telemetry failed: the numbers
                 # above are then UNKNOWN, not zero (they are None/{}).
                 "stats_error": guard_claims.get("stats_error"),
