@@ -13545,3 +13545,84 @@ checked. **GitHub does not guarantee a newly added scheduled workflow runs at it
 the documented behaviour and also the reason the probe exists. **So the honest state is: the probe is
 inconclusive, and the same uncertainty now applies to `label-windows.yml`, whose first scheduled run is
 2026-12-02 05:10 UTC.** That is worth knowing before 06.12 rather than on it.
+
+
+## §CI — PayAI runs a second Bazaar, we are in it, eight of our rows pay a DEAD address, and their 1,852 is three wallets
+
+**01.12.2026, 18:45 EET.** PayAI posted a merchant shoutout — *"@Telegraphprotocol went from 0 to 1,852 settlements
+through PayAI in week one"*, with 268 Friday and 405 Saturday. **Checking that claim found something worth more
+than the claim**, and it is the second time a directory has been found to be serving a payTo we no longer control.
+
+### There is a second discovery index, and this file has never read it
+
+```
+https://facilitator.payai.network/discovery/resources
+  -> HTTP 200, x402Version 2, pagination total 18641
+```
+
+**PayAI publishes its own Bazaar.** This project has measured CDP's index exhaustively — 92,204 rows, the
+catalogue census, PR #13219 — and **never once looked at this one**, which lists **18,641** resources and
+answers the same question. **It was found by accident, while checking someone else's number.**
+
+### And it is serving our RETIRED payTo
+
+**We are in it 14 times, and eight of those rows pay `0xd4cdA900…` — the retired address:**
+
+```
+RETIRED  0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f   (8 rows, all lastUpdated 2026-11-09)
+   /api/v1/whaleflow   3000     /mcp  3000    /mcp  5000    /mcp  5000
+   /mcp 5000   /mcp 3000   /mcp 5000   /mcp 100000
+
+CURRENT  0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844   (6 rows, lastUpdated 2026-11-16 / 11-17)
+   /api/v1/signal 10000   /api/v1/whaleflow 10000   /api/stats 5000
+   /api/bot-status 5000   /api/v1/verify-seller 50000   /api/sales 5000
+```
+
+**Two separate problems in one table.** Eight rows advertise an address we rotated away from, so **an agent that
+trusts this index pays an address we no longer control** — that is not a stale row, it is a wrong one, and it is
+the same class as PR #13219 in CDP's index. **And the six current rows have not moved since 17 November**, while
+our CDP rows refreshed **today at 07:27**. **The mechanism is our own fallback chain:** `[cdp, payai]` means CDP
+settles first and succeeds, so **PayAI's index only ever sees the settlements it performed itself**, and it has
+performed none since 17.11. **A directory fed by the facilitator you do not use is a directory that freezes.**
+
+### The 1,852, measured on chain rather than repeated
+
+Telegraph's paid endpoint is **`https://payai.agentstools.dev/crypto/news`** — a crypto-news aggregator with
+sentiment scoring, **$0.005 a call**, and its rail is **Solana**, not Base:
+
+```
+"network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
+"payTo":   "AytHnvc6bZx1ALTy7b5Px7hcavoSYszG9aeKvDcZ8R1u"
+```
+
+**The claim checks out as a count:** their USDC token account holds **1,871 signatures**, newest
+**2026-12-01T13:27:07Z**, oldest **2026-07-15T13:55:13Z** — so 1,852 in a week against 1,871 total is consistent
+with a service that switched facilitators and kept the wallet.
+
+**And the number is three wallets.** Reading the newest **600 of 1,871 (32%)**:
+
+```
+J4zcMwUsTdNd4Px6pLyujpyGvVD5ryXrPG61Ven6iKdq   332   56%
+TeStKWyNre9PW8XbLfvuBm9f6EnTBYqS5GXTzciCnHw    134   23%   <- the prefix is "TeSt"
+9VaAPD1CPE4i8pquaRwE7LvZXMmvGdgffD4Q8xJgaQRu   111   19%
+AZ3gQRxaksdC9WzvHM9JXBX8wc94CtYHJKw9d621RRFy     6
+… eleven more, one payment each
+distinct senders 15   attributed payments 594 of 600
+```
+
+**Three wallets are 97% of the sample, and one of them is named `TeSt…`.** *"1,852 settlements"* is **$9.26** at
+$0.005 a call, and it is the same shape this file has already learned twice: §BO read seven payments from one
+wallet as a customer, §BW found they were our own seeding, and **this is three wallets on someone else's rail.**
+The prefix is a hint and not a conclusion — a wallet can be named anything — but it is worth saying out loud
+that one of the three chose a name that begins `TeSt`.
+
+**What is genuinely better than us, and it is not the number:** **15 distinct senders in a week** against our
+**10 strangers in 86 days**, on a product that is one call instead of polling a dozen news feeds. **That part is
+a real difference and the sample does not explain it away.**
+
+### What is not concluded
+
+That Telegraph's settlements are fake. **They are real on-chain transfers**, 1,871 of them, and the sample says
+97% come from three wallets — **which is a concentration finding, not a fraud finding.** Nor is it concluded that
+PayAI's index being stale is PayAI's fault: **it is a consequence of our own fallback order, and the fix is ours
+to make.**
