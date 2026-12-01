@@ -3375,6 +3375,59 @@ class HistoryStore:
             "stats_error": None,
         }
 
+    def recent_payment_claims(self, limit: int = 25) -> list:
+        """The most recent C1 claim rows, WITH their delivery state.
+
+        WHY THIS EXISTS, and it is a missing instrument rather than a feature. On
+        01.12.2026 four parallel paid calls from one payer settled; three were
+        answered `401 replay_detected` and one was served — and **nothing could
+        say why**, because the claim row is the only record of whether an attempt
+        claimed a hash, delivered a response, or was admitted as a recovery, and
+        no surface exposed one. `payment_guard_stats` says HOW MANY were claimed;
+        this says WHAT HAPPENED to each.
+
+        The four columns are the whole question: `consumed_at` is when a hash was
+        taken, `delivered_at` whether a response went out for it,
+        `retry_claimed_at` whether a recovery was admitted, and `endpoint` binds
+        the claim to a route (H2).
+
+        ADMIN-ONLY BY CONSTRUCTION. A row carries `tx_hash`, and the hash is what
+        `/api/sales` sells — F-01's rule, which is why the caller must not put
+        this in a free payload. `main.py` adds it only when
+        `include_sales_detail` is set, the same gate the payer and the route
+        already travel through.
+        """
+        try:
+            rows = self._run(
+                """SELECT tx_hash, endpoint, payer, amount_usdc, consumed_at,
+                          delivered_at, retry_claimed_at, block_number
+                   FROM payment_guards
+                   ORDER BY consumed_at DESC LIMIT ?""",
+                (int(limit),), "all")[0]
+        except Exception as exc:
+            log.warning("recent_payment_claims unavailable (%s): %s",
+                        self.backend, exc)
+            return []
+        # `sqlite3.Row` HAS NO `.get()` — it is subscript-only, and the sibling
+        # `payment_guard_stats` above reads it the same way. Written with `.get`
+        # first and caught by the test on a real SQLite store, which is the only
+        # place it could be caught: the Postgres backend returns dicts and would
+        # have accepted it silently, so the defect would have shipped and then
+        # failed on the one backend nobody tests locally.
+        return [{
+            "tx_hash": row["tx_hash"],
+            "endpoint": row["endpoint"],
+            "payer": row["payer"],
+            "amount_usdc": row["amount_usdc"],
+            "consumed_at": row["consumed_at"],
+            "delivered_at": row["delivered_at"],
+            "retry_claimed_at": row["retry_claimed_at"],
+            "block_number": row["block_number"],
+            # Derived here so a reader does not have to join two columns to ask
+            # the one question this list exists for.
+            "delivered": bool(row["delivered_at"]),
+        } for row in rows]
+
     def record_guard_event(self, kind: str, endpoint: str = "",
                            tx_hash: str = "", detail: str = "") -> None:
         """Persist a guard rejection (C1 replay / C2 depth / H2 binding).
@@ -4102,6 +4155,14 @@ HYBRID since 14.09:
     def payment_guard_stats(self) -> Dict[str, Any]:
         """Guard telemetry — see HistoryStore.payment_guard_stats."""
         return self.history.payment_guard_stats()
+
+    def recent_payment_claims(self, limit: int = 25) -> list:
+        """The C1 claim rows with their delivery state.
+
+        ADMIN-ONLY: a row carries `tx_hash`, which is what `/api/sales` sells.
+        See HistoryStore.recent_payment_claims for the whole story.
+        """
+        return self.history.recent_payment_claims(limit)
 
     # ── guard events: durable record of what the guards BLOCKED ───────────────
     def record_guard_event(self, kind: str, endpoint: str = "",
