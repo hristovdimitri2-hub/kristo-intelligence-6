@@ -870,8 +870,15 @@ and `1685` is gone from it.
     and posted the same on the PR (comment `7307774949`), asking one question: does a hosted
     endpoint have a `/mcp/servers/` record at all? **If the answer is no, the PR should be
     withdrawn rather than left open.**
-12. Olas was the one of the first six never contacted; Oracle/Foresight waits on the
-    GLM balance.
+12. **The GLM balance is NOT empty, and this line was blocking nothing.** Measured on
+    01.12 against the service's own `OPENROUTER_API_KEY` (read from Render, never printed):
+    `GET https://openrouter.ai/api/v1/key` returns **limit $50, usage $0, limit_remaining $50,
+    `is_free_tier: false`**, and a live `POST /chat/completions` on `openai/gpt-4o-mini` returned
+    **HTTP 200** at a cost of $0.0000026. So `config.GLM_API_KEY` resolves through
+    `OPENROUTER_API_KEY`, `services/ai_engine.py` is NOT on its offline fallback, and there is
+    nothing to top up. **"Oracle/Foresight waits on the GLM balance" has no other record anywhere
+    in the docs** — the one mention of it was this line. Olas remains the one of the first six
+    never contacted, and that is a decision rather than a blocker.
 13. **Owner actions, all short, and now only three of them.** **SealKeeper is DONE** — it
     was claimed on 26.11 and the stale row saying otherwise is corrected above. **The §AO X post is
     rewritten and ready**: part 1 as drafted on 28.11 said *"the repeat payers are crawlers and
