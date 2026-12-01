@@ -875,7 +875,18 @@ and `1685` is gone from it.
     healthy and rated A and its badge is already in the README, but the maintainer's gate is the
     `/mcp/servers/` badge, which renders *"not listed"*. Chased Glama with the 404 as the evidence
     and posted the same on the PR (comment `7307774949`), asking one question: does a hosted
-    endpoint have a `/mcp/servers/` record at all? **The answer is yes, and it came from the community rather than from Glama.** Every `/mcp/servers/` listing in the Discord log is repository-backed (the API returns a `repository.url` for each) while the hosted ones have no servers record at all — so the distinguishing feature is the repository, not the transport, and we have one. An independent project's submission notes give the flow in three minutes: sign in at glama.ai with GitHub, open `/mcp/servers/add`, paste the repo URL, submit — and **Glama then runs an MCP Inspector session against the HOSTED endpoint**. That is our shape exactly. **So this is a three-minute owner step, not a blocker**, and the PR comment asking the maintainer to rule on it has been withdrawn (`7308588694`). The `mcp-server` and `model-context-protocol` GitHub topics were added, since the same notes name them as what Glama's crawler looks for — though `glama.json` and the `mcp` topic were already present and did not recreate the record: **a removal sticks.**
+    endpoint have a `/mcp/servers/` record at all? **The answer is yes, and it came from the community rather than from Glama.** Every `/mcp/servers/` listing in the Discord log is repository-backed (the API returns a `repository.url` for each) while the hosted ones have no servers record at all — so the distinguishing feature is the repository, not the transport, and we have one. An independent project's submission notes give the flow in three minutes: sign in at glama.ai with GitHub, open `/mcp/servers/add`, paste the repo URL, submit — and **Glama then runs an MCP Inspector session against the HOSTED endpoint**. That is our shape exactly. **So this is a three-minute owner step, not a blocker**, and the PR comment asking the maintainer to rule on it has been withdrawn (`7308588694`). The `mcp-server` and `model-context-protocol` GitHub topics were added, since the same notes name them as what Glama's crawler looks for — though `glama.json` and the `mcp` topic were already present and did not recreate the record: **a removal sticks.** **And the dialog has TWO TABS, which settles it:** *Runs from source* is *"for
+    servers whose source code is on GitHub and that users run themselves… **if your server is hosted and
+    users connect to a URL, use the 'Hosted endpoint' tab**"*. So `/mcp/servers/<owner>/<repo>` — the record
+    the maintainer's gate wants — comes from **Runs from source**, and a hosted URL alone gets a connector,
+    which we already have. **And we qualify:** `Dockerfile.glama` wraps `scripts/mcp_stdio_bridge.py` into a
+    stdio MCP server with no port and no dependency on the Render deployment, built for exactly this submission
+    and never used. **Its comment said "all 3 tools" and the app serves eight** — measured by running the
+    bridge, which forwards to the real app rather than holding a list. A directory scores this server from the
+    definitions it reads, so a stale count is a stale score; the comment is corrected and the test now asserts
+    **equality** instead of a subset. **The values to fill are in `HANDOVER.md` §BT**, and when the approval
+    email asks for a Dockerfile the answer is **`Dockerfile.glama`, not `Dockerfile`** — the plain one is the
+    production HTTP image and would build with no stdio transport at all.
 12. **The GLM balance is NOT empty, and this line was blocking nothing.** Measured on
     01.12 against the service's own `OPENROUTER_API_KEY` (read from Render, never printed):
     `GET https://openrouter.ai/api/v1/key` returns **limit $50, usage $0, limit_remaining $50,
