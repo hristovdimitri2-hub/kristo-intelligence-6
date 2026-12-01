@@ -13331,7 +13331,7 @@ called.** Reading them answers a question that has been open since 28.11 — wha
 
 /api/agents/did:aaa:761ee050150662f69466f89fcd41bbb2
                  filings 1   purchases 0   earnedUsd 0   unlocksOnFilings 0
-                 payoutAddress 0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844
+                 payoutAddress 0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844
 
 /api/receipts?filer=…   count 0   volumeUsd 0
 ```
@@ -13573,7 +13573,7 @@ RETIRED  0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f   (8 rows, all lastUpdated 2
    /api/v1/whaleflow   3000     /mcp  3000    /mcp  5000    /mcp  5000
    /mcp 5000   /mcp 3000   /mcp 5000   /mcp 100000
 
-CURRENT  0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844   (6 rows, lastUpdated 2026-11-16 / 11-17)
+CURRENT  0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844   (6 rows, lastUpdated 2026-11-16 / 11-17)
    /api/v1/signal 10000   /api/v1/whaleflow 10000   /api/stats 5000
    /api/bot-status 5000   /api/v1/verify-seller 50000   /api/sales 5000
 ```
@@ -14195,3 +14195,68 @@ skills against four `SKILL.md` files.** On the published criteria the entry is c
 lists **six** — `stablecoin-history` and `market-brief` have no `SKILL.md`. **It satisfies the stated requirement
 either way** (four is at least three), so it is a documentation gap and not a defect, and **the entry was not
 edited: changing a submitted entry moves the goalposts, and this is not worth moving them for.**
+
+
+## §CT — The removal request is filed, and finding it exposed a filter bug and a checksum mistake of my own
+
+**01.12.2026, 22:45 EET.** The owner approved asking PayAI to remove the eight rows paying a retired address.
+**The request is `github.com/PayAINetwork/docs/issues/122`** — their `docs` repository, which is where
+`x402/facilitators/bazaar.mdx`, the document that names the manual-request path, actually lives.
+
+### What the request contains
+
+**All eight keys in full**, because the catalog key is `(resource, toolName)` and seven of the eight are seven
+different tools at one URL — a request naming only the resource would not be actionable:
+
+| resource | toolName | amount | lastUpdated |
+|---|---|---|---|
+| `/api/v1/whaleflow` | `get_whale_flow` | 3000 | 2026-11-09T14:06:44.632Z |
+| `/mcp` | `get_trading_signal` | 3000 | 2026-11-09T19:51:46.648Z |
+| `/mcp` | `get_market_stats` | 5000 | 2026-11-09T19:55:16.309Z |
+| `/mcp` | `get_onchain_sales` | 5000 | 2026-11-09T19:55:19.068Z |
+| `/mcp` | `get_bot_status` | 5000 | 2026-11-09T19:55:22.103Z |
+| `/mcp` | `get_whale_flow` | 3000 | 2026-11-09T19:55:24.211Z |
+| `/mcp` | `get_arbitrage_opportunities` | 5000 | 2026-11-09T19:55:26.330Z |
+| `/mcp` | `verify_seller_receiver` | 100000 | 2026-11-09T19:55:28.542Z |
+
+**And the reason `discoverable: false` is not usable**, which the doc does not mention: it would delist the six
+**correct** entries along with the eight stale ones. **The request also states what is already done** — the
+`settle`-sourced write at `16:20:53.810Z` confirmed by their own `/discovery/listing-status` — so there is no
+second refresh to ask for and the eight are simply orphans.
+
+### And a real bug found on the way: `?payTo=` returns zero for a case variant
+
+```
+?payTo=0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844   ->  0 rows,  pagination total 0
+?payTo=0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844   ->  6 rows
+```
+
+**One character's case, at position 26.** Lowercasing gives 0 and uppercasing gives 0, so it is an **exact string
+comparison** rather than a normalising one. The documented description — *"Payment recipient address, matched
+inside `accepts`"* — does not say so, and **an empty list is indistinguishable from "this address has no
+resources".** The request asks for a case-insensitive match, or for the docs to say the checksummed spelling is
+required.
+
+### The mistake that found it, and it was mine
+
+**The reason I hit the filter is that our own `HANDOVER.md` had the receiver spelled with an uppercase `B` at
+position 26, in two places, while 25 other files in the same repository had it right.**
+
+```
+correct EIP-55 : 0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844
+mine (2 places): 0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844
+difference     : position 26, 'b' vs 'B'
+```
+
+**Both are fixed, and the whole repository now holds zero occurrences of the wrong spelling** — verified by
+walking every text file rather than by trusting the two edits.
+
+**EIP-55 exists so that exactly this mistake is detectable, and the wrong case removes that protection for every
+reader who copies the value onward.** I wrote the address by hand in two sections instead of reading it from the
+one place it lives, which is the same defect this file has recorded three times today in other people's work and
+once, now, in its own.
+
+**And the issue says so out loud**, in the section reporting the filter: *"our own HANDOVER.md had the address
+spelled with an uppercase B at position 26 in two places … EIP-55 exists so that exactly that mistake is
+detectable, and I had written the address by hand instead of reading it from where it lives. It is fixed."* **A
+bug report that hides how the reporter found it is half a bug report.**
