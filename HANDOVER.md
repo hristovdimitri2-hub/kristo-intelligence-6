@@ -14023,3 +14023,73 @@ is not a tenth of the list.
 **The addition: whoever publishes that top-level `method` should also publish a stable ordering or a provider
 key.** The same grouping that broke both our ratios will break anyone sampling the listing to check a claim about
 it — and two people measured the same catalogue an hour apart, got 72/28 and 60/40, and neither was careless.
+
+
+## §CQ — The PayAI row is refreshed, the reorder was not needed, and the index sits on 15,405 settlements a day
+
+**01.12.2026, 21:45 EET.** The owner approved putting `X402_FACILITATOR_URL` in front of the settlement chain so
+PayAI would settle once and refresh its directory rows. **That would have restarted production. A smaller thing
+did it instead, and it cost one cent.**
+
+### The approved change was not necessary
+
+`_facilitator_chain()` gives `X402_FACILITATOR_URL` absolute priority, so setting it to PayAI is exactly the
+approved mechanism — and it restarts the service. **Instead, one payment was settled directly at
+`facilitator.payai.network/settle`, from this machine, with the bazaar extension echoed exactly as a client
+echoes it:**
+
+```
+POST https://facilitator.payai.network/settle   ->  HTTP 200
+{"success":true,"transaction":"0x16edb0609246a935e5f612a8d7f32015e1abdbb09d7a5c76d5811a01bbb65354",
+ "network":"eip155:8453","payer":"0xe50c5212e8211639c49276da190e248b83935763"}
+demo USDC  0.041515 -> 0.031515      ($0.01, to our own receiver)
+extensions echoed: ['bazaar', 'builder-code']
+```
+
+**Nothing in production changed, so there is nothing to revert.** And PayAI's own instrument confirms the write
+rather than my reading of the catalogue:
+
+```
+GET /discovery/listing-status?resource=.../api/v1/whaleflow
+  listed        true
+  hidden        false
+  lastUpdated   2026-12-01T16:20:53.631Z
+  lastProbe     {"at": "2026-12-01T16:13:42.951Z", "status": "alive", "httpStatus": 402}
+  lastWrite     {"status": "updated", "at": "2026-12-01T16:20:53.810Z", "source": "settle"}
+```
+
+**`source: "settle"` at `16:20:53.810Z` is our payment.** The row was **updated**, not duplicated.
+
+### And the retired rows need a manual request, in their own words
+
+**Refreshing does not remove them**, and PayAI's Bazaar documentation says why — and names our exact case:
+
+> *"**Dead resources leave on their own.** Take the endpoint down (connection refused, DNS gone, or `404`/`410` on
+> a `GET` resource) and the probes above [remove it]."*
+>
+> *"**Immediate removal of a live entry** (for example **a path you have retired but still serve**) is still a
+> **manual request** — reach out on Discord or open [an issue]."*
+
+**The eight rows paying `0xd4cdA900…` are for `/api/v1/whaleflow` and `/mcp` — paths we retired the address on
+but still serve**, which is the document's own example of the case that needs asking. **The channel is their
+Discord (`discord.gg/eWJRwMpebQ`) or a GitHub issue on `PayAINetwork`.** That request has not been made.
+
+### And the index is not small
+
+```
+GET /discovery/stats
+  merchants:   hosts 1,971   resources 18,482   catalogEntries 18,641
+  settlements: last24h 15,405   last7d 132,126   last30d 570,101
+  networks:    base 782,570   eip155:137 3,927   base-sepolia 3,039   ...
+  uptime 24h:  78.15%        avgResponseMs 467
+```
+
+**570,101 settlements in thirty days and 15,405 in the last day, with Base the dominant network by two orders of
+magnitude.** That is the facilitator we named as a *fallback* because CDP is our first choice — and **it is
+carrying a paying population that our own census, on our own rail, does not see.** The two are not in conflict:
+our census counts who pays *us*, and this counts who pays *through PayAI*. **But it does mean the directory we
+are half-listed in is not a backwater, and the eight rows pointing at a dead address are sitting in front of real
+traffic.**
+
+**`uptime 24h: 78.15%` is worth its own line** — that is the fallback facilitator's own reported availability,
+and it is the number that matters on 05.12 when CDP is down for four hours.
