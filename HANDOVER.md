@@ -13263,3 +13263,54 @@ to say so rather than to leave a two-minute task that turns out to want payment 
 **The instruction was written from a note rather than from the site.** One `GET` per URL would have found the
 404s and the FAQ before the owner was told it was one paste — and this file has the rule already: *read the
 bytes, not the description.* **A URL in a note is a description.**
+
+
+## §CD — Two open letters answered, and Render's own failure mail carries the link but not the reason
+
+**01.12.2026, 17:15 EET.** A full 24-hour read of the mailbox — **0 bounces**, 26 people or unknown senders —
+found two human replies still open, and one machine mail that answers a question this file has been asking.
+
+### Render's "deploy failed" mail has the commit and the link, and no reason
+
+Three arrived today, one per failure, and they were never read. Each says *"We encountered an error during the
+deploy process"*, prints the commit message, and offers:
+
+```
+View logs: https://dashboard.render.com/web/srv-d9maroe7bikc73adkaug/deploys/dep-dc7aq1sipgvc738jekt0
+```
+
+**So Render's own notification has no technical reason either** — it names the commit and points at the
+dashboard, which is the same answer the REST API gave (`"reason": {}`) and the same answer the logs gave.
+**What it adds is the exact per-deploy URL**, which is the one thing the owner's thirty-second action needs and
+did not have: not the service page, but the deploy record itself.
+
+### Alfred Tom (OMA3) answered the invitation and not the question
+
+He replied on 30.11 to the letter asking whether an offer scheme wants a demand prior beside a signed offer:
+
+> *"OMA3 is open to any organization so feel free to join: www.oma3.org/join. If you join
+> metaverse-standard.org participation is free for both orgs."*
+
+**That is an invitation, not an answer**, and the letter had asked for one of two answers — *what shape fits*,
+or *no and I will stop*. **Replied 01.12 14:02 UTC**, taking the join link as *"not now"* on the prior rather
+than as a yes, declining the membership explicitly because a one-person service cannot join, and re-asking the
+one question in one line. **The prior itself was included as a free link** rather than as a paid call, because
+the point of the letter was to be read rather than to be bought.
+
+### Blockchain IQ offered a revenue share on a surface that does not exist
+
+`jeremy@blockchainiq.co` offered **10% of all x402 sales made through our listing of their endpoints**, plus a
+recurring referral programme with published rates. **The offer is real and the answer is no, and the reason is
+the same fact this file keeps measuring:** the 10% attaches to a listing surface with an audience, and we do not
+run a directory. **Replied 01.12 14:02 UTC** declining both, and saying why rather than saying nothing — a
+referral programme pays for an audience, and our own census says the audience is 457 agents that paid twelve
+times between nine wallets. **The reply also leaves the door open in one direction only:** if a listing surface
+with real traffic is ever built, we go back to them.
+
+### And the rating moved, which was expected and is now dated
+
+**Agent Economy Report, 01.12 05:58 UTC:** *"downgraded to CC from CCC. Outlook: stable. **0 organic paying
+agents (from 1), $0 settled/14d**."* §BL recorded the CC; this dates the action and gives its stated basis.
+**It is consistent with §BW rather than contradicted by it** — the $0.09 that arrived on 01.12 was our own
+commissioned seeding, so "0 organic paying agents" is the correct count and the drop from 1 to 0 is the
+previous count expiring, not a new fact.
