@@ -13213,3 +13213,53 @@ than recorded from intent. Fifteen commits touched four surfaces today, so each 
 about whether the three refused calls from 402reviews are explained. They are not — §BZ, §CA and this section
 all read the same unexplained absence, and it needs either Render's dashboard for the external database URL or
 Render support.
+
+
+## §CC — The Explee action, sharpened: there is no signup URL, and the "free" credits need a card
+
+**01.12.2026, 17:00 EET.** Row 76 says the Explee key is *"one paste away"* and names
+`explee.com/app-auto-gtm/api-keys`. **Both halves of that are less true than they read**, and the probe that
+found out is cheap enough that it should have run before the instruction was written.
+
+### There is no signup page to send anyone to
+
+```
+  signup    HTTP 404  https://explee.com/signup
+  login     HTTP 404  https://explee.com/login
+  docs      HTTP 404  https://explee.com/docs
+  app       HTTP 200  https://explee.com/app-auto-gtm     "You need to enable JavaScript to run this app."
+  api keys  HTTP 200  https://explee.com/app-auto-gtm/api-keys   (same 58,385 bytes — one SPA)
+```
+
+**`/signup` and `/login` do not exist.** The app is a single JavaScript bundle, and the only `Sign in` on the
+site is an anchor to **`#`** — a client-side trigger with no URL of its own. **`/app-auto-gtm` and
+`/app-auto-gtm/api-keys` are the same 58,385 bytes**, which is what an SPA route looks like from outside: the
+server sends one document and the client decides what to render.
+
+**So the instruction cannot be "go to the signup page".** It is: open the app URL, click `Sign in`, and the
+route is chosen inside the bundle — which means **no browser-free path exists**, and it is why the account is the
+owner's step and not this file's.
+
+### And the $30 of free credits is not free
+
+The site's own FAQ, in its own words:
+
+> **"Do I really get $30 free? Why do you need my card?"** *"Yes, you get $30 in free credits when you set up
+> billing."*
+>
+> **"How much does Explee cost?"** *"Finding leads is free, and each email sent costs about $0."*
+
+**Two things follow, and both change the decision.** The credits that
+`scripts/explee_lead_probe.py` would spend — a **6.0-credit ceiling, about $0.16** — are **gated behind putting a
+card on file**, so the honest description of this task is *"sign up, add a card to receive $30 of credits, then
+spend about $0.16 of them"* and not *"sign up and copy a key"*. **And "finding leads is free" means the API key
+itself may work without billing** — the probe's `find-and-enrich` call is the part that costs, and it is async.
+
+**That is a spending decision and a card on file, which is the owner's and not this file's.** Row 76 is corrected
+to say so rather than to leave a two-minute task that turns out to want payment details.
+
+### The narrower lesson
+
+**The instruction was written from a note rather than from the site.** One `GET` per URL would have found the
+404s and the FAQ before the owner was told it was one paste — and this file has the rule already: *read the
+bytes, not the description.* **A URL in a note is a description.**
