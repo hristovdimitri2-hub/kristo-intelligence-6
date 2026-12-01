@@ -11932,3 +11932,140 @@ the red arrives after the deploy*. This section adds the third: **red CI on a se
 about the commit either, because it can be about the pipeline.** A gate is an instrument, and like every
 instrument in this file it has to be checked before its reading is believed — §BE, §BI and §BM all say the
 same thing about units, forms and screens.
+
+
+## §BO — The seven clients were one wallet, and it is a real buyer: 64% of all external revenue ever arrived in 81 seconds
+
+**01.12.2026, 11:40 EET.** The owner sent three screenshots of the dashboard and no text. The number in them
+that matters is **"7 · $0.09 · 7 from real clients"** (the label is Bulgarian on the page) for 01.12, against **0 · $0.00** the day before — the
+first external money in a week. A dashboard is a description; the chain is the evidence, so the seven
+payments were read off Base rather than off the screen.
+
+### What the chain says
+
+```
+7 USDC transfers to 0xB4FcF8ef…fC844 between 07:27:18Z and 07:28:39Z
+    0.010000   07:27:18Z
+    0.005000   07:27:40Z
+    0.005000   07:27:40Z
+    0.050000   07:27:40Z
+    0.005000   07:27:40Z
+    0.010000   07:28:26Z
+    0.005000   07:28:39Z
+    --------   $0.090000 total
+ALL SEVEN FROM ONE ADDRESS: 0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea
+```
+
+**Seven payments, one payer, 81 seconds.** The card's client figure is a count of *payments* and is
+documented as exactly that — `templates/dashboard.html` carries the intent in a comment saying that every
+money card also states *how many **of them** come from a real client*. So the wording is not a defect and was
+not changed. **But a count of payments is not a count of people, and only the chain can tell the two apart** —
+which is the whole reason this section exists.
+
+### Who the payer is, read from its own bytes
+
+```
+0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea
+  code            0xef0100 -> 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b   (11,185 bytes)
+  kind            EIP-7702 DELEGATED EOA — a smart agent wallet
+  nonce           6
+  ETH             0.00000049        (gas is sponsored; it holds no ETH to speak of)
+  USDC            0.415769
+  funded by       NOT US.  1.000000 USDC on 21.11, then 0.020000 twice (24.11, 27.11)
+```
+
+**An EIP-7702 account is the interesting part and it is why this is a machine, not a person.** The delegation
+designator `0xef0100` gives it code while it *keeps its private key* — which is precisely what is needed to
+sign an EIP-3009 `transferWithAuthorization` (a signature must recover to the authorizer, so a pure contract
+cannot be one). It is a wallet that is also a program, which is what an autonomous agent's wallet now looks
+like on Base.
+
+### The seven settlements were relayed by seven different EOAs
+
+Every one of the seven transactions calls the USDC contract directly, method **`0xe3ee160e`** =
+`transferWithAuthorization`, 352 bytes of input — and **the submitting address is different every time**:
+
+```
+0xb87e1a2c…  nonce 2,038,330      0x42dd5390…  nonce 2,037,893
+0x625d8a65…  nonce 2,040,734      0x772003a2…  nonce 2,036,409
+0x59b7ebc6…  nonce 2,039,182      0x97acce27…  nonce 3,795,831
+0x2a89407a…  nonce 2,039,191
+```
+
+**Nonces around two million.** These are not someone's test wallets; they are the hot wallets of a
+settlement operation that has sent ~2M transactions each. So the picture is: **one agent authorised seven
+payments, and a facilitator fleet relayed them.**
+
+### The part that changes the reading
+
+A burst of seven purchases in 81 seconds is the shape of a catalogue sweep, so the next question was whether
+this wallet was walking the whole ecosystem at that moment. **It was not:**
+
+```
+USDC out of the payer, blocks 64598200–64598900 (07:27:18Z–07:28:39Z)
+  distinct recipients: 1
+    0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844  7 tx  $0.090000   <== US
+```
+
+**In those 81 seconds it paid nobody else.** And over its whole life it is not a crawler either — it is a
+buyer:
+
+```
+USDC out of the payer since 21.11.2026: 37 transfers to 17 DISTINCT recipients, $0.546900
+  0x5e709929…  11 tx  $0.370000   11-24 -> 11-27
+  0xb4fcf8ef…   7 tx  $0.090000   12-01 -> 12-01   <== US
+  0x80bef165…   3 tx  $0.030000   11-24 -> 11-24
+  …14 more, $0.001–$0.010 each, mostly 11-22
+```
+
+**It has bought from seventeen sellers.** We are one of them, we got the largest single share after its main
+supplier, and on 01.12 it chose us for seven purchases and nobody else. **That is a customer, not a probe.**
+
+### And the honest size of it
+
+The same payload that says "7 from real clients" also says what the number is worth. Read from
+`/api/dashboard/data` rather than off the screenshot:
+
+```
+by_class        own_key   142 tx   $2.250   our own demo key   <- 88% of everything
+                external   18 tx   $0.141   a stranger paid
+                canary     19 tx   $0.080   our own test
+                sampler    20 tx   $0.077   market robot
+                total     199 tx   $2.548
+
+the ten strangers, over 86 days:
+  0x4db7…02b7  06.09  1 pay  $0.003        0x9a10…6c92  02.11  1 pay  $0.003
+  0x902d…8256  12.09  1 pay  $0.005        0x171d…0fca  16.11  1 pay  $0.010
+  0xce4f…c236  01.10  1 pay  $0.003        0x6c57…40f3  25.11  1 pay  $0.010
+  0x6a0b…4518  08.10  3 pay  $0.011        0x26eb…bcea  01.12  7 pay  $0.090
+  0x0bbd…7aa8  21.10  1 pay  $0.003
+  0x7722…5e4a  26.10  1 pay  $0.003        ----  18 payments, $0.141 total
+```
+
+**Six of the ten strangers paid three tenths of a cent.** Nine of the ten have paid once. The whole external
+revenue of this service in 86 days is **$0.141**, and **$0.090 of it — 64% — arrived this morning from one
+wallet in 81 seconds.**
+
+**And the headline "$2.55 verified on-chain" is 94.5% not revenue:** $2.407 of the $2.548 is our own demo key
+paying ourselves plus our own canaries and market robots. The dashboard says so in its own legend — *our own demo key, marked "not a client": 142 tx · $2.25* —
+and the arithmetic is on the page. **A reader who takes the big
+number and stops has been told $2.55 by a page that also told them it is $0.14.**
+
+### What this changes, and what it does not
+
+**Changes:** the Agent Economy Report's "0 organic paying agents" and its $0.03/14d are no longer the last
+word. There is now one external wallet that has bought seven times in one session and has bought from
+seventeen sellers in this ecosystem. That is a **paying stranger**, and the retention line on the dashboard
+("2 of 10") counts it, because it paid more than once.
+
+**Does not change:** the tier, the conclusion, or the work. **Fourteen cents is not a business.** The
+distinction this section is really about is the one the project keeps re-learning: *the same $0.09 is
+"demand at last" or "one agent's shopping trip" depending on whether you count events or people*, and the
+dashboard can only count events. The chain is what said **one**.
+
+**One thing was deliberately NOT done.** The card's client figure reads to a tired eye as seven
+clients. It is not wrong — it counts payments, and the comment in the template says so in as many words — so
+it was left alone rather than churned. **If the owner wants it unmistakable, the honest change is to print
+the payer count beside the payment count** ("7 payments · 1 client"), which needs the raw rows plumbed into
+`_daily_sales_series`; the public history deliberately carries no address, so it is a small piece of work and
+not a one-word edit.
