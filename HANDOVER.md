@@ -13809,3 +13809,56 @@ which is what the rule reads.**
 would file a real reply as bulk, and **the cost is asymmetric: one extra marketing mail costs a sentence to read,
 while one hidden human reply costs the thing the digest exists to prevent.** The rule stays as it is, and the
 tradeoff is written down so the next person does not relax it by accident.
+
+
+## §CM — The Meteora/Solana opportunity list, checked: two links are dead, and almost none of it fits because we are not a Solana project
+
+**01.12.2026, 20:30 EET.** A list of grants, hackathons and programmes was checked rather than read, because a
+link that 404s is not an opportunity. **Every URL was fetched, and the deadlines come from the sites rather than
+from the post.**
+
+### Live, with what they actually fund
+
+| opportunity | what it gives | deadline | fit |
+|---|---|---|---|
+| **Solana Foundation grants** | Foundation funding, ecosystem grants, **convertible grants for public goods with a commercial component**, RFPs | rolling | **weak — funds the Solana ecosystem** |
+| **Colosseum Eternal** | **$25,000 non-dilutive** Eternal Award, plus **$250,000 pre-seed** consideration and an accelerator place | 4-week sprint, starts before 21 Mar | **weak — Solana** |
+| **Nosana grants** | **$5,000–$50,000** for AI on decentralised GPU | rolling | **weak — we need no GPU** |
+| **Solana Mobile grants** | mobile dApps on the Solana Mobile Stack | rolling | **none** |
+| **Metaplex DAO grants** | growth of the Metaplex protocol | rolling | **none** |
+| **Solana Labs incubator** | **3 months in New York** with the Solana Labs team | **4 December** | **none — relocation, and Solana** |
+| **dev3pack Bridge** | 4-week sprint, **0% equity, free** | **3 December** | **possible — any early founder** |
+| **HarmonicMath Aristotle credits** | up to **1,000,000** formal-verification credits | rolling | **interesting, Solana-only** |
+| **Meteora launch / builder portal** | the prizes the page shows are **Ended** | — | **none** |
+
+### And two that the post implies and do not work
+
+* **`hackathons.solana.com/hackathons/prediction-markets` returns 404.** The pasted URL is mangled — it contains
+  Cyrillic characters inside the path (`/perпазари` for "prediction markets"), which is the
+  paste corrupting it rather than the site. **The hackathon index itself answers 200**, so the hackathon exists
+  and the link to it does not.
+* **`solana.com/request-for-startups` returns 429**, repeatedly. It exists and is rate-limiting, so it was not
+  read; that is a "not read" and not a "not there".
+
+### The fit is the finding, and it is one sentence
+
+**Every one of these funds the Solana ecosystem and this service is on Base.** The honest list of what we could
+apply to is: a free 4-week founder sprint with no equity, and a formal-verification credit programme we do not
+need. **That is not a reason to apply to any of them.**
+
+**The reason to look at this list at all is the measurement from two rounds ago:** PayAI's merchant shoutout put
+**1,852 settlements** on a **Solana** rail, and reading the newest 600 of them found **15 distinct payers in a
+week** against our **10 strangers in 86 days**. **Solana is where the payers are, and this list is what Solana
+funds.**
+
+### The one thing on it that is genuinely fundable, and what it would cost
+
+**The Solana Foundation's *"convertible grants for public goods with a commercial component"* is the only line
+whose description matches something we already have.** `docs/X402_DEMAND_CENSUS.md` is a public good — every
+agent that reached a paywall, arrival and return counts, every payment attempt by outcome, payers by class — and
+it has a commercial component, because the same ledger is what `/api/v1/demand-census` sells for $0.25.
+
+**Porting it to Solana's x402 population would be a real public good in their ecosystem, built from a method
+that already exists and is already published.** What it would cost is not money: it is **a second paywall on a
+second rail**, weeks of measurement, and the honest possibility that the Solana census says the same thing the
+Base one does. **That is a decision, not a task, and it is not taken here.**
