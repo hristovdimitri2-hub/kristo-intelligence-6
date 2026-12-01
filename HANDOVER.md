@@ -14377,3 +14377,46 @@ upserts or appends**, so the safe order is to ask them first, in one line, and t
 **The first read was page one of forty-six and found one entry; the full walk found the same one.** That is worth
 saying because the answer would have been the same either way and the method was still wrong — **and because
 "three rejected listings" is exactly the kind of claim that a one-page read would have appeared to confirm.**
+
+
+## §CW — PayAPI's FAQ answers the duplicate question, and the answer is that resubmission is not an update path
+
+**01.12.2026, 23:35 EET.** §CV left one thing open before the stale listing could be corrected: whether
+`submit_listing` updates an entry that already exists or adds a second one, because *"a second entry on somebody
+else's marketplace is worse than a stale field."* **Their FAQ answers it, and the answer is neither.**
+
+### What the FAQ says, in its own words
+
+> *"**What gets bounced?** Ephemeral hosts … Prepaid credits instead of per-call x402. A challenge payTo that is
+> not the wallet on the form. **A second listing that is the same product or a sub-path of one already live.**"*
+
+**So a resubmission of the same `base_url` would be bounced rather than applied** — the rule is the right one, and
+it means the tool is not the update path either. **The safe order §CV proposed was right and the conclusion it
+pointed at is wrong: there is nothing to ask about the tool, because the tool is not how this is done.**
+
+**The FAQ also names the channel and two facts worth having:**
+
+* *"Automated checks run first … Then a human reviews. **You get one email with the result.** Live, needs a fix,
+  or cannot test."*
+* *"We will pay this exact URL once, **up to $0.10**"* — a canary capped at ten cents, against a cheapest route of
+  **$0.005.**
+* *"**Do I need a transaction hash?** Optional. If you already settled a payment on this route, paste the Base tx
+  hash and **we check it first**."* — and the existing badge's hash is ours: **`0xb8a52dcd…` from 2 Sep 2026.**
+
+**And the form's own rule is what makes the listing stale:** *"a price that matches the live 402."* The catalogue
+shows `0.05` and the live 402 quotes `0.25`, so the field is not merely old, it is out of compliance with their
+own submission rule.
+
+### The correction request
+
+**Sent to `hello@payapi.market` at 17:09:22Z**, subject *"Listing correction: two fields on
+kristo-intelligence-defi-signals-api no longer match the 402"*. It gives the listing id and URL, the two stale
+fields against their correct values, the verification hash already on file, and the payTo every route settles to.
+**And it says why it is an email rather than a resubmission**, quoting the bounce rule back to them — because a
+request that explains why it is not using the obvious path is a request that does not get answered with "just
+resubmit it".
+
+### And the confirmation that was owed
+
+**`PayAINetwork/docs#122` is live:** `state OPEN`, `createdAt 2026-12-01T16:54:54Z`, `comments []`. The owner's
+second *"yes"* arrived after the request had already been filed, so it was confirmed rather than repeated.
