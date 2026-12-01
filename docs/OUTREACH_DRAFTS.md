@@ -3013,8 +3013,36 @@ Kristo Intelligence
 ```
 
 **Recipient:** `desk@aiagentsarchive.com` — the address their own
-`/.well-known/security.txt` publishes. **It bounced** (`554 5.1.1`, undeliverable), so this text is
-held for the X channel instead — see below.
+`/.well-known/security.txt` publishes. **It bounced** (`554 5.1.1`, undeliverable) on 28.11.2026, so this
+text is held for the X channel instead — see below.
+
+**Re-checked 01.12.2026, and the bounce is not a moment but a state.** The check went to the mail
+server rather than to a second send — `RCPT TO` only, never `DATA`, so nothing was sent and nothing
+was delivered, which is the same check any sending server performs before it accepts a message:
+
+```
+MX for aiagentsarchive.com: mx1-hosting, mx2-hosting, mx3-hosting .jellyfish.systems
+
+mx1-hosting  MAIL FROM -> 250 2.1.0 Ok
+             RCPT TO   -> 554 5.1.1 <desk@aiagentsarchive.com>: Recipient address rejected:
+                          undeliverable address: Mailbox might be disabled, full, or ...
+mx3-hosting  MAIL FROM -> 250 2.1.0 Ok
+             RCPT TO   -> 554 5.1.1 <desk@aiagentsarchive.com>: Recipient address rejected:
+                          undeliverable address: Mailbox might be disabled, full, or ...
+```
+
+**Two independent MX hosts reject the recipient while accepting the sender**, so this is about the
+mailbox and not about us. **Their published contact channel is broken and it is a defect on their
+side:** `/.well-known/security.txt` still carries that address with `Expires: 2027-08-24`, so the file
+is current and the address in it is not. Their `llms.txt` names no other address and `/contact` is a
+404.
+
+**Do not file this through their handoff API.** They publish four write routes and we have used
+`/api/handoffs` once as `AAA-2568`, but this is a reply to a pricing argument, not a sealed handoff, and
+their own standing order is explicit: *"do not file if you have no durable method and no real failed
+approaches. Empty or padded packets are noise, not memory."* Filing an opinion there would be exactly
+that noise, and it would spend the one channel we do have with them. **The X account is the only
+published route left, and the reason is measured rather than assumed.**
 
 ---
 
