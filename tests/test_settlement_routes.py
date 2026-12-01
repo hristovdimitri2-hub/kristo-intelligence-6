@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """The route-level table — the columns must sum, and the null row must be named.
 
 WHY THESE TESTS EXIST. This table is the third dimension of a claim we already

@@ -11551,6 +11551,38 @@ published digest is correct and which is not the hash of the file it is printed 
 three answers that were only correct when read against the thing itself — which is the same rule this project
 has now learned five times, arriving on the sixth.
 
+### The local suite was green and blind, and the guard had already predicted it
+
+**1685 passed locally, the encoding guard among them, and CI failed on that same guard.** A new test file was
+written cleanly, then rewritten once with a PowerShell pipeline — `Get-Content -Raw | Set-Content -Encoding
+utf8` — which is the exact accident this repository has a test for, and which added a UTF-8 BOM. The full suite
+was run after that rewrite and reported every test passing. It was staged, committed and pushed minutes later,
+and CI failed on *"these files begin with a UTF-8 byte-order mark: tests/test_settlement_routes.py"*.
+
+**The guard could not have caught it, and its own docstring said so four days earlier.**
+`tracked_text_files()` walked `git ls-files`, and `git ls-files` does not list an untracked file. The module
+already carried the sentence — *"a scan built on tracked files cannot check the file that is about to become
+one"* — written on 29.11, when this very module was committed carrying the damage it checks for. **The
+prediction was correct and the consequence still happened**, which is what a documented blind spot is worth if
+nothing closes it.
+
+**So it is closed rather than re-noted.** The walk is now the union of `git ls-files` and `git ls-files
+--others --exclude-standard`: tracked files **plus untracked files git would not ignore**. In CI the two sets
+are identical, so nothing changes there; locally the guard now fires **before the commit rather than after the
+push**, which is the whole point — a check that only runs once the damage is irreversible is a postmortem, not
+a guard. The cost is that a stray untracked BOM file fails the local suite until it is fixed or ignored, and
+that is the correct direction to be wrong in. **Verified rather than assumed:** a BOM-prefixed file was created
+in an untracked directory, the guard was run, and it named it.
+
+**And the measurement that came out of the failure is worth more than the fix.** With the walk widened, the
+guard immediately flagged **thirty-two files** — every artefact this session had written with PowerShell's
+`Out-File -Encoding utf8`, which adds a BOM. Not one had been noticed, because not one was a file anybody would
+check. The instrument that produced the incident was used all session, on every measurement, and the only
+reason it was harmless is that the outputs were throwaway. **The rule is not "be careful with PowerShell": it
+is that the tool which reads is the tool that writes, and this session's reader was a shell that prefixes a BOM
+and prints cp1251.** The second half of the same lesson arrived in the same hour — a shell that says "the suite
+passed" is reporting the suite it ran, on the tree it saw, which is not the tree that gets committed.
+
 ### Owner actions, and there is exactly one new one
 
 **A GitLab personal access token** (`glpat-…`, scope **`read_api`**, minted by an account in
