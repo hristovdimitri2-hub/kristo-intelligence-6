@@ -13126,8 +13126,26 @@ without counting by hand — which is exactly the mistake, and it is the kind a 
 rather than a kind a reader should be careful about. `claims_total` is admin-only alongside the rows it
 describes.
 
-**A third reading is now possible and has not been taken:** with the limit at 200 the operator read returns the
-whole table, and the three hashes are either in it or are not.
+**A third reading was possible and has now been taken, and it CONFIRMS §BZ on the whole table:**
+
+```
+rows returned: 171   claims_returned: 171   claims_total: 171
+COMPLETE READ: True
+watched hashes present in the last 171 claims: 0 of 3
+```
+
+**All 171 rows — the entire table, from 2026-09-16 to 2026-12-01 — and the three refused hashes are not among
+them.** So §BZ's conclusion was right and this section's correction was about the *first* read, which was
+genuinely a twelfth of the table. **The correction was still worth making** — it removed a claim that had not
+been earned, and the fact that the answer survived is luck rather than method. **What is now established on a
+complete read is the contradiction itself:** the three hashes are absent from `payment_guards`, the standard
+rail logged `REPLAY blocked` for each, and that log sits after an `INSERT … ON CONFLICT DO NOTHING` that
+reported `rowcount == 0` — the database saying the row was there.
+
+**And the complete read shows two more claims that were never delivered**, both older: `/api/v1/whaleflow`
+`0x5d6c407a…` on 2026-09-21 and `/api/v1/signal` `0x08bc0939…` on 2026-09-16. **Three undelivered claims in
+171 is the shape the recovery mechanism exists for**, and it is the first time the rate has been visible at
+all.
 
 ### Three corrections on one defect, and the pattern is not the defect
 
