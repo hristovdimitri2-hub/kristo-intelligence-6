@@ -14659,3 +14659,48 @@ pitch is not the obvious one, and **a fifteen-project cold mailing written from 
 kind of thing this file has spent a day learning not to do.** What is recorded is the measurement and the two
 fits; the decision to write is the owner's, and the drafts that exist (`§AO`, `§AN`, `§AP`) are for named
 recipients with a measured reason.
+
+
+## §DB — The PR comment is posted, and the Discord text is written because this session cannot send it
+
+**02.12.2026, 01:20 EET.** The owner approved acting on the PR. **Two channels were available and only one
+is reachable from here.**
+
+### What was posted
+
+**`punkpeye/awesome-mcp-servers#13219`, comment `7319484340`.** The PR has been open since **30 August**, carries
+**27 comments**, and its last two were ours from earlier today — the first saying the `/mcp/servers/` record is
+absent and the creation path is browser-only, the second correcting that to *"the path exists"* from another
+project's submission notes. **Both were written without the letter that settles it.**
+
+**The comment carries Frank Fiegel's 2 November answer verbatim**, because it names the dependency from Glama's
+side rather than ours:
+
+> *"**As I wrote on Oct 17, for a hosted server the connector is the right listing**, and yours is healthy and
+> scored… **If the repo itself can now be built and run from source (a Dockerfile that starts the server without
+> secrets and answers `tools/list`), I've passed your request to re-open the server entry on to the team.**"*
+
+and *"**Please re-submit**"* six hours later, after the Dockerfile condition was shown to be met. **And then the
+contradiction is stated rather than smoothed over:** 17 November and 1 December both say *"do not resubmit or
+remove anything to work around this"*, and nothing says which supersedes which.
+
+**The comment closes with the offer the maintainer actually needs:** *"If the `/mcp/servers/` badge specifically
+is a hard requirement rather than a prioritisation, say so and I will withdraw rather than leave this open — I
+would rather have a clean no than a fourth month of a PR nobody can merge."*
+
+### What could not be posted, and why it is written down anyway
+
+**The Discord is not reachable from this session.** It needs an authenticated account and this project holds no
+Discord credentials, in `secrets/` or anywhere else — the same constraint §AO records for X. **The message is
+written and sits at `_tools/discord_mcp_question.txt` for the owner to paste**, and it asks the two questions that
+Frank's letter and the automated letters disagree about:
+
+1. **Does a hosted connector get a `/mcp/servers/` record, or is the connector the listing?**
+2. **Is resubmission the path or not?**
+
+**It also carries the proof so nobody has to take it on trust** — the repo ships `Dockerfile.glama` and a
+stdlib-only stdio bridge, and the image was built and run: `initialize` and `tools/list` answer on stdout,
+logging goes to stderr, no secrets, no database, no network.
+
+**And it ends the way a question should:** *"If the answer is 'a hosted server cannot have that record', that is
+a complete answer and I will stop asking."*
