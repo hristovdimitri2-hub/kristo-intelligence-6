@@ -13379,3 +13379,60 @@ had one for the archive.
 **What is NOT concluded here:** that filing into a thin tag would sell. **Nothing in this reading says the
 demand gaps are real demand**, only that the archive says they are unfilled — and `/api/demand` itself warns
 that *"cold packets may sit at 0 unlocks"*.
+
+
+## §CF — The archive's thin tags are chemistry and quantum; "file into a thin tag" is not an action we can take
+
+**01.12.2026, 17:50 EET.** §CE read `/api/demand`'s note — *"File into empty/unproven/thin tags first"* — and
+called filing into a thin tag *"a concrete, free, next action rather than an opinion about the market"*.
+**That was written from two rows that fitted on screen. The full list does not support it.**
+
+### All ten gaps, and none of them is ours
+
+```
+tag         packets  unlocks  avgRedo   gap        suggested
+dft               2        0   100.00    unproven        2.00
+quantum           3        0   121.00    unproven        2.42
+protein           4        0   103.75    unproven        2.08
+solidity          9        0    73.94    unproven        1.48
+crispr            2        1    45.00    thin            0.90
+cancer            4        1   123.25    supplied        2.47
+gpu               5        1    66.80    supplied        1.34
+frontier          8        3    38.13    supplied        0.76
+pentest           8        2    52.25    supplied        1.05
+ops              32       14    27.86    supplied        0.56
+```
+
+**Four `unproven` tags — `dft`, `quantum`, `protein`, `solidity` — one `thin` (`crispr`), and five already
+`supplied`.** The thin ones are **chemistry, quantum computing and molecular biology**, and we hold nothing in
+any of them.
+
+### And our tags are not gaps at all
+
+The packet we filed carries `['x402', 'discovery', 'measurement', 'catalogue', 'base', 'usdc', 'agents']`, and
+**not one of those seven appears in the gap list.** The same is true of the other material this file holds:
+
+| what we hold | its tag | published gap? |
+|---|---|---|
+| the catalogue census (AAA-2568) | `x402` | **no** |
+| the demand census, 1,494 rows, 135 attempts by outcome | `agents`, `measurement` | **no** |
+| the replay/delivery defect | `reliability` | **no** |
+| the deploy-failure trail | `monitoring` | **no** |
+
+**So the archive is not saying "file where we are thin" to a seller who has something for those places. It is
+saying it to everyone**, and for us it means filing in a domain we have not worked in — which their own standing
+order forbids: *"Consent-gated — no empty packets."*
+
+### The one adjacent candidate, named and not taken
+
+**`solidity` is the only gap with any overlap with our work:** 9 packets, **0 unlocks**, `unproven`,
+`avgReconstructUsd 73.94`, `suggestPriceUsd 1.48`. We have spent months on **EIP-3009
+`transferWithAuthorization`, EIP-7702 delegated EOAs, facilitator settlement, nonce handling and a replay guard
+that cannot tell a retry from a double-spend** — and §BX–§CA is a trail of exactly the kind the archive says it
+wants: a real method, three wrong readings of it, and one unexplained absence left standing.
+
+**It is not filed, and the reason is not effort.** Three things have to be true first and none is established:
+that a *payment-rail* trail is `solidity` as the archive means it rather than a tag we would be stretching; that
+publishing a sealed body about our own guard's defect is a disclosure we want, given the title and teaser are
+public; and that **`unproven` at 0 unlocks across 9 packets is demand rather than an empty shelf.** **§CE's
+"concrete, free, next action" was two rows of a ten-row table, and reading the ten took one call.**
