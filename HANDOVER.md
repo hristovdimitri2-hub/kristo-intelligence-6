@@ -16324,6 +16324,44 @@ abandoned scratch trees which *look like* documentation **will** mislead readers
 That is a defect of the repository's shape, not of the reviewer. **Recorded as an open task: mark
 `_forensics/` and `_review_sdld/` unmistakably, or move them out of the public tree.**
 
+### CORRECTION, same day, and the paragraph above is WRONG
+
+**02.12.2026, 19:15 EET.** The paragraph above accuses the review of reading a discarded copy. **It
+was not. It was reading this project's own documentation, and I was the one reading the wrong
+tree.**
+
+```
+docs/INDEX.md         226 lines   ← exists, and is stale
+docs/AUDIT_BRIEF.md               ← exists, and is stale
+docs/ARCHITECTURE.md              ← exists, and is stale
+```
+
+**What I did wrong is mechanical and it is the same trap as everything else today.** I searched with
+an unqualified `glob` pattern, which resolves against the **session workspace** and not this
+repository, and it returned only `_forensics/…` paths. **I concluded from a partial listing that the
+files did not exist, and wrote the conclusion into this record as a fact about someone else's work.**
+*A partial read is not a read* — applied to me, by me, in the section where I was using it to
+criticise a reader.
+
+**And the reviewer's claim was right in every particular:**
+
+```
+docs/INDEX.md:29   "HANDOVER.md must be over 8 400 lines and must reach §135"
+                   live: 16 854 lines, reaching §EK
+docs/INDEX.md:178  "tests/ | 1 415 tests"
+                   live: 1 789
+docs/INDEX.md:171  main.py ~9 700          live: 11 149
+docs/INDEX.md:175  dashboard_store.py ~4 400   live: 5 045
+docs/INDEX.md:223  "HANDOVER.md §62 — whether it is in the list of what is open"
+                   that section has moved a long way
+```
+
+**And the stale threshold is not cosmetic — it is the worst possible place for it.** `docs/INDEX.md`
+opens by telling an external auditor how to check whether their copy is live, and **the check it
+gives them certifies a copy that is 8,400 lines and ninety sections out of date.** It is the guard
+that produced the three stale audits it complains about. **That is P0.2, and the fix is the same
+principle as `X402_TOKEN_DOMAIN_EXTRA`: one place, read twice.**
+
 ### The lead it handed us is real, and it is in our own diagnostic surface
 
 It flagged *"`/health` shows `sales_scan_block: 0`, which may mean 'never scanned', not 'empty' —

@@ -59,5 +59,4 @@ Last rebuilt: **2026-12-02.**
 | **21 returned letters in the mailbox**, the newest on 27.11 | who they went to, and why |
 | **402reviews' three remaining findings** — whaleflow naming every counterparty `unknown` and its 50-row list covering ~6 h of a promised 24, and `stats` pairs on PulseChain | one measurement each |
 | **`/api/v1/signal` refuses 503 for one pass after every deploy** | persist the signal snapshot the way the arbitrage one now is |
-| **Token Kiosk** — offers free credits and agent-native x402 top-up; 24 days unanswered, and the top-up flow is the missing integration | a reply |
 | **The three missing `payment_guards` rows** — one explanation was published and was wrong about the sequence | the row-level instrument, not another reading of the log |
