@@ -15287,3 +15287,78 @@ movement in that class for days. **Not attributed here, because nothing in this 
 likely candidates are the Token Kiosk test credits offered on 12 November, or a buyer who arrived on their own,
 and the difference between those two is the whole question this project keeps asking. **Recorded as a
 measurement and not as a customer.**
+
+
+## §DM — The dashboard's most visible number is wrong, and it is the one that flatters
+
+**02.12.2026, 12:20 EET.** The owner sent three screenshots: the dashboard's payment-guard panel, its funnel
+panel, and the receiver's transfers on Basescan. **The funnel resolves a contradiction this file has carried since
+the MCP work, and the resolution is a defect.**
+
+### The `/mcp` row contradicts itself
+
+```
+route            challenges  abandoned   paid   presented  settled
+/api/v1/signal       32023      32023      26        34        23
+/api/v1/whaleflow    29897      29897      19        26        18
+/api/sales           26948      26948      19        23        15
+/api/bot-status      26164      26164      11        16        12
+/api/stats           24962      24962      25        22        10
+/api/v1/verify-seller 18923     18923      19        33        24
+…
+/mcp                 27514      27514   89280         0         0     <- impossible
+```
+
+**Every HTTP route is internally consistent: `paid` ≤ `presented`, and `settled` is close to `paid`. `/mcp` reports
+89,280 paid calls with ZERO presented and ZERO settled — and more paid calls than it ever issued challenges for.**
+
+**A paid call that was never presented and never settled is not a paid call.** The row is wrong, and the number it
+produces is the largest on the dashboard: **the panel's headline reads `/mcp 1680 → 663 (39.5%)`**, which is
+`challenges_today` → `paid_today`. **So the most prominent figure on the page describes a conversion that did not
+happen, and it is the only figure on the page that would suggest this service is working.**
+
+**And it agrees with nothing else.** The same dashboard's own `summary` block says:
+
+```
+all_time: count 203, usdc 2.618, payers 10, days_live 21, first_sale 2026-11-11
+```
+
+**203 settlements, against 89,280 "paid" MCP calls.** The census agrees with the summary and not with the funnel.
+
+### What the rest of the funnel says, and it is the honest picture
+
+**285,401 challenges across fourteen routes, and `abandoned_total` is 285,401 — identical to `challenges_total`
+on every single route**, which is itself a counter that is not distinguishing two things. The paid calls are
+between one and twenty-six per route.
+
+**And the dashboard names who is actually arriving:**
+
+```
+external monitor   x402station/0.1 uptime-probe     199,669 requests
+crawler or robot   Agent402/1.0 crawler             115,162 requests
+other              Mekler-Conformance/1.0            31,494 requests
+programmatic       node                              14,557 requests
+```
+
+**360,882 requests from four non-buying clients**, against ten paying wallets in twenty-one days.
+
+### And a payer did return, nine minutes before the screenshots
+
+```
+summary.last_sale:  0.05 USDC at 2026-12-02T09:04:11Z
+census:             external 10 payers, 21 settlements, $0.201
+Basescan:           0x171d8021…b01850fCA   IN  0.05 + 0.005 + 0.005   block 65059182–65059365
+```
+
+**Three payments from one wallet in about four minutes: $0.05, then $0.005 twice.** The guard log shows what
+they were — `waited_and_accepted` on `/api/sales` at 09:03:34, on `/api/bot-status` at 09:04:01, and on
+`/api/v1/verify-seller` at 09:04:11, followed by `c1_recovery_admitted` and `c1_nonce_adopted` at 09:04:27.
+
+**So a client called three different routes in ninety seconds and paid for all three.** That is the shape of an
+agent doing what this service is for: **a seller check, then two market reads.** And the wallet is **one of the ten
+already counted**, which makes it a returning payer rather than a new one — **a better outcome than a new one, and
+the second piece of evidence this week that the pay-once-per-request model gets a second visit.**
+
+**Not attributed to PayAPI's 4,109 findings, and the timing is worth noting rather than asserting:** the Token
+Kiosk reply went at 08:56 UTC and these payments are at 09:03–09:04. **Seven minutes is fast for a reply to be
+read, acted on and paid, and it is not impossible.** Recorded as a measurement with the timing stated.
