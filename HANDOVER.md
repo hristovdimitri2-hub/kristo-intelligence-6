@@ -15013,3 +15013,33 @@ keeps the route fast either way**, so the default is the safe one and the except
 waits for provably blocked for at least three seconds on a store that hangs, and the fix provably removes that —
 **but "the route can block" is not "the route did block during those five deploys".** The next deploy that
 overlaps another one is the test, and it will be watched rather than assumed.
+
+
+### And the deploy, watched rather than assumed
+
+**The commit deployed in 55 seconds and is `live`.**
+
+```
+f14d658a  live   started=07:32:12   finished=07:33:07     <- 55s
+7722b958  deactivated                           07:11:12
+a41e846b  deactivated                           07:07:39
+```
+
+**And the live route, read after it:**
+
+```
+dependencies_read: {"seconds_ago": 2.865, "source": "store"}
+status: ok
+database: {"backend": "postgresql", "ready": true}
+```
+
+**Latency fell from a median of 649 ms to 366 ms over twenty requests** (min 302, max 802). The maximum is
+above the 0.3s budget because the budget bounds the dependency READ and not the request — the rest is Flask,
+gunicorn and the payload, which is what it should be.
+
+**What this does and does not show.** It shows the change is deployed, correct and faster, and that the cache
+behaves (`seconds_ago` 2.9 against a 10-second TTL, `source: store`). **It does not show that the five failures
+are fixed, because this deploy did not overlap another one and every failure so far has.** A single deploy
+succeeding is the normal case; the abnormal case is two commits a minute apart, and that is the experiment still
+to run. **Recorded as a success and not as a proof**, which is the distinction this whole section exists because
+of.
