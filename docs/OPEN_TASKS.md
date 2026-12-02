@@ -59,6 +59,7 @@ age. Its first real run found these, and none had ever been seen:
 |---|---|---|
 | **Hung Cheng, Token Kiosk (gaib.ai)** | wrote twice offering **free test credits** and describing **agent-native x402 payment flows** — an agent that can top itself up is an agent that can pay us | 24 and 20 days |
 | **x402 Trust** | *"Confirm your contact email for kristo-intelligence-api.onrender.com"* | 43 days |
+| **x402 Trust** | eight free endpoints are catalogued as paid x402 routes at score 30.9 and they drag the host grade down; the fix is probably our own metadata | 8 rows |
 | **Keith Burrus, Anansi Haven** | *"Kristo Intelligence + a free trade_postmortem call"* | 27 days |
 | **European Commission** | HORIZON-EIC-2026-ACCELERATOR reminders | 30 days |
 
