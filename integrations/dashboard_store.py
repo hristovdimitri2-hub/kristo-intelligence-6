@@ -1643,7 +1643,8 @@ class HistoryStore:
             return
         self._run(ddl)
 
-    def requests_summary(self, recent_limit: int = 25) -> Dict[str, Any]:
+    def requests_summary(self, recent_limit: int = 25,
+                         runner=None) -> Dict[str, Any]:
         """The traffic summary the board is served: live where it can be, parked where it cannot.
 
         WHY THIS SHAPE. `request_log` has no retention, so it only grows; on
@@ -1673,6 +1674,14 @@ class HistoryStore:
         `None` means "we could not read this". It is NEVER a stand-in zero: a
         zero here is a factual claim about traffic, and inventing one is worse
         than admitting the gap.
+
+        `runner` was added 02.12.2026 for the same reason it exists on the snapshot
+        pass: this method reads the FAST panels live, and on Postgres a live read now
+        takes its own connection so it cannot sit on the shared link. A caller whose
+        backend is faked has no socket to open, so it injects the store's own runner —
+        exactly as `refresh_requests_snapshot` already allowed. Without this the
+        injection was impossible on this path and the fake-postgres tests were the
+        thing that noticed.
         """
         limit = int(recent_limit)
         now = time.time()
@@ -1685,7 +1694,7 @@ class HistoryStore:
                 # A deep copy through JSON: the caller gets its own lists, so
                 # nothing it does downstream can reach back into the cache.
                 return json.loads(self._summary_json)
-        value = self._requests_summary_serve(recent_limit=limit)
+        value = self._requests_summary_serve(recent_limit=limit, runner=runner)
         blob = json.dumps(value, default=str)
         with self._summary_lock:
             self._summary_value = value
@@ -1694,7 +1703,8 @@ class HistoryStore:
             self._summary_limit = limit
         return json.loads(blob)
 
-    def _requests_summary_serve(self, recent_limit: int = 25) -> Dict[str, Any]:
+    def _requests_summary_serve(self, recent_limit: int = 25,
+                                runner=None) -> Dict[str, Any]:
         """Live bounded panels, unbounded panels overlaid from the snapshot.
 
         The split is by measured cost, not by topic. `today`, `noise_today`,
@@ -1705,7 +1715,8 @@ class HistoryStore:
         live = self._requests_summary_compute(
             recent_limit=int(recent_limit),
             budget_seconds=REQUEST_SUMMARY_BUDGET_SECONDS,
-            panels=REQUEST_SUMMARY_FAST_PANELS)
+            panels=REQUEST_SUMMARY_FAST_PANELS,
+            runner=runner)
 
         snapshot = self.snapshot_state() or {}
         parked = snapshot.get("value") or {}
@@ -4579,11 +4590,16 @@ HYBRID since 14.09:
         self.history.record_request(method, path, source, status_code,
                                     user_agent, referer, funnel)
 
-    def requests_summary(self, recent_limit: int = 25) -> Dict[str, Any]:
+    def requests_summary(self, recent_limit: int = 25,
+                         runner=None) -> Dict[str, Any]:
         # Persisted request analytics. History lives in HistoryStore now, so
         # the numbers survive a deploy (DATABASE_URL -> PostgreSQL) instead of
         # resetting to zero on every restart.
-        return self.history.requests_summary(recent_limit)
+        #
+        # `runner` passes straight through, for the same reason it exists on
+        # `refresh_requests_snapshot`: a caller whose backend is faked has no socket
+        # to open, and the live read now takes its own connection on Postgres.
+        return self.history.requests_summary(recent_limit, runner=runner)
     # ── PayAPI listing state ──────────────────────────────────────────────────
     def save_payapi_state(self, state: Dict[str, Any]) -> None:
         with self._write_lock, self._local() as conn:

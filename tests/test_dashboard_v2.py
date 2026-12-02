@@ -653,7 +653,12 @@ def _served(store):
     """
     target = getattr(store, "history", store)
     target.refresh_requests_snapshot(runner=target._run)
-    return store.requests_summary()
+    # The SERVE path injects the runner too, for the same reason the snapshot pass
+    # above does: since 02.12.2026 a live read on Postgres takes its own connection
+    # (`_requests_summary_compute`), so a faked backend with no socket must hand in the
+    # store's own runner or every fast panel reports unreadable. Without this the helper
+    # asserted against numbers that could not be read, not against wrong ones.
+    return store.requests_summary(runner=target._run)
 
 
 def test_history_survives_a_restart_when_postgres_is_configured(
