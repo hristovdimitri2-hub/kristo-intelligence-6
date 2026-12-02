@@ -6236,8 +6236,17 @@ def _x402_unready_payload(endpoint: str):
         else:
             evidence = {"arb_last_scan": info.get("last_scan"),
                         "arb_scan_count": info.get("scan_count"),
-                        "arb_opportunity_count": info.get("opportunity_count")}
-        produced = bool(info.get("last_scan"))
+                        "arb_opportunity_count": info.get("opportunity_count"),
+                        "arb_snapshot_available": info.get("snapshot_available")}
+        # NOT `bool(info.get("last_scan"))` on its own, and this cost a
+        # measurement to learn. A CLOCK IS NOT A PRODUCT: the persisted clock can
+        # outlive the rows it described, and then this guard stands down while the
+        # cache is empty and the route sells `count: 0` for $0.005 — the precise
+        # failure the guard exists to prevent. `snapshot_available` is true only
+        # when rows are genuinely in hand, from either source, and it is true for
+        # an EMPTY result of a completed pass, which must still be sold: "no
+        # spread right now" is an answer. See services/arb_radar.py.
+        produced = bool(info.get("last_scan")) and bool(info.get("snapshot_available"))
     if produced:
         return None
     # A refusal that says only "nothing to deliver" cannot be told apart from a

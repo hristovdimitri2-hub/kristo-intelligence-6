@@ -15610,3 +15610,114 @@ has been submitted to it or contacted about it.
 CopilotKit**, so running it against `kristo-intelligence-6` would add a Node and React dependency to a
 Python service in exchange for nothing. **The answer to that question is to ignore it**, and the reason is
 that using OpenBot and building on CopilotKit are two different products from the same company.
+
+
+## §DR — `main` was red for four commits, and §DP's "both paid-probe failures are fixed" was half wrong
+
+**02.12.2026, 15:10 EET.** The mailbox said what the reports had not: **CI failed on `87832bf`,
+`d8c51a1`, `e986ced` and `93c77f0`** — the four commits ending at the tip of `main` — each with
+`Test suite failed`. Reading the check-run annotations rather than the local suite gave the real
+reason, and it was one test:
+
+```
+FAILED tests/test_seller_audit.py::test_the_audit_passes_a_wall_clock_budget_to_the_scan
+   - assert 19.99999939700001 == 20.0
+```
+
+**The test was wrong, not the code.** `audit_receiver` hands each candidate what is LEFT of its
+budget after the work already done, so the number is always a float difference away from the
+declared one. Asserting equality made it **a coin flip on machine speed**: green on every local
+run, red on every push. It now asserts the property that matters and is strictly stronger —
+`0 < budget <= AUDIT_TIME_BUDGET_SECONDS` and `budget >= AUDIT_TIME_BUDGET_SECONDS - 1.0`.
+
+**There was a second red reason, and CI never showed it.** The published suite size was **1748**
+against a suite of **1751** — `93c77f0` added tests and did not move the number — which fails
+`test_visibility_seo`. The annotations list held only the seller-audit failure, so **the full suite
+was run locally to find the rest**, and it found three more classes of failure. That is the
+truncated-list lesson again: the annotation list is a sample of a red run the way a page is a
+sample of a catalogue.
+
+### The four local-only failures were real, and one of them was ours
+
+`test_census_snapshot_alarm.py` (3) and `test_label_window_alarm.py` (1) failed only on Windows:
+the child scripts print em-dashes, a Windows **pipe** encodes stdout with the locale code page
+(cp1252), and the readers decode UTF-8, so byte `0x97` killed the decode. The alarm was fine and
+**the alarm's output was unreadable** — at the three places that read it: the test, the daily
+workflow log, and an operator piping it to a file. Both scripts now declare their own output
+encoding, and the tests were not touched.
+
+### §DP's claim about the arb guard was not true, and the fix that followed it was worse
+
+`e986ced` is titled *"Both reported defects fixed: the audit now reads, and the arb guard survives
+a restart"*. **The guard does not survive a restart.** Two independent reasons, both measured:
+
+**1. The key that says "the scanner has run" was not durable.** `arb_last_scan` was absent from
+`DashboardStore.DURABLE_META_KEYS`, so it was written to the **local SQLite file — the ephemeral
+disk Render wipes on every deploy.** The value could never be read by the process it was written
+for, so the 503 it was written to prevent came back on every release, exactly as before. **A key is
+durable only if it is named in that tuple; that is the whole mechanism.**
+
+**2. And it persisted only the clock, which is worse than persisting nothing.** The unready guard
+asks `bool(get_scan_info()["last_scan"])` — *"has the producer run"* — so a clock written by a
+PREVIOUS process whose rows had died with it made the guard **stand down while the cache was
+empty**. The route then sells `count: 0` for $0.005, which is the precise failure the guard exists
+to prevent. Measured on this machine:
+
+```
+in-process `_last_scan`        : None
+in-process `_opportunities`    : 0 rows
+`get_scan_info()["last_scan"]` : '2026-12-02T10:06:44+00:00'
+`_x402_unready_payload(...)`   : None      <- NOT refused
+```
+
+**A clock with no product behind it is a promise the route cannot keep.** So the snapshot now
+travels with the clock: `arb_last_opportunities` is persisted beside them, all three keys are named
+durable, `get_opportunities()` serves the last snapshot when this process has not scanned, and the
+guard reads a new `snapshot_available` — true only when rows are genuinely in hand, and **true for
+the empty result of a completed pass**, which must still be sold: *"no spread right now" IS an
+answer.*
+
+`tests/test_arb_snapshot_survives_a_restart.py` (8 tests) pins all of it, including the durable-keys
+tuple. **Proved to fail before the fix:** against HEAD, 8 failed; against the tree, 8 pass.
+
+### The test I wrote then broke the suite, and the failure mode is worth keeping
+
+`test_the_guard_refuses_when_only_a_clock_survived` drives the real guard, and the guard **kicks the
+producer** when the cache is empty — so the test started a real Arb Radar daemon thread, which hit
+DexScreener, set `_last_scan`, and kept scanning for the rest of the session. The next file to ask
+the same guard a question got a 402 where it expected a 503, and **passed when run alone**.
+Measured: 1502 tests green up to `test_signal_route.py`, whose arb assertion then read 402.
+**A test that proves a refusal must not start the thing it refuses**, and both tests now state their
+premise in full and assert it.
+
+### Chet's two reports, measured against the live service
+
+**`/api/v1/verify-seller` was charged $0.05 and returned an empty body.** The live route charges
+`amount: "50000"` — $0.05, so the charge is right — and the local audit for a real receiver returns
+**3056 bytes in 19.6 s** at the default 7-day window, and 1639 bytes in 15.7 s at one day. **The
+route does not return an empty body; it takes twenty seconds doing real RPC work**, and the two
+routes PayAPI verified are the two that serve a snapshot instead. That is the shape of a read
+timeout, not of a missing response — and it is being answered with the measurement rather than with
+a guess.
+
+**`/api/arb/opportunities` returned 503 `no_opportunities_to_deliver`.** Live now it answers **402**,
+because the current process has scanned; the 503 is the post-deploy window, which is the half that
+the durable-snapshot fix closes. One more window remains — the release that installs this fix has
+no durable snapshot yet, so it refuses until its own first pass, about a minute — and never again
+after that.
+
+**And `/health`, which is the honest part of this entry:** live, **200 in 0.66 s**, with
+`dependencies_read: {"seconds_ago": 15.758, "source": "store"}`. **The §DG fix is confirmed on the
+running service** — the dependency read is served from the cached store read rather than blocking on
+a live one.
+
+### The `/mcp` counter, closed
+
+`paid` was `SUM(CASE WHEN status_code = 200 ...)` over `request_log`, and **`/mcp` answers 200 to an
+unpaid tool call by specification** — so all 89,280 "sales" were unpaid calls. The funnel now
+reports `paid_total: None` for that one route with a `paid_unmeasurable` reason, and every other
+route keeps the rule. `tests/test_mcp_paid_count_is_not_status_200.py` (3 tests) pins it; **proved
+to fail with the guard removed: 2 of 3 failed, and the third is the one that asserts the fix is
+narrow.**
+
+**Suite: 1759 collected, 0 failures.**

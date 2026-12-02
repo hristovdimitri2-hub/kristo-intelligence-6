@@ -280,6 +280,21 @@ def test_the_guard_is_scoped_to_the_routes_that_start_empty(client, monkeypatch)
     the refusal body carries a `free_sample` URL built from `request`.
     """
     import main
+    # The premise, stated IN FULL rather than assumed: no producer has run, here
+    # or anywhere, and asking the guard must not start one. The subject is the
+    # in-process cache, so a snapshot left in this machine's store — or a radar
+    # thread left running by an earlier test — turns every assertion below into a
+    # claim about the session rather than about the guard. Both have happened: the
+    # test read 402 where it expected 503 on the development machine while CI read
+    # 503, and the only difference was what each environment happened to hold.
+    from services import arb_radar
+    monkeypatch.setattr(arb_radar, "_persisted_snapshot", lambda: (None, 0, None))
+    monkeypatch.setattr(arb_radar, "_opportunities", [])
+    monkeypatch.setattr(arb_radar, "_last_scan", None)
+    monkeypatch.setattr(arb_radar, "_scan_count", 0)
+    monkeypatch.setattr(arb_radar, "start_arb_radar_thread", lambda: None)
+    assert arb_radar.get_scan_info()["snapshot_available"] is False, (
+        "this test cannot make its claim while a producer is live in this process")
     monkeypatch.setattr(main, "_latest_signals",
                         {"generated_at": None, "signals": []})
     monkeypatch.setattr(main, "FREE_TIER_LIMIT", 0)

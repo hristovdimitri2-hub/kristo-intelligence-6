@@ -11,6 +11,7 @@ spread data without building their own monitoring infrastructure.
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import threading
@@ -72,10 +73,18 @@ def get_opportunities() -> List[dict]:
     Each row carries the plan's transparency fields: `block_number` (Base
     block at scan time) and `data_age_blocks` (estimated from wall-clock
     age at 2 s/block — zero RPC on the serve path).
+
+    Falls back to the last persisted scan when this process has not completed
+    one yet, so a deploy serves the previous snapshot with its real age stated
+    instead of an empty list. See `_persisted_snapshot`.
     """
     now = datetime.now(timezone.utc)
     with _lock:
         rows = [dict(o) for o in _opportunities]
+    if not rows:
+        _last, _count, persisted_rows = _persisted_snapshot()
+        if persisted_rows:
+            rows = [dict(o) for o in persisted_rows]
     for row in rows:
         try:
             scanned = datetime.fromisoformat(row["scanned_at"])
@@ -89,24 +98,45 @@ def get_opportunities() -> List[dict]:
 #: Where the scan clock is persisted, so a restart does not empty it.
 SCAN_CLOCK_KEY = "arb_last_scan"
 SCAN_COUNT_KEY = "arb_scan_count"
+#: ...and where the ROWS are persisted, which is the half that makes the clock
+#: mean anything. See `_persisted_snapshot`.
+SCAN_ROWS_KEY = "arb_last_opportunities"
 
 
-def _persisted_scan_clock() -> tuple:
-    """The last scan time and count from the shared store, or (None, 0).
+def _persisted_snapshot() -> tuple:
+    """`(last_scan, count, rows)` from the shared store.
 
-    WHY THIS EXISTS (02.12.2026). `_last_scan` is process-local, so every deploy
-    reset it to None — and `/api/arb/opportunities` refuses with 503
-    `no_opportunities_to_deliver` while it is None, because a snapshot that has
-    never been filled must not be sold. The rule is right and the evidence was
-    wrong: a restart does not mean the scanner has never run, it means THIS
-    PROCESS has not run it yet.
+    `rows` is `None` when no snapshot has ever been written, and a list —
+    possibly empty — when one has. The distinction is load-bearing and is the
+    whole point of this function: an empty LIST is a real answer ("the scanner
+    ran and found no spread"), while `None` is "no producer has run here".
 
-    A paying third party hit exactly that on 2 December — the same day this
-    service deployed five times — and reported it as a broken route, which from
-    outside is what it was.
+    WHY THE ROWS AND NOT JUST THE CLOCK (02.12.2026). The first version of this
+    persisted the clock alone, and that was WORSE than persisting nothing. The
+    unready guard in `main.py` asks `bool(get_scan_info()["last_scan"])` — "has
+    the producer run" — and stood down on a clock written by a PREVIOUS process
+    whose rows had died with it, so the route went on to answer `count: 0` and
+    take $0.005 for it. That is the exact failure the guard exists to prevent,
+    and it was reachable. Measured on this machine, before this change:
+
+        in-process `_last_scan`          : None
+        in-process `_opportunities`      : 0 rows
+        `get_scan_info()["last_scan"]`   : '2026-12-02T10:06:44+00:00'
+        `_x402_unready_payload(...)`     : None  (i.e. NOT refused)
+
+    A clock with no product behind it is a promise the route cannot keep, so the
+    snapshot travels with the clock or neither of them is used.
+
+    AND THE STORE HAS TO BE THE DURABLE ONE. `arb_*` keys were absent from
+    `DashboardStore.DURABLE_META_KEYS`, so they were written to the LOCAL SQLite
+    file — which on Render is on the ephemeral disk and is wiped by every deploy.
+    The persistence could therefore never be read by the process it was written
+    for, and the 503 it was written to prevent came back on every deploy. Both
+    halves are needed: the rows, and a store that survives the deploy.
     """
     last = None
     count = 0
+    rows = None
     try:
         from main import dashboard_db
         raw = dashboard_db.get_meta(SCAN_CLOCK_KEY, "")
@@ -115,17 +145,30 @@ def _persisted_scan_clock() -> tuple:
         raw_count = dashboard_db.get_meta(SCAN_COUNT_KEY, "")
         if raw_count:
             count = int(raw_count)
+        raw_rows = dashboard_db.get_meta(SCAN_ROWS_KEY, "")
+        if raw_rows:
+            parsed = json.loads(raw_rows)
+            if isinstance(parsed, list):
+                rows = parsed
     except Exception:                                              # noqa: BLE001
         pass
-    return last, count
+    return last, count, rows
 
 
-def _persist_scan_clock(when: datetime, count: int) -> None:
-    """Write the clock where the next process can read it. Best-effort."""
+def _persist_scan_clock(when: datetime, count: int, rows: List[dict]) -> None:
+    """Write the clock AND the rows where the next process can read them.
+
+    Best-effort, and effectively all-or-nothing: the guard stands down only when
+    the rows come back (`snapshot_available`), so a half-written store costs one
+    refusal cycle instead of a paid non-answer. The rows go last for the same
+    reason — a clock without rows is the dangerous state, so it must never be
+    the state a reader can catch mid-write.
+    """
     try:
         from main import dashboard_db
         dashboard_db.set_meta(SCAN_CLOCK_KEY, when.isoformat())
         dashboard_db.set_meta(SCAN_COUNT_KEY, str(count))
+        dashboard_db.set_meta(SCAN_ROWS_KEY, json.dumps(rows))
     except Exception:                                              # noqa: BLE001
         pass
 
@@ -133,28 +176,43 @@ def _persist_scan_clock(when: datetime, count: int) -> None:
 def get_scan_info() -> dict:
     """Return metadata about the last scan.
 
-    Falls back to the persisted clock when this process has not scanned yet, so a
-    deploy does not make a working route look like a producer that never ran.
+    Falls back to the persisted snapshot when this process has not scanned yet,
+    so a deploy does not make a working route look like a producer that never
+    ran — and so the route has something to sell while it catches up.
+
+    `snapshot_available` is the field the unready guard reads, and it answers a
+    strictly narrower question than `last_scan` does: not "has a scan ever
+    finished anywhere" but "is there a snapshot in hand right now". A clock
+    whose rows are missing is NOT an available snapshot.
     """
     with _lock:
         last = _last_scan
         count = _scan_count
+        opportunities = len(_opportunities)
+        # A completed pass in THIS process is an available snapshot even when it
+        # found nothing: `_last_scan` is set by the pass itself.
+        available = last is not None
+    clock_from_store = False
     if last is None:
-        persisted, persisted_count = _persisted_scan_clock()
+        persisted, persisted_count, persisted_rows = _persisted_snapshot()
         if persisted is not None:
             last = persisted
             count = max(count, persisted_count)
-    with _lock:
-        return {
-            "last_scan": last.isoformat() if last else None,
-            "scan_count": count,
-            "opportunity_count": len(_opportunities),
-            "scan_interval_seconds": SCAN_INTERVAL,
-            "block_number": _last_block,
-            "gas_cost_usdc": GAS_COST_USDC,
-            "gas_safety_multiplier": GAS_SAFETY_MULT,
-            "clock_from_store": _last_scan is None and last is not None,
-        }
+            clock_from_store = True
+            if persisted_rows is not None:
+                available = True
+                opportunities = max(opportunities, len(persisted_rows))
+    return {
+        "last_scan": last.isoformat() if last else None,
+        "scan_count": count,
+        "opportunity_count": opportunities,
+        "scan_interval_seconds": SCAN_INTERVAL,
+        "block_number": _last_block,
+        "gas_cost_usdc": GAS_COST_USDC,
+        "gas_safety_multiplier": GAS_SAFETY_MULT,
+        "clock_from_store": clock_from_store,
+        "snapshot_available": available,
+    }
 
 
 def _fetch_base_block() -> Optional[int]:
@@ -310,8 +368,10 @@ def arb_radar_loop():
                 _last_block = opps[0]["block_number"] if opps else None
                 stamp, count = _last_scan, _scan_count
             # Persisted so the NEXT process can answer "has the producer run"
-            # without waiting for its own first pass. See _persisted_scan_clock.
-            _persist_scan_clock(stamp, count)
+            # without waiting for its own first pass — with the rows, because a
+            # clock on its own is what let the route sell an empty product. See
+            # `_persisted_snapshot`.
+            _persist_scan_clock(stamp, count, opps)
             log.info("Arb Radar scan #%d: %d opportunities found (block=%s).",
                      _scan_count, len(opps),
                      opps[0]["block_number"] if opps else "?")

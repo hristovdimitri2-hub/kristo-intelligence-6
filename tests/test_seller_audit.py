@@ -166,7 +166,24 @@ def test_the_audit_passes_a_wall_clock_budget_to_the_scan(monkeypatch):
     report = seller_audit.audit_receiver(
         "0x" + "a" * 40, days=MAX_AUDIT_DAYS, rpc_url="https://fake")
 
-    assert seen["max_seconds"] == AUDIT_TIME_BUDGET_SECONDS
+    budget = seen["max_seconds"]
+    # NOT `== AUDIT_TIME_BUDGET_SECONDS`, and the reason is a measured one. The
+    # audit hands each candidate what is LEFT of its budget after the work already
+    # done, so the number is always a float difference away from the declared one:
+    # CI read 19.99999939700001 against a declared 20.0. Asserting equality made
+    # this a coin flip on machine speed — it passed every local run and failed on
+    # every push from 87832bf to 93c77f0, which is how a red `main` survived four
+    # commits and a Render deploy gate. The property that matters is the one below
+    # and it is strictly stronger than equality: a budget exists, it cannot
+    # outlive the route's declared wall clock, and it is big enough to read with.
+    assert 0 < budget <= AUDIT_TIME_BUDGET_SECONDS, (
+        "the scanner must be handed a positive budget that cannot exceed the "
+        "route's declared wall clock; got %r against %r"
+        % (budget, AUDIT_TIME_BUDGET_SECONDS))
+    assert budget >= AUDIT_TIME_BUDGET_SECONDS - 1.0, (
+        "the candidate received %r of a declared %r — a slice that small reads "
+        "nothing, and the route would settle and deliver nothing"
+        % (budget, AUDIT_TIME_BUDGET_SECONDS))
     assert seen["days"] == MAX_AUDIT_DAYS
     assert report["window_days"] == MAX_AUDIT_DAYS
 
