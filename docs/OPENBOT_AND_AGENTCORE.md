@@ -210,6 +210,34 @@ repeat the identical call; what to watch for on our side is a **second** `tools/
 carrying a payment credential, and after it either a `payment_guards` row or — if a payment
 session is not configured — the reason it was not attempted.
 
+### The repeat, and where this ends
+
+**The call was repeated at 12:38:38 and behaved identically** — the same four requests from
+`Bun/1.4.3`, ending in the same 6231-byte unpaid `tools/call`, and **zero payment attempts
+anywhere in the window** (`PAYMENT-SIGNATURE`, `standard x402 settled`, `REPLAY blocked`,
+`settle OVERPAID`, `c1_lock_unavailable`, `claim_unavailable`: all zero). The sequence is
+therefore measured twice, only one link is missing, and it is not ours.
+
+**And the model key was the wrong place to look.** The connector's own wording is *"The app
+turned this down because a usage limit was reached (a quota, a daily cap or credits used up)"*,
+and **none of that vocabulary exists in the bundle**: `daily cap`, `dailyCap`, `free plan`,
+`quota exceeded`, `plan limit`, `planLimit` and `out of credits` are all zero occurrences. What
+the bundle does contain is where that decision is made — `api.operations.copilotkit.ai`,
+`api.intelligence.copilotkit.ai`, `billing.stripe.com`, `dashboard.operations.copilotkit.ai`
+and `https://copilotkit.ai/legal/developer-edition`. **The quota is enforced by CopilotKit's
+cloud against the account, not by anything on this machine.**
+
+**So the experiment is complete, and the answer is: our side works and OpenBot cannot pay us
+under its current plan.** Closing the last link is a purchase decision — a CopilotKit plan — and
+it buys a *receipt*, not revenue, because our own bot paying us is `own_key` by construction.
+**Recorded as a decision for the owner rather than as a task:** buy the plan for the
+demonstration, or stop here and keep the measurement.
+
+**What is already banked, and cannot be taken away:** the first AgentCore-backed client in this
+service's logs, two delivered x402 requirements in the shape the specification requires for MCP,
+a correct reading of that requirement by the agent, and a written cause for the one link that did
+not close.
+
 ### Move 2 — Aim the listing effort at humans who run agents, not at crawlers
 
 MCP servers are chosen by **people**, for their agents. That is the one supply of
