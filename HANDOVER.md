@@ -14949,3 +14949,67 @@ and this project's measurement of that shape is 457 agents arriving and ten wall
 
 **No action was taken and none is proposed.** The question was answered from the vendors' own material rather
 than from the enthusiasm of the feed, and the answer is the same one the census gives.
+
+
+## §DG — /health no longer reads the store, and the test that proves it can fail
+
+**02.12.2026, 09:30 EET.** The owner approved the change. **`/health` is now a liveness check that does no store
+I/O at all**, and the dependency picture it publishes comes from a cache that a bounded background read fills.
+
+### What changed
+
+**`_dependency_state(memory_only=True)`** skips both pieces of store I/O — the `crm_store.is_healthy()` probe (a
+`SELECT 1` that a psycopg connect attempt can stretch to the 5-second connect timeout) and the three
+`dashboard_db.get_meta()` reads behind the shared link's lock.
+
+**`_cached_dependency_state()`** is what `/health` calls. It returns the cache when it is fresh, and otherwise
+starts a real read on a daemon thread and waits at most **`KRISTO_HEALTH_READ_BUDGET_SECONDS` (0.3s)** for it. A
+read that does not finish in time is abandoned and the previous answer is used; if there is no previous answer,
+memory alone is reported.
+
+**`/ready` is untouched and still does the full, blocking read**, because readiness genuinely is about the
+dependencies and a 503 is the right answer when one is down.
+
+**The new fields live OUTSIDE the `database` block**, as `dependencies_read: {seconds_ago, source}`. That is not
+cosmetic: `tests/test_integration.py::test_health_endpoint` asserts the `database` block's exact shape, and it
+caught the first version of this change. **The contract was worth keeping and the freshness of a reading is a
+property of the response, not of the database**, so the new information went beside it rather than inside it.
+
+### The test, and the reason it is worth having
+
+`tests/test_health_never_blocks.py`, **8 tests.** They do not assert that a helper was called — **a test double
+proves the code you wrote, never the wiring you forgot.** They make the store **hang, for real**, and then assert
+that `/health` answers 200 inside a wall-clock bound.
+
+**And the proving run, because a test that passes before and after a change proves nothing about the change:**
+
+```
+=== what /health USED to do: _dependency_state() with the store hanging ===
+  STILL BLOCKED after 3.0s  <-- the old path hangs, so the test would fail
+=== what /health DOES now: _cached_dependency_state() with the same hang ===
+  returned in 0.312s  (budget 0.30s)
+  crm_ready=False  blockchain_ready=True  backend=sqlite
+VERDICT: the test can fail before the fix and passes after it.
+```
+
+**The same double, the same store, two call paths, and only one of them returns.** That is the difference between
+a diagnosis and a guess, and this defect has already had two guesses published about it.
+
+### Production
+
+```
+KRISTO_HEALTH_CACHE_TTL_SECONDS     10     (the code default is 0, on purpose)
+KRISTO_HEALTH_READ_BUDGET_SECONDS   0.3
+```
+
+**The default is zero and production opts in.** A non-zero TTL means `/health` can report a dependency answer up
+to that many seconds old — the right trade for a platform probe and the wrong one for a test that changes
+`_wallet_state` and expects the next call to see it. **Zero keeps every caller honest, and the budget is what
+keeps the route fast either way**, so the default is the safe one and the exception is named.
+
+### What is still not established
+
+**That this was the cause of the deploy failures.** It is now a much stronger candidate — the route that Render
+waits for provably blocked for at least three seconds on a store that hangs, and the fix provably removes that —
+**but "the route can block" is not "the route did block during those five deploys".** The next deploy that
+overlaps another one is the test, and it will be watched rather than assumed.

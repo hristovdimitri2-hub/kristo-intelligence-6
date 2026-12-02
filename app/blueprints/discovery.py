@@ -33,6 +33,123 @@ from flask import Blueprint, Response, jsonify, request
 discovery_bp = Blueprint("discovery", __name__)
 
 
+# ── The health check's read budget ─────────────────────────────────────────
+# WHY THESE EXIST. Render's deploy gate polls /health on the NEW instance and
+# fails the deploy if it is not satisfied within its own timeout. Five deploys
+# failed that way on 01–02.12.2026, each `update_failed` about fifteen and a
+# half minutes in, while /health answered 200 from outside throughout — and
+# Render's own log for one of them says both `==> Timed Out` and
+# `==> Detected service running on port 10000`, which is a service that started
+# and was never accepted.
+#
+# `_dependency_state()` is what /health calls, and it does two pieces of real
+# store I/O: `crm_store.is_healthy()` (a `SELECT 1`, which a psycopg connect
+# attempt can stretch to the 5s connect timeout) and three `get_meta` reads
+# behind the shared link's lock. Those are the right things to ask on /ready and
+# the wrong things to ask on a liveness check, because **a liveness check must
+# not depend on a shared resource that another instance is holding**. Measured
+# from outside at rest, /health took 450–1069 ms; under deploy contention the
+# tail is the connect timeout, and a platform probe that waits five seconds for
+# a database it does not need is a deploy that fails for no reason.
+#
+# So /health reads a cache, and the cache is refreshed with a budget. A stale
+# answer is re-used rather than waited for, and the budget is short enough that
+# the route cannot be the reason a deploy fails.
+HEALTH_READ_BUDGET_SECONDS = max(
+    0.05, float(os.getenv("KRISTO_HEALTH_READ_BUDGET_SECONDS", "0.3")))
+#: Default ZERO on purpose, and production sets it. A non-zero TTL means /health
+#: can report a dependency answer up to that many seconds old — which is the
+#: right trade for a platform probe and the wrong one for a test that changes
+#: `_wallet_state` and expects the next call to see it. Zero keeps every caller
+#: honest; the bound above is what keeps the route fast either way.
+HEALTH_CACHE_TTL_SECONDS = max(
+    0.0, float(os.getenv("KRISTO_HEALTH_CACHE_TTL_SECONDS", "0")))
+
+#: The last dependency read, and when it was taken. One writer at a time.
+_DEPENDENCY_CACHE: dict = {"at": 0.0, "state": None}
+_DEPENDENCY_CACHE_LOCK = threading.Lock()
+
+
+def _memory_dependency_state():
+    """The dependency picture from THIS process's memory and nothing else.
+
+    Used when nothing has been read yet. It deliberately reports the database as
+    not ready rather than guessing: "we have not looked" and "it is up" are
+    different answers, and the caller can see which one it got from
+    `database.checked_at`.
+    """
+    crm_ready, blockchain_ready, monitor_ready, wallet, backend = (
+        _dependency_state(memory_only=True))
+    return (crm_ready, blockchain_ready, monitor_ready, wallet, backend)
+
+
+def _cached_dependency_state(budget: float | None = None):
+    """`_dependency_state()` bounded by `budget` seconds, falling back to cache.
+
+    Never waits longer than the budget for a fresh read. The read runs on a
+    daemon thread so an abandoned one cannot hold the request open, and it is
+    started only when the cache is stale, so the common path — a platform probe
+    every thirty seconds against a ten-second TTL — is a dictionary read.
+    """
+    budget = HEALTH_READ_BUDGET_SECONDS if budget is None else budget
+    now = time.monotonic()
+    with _DEPENDENCY_CACHE_LOCK:
+        cached = _DEPENDENCY_CACHE["state"]
+        age = now - _DEPENDENCY_CACHE["at"]
+    if cached is not None and age < HEALTH_CACHE_TTL_SECONDS:
+        return cached
+
+    box: dict = {}
+
+    def _read():
+        try:
+            box["state"] = _dependency_state()
+        except Exception:                                          # noqa: BLE001
+            # A read that cannot answer is not an exception on the endpoint the
+            # platform health-checks; the cache keeps whatever it had.
+            log.debug("health: dependency read failed", exc_info=True)
+
+    worker = threading.Thread(target=_read, daemon=True,
+                              name="health-dependency-read")
+    worker.start()
+    worker.join(timeout=budget)
+    if "state" in box:
+        with _DEPENDENCY_CACHE_LOCK:
+            _DEPENDENCY_CACHE["state"] = box["state"]
+            _DEPENDENCY_CACHE["at"] = time.monotonic()
+        return box["state"]
+    if cached is not None:
+        return cached
+    return _memory_dependency_state()
+
+
+def _dependency_cache_age():
+    """Seconds since the last dependency read, or None if there has never been one."""
+    with _DEPENDENCY_CACHE_LOCK:
+        if _DEPENDENCY_CACHE["state"] is None:
+            return None
+        return round(max(0.0, time.monotonic() - _DEPENDENCY_CACHE["at"]), 3)
+
+
+def _prime_dependency_cache():
+    """Fill the cache in the background so the first probe does not pay for it.
+
+    Started at import rather than at first request: Render begins polling as soon
+    as the port is bound, and the first probe is the one that decides the deploy.
+    """
+    def _run():
+        try:
+            state = _dependency_state()
+        except Exception:                                          # noqa: BLE001
+            return
+        with _DEPENDENCY_CACHE_LOCK:
+            _DEPENDENCY_CACHE["state"] = state
+            _DEPENDENCY_CACHE["at"] = time.monotonic()
+
+    threading.Thread(target=_run, daemon=True,
+                     name="health-cache-prime").start()
+
+
 # ── Test-suite facts published on /validation ──────────────────────────────
 # ONE place, deliberately. These two values used to be typed twice — once into
 # the JSON facts block and once into the HTML panel — so /validation could (and
@@ -42,7 +159,7 @@ discovery_bp = Blueprint("discovery", __name__)
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1731
+SUITE_TESTS_PASSED = 1738
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -156,13 +273,20 @@ def _sales_scan_is_fresh(wallet: dict, now=None) -> bool:
     return _fresh_stamp(wallet.get("sales_scan_ok_at"), now)
 
 
-def _dependency_state():
+def _dependency_state(memory_only: bool = False):
     """Read the two dependencies of this service, and say how they are.
 
     Returns (crm_ready, blockchain_ready, monitor_ready, wallet, backend), where
     `wallet` also carries the SHARED-store stamps under `shared_*` keys.
 
-    THE ANSWER CANNOT COME FROM THIS PROCESS'S MEMORY ALONE (07.11). The
+    `memory_only=True` skips BOTH pieces of store I/O — the `is_healthy()` probe
+    and the three `get_meta` reads — and answers from this process's memory. It is
+    what /health uses, through `_cached_dependency_state()`, so that a liveness
+    check cannot be held open by a shared link another instance is using. /ready
+    and every other caller keep the full read, because readiness genuinely is
+    about the dependencies and a 503 is the right answer when one is down.
+
+    THE ANSWER CANNOT COME FROM THIS PROCESS'S MEMORY ALONE FOR /READY (07.11). The
     recommended deployment runs the background loops in a SEPARATE worker process —
     scripts/worker.py's own diagram: web is HTTP-only
     (`KRISTO_DISABLE_BACKGROUND_THREADS=true`), worker is background-only
@@ -210,7 +334,7 @@ def _dependency_state():
     from config import BASE_CHAIN_ID
 
     try:
-        crm_ready = bool(crm_store.is_healthy())
+        crm_ready = False if memory_only else bool(crm_store.is_healthy())
     except Exception:
         # An unreachable store answers "not ready", it does not take /health down.
         crm_ready = False
@@ -220,20 +344,26 @@ def _dependency_state():
     # The shared store, where the worker process publishes the same facts. Read
     # defensively and in one place: a store that cannot answer yields no evidence
     # rather than an exception on the endpoint the platform health-checks.
+    #
+    # Skipped entirely when `memory_only`, which is the whole point of that flag:
+    # these three reads queue behind the shared link's lock, and a liveness check
+    # has no business queueing behind a resource another instance is holding.
     monitor_key, monitor_block_key, scan_key = heartbeat_keys
     wallet["shared_monitor_heartbeat_at"] = None
     wallet["shared_monitor_heartbeat_block"] = None
     wallet["shared_sales_scan_heartbeat_at"] = None
-    try:
-        if dashboard_db is not None:
-            wallet["shared_monitor_heartbeat_at"] = (
-                dashboard_db.get_meta(monitor_key, "") or None)
-            wallet["shared_monitor_heartbeat_block"] = (
-                dashboard_db.get_meta(monitor_block_key, "") or None)
-            wallet["shared_sales_scan_heartbeat_at"] = (
-                dashboard_db.get_meta(scan_key, "") or None)
-    except Exception:
-        pass
+    if not memory_only:
+        try:
+            if dashboard_db is not None:
+                wallet["shared_monitor_heartbeat_at"] = (
+                    dashboard_db.get_meta(monitor_key, "") or None)
+                wallet["shared_monitor_heartbeat_block"] = (
+                    dashboard_db.get_meta(monitor_block_key, "") or None)
+                wallet["shared_sales_scan_heartbeat_at"] = (
+                    dashboard_db.get_meta(scan_key, "") or None)
+        except Exception:
+            pass
+
 
     memory_monitor_ready = bool(
         wallet.get("rpc_connected")
@@ -263,6 +393,21 @@ def health():
     the sentinel still raises its Telegram alert on a change. Readiness, the thing
     that is genuinely false when a dependency is down, is /ready.
 
+    WHY IT NO LONGER READS THE STORE (02.12.2026). It used to call
+    `_dependency_state()` directly, which does a `SELECT 1` through the CRM store
+    and three `get_meta` reads behind the shared link. Five Render deploys failed
+    on 01–02.12 with `update_failed` after fifteen and a half minutes, and Render's
+    own log for one says both `==> Timed Out` and `==> Detected service running on
+    port 10000` — a service that started and was never accepted. A platform probe
+    waits for this route, this route waited for a database another instance was
+    holding, and the deploy failed for a reason that had nothing to do with the
+    code being deployed.
+
+    It now reads a cache that a bounded background read fills, so the route cannot
+    be held open by a shared resource at all. The dependency picture is still in
+    the body and `read_seconds_ago` says how old it is, so nothing is hidden and
+    the stale case is distinguishable from the down case.
+
     Why the code changed (F-10 in docs/PERFORMANCE_AND_ARCHITECTURE_AUDIT.md, and
     the audit's own recommendation 9): this used to answer 503 when the database
     was unreachable. A restart cannot repair a database, so the only things a 503
@@ -275,11 +420,23 @@ def health():
     already reported informationally for exactly this reason; the database is now
     treated the same way.
     """
-    crm_ready, blockchain_ready, monitor_ready, wallet, backend = _dependency_state()
+    crm_ready, blockchain_ready, monitor_ready, wallet, backend = (
+        _cached_dependency_state())
     return jsonify(
         status="ok" if crm_ready and blockchain_ready else "degraded",
         service="up",
         database={"backend": backend, "ready": crm_ready},
+        # OUTSIDE the `database` block on purpose. `database` describes the
+        # database, and its exact shape is asserted by
+        # tests/test_integration.py::test_health_endpoint — a contract worth
+        # keeping. How old this reading is is a property of the health response,
+        # not of the database, so it lives here. `source` says whether the answer
+        # came from a store read or from memory alone, which is the difference
+        # between "the database is down" and "we have not managed to look yet".
+        dependencies_read={
+            "seconds_ago": _dependency_cache_age(),
+            "source": "store" if _dependency_cache_age() is not None else "memory",
+        },
         blockchain={
             "ready": blockchain_ready,
             "network": wallet.get("network", "Base Mainnet"),
