@@ -28,6 +28,7 @@ probers and liveness checks. Two of the ten payers are auditors probing the list
 
 | task | filed | waits on |
 |---|---|---|
+| **Hosannaith (Cameron Vickers)** — declined the census as a score input, correctly (a signed result cannot rest on a seller's unverifiable ledger); **may cite our public figures with a link**, and was sent the corrected numbers plus our own caveat; **we offered the shape he named** — on-chain settlements to the address an endpoint names in its 402, for Base, with the `payTo`-sharing and `sampler` limits stated | 02.12 17:34Z | his word on whether he wants it, and his Algorand-only coverage reaching Base |
 | **402reviews** — the $0.06 refund was sent and verified on chain (three transfers, `0x8aef666a…`, `0x24bacb5f…`, `0xa2509753…`); the false-replay fix is live; and a correction was sent because the first explanation of their 401s was wrong about the sequence | 02.12 17:05Z | their retry of the three routes, and the tx hashes attached to the reviews |
 | **PayAPI** — **CLOSED 02.12: both routes passed their paid retest**, confirmed on chain (two settlements at 12:42:39 and 12:42:52, $0.005 and $0.05). **All seven paid routes are now settlement-verified by an outside party**, up from five. The seller audit came back with partial coverage, disclosed in the response, and they read it as a floor — as intended | 02.12 14:53Z | done |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 16:54Z | PayAI |
