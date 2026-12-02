@@ -16464,3 +16464,60 @@ SQLite file**, so in a split deployment they are shared only with whichever proc
 share a disk. **`monitor_heartbeat_at`, `monitor_heartbeat_block` and `sales_scan_heartbeat_at` are
 now named in `DURABLE_META_KEYS`**, which is the whole mechanism. **This is the same defect as
 `arb_last_scan` this morning**, on a different key, found by asking why a surface was lying.
+
+
+## §EE — The envelope is clean, and the catalogue says only 7% of it has ever passed a paid test
+
+**02.12.2026, 20:15 EET.** An outside agent offered to sweep all twelve routes against the live
+envelope — citing **706 catalogue resources whose listed and live prices disagree** — and quoted a
+market number. Both were checked here, because both were checkable.
+
+### The sweep, done rather than delegated: 0 findings in 13 routes
+
+Every paid route **and its alias**, read unpaid, with the `PAYMENT-REQUIRED` header base64-decoded
+and compared against the body and against our own price map:
+
+```
+/api/v1/signal          402  v2   10000  =10000  ok     /api/v1/whale-alerts            402 v2 10000 ok
+/api/stats              402  v2    5000  = 5000  ok     /api/v1/trading-signals         402 v2 10000 ok
+/api/sales              402  v2    5000  = 5000  ok     /api/v1/arbitrage-opportunities 402 v2  5000 ok
+/api/bot-status         402  v2    5000  = 5000  ok     /api/v1/seller-check            402 v2 50000 ok
+/api/arb/opportunities  402  v2    5000  = 5000  ok     /api/v1/onchain-sales           402 v2  5000 ok
+/api/v1/whaleflow       402  v2   10000  =10000  ok
+/api/v1/verify-seller   402  v2   50000  =50000  ok
+/api/v1/demand-census   402  v2  250000  =250000 ok
+```
+
+**Every route is 402 with `x402Version: 2`, the right scheme, network, `payTo`, asset,
+`maxTimeoutSeconds: 60` and EIP-712 `extra`, the header agrees with the body, and every price agrees
+with the paywall's own map.** The 706 disagreeing resources are other sellers' — **the defect class
+is real and it is not ours**, which is worth knowing rather than assuming.
+
+### And the catalogue census, dated, from the grader itself
+
+```json
+{"scoredAt": "2026-12-02T14:34:05Z", "endpoints": 219786,
+ "byVerdict": {"caution": 104979, "proceed": 15962, "seller_offline": 78800,
+               "bulk_listing": 14337, "avoid": 3902, "insufficient_data": 1487, "free": 319}}
+```
+
+**Only 15,962 of 219,786 endpoints — 7.3% — have ever passed a paid test.** 104,979 are `caution`
+("healthy in monitoring, no paid test"), which is exactly where all eight of ours sit, and **78,800
+are on sellers that are offline.** **So "healthy but unverified" is the normal state of this
+catalogue, not a mark against us** — and the `proceed` bucket, the one that gets recommended, is
+reachable from here with one paid test. **That is what today's `requests` declaration exists to
+unlock.**
+
+**Three claims that arrived alongside it are stale or were refuted today, and are recorded as
+such:** the `INDEX.md` / `AUDIT_BRIEF.md` numbers belong to `_forensics/rewrite-scratch*/docs/` and
+not to this project's documentation (§EB); `sales_scan_block: 0` was diagnosed and fixed two hours
+before the claim arrived (§ED); and **"the payai fallback still declares v1" was measured today to
+be the opposite** — it accepts a v2 payload and declares `['1','2']` (§DZ).
+
+**What the market picture leaves standing, and it is the useful part:** a median listing that earns
+almost nothing and a top decile with tens of thousands of payers are **both true**, because the
+distribution is violently skewed — and both readings agree with our own numbers (7 buyers on our
+payout wallet on 02.12). **The sellers at the top are established businesses for whom x402 is an
+added door rather than the business** — Apify, Exa, Tavily — and that structural claim is worth
+acting on. The revenue estimate beside it is one nothing available to me can confirm or refute, and
+it is not treated as a measurement.
