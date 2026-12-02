@@ -16112,7 +16112,7 @@ now, so spending a further $0.09 to test the same thing would be paying for a kn
 
 ## §DY — Hosannaith said no to the data, for exactly the reason we publish our own ledger pinned
 
-**02.12.2026, 17:50 EET.** Cameron Vickers, who scores x402 endpoints on Algorand, answered the
+**02.12.2026, 15:45 EET.** Cameron Vickers, who scores x402 endpoints on Algorand, answered the
 25 November letter in which we offered our demand census as an input to his reliability score.
 **He declined, with three reasons, and two of them are right.**
 
@@ -16170,7 +16170,7 @@ it."*
 
 ## §DZ — The 05.12 window is covered, and the Bazaar mystery has a documented candidate
 
-**02.12.2026, 18:10 EET.** Two answers, and the second one narrows an open finding without closing it.
+**02.12.2026, 16:10 EET.** Two answers, and the second one narrows an open finding without closing it.
 
 ### The fallback facilitator accepts v2 — measured, not read from its own status page
 
@@ -16229,7 +16229,7 @@ and no proof.
 
 ## §EA — An outside grader has been reading our quote 250 times a week, and it reads it perfectly
 
-**02.12.2026, 18:40 EET.** Lumière PayCheck publishes free endpoints that answer questions we have
+**02.12.2026, 16:30 EET.** Lumière PayCheck publishes free endpoints that answer questions we have
 been guessing at, and reading three of them settled the envelope question **against** the change
 this file was about to make.
 
@@ -16295,7 +16295,7 @@ send. **Doing nothing is not neutral here; it is a D waiting for their queue to 
 
 ## §EB — An outside review read a discarded copy, and its one measured caveat was right
 
-**02.12.2026, 19:00 EET.** An external agent reviewed the public repository and reported. It is
+**02.12.2026, 16:35 EET.** An external agent reviewed the public repository and reported. It is
 useful, and two things in it need separating: **what it got wrong, which is instructive, and the
 one lead it handed us, which is real.**
 
@@ -16362,7 +16362,7 @@ days" is reading 3.47.
 
 ## §EC — The first outside listing that states what it did not verify, and refuses to republish a price
 
-**02.12.2026, 19:20 EET.** Keith Burrus (Anansi Haven) listed Kristo Intelligence and asked the one
+**02.12.2026, 16:20 EET.** Keith Burrus (Anansi Haven) listed Kristo Intelligence and asked the one
 question a directory should ask: *"if any wording is wrong, tell me and I'll have it corrected."*
 **Nothing is wrong**, and the entry is worth recording because of how it is written:
 
@@ -16411,7 +16411,7 @@ name that never arrived — the one machine outcome this project treats as alway
 
 ## §ED — A route that already existed, and a contract that had been assumed rather than read
 
-**02.12.2026, 19:40 EET.** Three small additive changes, one of them to a file that was already
+**02.12.2026, 16:45 EET.** Three small additive changes, one of them to a file that was already
 being served — and the near-miss is worth more than the change.
 
 ### The near-miss: `/.well-known/paycheck.json` was already there
@@ -16468,7 +16468,7 @@ now named in `DURABLE_META_KEYS`**, which is the whole mechanism. **This is the 
 
 ## §EE — The envelope is clean, and the catalogue says only 7% of it has ever passed a paid test
 
-**02.12.2026, 20:15 EET.** An outside agent offered to sweep all twelve routes against the live
+**02.12.2026, 17:05 EET.** An outside agent offered to sweep all twelve routes against the live
 envelope — citing **706 catalogue resources whose listed and live prices disagree** — and quoted a
 market number. Both were checked here, because both were checkable.
 
@@ -16525,7 +16525,7 @@ it is not treated as a measurement.
 
 ## §EF — The document that exists to be paid from was missing the domain the signature commits to
 
-**02.12.2026, 20:40 EET.** The same outside reviewer went one level deeper than today's sweep and
+**02.12.2026, 17:15 EET.** The same outside reviewer went one level deeper than today's sweep and
 **found a real defect that the sweep could not see, because the sweep read the live 402 and not the
 document built to describe it.**
 
@@ -16590,3 +16590,61 @@ is not a document entry**, because its paid half is a GET for metadata and its p
 transport.
 
 **Proved to fail without the fix: 2 of the 5.** The other 3 assert the boundaries.
+
+
+## §EG — The subscription machine is already built, and the buyer it reaches cannot use it
+
+**02.12.2026, 17:30 EET.** The owner asked to act on the reframing that the buyer is wrong —
+sell to the SELLERS, not to the anonymous agents. Two things were measured before agreeing, and
+both change the shape of the work.
+
+### The rail exists and is switched off
+
+```
+integrations/payment_integration.py   PLAN_PRICES = {"starter": 29.0, "pro": 79.0, "api": 149.0}
+integrations/stripe_checkout.py       a full service: create_checkout_session,
+                                      create_catalog_checkout_session, webhook verification,
+                                      plan amounts READ from PLAN_PRICES (drift-tested)
+main.py:8157                          /launch renders its prices from the same constant
+main.py:3405                          /api/v1/agents/<product_id>/checkout, per product
+boot log                              "Stripe: none of STRIPE_API_KEY/STRIPE_SECRET_KEY is
+                                      set → checkout is disabled"
+scripts/stripe_readiness.py · stripe_health.py · wire_stripe_webhook.py   readiness tooling
+```
+
+**A three-tier monthly plan at $29 / $79 / $149 — the range the reframing proposes — is not a
+build. It is a key and a webhook**, with the readiness scripts already written for both. That is
+the difference between a week and a month, and it is the first thing worth knowing.
+
+### And the correction that matters more: the free tier as described cannot be built
+
+The proposal is a free tier that shows a seller **their own** traffic classification — how many of
+their "buyers" are crawlers, wallet farms, or real agents with intent. **We cannot see a third
+party's arrivals.** An arrival is an unpaid request to a paywall; we observe arrivals only at our
+own. What we can see of another seller is what the chain shows — settlements into their wallet —
+**and Lumière already publishes that, free, per wallet, with `buyerIntegrity`** (§EA).
+
+**So the sellable thing is not a mirror of the buyer's traffic. It is the sample.** 286,110
+arrivals at one real paywall, every agent classified, with the outcome of every payment attempt
+including the refusals — **and nobody publishes the refusal side, because the refusal side only
+exists inside a seller's own process.** That is the asset, and it is an *agent-population* sample
+rather than any one seller's ledger. The product has to be shaped around that or it is a feature
+Lumière gives away.
+
+### And the real blocker is how the buyer pays
+
+Every payment path a human can use here needs a card. Every buyer that actually arrives at these
+endpoints is an agent with a wallet and no card. **So the subscription product and the population
+are on opposite sides of a rail that does not exist yet** — which is what Token Kiosk described on
+08.11 and 12.11 and was not answered until today (§ below). It is not a courtesy reply: it is the
+counterparty for the funding half of this.
+
+### Token Kiosk answered, 24 days late
+
+Two letters from Hung Cheng (hung.cheng@gaib.ai), 08.11 and 12.11: crypto-native credit funding
+for agents, USDC/USDT top-ups on Base with zero KYC, **agent-native x402 payment flows**, free test
+credits offered. Replied 02.12 07:26 PST and confirmed in `[Gmail]/Enviados`, no bounce. The reply
+states the situation, asks the three questions that decide whether it is usable — **does it work
+for an AGENT with no browser**, what is the integration shape, and what does it cost on Base — and
+offers the refusal ledger in return, because a funding product is exactly who needs to know which
+classes of agent try to pay and fail.
