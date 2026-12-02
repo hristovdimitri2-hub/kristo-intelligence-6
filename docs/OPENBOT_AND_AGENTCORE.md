@@ -160,15 +160,50 @@ ours to do; the fourth is a decision about the product.
 
 ### Move 1 — Prove the wallet path, and keep the receipt
 
-Add `https://kristo-intelligence-api.onrender.com/mcp` to OpenBot, fund its embedded
-wallet with a few dollars of USDC on Base, and have the bot buy **one call of each of
-the seven paid routes** and the MCP tools.
+**CORRECTED 02.12 after reading the payment API's own input shapes — read this before
+spending the owner's time on it.** The plan was to add `/mcp` to OpenBot and have the
+bot buy one call of each route. **The connection works and the payment probably cannot**,
+and the evidence is the client's own type definitions:
 
-*Cost:* a few dollars of our own money, which returns to our receiver.
-*Worth:* the first AgentCore-compatible settlement in this project's history, a live
-test of the newest client class against our rail, and a reproducible demo.
-*Proof it worked:* the settlement on Base, the `payment_guards` row, and the call in
-our own request log.
+```
+CryptoX402PaymentInput = { version, payload: PaymentDocument, permit2AllowanceLimit }
+MppPaymentInput       = { version, wwwAuthenticateHeaders, buyerPaysGasFees }
+ProcessPaymentRequest = { paymentManagerArn, paymentSessionId, paymentInstrumentId,
+                          paymentType, paymentInput, userId, agentName, clientToken,
+                          httpHeader, X-Amzn-Bedrock-AgentCore-Payments-* }
+```
+
+**The x402 input is a payment DOCUMENT the caller was given, and the MPP input is the
+`WWW-Authenticate` HEADERS it received.** So AgentCore Payments does not discover the
+402 — it is handed the challenge by whatever made the HTTP call. And a scan of the whole
+bundle finds **zero** occurrences of `payment_required`, `PAYMENT-REQUIRED`,
+`PAYMENT-SIGNATURE`, `maxTimeoutSeconds`, `maxAmountRequired` or `spendingLimit`: the
+OpenBot client has no x402 vocabulary of its own.
+
+**That is fine for our seven HTTP routes, which answer a real 402 carrying `accepts` —
+amount, recipient, asset, network, which is what a `PaymentDocument` wants. It is a
+problem for our MCP tools, which by x402 v2 must answer an unpaid `tools/call` with
+HTTP 200 and `isError: true`.** There is no HTTP 402 in that exchange for AgentCore to
+be handed, and no field in `CryptoX402PaymentInput` for "a tool result that said
+payment_required".
+
+**So the honest expectation for the test already set up is:** OpenBot connects (proven —
+the app accepted `https://kristo-intelligence-api.onrender.com/mcp` and lists its eight
+tools), a tool call returns the payment requirement as a tool result, and **OpenBot
+reports it rather than offering to pay.** If instead it offers to pay, the prediction is
+wrong and the channel is wider than this reading says — which is worth the two minutes
+precisely because the reading could be wrong.
+
+**What the experiment still buys, either way:** the first AgentCore-backed client in
+this service's logs, the exact shape of the failure if it fails, and a decision about
+whether to expose the MCP tools' payment requirement as an HTTP 402 for clients that
+only read status codes — **which must not be done casually, because it breaks the
+transport for spec-compliant clients.**
+
+*Cost:* a few dollars of our own money, which returns to our receiver, and only if the
+payment step is reached.
+*Proof it worked:* the settlement on Base, the `payment_guards` row, and the call in our
+own request log.
 
 **This is a test, not revenue. It is recorded as `own_key` and never claimed as a sale.**
 

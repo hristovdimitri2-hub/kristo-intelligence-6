@@ -15907,6 +15907,27 @@ endpoint that answers 402 correctly, which is what we measured ourselves doing t
 against a new client class. It cannot bring a customer, and our own bot paying us is `own_key`
 revenue — our money moving to our receiver — which must never be claimed as a sale.
 
+**AND THE CLIENT CANNOT READ OUR MCP CHALLENGE, which was measured an hour later and narrows the
+whole thing.** The AgentCore payment API's own input shapes say what the client consumes:
+
+```
+CryptoX402PaymentInput = { version, payload: PaymentDocument, permit2AllowanceLimit }
+MppPaymentInput       = { version, wwwAuthenticateHeaders, buyerPaysGasFees }
+```
+
+**The x402 input is a payment DOCUMENT it was handed; the MPP input is the `WWW-Authenticate`
+HEADERS it received.** So AgentCore does not discover the 402 — it is given the challenge by
+whatever made the HTTP call. And the OpenBot bundle contains **zero** occurrences of
+`payment_required`, `PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, `maxTimeoutSeconds`,
+`maxAmountRequired` and `spendingLimit`: **the client has no x402 vocabulary at all.**
+
+**That works for our seven HTTP routes**, which answer a real 402 carrying amount, recipient,
+asset and network. **It does not obviously work for our MCP tools**, which by x402 v2 must answer
+an unpaid `tools/call` with HTTP 200 and `isError: true` — there is no 402 in that exchange to be
+handed to `ProcessPayment`, and no field for a tool result that asked for money. The prediction is
+recorded in `docs/OPENBOT_AND_AGENTCORE.md` as a prediction, with the OpenBot test as the
+measurement that confirms or kills it, rather than as a conclusion.
+
 ### The number that reframes the question
 
 Live from `/api/dashboard/data`:
