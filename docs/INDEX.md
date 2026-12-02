@@ -172,7 +172,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | `config.py` | ~200 | Single source for prices, recipient, network. Normalizes EIP-55 |
 | `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
-| `integrations/dashboard_store.py` | ~5050 | Postgres: ledger, gate events, sales |
+| `integrations/dashboard_store.py` | ~5100 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~4750 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
 | `tests/` | 1795 tests | `python -m pytest tests -q` (~7 min) |
