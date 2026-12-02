@@ -27,7 +27,7 @@ with a JSON-RPC result whose content[0].text is the x402 challenge (not a 402
 status), so the challenge is parsed out of the result.
 
     --tool NAME     refresh one tool (default: list only)
-    --all           refresh all seven
+    --all           refresh every tool /mcp advertises
     --dry-run       print the challenge and the price, sign nothing
 
 Read the row back with `--verify`, which polls CDP's merchant index until the
@@ -64,6 +64,18 @@ TOOLS = {
     "get_trading_signal": {},
     "get_whale_flow": {},
     "verify_seller_receiver": {"receiver": RECEIVER, "days": 7},
+    # ── the eighth tool, missing until 02.12.2026 ─────────────────────────────
+    # This dict held SEVEN tools while /mcp advertises EIGHT, so `--all` refreshed
+    # the same seven and never created a row for the dearest product we sell. The
+    # Bazaar showed it exactly: seven live MCP rows, and `get_demand_census` — the
+    # $0.25 one — absent. A refresh tool that does not know a tool exists cannot
+    # publish it, and nothing failed loudly: `--all` reported success on seven.
+    #
+    # `tests/test_the_bazaar_refresh_covers_every_tool.py` now compares this dict
+    # with what /mcp advertises, which is the check whose absence caused the gap.
+    #
+    # No parameters: its own inputSchema is `{"type": "object", "properties": {}}`.
+    "get_demand_census": {},
 }
 
 HEADERS = {"Content-Type": "application/json",
