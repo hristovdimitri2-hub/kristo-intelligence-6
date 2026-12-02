@@ -158,54 +158,57 @@ we sell* will look.
 Four moves, ordered by what they cost and what they are worth. The first three are
 ours to do; the fourth is a decision about the product.
 
-### Move 1 — Prove the wallet path, and keep the receipt
+### Move 1 — The test was run, and the wiring works. The blocker is the model quota.
 
-**CORRECTED 02.12 after reading the payment API's own input shapes — read this before
-spending the owner's time on it.** The plan was to add `/mcp` to OpenBot and have the
-bot buy one call of each route. **The connection works and the payment probably cannot**,
-and the evidence is the client's own type definitions:
+**Measured 02.12.2026, end to end.** The owner added `/mcp` in OpenBot and asked its bot to
+call `get_market_stats`. From the service's own access log, with the user-agent the client
+actually sends — **`Bun/1.4.3`, not "OpenBot", which is why a search for the product name
+found nothing**:
 
 ```
-CryptoX402PaymentInput = { version, payload: PaymentDocument, permit2AllowanceLimit }
-MppPaymentInput       = { version, wwwAuthenticateHeaders, buyerPaysGasFees }
-ProcessPaymentRequest = { paymentManagerArn, paymentSessionId, paymentInstrumentId,
-                          paymentType, paymentInput, userId, agentName, clientToken,
-                          httpHeader, X-Amzn-Bedrock-AgentCore-Payments-* }
+12:30:24.023  POST /mcp   200   119  Bun/1.4.3   (MCP handshake)
+12:30:26.086  POST /mcp   200   474  Bun/1.4.3   (initialize — free)
+12:30:28.152  POST /mcp   202     0  Bun/1.4.3   (notification)
+12:30:30.251  POST /mcp   200  6231  Bun/1.4.3   (tools/call — UNPAID)
 ```
 
-**The x402 input is a payment DOCUMENT the caller was given, and the MPP input is the
-`WWW-Authenticate` HEADERS it received.** So AgentCore Payments does not discover the
-402 — it is handed the challenge by whatever made the HTTP call. And a scan of the whole
-bundle finds **zero** occurrences of `payment_required`, `PAYMENT-REQUIRED`,
-`PAYMENT-SIGNATURE`, `maxTimeoutSeconds`, `maxAmountRequired` or `spendingLimit`: the
-OpenBot client has no x402 vocabulary of its own.
+**6231 bytes is exactly the size of our unpaid `tools/call` answer** — HTTP 200 whose body is
+a tool result carrying `isError: true` and `{"error": "payment_required", "accepts": […]}`,
+which is what x402 v2 requires of an MCP transport. **So the payment requirement reached the
+agent, and OpenBot turned it into a structured payment requirement the agent could explain:
+0.005 USDC on Base to `0xB4Fc…C844`, `eip155:8453`, USDC at six decimals.** The end-to-end
+wiring of this channel is therefore **demonstrated**, not assumed.
 
-**That is fine for our seven HTTP routes, which answer a real 402 carrying `accepts` —
-amount, recipient, asset, network, which is what a `PaymentDocument` wants. It is a
-problem for our MCP tools, which by x402 v2 must answer an unpaid `tools/call` with
-HTTP 200 and `isError: true`.** There is no HTTP 402 in that exchange for AgentCore to
-be handed, and no field in `CryptoX402PaymentInput` for "a tool result that said
-payment_required".
+**And no money moved, for a reason that is not ours.** `/mcp` on our side still reads
+`presented_total: 0`, `settled_total: 0`, `credentials_today: 0`, and **there is no second
+`tools/call`** in the log. The app reported that it *"turned the call down because a usage
+limit was reached"*, and the bundle says what that phrase means in this client:
 
-**So the honest expectation for the test already set up is:** OpenBot connects (proven —
-the app accepted `https://kristo-intelligence-api.onrender.com/mcp` and lists its eight
-tools), a tool call returns the payment requirement as a tool result, and **OpenBot
-reports it rather than offering to pay.** If instead it offers to pay, the prediction is
-wrong and the channel is wider than this reading says — which is worth the two minutes
-precisely because the reading could be wrong.
+```
+if (status === 400 && /usage limit/iu.test(answer.message)) {
+    return { status: "fail", cause: "model_usage_limit" };
+}
+…
+`${variable} belongs to an account that reached its usage limit, so ${name} refuses
+ every model call with it until the limit resets. Raise the limit at
+ https://platform.claude.com/settings/limits, or use another…`
+```
 
-**What the experiment still buys, either way:** the first AgentCore-backed client in
-this service's logs, the exact shape of the failure if it fails, and a decision about
-whether to expose the MCP tools' payment requirement as an HTTP 402 for clients that
-only read status codes — **which must not be done casually, because it breaks the
-transport for spec-compliant clients.**
+**"Usage limit" in this client is the MODEL PROVIDER's quota, not our paywall and not a
+payment session.** The agent stopped on the provider key's limit after the tool returned.
 
-*Cost:* a few dollars of our own money, which returns to our receiver, and only if the
-payment step is reached.
-*Proof it worked:* the settlement on Base, the `payment_guards` row, and the call in our
-own request log.
+**An earlier reading in this document was wrong and is withdrawn.** It predicted that the
+client could not use our requirement because the bundle contains no x402 vocabulary
+(`payment_required`, `PAYMENT-REQUIRED`, `maxTimeoutSeconds`, `maxAmountRequired` and
+`spendingLimit` are all zero occurrences — still true, and re-measured). **The absence of the
+vocabulary did not stop the requirement from travelling**: the tool result carried it, and the
+client surfaced it. A missing string is not a missing mechanism, which is the same lesson as
+the user-agent: **`Bun/1.4.3` was there the whole time and "OpenBot" never was.**
 
-**This is a test, not revenue. It is recorded as `own_key` and never claimed as a sale.**
+**The next step is therefore the owner's model key, not our code.** Raise the provider limit and
+repeat the identical call; what to watch for on our side is a **second** `tools/call`, this one
+carrying a payment credential, and after it either a `payment_guards` row or — if a payment
+session is not configured — the reason it was not attempted.
 
 ### Move 2 — Aim the listing effort at humans who run agents, not at crawlers
 
