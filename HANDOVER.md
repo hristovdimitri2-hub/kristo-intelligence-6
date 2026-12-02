@@ -16648,3 +16648,46 @@ states the situation, asks the three questions that decide whether it is usable 
 for an AGENT with no browser**, what is the integration shape, and what does it cost on Base — and
 offers the refusal ledger in return, because a funding product is exactly who needs to know which
 classes of agent try to pay and fail.
+
+
+## §EH — The 21 bounces: two project letters, one of them retried seven times
+
+**02.12.2026, 17:45 EET.** The mailbox holds 21 `Delivery Status Notification (Failure)` messages
+and nobody had read them as a group. Read as a group, **the framing that sent me looking — "21
+letters in the owner's name that never arrived" — is wrong, and the truth is more useful:**
+
+| n | recipient | cause | what it is |
+|---|---|---|---|
+| **7** | `ernest@nolimbsfighting.com` | `554 5.7.1` — the user does not exist | **a real outreach target, retried seven times over two days, never arrived** |
+| **1** | `desk@aiagentsarchive.com` | `554 5.1.1` | **the only channel we have used to a peer whose X post is still pending** |
+| 3 | *(recipients unrecovered)* | `OverQuotaTemp` | **October 2025** — a full mailbox, the owner's own mail |
+| 4 | `admin@tricanbiotech.com`, `noreply@alchemy.com` ×2, `hristovdimitri@gmail.com` | `550 5.1.1` Address not found | receipts and sign-ups. **Not project mail** |
+| 3 | `no-reply@speedy.bg` ×2, `delo@mon.bg` | `550 5.4.1` | Bulgarian services. **His own mail** |
+| 2 | `hello@sanjoykumarmalik.com`, `d56d0cbd66b0@deadsimplemail.com` | `554 5.7.1` | **His own mail** |
+| 1 | `support@example.com` | no MX for `example.com` | see below |
+
+### The two that are ours
+
+**`ernest@nolimbsfighting.com`, seven times on 24–25.11.** The domain **does** take mail
+(`mx.nolimbsfighting.com.cust.b.hostedemail.com`) — it is the **local part** that does not exist.
+So a real outreach target never received anything, we retried seven times against a dead address,
+and the retry loop means something believed it was succeeding. **The address is wrong; the domain
+is fine.**
+
+**`desk@aiagentsarchive.com`, 27.11.** Same shape: the domain's MX is live
+(`mx1-hosting.jellyfish.systems`), the mailbox is not. **And this one has a second edge** — the
+owner's pending X post is to `@aiagentsarchive`, so **our only working channel to that peer is
+broken**, and the peer is real: `github.com/panagot/Ai-Agents-Archive`, *"paid handoff desk for AI
+agents … x402 USDC on Base"*, also listed on x402-list. **GitHub is the channel that works.**
+
+### And the one I nearly called a defect
+
+`support@example.com` bounced with `DNS type 'mx' lookup of example.com responded with code
+NOERROR` — a literal placeholder address that something **sent** to. That looks like an unattended
+path mailing a placeholder, so it was checked before being written down: **`example.com` appears in
+this repository only inside `scripts/send_draft.py`'s usage docstring**, as
+`--to someone@example.com`. **No code path sends there.** So it was a manual send, and the honest
+record says so rather than reporting a bug that does not exist.
+
+**Most of the 21 are the owner's own mail, not the project's.** Two are ours, and one of them is
+seven copies of the same failure.
