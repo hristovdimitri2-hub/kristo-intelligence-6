@@ -2728,6 +2728,31 @@ def _x402_challenge_description(endpoint: str, description: str = "") -> str:
     return f"Kristo Intelligence - paid API data ({endpoint})"
 
 
+#: The EIP-712 token domain every x402 challenge — and EVERY machine surface that
+#: republishes one — has to carry: `extra.name` and `extra.version`.
+#:
+#: It is a CONSTANT because it was in two places and only one of them had it. The
+#: live 402 carried it; `/.well-known/x402`'s `endpoints[].accepts[]` did not, while
+#: its own comment claimed it was built "with the amount in token atomic units
+#: exactly as the 402 challenge states it". Measured 02.12.2026: **all eight routes
+#: in that document were missing `extra`**, and the document exists precisely so a
+#: crawler or an x402 client can build a payment from it.
+#:
+#: WHY THE OMISSION IS EXPENSIVE AND INVISIBLE. `name` and `version` are part of the
+#: signed EIP-712 domain, so a client that builds its payment from the document
+#: rather than from the live 402 signs against the wrong domain and fails BEFORE it
+#: pays. Nothing records that: there is no credential, so no `payment_guards` row, no
+#: refusal to count — it reads as "an agent arrived and did not pay", i.e. as absent
+#: demand. The same class as the `/mcp` counter: a number that looked like demand and
+#: was a defect.
+#:
+#: Found by an outside reviewer comparing the two surfaces; no test did, and none
+#: could, because the document was hand-built to look like the challenge instead of
+#: being built from it. `tests/test_discovery_document_matches_the_live_402.py` now
+#: reads both and refuses any difference.
+X402_TOKEN_DOMAIN_EXTRA = {"name": "USD Coin", "version": "2"}
+
+
 def _x402_challenge_core(endpoint: str, amount: float, description: str = ""):
     """
     Canonical x402 v2 challenge pieces: accepts + resource + extensions.
@@ -2755,8 +2780,10 @@ def _x402_challenge_core(endpoint: str, amount: float, description: str = ""):
             "asset": X402_USDC_CONTRACT,
             "maxTimeoutSeconds": 60,
             # EIP-712 token domain: Base USDC reports name() = "USD Coin" —
-            # PayAPI Market's validator requires this exact value here.
-            "extra": {"name": "USD Coin", "version": "2"},
+            # PayAPI Market's validator requires this exact value here. Named once
+            # as X402_TOKEN_DOMAIN_EXTRA so the discovery document cannot omit it
+            # again; see that constant for the measurement.
+            "extra": dict(X402_TOKEN_DOMAIN_EXTRA),
         }
     ]
     resource = {

@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1775
+SUITE_TESTS_PASSED = 1780
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3430,7 +3430,8 @@ def well_known_x402_scan():
     https://github.com/Merit-Systems/x402scan/blob/main/docs/DISCOVERY.md
     """
     from main import (X402_RECEIVER_ADDRESS, X402_FEE_USDC, FREE_TIER_LIMIT,
-                      X402_PRICE_MAP, X402_USDC_CONTRACT)
+                      X402_PRICE_MAP, X402_USDC_CONTRACT,
+                      X402_TOKEN_DOMAIN_EXTRA)
 
     base_url = request.host_url.rstrip("/")
     # The price note is DERIVED, never typed: it must describe the same numbers
@@ -3531,6 +3532,18 @@ def well_known_x402_scan():
                 "payTo": X402_RECEIVER_ADDRESS,
                 "asset": X402_USDC_CONTRACT,
                 "maxTimeoutSeconds": 60,
+                # THE EIP-712 TOKEN DOMAIN, and its absence here was a defect
+                # measured on 02.12.2026: `name` and `version` are part of the
+                # signed domain, so a client that built its payment from THIS
+                # document signed against the wrong one and failed before paying —
+                # invisibly, because no credential ever arrived to be refused.
+                #
+                # The comment above says this shape is "exactly as the 402
+                # challenge states it". It was not: the challenge carried `extra`
+                # and this did not, on all eight routes. Read from the same
+                # constant the challenge uses, so the claim is now true by
+                # construction rather than by comment.
+                "extra": dict(X402_TOKEN_DOMAIN_EXTRA),
             }],
         })
     return jsonify({

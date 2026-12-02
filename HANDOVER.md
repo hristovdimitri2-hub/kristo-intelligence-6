@@ -16521,3 +16521,71 @@ payout wallet on 02.12). **The sellers at the top are established businesses for
 added door rather than the business** — Apify, Exa, Tavily — and that structural claim is worth
 acting on. The revenue estimate beside it is one nothing available to me can confirm or refute, and
 it is not treated as a measurement.
+
+
+## §EF — The document that exists to be paid from was missing the domain the signature commits to
+
+**02.12.2026, 20:40 EET.** The same outside reviewer went one level deeper than today's sweep and
+**found a real defect that the sweep could not see, because the sweep read the live 402 and not the
+document built to describe it.**
+
+### The finding, confirmed field by field
+
+`/.well-known/x402` carries `endpoints[].accepts[]` for eight routes, and its own comment says it is
+built *"with the amount in token atomic units **exactly as the 402 challenge states it**"*.
+Measured side by side, per route:
+
+```
+document : {'amount','asset','maxTimeoutSeconds','network','payTo','scheme'}
+live 402 : {'amount','asset','extra','maxTimeoutSeconds','network','payTo','scheme'}
+                                                    ^^^^^
+all 8 routes: missing=['extra']
+```
+
+**`extra.name` and `extra.version` are the EIP-712 token domain.** They are part of what the buyer's
+signature commits to, our live 402 carries them, and our own code says a validator requires them
+(*"PayAPI Market's validator requires this exact value here"*). **The document that exists precisely
+so a crawler or an x402 client can build a payment from it did not have them.**
+
+**And the failure is invisible by construction.** A client that signs against the wrong domain fails
+**before it pays** — so no credential arrives, no `payment_guards` row is written, and there is no
+refusal to count. It reads as *"an agent arrived and did not pay"*, which is **evidence of absent
+demand manufactured by a missing key** — the same shape as the `/mcp` counter that reported 89,280
+sales which were unpaid calls.
+
+### What was checked before believing it, and what was corrected in the claim
+
+**The defect is real; one part of the diagnosis is not.** The reviewer reads the document's
+top-level `"version": 1` as the protocol version. It is not — it is the **x402scan fan-out format**
+version, and the builder's comment says so (*"Returns the fan-out format expected by x402scan:
+{version: 1, resources: [...], ownershipProofs: [...]}"*). Changing it to `2` would be a regression
+against the parser it was written for. **The v2 field names alongside a v1 format number are
+correct, not a hybrid.**
+
+**And the check covered the class rather than the file.** Every other machine surface was asked the
+same question in one pass:
+
+```
+/.well-known/x402            200  5871 bytes  extra NO   amount yes
+/.well-known/x402.json       200  7392 bytes  extra NO   amount no    <- a catalogue, not a challenge
+/openapi.json                200 11003 bytes  extra NO   amount yes   <- payment details ride in the 402
+/mcp.json · /api/mcp/manifest · /.well-known/agent-card.json · /validation   no amounts, not payment documents
+```
+
+**So exactly one surface was wrong**, and `/.well-known/x402.json` is right to be different: its
+`agents[]` carry `price_usdc` and no `accepts` at all.
+
+### The fix, and the test whose absence let it survive
+
+**The domain is now one constant — `X402_TOKEN_DOMAIN_EXTRA` in `main.py` — read by both the live
+challenge and the discovery document.** It was a literal in two places and only one of them had it;
+that is the whole mechanism of the drift, and a comment claiming parity is not parity.
+
+**`tests/test_discovery_document_matches_the_live_402.py` (5 tests) now reads both surfaces and
+refuses any difference**, which is the check the reviewer correctly said did not exist: *"днес никой
+не сравнява двете, затова дефектът стои."* It also pins two things the fix must **not** turn into an
+over-correction: **no alias is listed** (one product, one entry — the same rule as the arbitrage
+payload returning eight trades as twenty rows) and **`/mcp` is not a document entry**, because its
+paid half is a GET for metadata and its product is the transport.
+
+**Proved to fail without the fix: 2 of the 5.** The other 3 assert the boundaries.
