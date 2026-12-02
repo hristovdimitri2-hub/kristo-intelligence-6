@@ -97,11 +97,19 @@ def main() -> int:
         % ("{:,}".format(floor).replace(",", " "), last_section),
         text, count=1)
 
-    # 2. The test count. NOT bold in INDEX.md — the first version of this pattern
-    #    required asterisks and silently matched nothing, which is why the number
-    #    stayed at 1,415 while the guard beside it was being fixed.
+    # 2. THE TEST COUNT IS NOT WRITTEN HERE, ON PURPOSE. It was, for about ten minutes,
+    #    and that made two writers for one number: this script and
+    #    `scripts/bump_suite_count.py`, which disagreed immediately (1792 against 1788)
+    #    and were caught only because a test compared them. `bump_suite_count.py` owns
+    #    it and now lists `docs/INDEX.md` among its sites, so the suite size has one
+    #    writer and three readers. **One fact, one writer.**
+    tests = counted_tests()
     if tests is not None:
-        text = re.sub(r"\| ([\d\s]+) tests \|", "| %d tests |" % tests, text, count=1)
+        stated = re.search(r"\| ([ \d]+) tests \|", text)
+        if stated and int(stated.group(1).replace(" ", "")) != tests:
+            print("   note: INDEX.md says %s tests and the suite collects %d — run "
+                  "scripts/bump_suite_count.py --write (that script owns this number)"
+                  % (stated.group(1), tests))
 
     # 3. The line count quoted in prose, which is a THIRD place the same fact lived:
     #    `HANDOVER.md — chronological record, 4300+ lines`. Found by grepping the file

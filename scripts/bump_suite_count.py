@@ -48,6 +48,13 @@ SITES = (
     ("README.md", r"\*\*(\d+) automated tests\*\*", "the README claim line"),
     ("app/blueprints/discovery.py", r"SUITE_TESTS_PASSED = (\d+)",
      "the constant /validation serves"),
+    # THE THIRD READER, ADDED 02.12.2026 BECAUSE IT WAS A WRITER TOO. `docs/INDEX.md`
+    # publishes the suite size, `scripts/bump_index_freshness.py` also rewrote it, and
+    # the two disagreed within minutes — the bump wrote 1792 into README and
+    # discovery.py while INDEX.md kept 1788, and a test caught it only because the
+    # comparison existed. **One fact, one writer, three readers.** The INDEX script no
+    # longer touches this number.
+    ("docs/INDEX.md", r"\| ([ \d]+) tests \|", "the INDEX.md table row"),
 )
 
 
