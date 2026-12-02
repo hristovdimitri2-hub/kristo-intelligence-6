@@ -89,6 +89,17 @@ PG_STATEMENT_TIMEOUT_MS = max(
 PG_LOCK_WAIT_SECONDS = max(
     1.0, float(os.getenv("KRISTO_PG_LOCK_WAIT_SECONDS", "15")))
 
+#: A hold on the shared link long enough to starve other callers (seconds).
+#:
+#: Set from a measurement rather than a taste: the live log on 02.12.2026 showed
+#: `shared Postgres link busy for 2s; holder=arb-radar held=81s` and, beside it,
+#: `request log write failed (TimeoutError)` and
+#: `requests_summary[funnel] unavailable (QueryCanceled)`. A hold is only harmful
+#: once it outlasts a caller's patience, so this tracks the same order as the wait
+#: above — and the statement that did it is named on the next occurrence.
+SLOW_STATEMENT_SECONDS = max(
+    0.5, float(os.getenv("KRISTO_PG_SLOW_STATEMENT_SECONDS", "2")))
+
 #: How long a computed `request_log` summary may be replayed (seconds).
 #:
 #: The dashboard polls every 45s, so a value below that would recompute on
@@ -1067,9 +1078,23 @@ class HistoryStore:
                 "queueing every caller behind it" % PG_LOCK_WAIT_SECONDS)
         self._pg_lock_owner = threading.current_thread().name
         self._pg_lock_since = time.monotonic()
-        #: A connection that must be closed AFTER the lock is released. Set only
-        #: on the failure path — see the comment there for why closing it while
-        #: holding the lock is what wedged the whole link on 08.11.
+        #: NAME THE STATEMENT, NOT ONLY THE THREAD (02.12.2026).
+        #:
+        #: `busy for 2s; holder=arb-radar held=81s` was measured live, and it named
+        #: the THREAD and not the work. The thread is a loop that scans every 60
+        #: seconds and writes three small keys, so "arb-radar held it for 81s" is
+        #: not an explanation — and the payload cannot be it either: the rows are
+        #: capped at `ARB_MAX_OPPORTUNITIES = 20`, a few kilobytes.
+        #:
+        #: So the statement itself is timed and, when the hold is long enough to
+        #: starve other callers, logged with its first line — never its parameters,
+        #: which can carry a signature. `SLOW_STATEMENT_SECONDS` is deliberately
+        #: the same order as `PG_LOCK_WAIT_SECONDS`: a hold longer than a caller's
+        #: patience is the thing that turns one slow query into a refused request.
+        #:
+        #: A guess about which query is slow is worth nothing here; the next
+        #: occurrence names it.
+        _statement_started = time.monotonic()
         dead = None
         try:
             try:
@@ -1101,6 +1126,12 @@ class HistoryStore:
                     self._pg_conn = None
                 raise
         finally:
+            _held = time.monotonic() - _statement_started
+            if _held >= SLOW_STATEMENT_SECONDS:
+                log.warning(
+                    "shared Postgres link held %.1fs by %s — statement: %s",
+                    _held, self._pg_lock_owner,
+                    " ".join(str(sql).split())[:160])
             self._pg_lock.release()
             if dead is not None:
                 try:
