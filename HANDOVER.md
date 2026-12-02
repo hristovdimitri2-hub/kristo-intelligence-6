@@ -16291,3 +16291,70 @@ input; with none declared it would get `400 receiver_required`, and their `D` gr
 *"the listing's example input gets 'not found'"* — **no money taken, and a bad grade.** They
 publish the fix: a `requests` block in `/.well-known/paycheck.json` naming the query a test should
 send. **Doing nothing is not neutral here; it is a D waiting for their queue to unpause.**
+
+
+## §EB — An outside review read a discarded copy, and its one measured caveat was right
+
+**02.12.2026, 19:00 EET.** An external agent reviewed the public repository and reported. It is
+useful, and two things in it need separating: **what it got wrong, which is instructive, and the
+one lead it handed us, which is real.**
+
+### Its headline finding is an artefact of its own method
+
+It reported that *"`INDEX.md` and `AUDIT_BRIEF.md` claim HANDOVER is 4,381 lines to §66 while the
+freshness threshold points at §135, and the file is 16,168 lines to §159. Three audits have already
+run on a stale copy. `ARCHITECTURE.md` describes v5 (SQLite, Stripe) — another product."*
+
+**None of those three files is a document of this project.** They exist only under abandoned rewrite
+scratch trees:
+
+```
+_forensics/rewrite-scratch/docs/ARCHITECTURE.md      _forensics/rewrite-scratch3/docs/…
+_forensics/rewrite-scratch/docs/AUDIT_BRIEF.md       _forensics/rewrite-scratch2/docs/…
+_forensics/sdld-engine-v0.2.0/ARCHITECTURE.md        _review_sdld/ARCHITECTURE.md
+```
+
+**So the review audited a discarded copy and reported its stale numbers as the repository's, in a
+report whose own headline is "three audits ran on a stale copy".** That is §0's lesson in a new
+costume — *a partial read is not a read* — and it found the file it wanted rather than the one in
+use. It also stopped at **§DY**, so it missed §DZ and §EA written twenty minutes earlier.
+
+**The underlying point survives, though, and it is ours to fix:** a repository that keeps
+abandoned scratch trees which *look like* documentation **will** mislead readers, human or machine.
+That is a defect of the repository's shape, not of the reviewer. **Recorded as an open task: mark
+`_forensics/` and `_review_sdld/` unmistakably, or move them out of the public tree.**
+
+### The lead it handed us is real, and it is in our own diagnostic surface
+
+It flagged *"`/health` shows `sales_scan_block: 0`, which may mean 'never scanned', not 'empty' —
+worth checking."* **It was right, and the measurement splits it in two:**
+
+```
+/health, live      sales_scan_ok_at: None      sales_scan_block: 0      last_block_checked: None
+                   monitor_heartbeat_at: 2026-12-02T14:11:00Z   monitor_ready: true
+service log       13:07:08  Dashboard retro scan: 0 new on-chain sale(s) persisted.
+                  13:12:53  Dashboard retro scan: 0 new on-chain sale(s) persisted.
+                  13:32:35  Dashboard retro scan: 0 new on-chain sale(s) persisted.
+                  13:46:16  Dashboard retro scan: 0 new on-chain sale(s) persisted.
+```
+
+**The scan runs — four successful passes inside the same service's log window — and `/health`
+reports it as never having run.** The two zeros are the *defaults* in `main.py`, so the surface is
+saying "no evidence" about a process that is demonstrably working, and it said it to an outside
+reader who then wrote it down. `_note_sales_scan_ok()` is called on the line after that log line,
+and `/health` does read `shared_sales_scan_heartbeat_at` before falling back to memory, so **the
+mechanism is not visible from here and is NOT guessed at** — one hypothesis of mine was already
+killed today by a measurement, and this one gets an instrument instead: publish
+`shared_sales_scan_heartbeat_at` and the raw `meta`/`dashboard_meta` reads in the health payload,
+and the next reader sees which half is empty.
+
+### And a second finding from the same log, which needs no interpretation
+
+```
+Sales backfill: 10 days requested = 4320000 blocks at 0.2000s/block, but the budget is
+1500000 blocks — scanning 3.47 days instead. Raise KRISTO_SALES_RETRO_MAX_BLOCKS
+```
+
+**It appears on every run, it is honest about it, and the consequence is that the retro window is
+about a third of what is requested.** Anything that reads the dashboard's on-chain history as "ten
+days" is reading 3.47.
