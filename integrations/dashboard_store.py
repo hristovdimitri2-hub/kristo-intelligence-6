@@ -1980,6 +1980,37 @@ class HistoryStore:
         payment FUNNEL per paid route (402 challenges -> paid follow-ups,
         today + total) — the "caught by the hand" metric.
         """
+        # ── THE SLOW READ DOES NOT HOLD THE ONE SHARED LINK (02.12.2026) ──────
+        #
+        # Measured live, and it was costing the ledger:
+        #
+        #   15:39:05  shared Postgres link busy for 2s; holder=arb-radar held=81s
+        #   15:39:05  request log write failed (TimeoutError)
+        #   15:38:54  requests_summary[funnel] unavailable (QueryCanceled)
+        #   16:00:19  shared Postgres link held 8.0s by dashboard-refresh —
+        #             statement: SELECT path, SUM(CASE WHEN status_code …
+        #
+        # These panels are full scans of `request_log` — the module's own comment
+        # records them taking 10-21 SECONDS over ~783K rows with no retention. Routed
+        # through `_run` they hold `_pg_lock` for the whole statement, and every other
+        # caller is refused after a two-second wait — **including the write that records
+        # arrivals, which is the one asset this project has.**
+        #
+        # `_private_runner` already existed for exactly this reason and the snapshot pass
+        # already used it. The on-demand path did not, so the defect survived beside its
+        # own fix. On SQLite `_private_runner` yields the ordinary runner, so nothing
+        # changes for the tests.
+        #
+        # It is also the fix for the `QueryCanceled` above: the shared connection carries
+        # the 8-second `KRISTO_PG_STATEMENT_TIMEOUT_MS`, and the private one carries the
+        # snapshot's longer ceiling, which is a documented cause of these reads being
+        # cancelled mid-flight.
+        if runner is None and self.backend == "postgresql":
+            with self._private_runner() as private:
+                return self._requests_summary_compute(
+                    recent_limit=recent_limit, budget_seconds=budget_seconds,
+                    panels=panels, runner=private)
+
         one = "one"
         all_ = "all"
         now = datetime.now(timezone.utc)
@@ -2152,7 +2183,7 @@ class HistoryStore:
         # derivable did not exist before this moment. Read the epoch BEFORE the
         # query, because the window it defines is one of the things the query
         # counts: 402s recorded before it are 402s we cannot interpret.
-        attempts_since = self.payment_attempts_since()
+        attempts_since = self.payment_attempts_since(runner=run)
         placeholders = ", ".join("?" for _ in FUNNEL_ROUTES)
 
         def _f(row, key):
@@ -3691,7 +3722,7 @@ class HistoryStore:
         """
         return self.payment_attempt_rows() is not None
 
-    def payment_attempts_since(self) -> Optional[str]:
+    def payment_attempts_since(self, runner=None) -> Optional[str]:
         """When attempt recording began, or None if that was never recorded.
 
         The window the ATTEMPT SPLIT is measured over, not the window
@@ -3699,10 +3730,18 @@ class HistoryStore:
         depend on this table. Before this moment, `request_log` still saw the
         401s but nothing recorded what was behind them, so the reconciliation
         between the two must stay silent rather than report a recording defect.
+
+        `runner` was added 02.12.2026, when a test asserting that the summary read
+        does NOT touch the shared link found this call inside it still doing so. It
+        is a small read and not the cause of the eight-second hold — but a single
+        shared link that a full-table scan is already holding refuses this one too,
+        and the summary came back `unavailable (QueryCanceled)` beside exactly that.
+        One code path, one connection.
         """
+        run = runner if runner is not None else self._run
         try:
-            row = self._run("SELECT value FROM dashboard_meta WHERE key = ?",
-                            (PAYMENT_ATTEMPTS_SINCE_KEY,), "one")[0]
+            row = run("SELECT value FROM dashboard_meta WHERE key = ?",
+                      (PAYMENT_ATTEMPTS_SINCE_KEY,), "one")[0]
             return (row["value"] or None) if row else None
         except Exception as exc:
             log.debug("payment attempts epoch read failed: %s", exc)
