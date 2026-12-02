@@ -15545,3 +15545,68 @@ thing this listing must not do.
 drives the verified count automatically then that part should be left to the form. **The three
 open items with Chet are otherwise closed:** the reliability index was recomputed to 81.3 on
 2 December, two more routes are verified, and both paid-probe failures are fixed.
+
+
+## §DQ — OpenBot 1.2.7 pays over x402, and §DF was reading the wrong version
+
+**02.12.2026, 14:00 EET.** The owner installed **OpenBot 1.2.7** and asked how this service can
+benefit from it. **The answer is that its bots can pay us, and the way that was established is the first
+working run of the gate in AGENTS.md.**
+
+### The gate, applied
+
+**Thesis.** OpenBot can be a channel to this service, because it connects MCP servers by URL and `/mcp`
+is one.
+**Antithesis.** It cannot, because OpenBot's own documentation says *"paying is always left to you"* — so a
+bot that meets a 402 stalls at an approval prompt with no wallet behind it.
+**Synthesis.** Read the version on the owner's DISK rather than the blog post about version 1.0.
+
+**The antithesis is wrong, and it was the answer this file published in §DF.**
+
+### What the installed bundle contains
+
+**`%LOCALAPPDATA%\OpenBot\cli-bundle\cli\index.js`, 24,953,363 bytes, 569,813 lines. `x402` appears
+thirteen times, and they are a payment schema rather than a mention:**
+
+```javascript
+var PaymentType = { CRYPTO_X402: "CRYPTO_X402", MPP: "MPP" };
+var CryptoX402PaymentInput$  = [ ... ];
+var CryptoX402PaymentOutput$ = [ ... ];
+var PaymentInstrumentDetails$ = [ ..., [[() => EmbeddedCryptoWallet$, 0]] ];
+var PaymentInput$ = [ ..., [[() => CryptoX402PaymentInput$, 0],
+                            () => MppPaymentInput$] ];
+var PaymentTokenRequestInput$ = [ ..., [() => CoinbaseCdpTokenRequestInput$,
+                                        [() => StripePrivyTokenRequestInput$, 0]] ];
+var InstrumentBalanceToken = { USDC: "USDC" };
+var PaymentSessionStatus = { ACTIVE, DELETED, EXPIRED };
+var DescriptorType = { A2A: "A2A", AGENT_SKILLS: "AGENT_SKILLS", CUSTOM: "CUSTOM", MCP: "MCP" };
+var RegistryRecordStatus = { APPROVED: "APPROVED", DEPRECATED: "DEPRECATED", ... };
+```
+
+**So a bot of this version has an `EmbeddedCryptoWallet`, `CRYPTO_X402` as a payment type, and CDP and
+Stripe/Privy token inputs.** The blog's *"paying is always left to you"* described 1.0, and this file
+carried it forward as though it described the product.
+
+### The two things this opens, and they are different in kind
+
+**First, a client.** A bot with a wallet that speaks `CRYPTO_X402` and connects MCP servers by URL is a
+buyer this service can serve end to end, and it is the first mainstream client this project has found
+that can actually complete a purchase. **§DF's conclusion — "a channel that ends with a human clicking
+approve is the same shape as a website" — was true of 1.0 and is not true of this.**
+
+**Second, and larger, a registry.** The bundle carries `DescriptorType` with **`MCP`** among its values
+and `RegistryRecordStatus` with **`APPROVED`** — **a registry of MCP servers with an approval flow.**
+**That is a directory this service is exactly shaped for**, and it is the same opportunity as Glama and
+PayAPI but on the client side of the transaction rather than the listing side.
+
+**Neither is claimed as done.** The registry is read from a schema in a minified bundle and nothing here
+has been submitted to it or contacted about it.
+
+### And the CopilotKit email, which is a different product
+
+**The onboarding mail is for developers embedding CopilotKit in their own application** — it configures
+`copilotkit` in a project with `src/`, `package.json` or `pyproject.toml`, via
+`npx copilotkit@4.37.0 onboard start --run=...`. **This service is a Flask application and does not embed
+CopilotKit**, so running it against `kristo-intelligence-6` would add a Node and React dependency to a
+Python service in exchange for nothing. **The answer to that question is to ignore it**, and the reason is
+that using OpenBot and building on CopilotKit are two different products from the same company.
