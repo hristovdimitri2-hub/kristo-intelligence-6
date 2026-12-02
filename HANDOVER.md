@@ -15362,3 +15362,75 @@ the second piece of evidence this week that the pay-once-per-request model gets 
 **Not attributed to PayAPI's 4,109 findings, and the timing is worth noting rather than asserting:** the Token
 Kiosk reply went at 08:56 UTC and these payments are at 09:03–09:04. **Seven minutes is fast for a reply to be
 read, acted on and paid, and it is not impossible.** Recorded as a measurement with the timing stated.
+
+
+## §DN — A paying third party found two defects, and one of them is the row we count against ourselves
+
+**02.12.2026, 12:40 EET.** Chet Parker tested our listing's routes with real money and reported back. **Three
+results, and the two failures are worth more than the passes.**
+
+### What closed
+
+**The reliability index was recomputed on 2 December at 09:15 GMT: 81.3 (strong), against 69.7 on September
+data.** That was the open item he flagged himself on 26 November, and it is now closed. **And two of the four
+missing routes were approved and verified: `/api/sales` and `/api/bot-status`, at 0.005 USDC each.**
+
+### The first defect: the payment settled and the response was lost
+
+> *"Se cobró 0,05 USDC a `/api/v1/verify-seller`, pero la solicitud devolvió un cuerpo vacío."*
+
+**The first hypothesis was wrong, and checking it is what makes this section worth writing.** `receiver` IS
+declared required in `X402_INPUT_QUERY_PARAMS["/api/v1/verify-seller"]`, and `_x402_unservable_payload` reads that
+same declaration before any credential is examined — so a missing parameter is refused **without** a settlement.
+The requirement was never the problem.
+
+**Our own guard log had recorded the real one, twenty minutes before the letter and unread:**
+
+```
+09:04:11  waited_and_accepted    /api/v1/verify-seller
+09:04:27  c1_recovery_admitted   "claim exists, delivered_at NULL —
+                                  previous attempt produced no response"
+```
+
+**`delivered_at NULL` on a settled payment is the exact row this project counts against itself**, and the cause
+is structural: **`/api/v1/verify-seller` is the only route sold that does real chain work per call** — *"a 7-day
+window is thousands of adaptive `eth_getLogs` chunks"*, in its own docstring — **and the worker is killed at 120
+seconds.** A heavy window can therefore settle, exceed the timeout, and deliver nothing.
+
+**The fix is to bound the work rather than the payment:** return a report covering the window actually walked,
+with `coverage.lookback_days` stating what it was, instead of losing the response. **The free sample already has
+that shape and answers instantly, and the paid route should never be slower than the promise its free sibling
+makes.**
+
+### The second defect: a correct guard with the wrong evidence
+
+> *"La API `/api/arb/opportunities` devolvió el error 503 `no_opportunities_to_deliver` y no se realizó ningún
+> cargo."*
+
+**The refusal is deliberate and correct in principle.** `_x402_UNREADY_PRODUCERS` refuses rather than charging for
+a snapshot that has never been filled, and its own comment states the rule precisely: **"has the producer run",
+not "is the list empty"** — a scanner that ran and found no spread has answered the question.
+
+**But the evidence it reads is `services.arb_radar.get_scan_info()["last_scan"]`, which lives in the process's
+memory**, so every deploy resets it and the route refuses for up to a minute after each restart. **We deployed
+five times this morning.** That is why he hit it.
+
+**And his complaint about the shape is right on its own terms.** A 503 tells an agent "come back later"; it does
+not tell it "there is no spread right now". The refusal already carries `Retry-After` and a body saying nothing
+was charged — **the fix is to make the readiness evidence survive a restart, so the guard fires only when the
+scanner has genuinely never run.**
+
+### And the correction to §DM
+
+**The returning payer in §DM is Chet's verification probe, not a customer.** `0x171d8021…b01850fCA` paid $0.05
+for `/api/v1/verify-seller` and $0.005 each for `/api/bot-status` and `/api/sales` — **the three routes he names
+in this letter.** §DM recorded the movement and attributed it to nothing, which was right, and this is the
+attribution: **a counterparty's paid probe, which is neither self-test nor a buyer**, and the class §AN and §AO
+already warn about. **The `external` class therefore contains a verification payment again, and the census's own
+caveat is the only thing that keeps that honest.**
+
+### What the reply said
+
+**Both defects, their causes, and the fixes — and no request for another $0.05 to find out.** Plus the sentence
+that is true and worth having on the record: **the passes told us what we already believed, and the failures told
+us something that could not be measured from inside.**
