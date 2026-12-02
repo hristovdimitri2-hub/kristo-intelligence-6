@@ -31,6 +31,20 @@ from datetime import date, datetime
 REPO = pathlib.Path(__file__).resolve().parents[1]
 ARCHIVE = REPO / "snapshots" / "archive"
 
+# ── Our own output is UTF-8, wherever this runs ─────────────────────────────
+# The lines below carry em-dashes, and a Windows PIPE (which is what
+# `capture_output=True` is) encodes stdout with the LOCALE code page — cp1252
+# here — so each one went out as a single 0x97 byte. The reader decodes UTF-8,
+# which is what CI's runner is, and got `UnicodeDecodeError: 'utf-8' codec can't
+# decode byte 0x97` instead of the exit code it was checking. The alarm was fine
+# and the alarm's OUTPUT was unreadable, which for a script whose contract is an
+# exit code plus one line of English is the same as being broken at the three
+# places that read it: `tests/test_census_snapshot_alarm.py`, the daily workflow
+# log, and an operator piping it to a file. A console is unaffected — Python
+# already talks to a real console in UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 #: The day of the month the snapshot is due. Before it the month is still running
 #: and a snapshot taken early would measure a partial month.
 DUE_DAY = 20

@@ -2311,6 +2311,40 @@ class HistoryStore:
                 "challenges_since": challenges_since,
             }
 
+            # ── a 200 is not a sale on a route that answers 200 for free ───────
+            # THE `paid` COLUMN IS `SUM(CASE WHEN status_code = 200 ...)` over
+            # `request_log`, and that rule is only sound for a route that answers
+            # 402 to an unpaid request. `/mcp` is not one, and must not be: x402 v2
+            # requires the MCP transport to answer an unpaid tool call with a tool
+            # RESULT carrying `isError: true` rather than an HTTP 402, and main.py
+            # says so beside the route.
+            #
+            # Measured 02.12.2026 against the live service:
+            #
+            #     POST /mcp  initialize   (unpaid) -> HTTP 200,  474 bytes
+            #     POST /mcp  tools/call   (unpaid) -> HTTP 200, 6231 bytes, and the
+            #         body carries {"error": "payment_required", "accepts": [...]}
+            #
+            # So every unpaid MCP call was counted as a SALE. The panel read
+            # `/mcp 1680 -> 663 (39.5%)` — the largest and most flattering figure on
+            # the dashboard, and the only one that suggested the service was working
+            # — against 203 settlements in the whole service. That is the entire
+            # 89,280.
+            #
+            # There is no status code that separates the two cases, so the honest
+            # answer is that this route's paid count is NOT MEASURABLE from
+            # `request_log`. It is reported as None with the reason, which is the
+            # same treatment the panel already gives every field it could not read.
+            if path == "/mcp":
+                funnel[path]["paid_total"] = None
+                funnel[path]["paid_today"] = None
+                funnel[path]["paid_unmeasurable"] = (
+                    "This route answers 200 to an unpaid tool call, as x402 v2 "
+                    "requires of the MCP transport, so a status code cannot "
+                    "distinguish a sale from a request for payment. The count that "
+                    "was here came from status 200 alone and included every unpaid "
+                    "call.")
+
         def diff(a, b):
             """`a - b`, or None when either side could not be read.
 
@@ -4027,7 +4061,17 @@ HYBRID since 14.09:
     #: behind reality. These live in the durable store; the local file is kept in
     #: sync as a fallback (and for the ephemeral-disk deployments).
     DURABLE_META_KEYS = ("whaleflow_last_block", "whaleflow_safe_scanned_block",
-                         "whaleflow_effective_chunk")
+                         "whaleflow_effective_chunk",
+                         # ── the arbitrage snapshot (02.12.2026) ──────────────
+                         # These were written to the LOCAL SQLite file, which on
+                         # Render is on the ephemeral disk and is wiped by every
+                         # deploy — so the snapshot `services/arb_radar.py`
+                         # persists for "the next process" could never be read by
+                         # one, and the 503 it exists to prevent came back after
+                         # every deploy. A key is durable only if it is named
+                         # here; that is the whole mechanism, and these were not.
+                         "arb_last_scan", "arb_scan_count",
+                         "arb_last_opportunities")
 
     def get_meta(self, key: str, default: Optional[str] = None) -> Optional[str]:
         if key in self.DURABLE_META_KEYS:

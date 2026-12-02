@@ -13,13 +13,13 @@ Last rebuilt: **2026-12-02.**
 
 | task | filed | waits on |
 |---|---|---|
+| **PayAPI** — `/api/v1/verify-seller` retest ($0.05 taken, body measured at 3 KB and 19.6 s, so the empty body was a read timeout) and `/api/arb/opportunities` retest after the durable-snapshot fix | 02.12 15:10Z | Chet Parker |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 16:54Z | PayAI |
-| **PayAPI** — the four route tests, the reliability window, the three deletions | 01.12 17:09Z | Chet Parker |
-| **Glama** — `/mcp/servers/` record: reopen or refuse, and is resubmission the path | 01.12 12:42Z | Glama |
+| **Glama** — an existing listing needs review; reply to their mail, do not resubmit | 01.12 12:42Z | Glama |
 | **PR #13219** — blocked on the Glama badge; a clean no was offered | 01.12 17:30Z | the maintainer |
-| **x402 WG #19** — the listing's ordering, so sampling is possible | 01.12 17:00Z | the working group |
+| **x402 WG #19** — the listing's ordering, so sampling is possible; `ymil` re-measured by hand, 72/28 not 60/40 | 01.12 17:00Z | the working group |
 | **x402 #4127** — the measurement profile; our settled/delivered split is cited in it | — | the working group |
-| **Blockchain IQ** — **they said yes**; all seven routes plus the MCP tools, from day one | 02.12 05:29Z | their launch date |
+| **Blockchain IQ** — **they said yes and have the receiver and transport**; all seven routes plus the eight MCP tools, from day one | 02.12 06:07Z | their launch date |
 
 ## The owner's, and each is small
 
@@ -37,7 +37,6 @@ Last rebuilt: **2026-12-02.**
 
 | when | what |
 |---|---|
-| **today 05:10 UTC** | the scheduled `label-windows` run — **not fired 40 minutes in**; recheck |
 | **05.12 15:00–19:00 UTC** | CDP maintenance; the PayAI fallback reports **78.15% uptime** |
 | **06.12 · 12.12 · 29.12** | the label windows expire |
 | **20.12** | the December demand-census snapshot |
@@ -69,4 +68,6 @@ age. Its first real run found these, and none had ever been seen:
 |---|---|
 | **The three missing `payment_guards` rows** | the external database URL, or Render support |
 | **Four deploy failures on 01.12** — each ~15 minutes, service healthy throughout | the dashboard's per-deploy reason |
-| **The listing measurement script** — prints the withdrawn 60/40 | offset stratification before publishing |
+| **The listing measurement script** — prints the withdrawn 60/40; `ymil`'s hand measurement says 72/28 | offset stratification before publishing |
+| **`/api/v1/signal` refuses 503 for one pass after every deploy** — honest (no money is taken) and the other half of the complaint Chet's reports came from; `/api/arb/opportunities` is now served from a durable snapshot instead | persisting the signal snapshot the way the arbitrage one now is |
+| **`/api/v1/verify-seller` takes ~20 s at the default 7-day window** and returns a `partial` read (`scanned_blocks` 500,000 of 3,024,001) | a shorter default window, or a budget that fits inside a probe's read timeout |
