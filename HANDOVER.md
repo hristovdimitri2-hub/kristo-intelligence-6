@@ -16746,3 +16746,108 @@ and not the send.
 than the thread can carry, and an apology for the duplication would be a sixth message explaining
 the fifth. **The repair is to answer properly when he replies**, which is the letter that already
 stands: does an agent that funds itself actually **spend** the balance, and can he see it.
+
+
+## §EJ — The replay accusation was wrong, and it pointed at an untested gate
+
+**02.12.2026, 17:40 EET.** A GTM review of the market said this, of this project:
+
+> *"You charge, then return `401 replay_detected` without data, and refuse the retry as a duplicate.
+> That is the worst of the three possible positions: paid, no result, no repeat."*
+
+**The claim is wrong on both halves, and the code says so.** `replay_detected` is returned **only
+when the durable row carries `delivered_at`** — the product has already been delivered once, so
+paying once and being served once is the correct outcome and the second attempt is a genuine
+replay. And the case it describes — consumed but never delivered — has an **explicit recovery
+path**, `_admit_undelivered_payment`, which admits exactly one retry. The unreadable-lock case,
+which is what produced the false accusations on 01.12, now answers **425 with `Retry-After`**, not
+`401` (§DS). **So the behaviour already meets the Nansen standard the review cites** — `503`,
+`charged: false`, `Retry-After`.
+
+### But the function that decides it had never been tested
+
+`_admit_undelivered_payment` is called from **both** rails (C1 and the standard one), it decides
+whether a buyer who has paid is served or told they are a replayer, and **no test had ever seen it
+return `True`.** That is the same rule as the duplicate-letter guard an hour earlier, one level
+worse: *a guard that has never been seen to fire is not a guard, and **a gate that has never been
+seen to open is worse**, because the failure is silent and lands on someone who has already paid.*
+
+**`tests/test_the_recovery_path_admits_once.py` (5 tests) now pins the whole contract**, three
+quarters of which is refusals:
+
+| property | why it matters |
+|---|---|
+| no durable row → refused | nothing was spent; nothing to recover |
+| **`delivered_at` set → refused** | **paying twice serves once** — if this regressed, one authorization could collect the product for ever |
+| different endpoint → refused | H2: a recovery never changes route |
+| consumed, undelivered, same route → **admitted once** | the gate opening, which nothing had seen |
+| a second recovery in flight → refused | single-flight: two concurrent retries deliver once |
+
+**Proved to fail without the properties: removing the `delivered_at` guard fails the delivered test;
+removing the endpoint binding fails the route test.** `main.py` restored byte-for-byte.
+
+
+## §EK — The arrival ledger stopped being written, and the log named the thread, not the statement
+
+**02.12.2026, 17:55 EET.** Before writing a word to the four crawlers, their numbers were checked
+against the ledger — and the ledger turned out to be the emergency.
+
+```
+15:18:06  WARNING | kristo.v6.main | request log write failed (OperationalError): the connection is closed
+15:38:54  WARNING | integrations.dashboard_store | requests_summary[funnel] unavailable (QueryCanceled)
+15:39:05  WARNING | integrations.dashboard_store | shared Postgres link busy for 2s;
+          holder=arb-radar held=81s; refusing instead of queueing every caller behind it
+15:39:05  WARNING | kristo.v6.main | request log write failed (TimeoutError)
+/health → status "degraded" · database {backend: "postgresql", ready: false}
+```
+
+**`request_log` writes were failing, intermittently, on a live service.** That is the arrival
+ledger — the dataset this whole project's value rests on, and the thing the demand census is built
+from. **And the diagnostic fields added earlier the same day (§ED) already read it out**: both
+halves of the shared sales-scan heartbeat empty while the local monitor stamp was fresh.
+
+### The instrument, and it paid off on its first occurrence
+
+The log **named the thread and not the work**: `holder=arb-radar held=81s`. The arb thread is a loop
+that scans every 60 seconds and writes three small keys, and its payload is capped at
+`ARB_MAX_OPPORTUNITIES = 20` — a few kilobytes. **So "arb-radar held it for 81s" is not an
+explanation, and the payload cannot be the cause.** A guess was worth nothing, so the statement is
+now timed and, past `SLOW_STATEMENT_SECONDS`, logged with its first line — never its parameters,
+which can carry a signature.
+
+**On the first occurrence after the deploy:**
+
+```
+16:00:19  shared Postgres link held 8.0s by dashboard-refresh —
+          statement: SELECT path, SUM(CASE WHEN status_code …
+```
+
+**A full-table aggregate over `request_log` holding the ONE shared link for eight seconds**, and
+every other caller — including the write that records arrivals — refused after a two-second wait.
+**And this is a documented, known cost**: the module's own comment records those scans taking
+**10–21 seconds** over ~783K rows with no retention (measured 05.11), which is why
+`REQUEST_SUMMARY_BUDGET_SECONDS` exists.
+
+**The direction of the fix is already in the file**: three other call sites open their **own**
+connection rather than queueing on the shared one. **A slow read must not contend for the single
+link that the ledger write needs.**
+
+**`tests/test_a_slow_statement_names_itself.py` (3 tests)** pins the diagnostic — that a long hold
+names the statement, that an ordinary statement is not logged as a stalled holder, and that the lock
+is released even when the statement raises. **Proved: redacting the statement text fails the naming
+test**, restored byte-for-byte.
+
+### And the numbers the letters would have quoted do not agree with each other
+
+The letters open with **their** number. Checking it first:
+
+```
+x402station   199,669  (HANDOVER:15337, NEXT_ACTIONS:770)
+               92,468  (OPENBOT_AND_AGENTCORE:125 — the figure the review quotes)
+Agent402      151,318 / 115,162 / 114,896   — three different figures
+```
+
+**Each is right for its own date and none of them says which date.** That is the same defect as the
+Bazaar refresh tool's stale dictionary and the suite count: **one fact in two places.** **No letter
+is written against a number that cannot be defended**, so the four crawler letters wait for a single
+measurement with a stated window.
