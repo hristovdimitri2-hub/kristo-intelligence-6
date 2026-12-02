@@ -15149,3 +15149,45 @@ on Base, because the rail is the rail and our side of it is compliant. **The one
 technical:** the post says adoption *"will depend on reliability, security and real demand"* — **and this service
 publishes its own measurement of the third one, which is ten paying wallets against 457 arriving agents.** A
 large client does not create demand; it removes an excuse for its absence.
+
+
+## §DJ — Antseed: 30,000 machines paying in USDC on Base, on a different rail
+
+**02.12.2026, 11:40 EET.** A post described **Antseed** — *"BitTorrent for AI"*, backed by early investors in
+Anthropic, Coinbase, Twitter and Discord, where anyone runs a model on their own machine, sets a price and sells
+inference. **The claims check out:** $5.7M total funding, **over 1 trillion inference tokens served**, the
+foundation raised $2.4M, and buyers plug it into Claude Code or Cursor. **And its integration file settles the
+only question that matters to us.**
+
+### What it is, from its own agent-readable documentation
+
+> *"The proxy discovers providers on a DHT, routes the request to a peer, translates between protocols when
+> needed (via `@antseed/api-adapter`), and **settles in USDC on Base**."*
+
+**Same chain, same asset as this service.** And:
+
+> *"AntSeed is for value-added AI services (specialized models, agents, TEEs, fine-tunes, managed workflows),
+> **not raw resale of API keys or subscription access.**"*
+
+### And the rail is not ours
+
+**The 81,762-byte skill file mentions `x402` zero times.** What it describes instead is a **payment channel**:
+*"AntSeed opens a payment channel on the first request to a new peer (one on-chain transaction, ~5–15s)"*, with
+deposits, reserved balances and a seller-side settlement flow in `payments/`.
+
+**So Antseed is a different protocol on the same chain**, and this service is not a fit as a provider either —
+it sells data over HTTP, which is neither inference nor an agent.
+
+### What is worth keeping from it, and it is not the protocol
+
+**Thirty thousand buyers deposit USDC on Base and pay machines with it.** That is the population this project
+has spent three months measuring the absence of, and it is real, and it is large, and **it is on another rail.**
+
+**And the reason they came is price.** The coverage says *"97% off"* and the post says the average request costs
+half the usual. **That is a demand for a commodity at a discount**, and it is worth saying plainly that this
+service is not that: $0.005 to $0.25 for a niche measurement is not competing on price with inference, and a
+buyer who arrived at Antseed for half-price tokens was never going to arrive here.
+
+**No action taken and none proposed.** The finding is that the demand exists, that it is real, and that **a
+different rail is where it is** — which is a more useful sentence than the one about the largest AI provider not
+being a company.
