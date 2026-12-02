@@ -16582,10 +16582,11 @@ challenge and the discovery document.** It was a literal in two places and only 
 that is the whole mechanism of the drift, and a comment claiming parity is not parity.
 
 **`tests/test_discovery_document_matches_the_live_402.py` (5 tests) now reads both surfaces and
-refuses any difference**, which is the check the reviewer correctly said did not exist: *"днес никой
-не сравнява двете, затова дефектът стои."* It also pins two things the fix must **not** turn into an
-over-correction: **no alias is listed** (one product, one entry — the same rule as the arbitrage
-payload returning eight trades as twenty rows) and **`/mcp` is not a document entry**, because its
-paid half is a GET for metadata and its product is the transport.
+refuses any difference**, which is the check the reviewer correctly said did not exist — *"nobody
+compares the two, which is why the defect stands"* (their words, translated). It also pins two
+things the fix must **not** turn into an over-correction: **no alias is listed** (one product, one
+entry — the same rule as the arbitrage payload returning eight trades as twenty rows) and **`/mcp`
+is not a document entry**, because its paid half is a GET for metadata and its product is the
+transport.
 
 **Proved to fail without the fix: 2 of the 5.** The other 3 assert the boundaries.
