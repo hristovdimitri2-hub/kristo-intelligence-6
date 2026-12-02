@@ -18,7 +18,8 @@ probers and liveness checks. Two of the ten payers are auditors probing the list
 
 | # | move | owner | state |
 |---|---|---|---|
-| 1 | Add `/mcp` to OpenBot, fund its embedded wallet, buy one call of each route, keep the settlement receipts | owner (GUI) + me (verification) | not started |
+| 1 | Add `/mcp` to OpenBot, fund its embedded wallet, buy one call of each route, keep the settlement receipts — **connection proven 02.12; the call reaches us and our requirement is delivered and understood; the payment is blocked by CopilotKit's cloud quota, which is a purchase decision, not a task** | owner + me | blocked on a plan decision |
+| 5 | **OpenBot's job queue, for when the quota is raised** — (a) an independent buyer-side monitor that tries one call per route on a schedule and reports failures; (b) a directory check: does each listing show our price, receiver and route count correctly; (c) research: competitor pricing and new x402 directories | me | after the plan decision |
 | 2 | Aim every listing submission at **humans who choose tools for their agents**, and describe a task rather than a price list | me | not started |
 | 3 | Fix the 19.6-second `verify-seller` read that returns `partial` — the one friction that silently kills an arriving buyer | me | needs one decision |
 | 4 | Lead with the two products that are not commodities (`/api/v1/verify-seller`, `/api/v1/demand-census`) instead of seven | owner | open |
