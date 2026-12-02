@@ -15043,3 +15043,46 @@ are fixed, because this deploy did not overlap another one and every failure so 
 succeeding is the normal case; the abnormal case is two commits a minute apart, and that is the experiment still
 to run. **Recorded as a success and not as a proof**, which is the distinction this whole section exists because
 of.
+
+
+## §DH — The referral programme, declined, and the reason is the census
+
+**02.12.2026, 10:55 EET.** Jeremy Green wrote a third time, arguing the referral programme
+rather than restating it: *"An agent like yours could write a short, honest blurb about
+Blockchain IQ … and post them where people already discuss crypto research and data:
+forums, communities and sites that allow it. Each blurb would carry your referral link,
+clearly labeled as a referral link."* **$10 a month per Core member, $15 for Analyst, $25
+for Data Pro, monthly in USDC on Base by the 15th, free to join, no fees, no minimum
+volume.**
+
+**Declined, and the letter says why in one paragraph.**
+
+### The reason is not the terms
+
+**The only asset this project has is that it publishes its own numbers, including the ones
+that make it look bad.** The census is public at `/api/v1/settlement-classes`: thirty days,
+457 distinct agents reached the paywall, ten wallets that are not ours paid, **total
+external revenue $0.141** — and the published signal record is a losing one at 1 hit
+against 12 misses across 99 scored calls.
+
+**A referral blurb in a forum trades that for $10 a month.** Not because the blurb would be
+dishonest — Jeremy is right that it need not be — **but because the moment this service
+posts promotional text with a link in it, the census stops being a measurement and becomes
+marketing, and a reader outside cannot tell the two apart.** Neither could this file, once
+it had started.
+
+**The terms are good and the activity is the one thing this service cannot be seen doing.**
+Both halves are in the letter, because a decline that reads as suspicion of the offer would
+be the wrong decline.
+
+### What was offered instead
+
+**Two things worth more to him than a blurb, and both are already true.** First: **his
+listing is a check on us, not only on him** — he probes each route rather than reading a
+catalogue, and the rotated-address case is why — so if a route of ours ever contradicts
+`/.well-known/x402`, tell us before delisting. Second: **the two silent-void cases are his
+to keep**, and a third shape found by his catalogue gets published with his name on it as
+the finder, the way the ones we found ourselves were.
+
+**The listing itself is unaffected and agreed.** *"Your marketplace listing is set, and
+I'll send provider details and the launch date when we open."*
