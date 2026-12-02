@@ -15191,3 +15191,44 @@ buyer who arrived at Antseed for half-price tokens was never going to arrive her
 **No action taken and none proposed.** The finding is that the demand exists, that it is real, and that **a
 different rail is where it is** — which is a more useful sentence than the one about the largest AI provider not
 being a company.
+
+
+## §DK — The Base digest's two big numbers are not x402 numbers
+
+**02.12.2026, 12:00 EET.** A Base daily summary named two projects with figures far larger than this service's,
+both in its territory: **`@CournotProtocol` at 357,000 paid calls to a "Base intelligence oracle"** and
+**`@reppo` at $231,000 ARR for an "Eval API"**. Against 200 settlements here, those are the numbers worth
+understanding — so the question asked was not what they sell but **which rail they sell it on.**
+
+### The measurement, from the two indexes that support search
+
+```
+PayAI /discovery/search
+  cournot 0   reppo 0   ethos 0   basecred 0   heyresearch 0
+  openserv 0  zyf 0
+  ethy 1  ->  http://api.ethyai.app/x402/ta    payTo 0xe0865fFca21a8f120a80997CBbDBa8C92cac5697
+  bankr 1 ->  https://automaton-tx-explainer.vercel.app/v1/base/launch
+```
+
+**Neither CournotProtocol nor Reppo appears in either index.** Their 357,000 calls and their $231,000 ARR are
+**not x402 numbers** — they are earned on their own rails, which is the ordinary case and not a criticism of them.
+
+### And the distinction that is worth keeping
+
+**A Base ecosystem digest is not an x402 digest.** Every project in it is a Base project, and being on Base is
+not the same as selling over x402: of the ten names checked, **one is an x402 seller** — `@ethy_agent`, whose
+`/x402/ta` endpoint is indexed by PayAI — and the rest are token projects, lending markets, RWA issuers and
+trading desks that have nothing to do with this rail.
+
+**So the digest's growth numbers cannot be read as evidence about this rail in either direction.** It is easy to
+see a summary full of large figures and conclude that the ecosystem this service belongs to is thriving while
+this service is not, **and the two are measuring different things.** The one number that speaks to this rail is
+the one this project publishes about itself, and it is small on purpose: it counts only settlements.
+
+**No action taken.** The check cost two API calls and it settled a question that a news article would have
+answered ambiguously.
+
+**One thing noted for a later look and not pursued:** `api.ethyai.app/x402/ta` is a trading-agent x402 endpoint,
+which makes `@ethy_agent` the nearest peer this file has found by name. **It is on the list as a peer to read,
+not as a lead to contact** — and reading it would answer a question this project keeps asking from its own side
+only: what a comparable endpoint actually charges and how it describes itself.
