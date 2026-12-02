@@ -15086,3 +15086,66 @@ the finder, the way the ones we found ourselves were.
 
 **The listing itself is unaffected and agreed.** *"Your marketplace listing is set, and
 I'll send provider details and the launch date when we open."*
+
+
+## §DI — Stripe joins the rail, and our 402 was right all along
+
+**02.12.2026, 11:15 EET.** A post announced that **Stripe's machine-payments preview supports x402 on
+Base** — agents paying USDC directly for API calls and data access. **That makes Stripe a client of x402 sellers, and
+this service is an x402 seller on Base**, so the question was whether anything on our side stands between their
+agents and our routes.
+
+**The answer is no, and finding that out required correcting a note in this file.**
+
+### What was checked, and what it looked like
+
+Our own challenge, read from all four routes:
+
+```
+/api/stats         HTTP 402   PAYMENT-REQUIRED present, 3564 chars
+/api/v1/signal     HTTP 402   PAYMENT-REQUIRED present, 3712 chars
+/api/v1/whaleflow  HTTP 402   PAYMENT-REQUIRED present, 4644 chars
+top-level keys: ['accepts', 'error', 'extensions', 'resource', 'x402Version']
+x402Version 2
+has `accepts` (v1 array):   True
+has `accepted` (v2 object): False
+```
+
+**And a note carried in this file since the v2 work said:** *"v2 names the chosen option `accepted` (one object); our
+402 ships `accepts` (an array)."* **Read against the measurement, that looks like a version-2 endpoint shipping a
+version-1 field name — a defect, and one that would matter exactly now, with a large client arriving.**
+
+### It is not a defect, and the spec says why in two lines
+
+**`specs/x402-specification-v2.md`, read from the repository:**
+
+```
+line  90  "accepts": [                       <- inside PaymentRequired
+line 117  | `accepts`  | `array`  | Required | Array of payment requirement objects
+line 166  "accepted": {                      <- inside PaymentPayload
+line 201  | `accepted` | `object` | Required | PaymentRequirements object indicating the
+                                              payment method chosen
+```
+
+**`accepts` and `accepted` are not two names for one field. They are fields of two different messages.**
+`accepts` is the array a SERVER publishes in `PAYMENT-REQUIRED`; `accepted` is the single option a CLIENT echoes
+back in `PAYMENT-SIGNATURE` when it retries. **Our 402 is the first of those and is spec-correct.**
+
+**The v1-to-v2 changes are the header names (`X-PAYMENT` → `PAYMENT-SIGNATURE`), the network format (a string →
+CAIP-2) and the version field — none of which is this.**
+
+### And the note is the defect, not the code
+
+**The line in this file was written as though the two fields were alternatives**, and it has been read that way
+ever since. **It is the fourth time in three days that a value was taken from where it is written rather than
+from where it is set** — a receiver's checksum copied by hand, the AO labels counted by position, a Render timeout
+read from its default, and now a field name read from a note instead of from the spec it summarises. **The note
+is corrected above and the correction is the finding.**
+
+### So what the Stripe news means for us
+
+**Nothing to build.** A Stripe-backed agent that speaks x402 can read our challenge, build the payload and settle
+on Base, because the rail is the rail and our side of it is compliant. **The one thing worth watching is not
+technical:** the post says adoption *"will depend on reliability, security and real demand"* — **and this service
+publishes its own measurement of the third one, which is ten paying wallets against 457 arriving agents.** A
+large client does not create demand; it removes an excuse for its absence.
