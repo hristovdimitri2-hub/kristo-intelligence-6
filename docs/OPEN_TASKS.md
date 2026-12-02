@@ -5,7 +5,7 @@
 **This file is what is still owed**, and it is meant to be short enough to read in a
 minute — if it is not, it has stopped doing its job.
 
-Last rebuilt: **2026-12-01 17:45 UTC.**
+Last rebuilt: **2026-12-02.**
 
 ---
 
@@ -14,12 +14,12 @@ Last rebuilt: **2026-12-01 17:45 UTC.**
 | task | filed | waits on |
 |---|---|---|
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 16:54Z | PayAI |
-| **PayAPI** listing correction — the four route tests, the reliability window, the three deletions | 01.12 17:09Z + 17:17Z | Chet Parker |
+| **PayAPI** — the four route tests, the reliability window, the three deletions | 01.12 17:09Z | Chet Parker |
 | **Glama** — `/mcp/servers/` record: reopen or refuse, and is resubmission the path | 01.12 12:42Z | Glama |
 | **PR #13219** — blocked on the Glama badge; a clean no was offered | 01.12 17:30Z | the maintainer |
-| **x402 WG issue #19** — the listing's ordering, so sampling is possible | 01.12 17:00Z | the working group |
-| **OMA3** — does an authorization layer want a demand number beside the signature | 01.12 16:56Z | Alfred Tom |
-| **Blockchain IQ** — ask to be listed in their Marketplace | 01.12 15:52Z | Jeremy Green |
+| **x402 WG #19** — the listing's ordering, so sampling is possible | 01.12 17:00Z | the working group |
+| **x402 #4127** — the measurement profile; our settled/delivered split is cited in it | — | the working group |
+| **Blockchain IQ** — **they said yes**; all seven routes plus the MCP tools, from day one | 02.12 05:29Z | their launch date |
 
 ## The owner's, and each is small
 
@@ -29,33 +29,43 @@ Last rebuilt: **2026-12-01 17:45 UTC.**
 | **X post 1b** — reply to `@x402` | `x.com/x402/status/2127810975461986434` | paste and reply (253 chars) |
 | **X post 1c** — reply to the Base post | the `@joydeepbarik12` post | paste and reply (248 chars) |
 | **X post 1** — reply to `@aiagentsarchive` | their launch post | paste and reply (215 chars) |
-| **The $0.06 refund** | three USDC transfers on Base to `0x26eb3Ad54c12fc7133a2b2b6eddc0692D94EbCEa` | **the receiver is on the do-not-touch list**, so it needs one word from him |
-| **The Render dashboard** | `dashboard.render.com/web/srv-d9maroe7bikc73adkaug/deploys/dep-dc7aq1sipgvc738jekt0` | read the failure reason the API does not return |
-| **Explee** | `explee.com/app-auto-gtm` | sign up (no `/signup` page — it is inside the app) and decide on the card; the free credits need billing set up |
+| **The $0.06 refund** | three USDC transfers on Base to `0x26eb3Ad54c12fc7133a2b2b6eddc0692D94EbCEa` | **one word** — the receiver is on the do-not-touch list |
+| **The Render dashboard** | `…/deploys/dep-dc7gceek1f9s73a3fik0` (the 4th failure, 01.12 17:54Z) | the reason the API does not return |
+| **Explee** | `explee.com/app-auto-gtm` | sign up (no `/signup` page) and decide on the card |
 
-## Dated — the alarms fire, and one needs watching
+## Dated
 
 | when | what |
 |---|---|
-| **02.12 05:10 UTC** | **first scheduled run of `label-windows.yml`** — confirm it fires; a scheduled workflow that has never run is unverified |
+| **today 05:10 UTC** | the scheduled `label-windows` run — **not fired 40 minutes in**; recheck |
 | **05.12 15:00–19:00 UTC** | CDP maintenance; the PayAI fallback reports **78.15% uptime** |
-| **06.12** | the 7-day `market_sampler_c59e` label window expires |
-| **12.12** | the 13-day label window expires |
-| **20.12** | the December demand-census snapshot is due |
+| **06.12 · 12.12 · 29.12** | the label windows expire |
+| **20.12** | the December demand-census snapshot |
 | **25.12** | Blockchain IQ contest entries close |
-| **29.12** | the three 30-day label windows expire |
+
+## Answered, and both were a clean no — recorded so they are not reopened
+
+**OMA3** (01.12): *"What I think you are talking about is not the purpose of a signed
+offer. So I guess we're not interested."*
+**NLnet** (03.11): *"I don't believe that this has a fit with our current funds and so I
+personally wouldn't invest more time in reapplying with us."*
+
+## Found by the new reader, and never answered
+
+`scripts/inbox_open_threads.py` lists human threads with no reply from us, whatever their
+age. Its first real run found these, and none had ever been seen:
+
+| who | what | age |
+|---|---|---|
+| **Hung Cheng, Token Kiosk (gaib.ai)** | wrote twice offering **free test credits** and describing **agent-native x402 payment flows** — an agent that can top itself up is an agent that can pay us | 24 and 20 days |
+| **x402 Trust** | *"Confirm your contact email for kristo-intelligence-api.onrender.com"* | 43 days |
+| **Keith Burrus, Anansi Haven** | *"Kristo Intelligence + a free trade_postmortem call"* | 27 days |
+| **European Commission** | HORIZON-EIC-2026-ACCELERATOR reminders | 30 days |
 
 ## Open questions with no owner yet
 
 | question | what would close it |
 |---|---|
-| **The three missing `payment_guards` rows** — three refused hashes are absent from all 171 rows, and nothing in the code deletes them | the external database URL from Render's dashboard, or Render support |
-| **The deploy failures** — three on 01.12, each ~15 minutes, service healthy throughout | the dashboard's per-deploy reason |
-| **The listing measurement script** — prints the withdrawn 60/40 | offset stratification before it can be published |
-
-## Done, for contrast — so the list above can be trusted
-
-Redzad's $0.02 and its receipt; SealKeeper; the GLM balance (it was never empty); the
-GitLab pipeline; the Python version pin; the label and census alarms (built and verified
-end to end); the Glama image's `localhost` endpoints; the receiver's checksum; the PayAI
-row refresh; the contest entry (verified against the judges' own procedure).
+| **The three missing `payment_guards` rows** | the external database URL, or Render support |
+| **Four deploy failures on 01.12** — each ~15 minutes, service healthy throughout | the dashboard's per-deploy reason |
+| **The listing measurement script** — prints the withdrawn 60/40 | offset stratification before publishing |

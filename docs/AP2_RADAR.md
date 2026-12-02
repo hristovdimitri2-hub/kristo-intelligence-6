@@ -1,6 +1,6 @@
 # AP2 RADAR — какво се промени от миналия път
 
-Проверено: 2026-11-30 18:00 UTC · read-only, публични артефакти, без идентичности.
+Проверено: 2026-12-01 18:00 UTC · read-only, публични артефакти, без идентичности.
 
 ## Промени по мониторирани repos
 
@@ -11,7 +11,36 @@
 
 ### google-agentic-commerce/a2a-x402
 
-- Няма нови комити от миналата проверка.
+- `84d913d11f` 2026-12-01 — chore(deps)(deps): bump authlib in /python/examples/adk-demo (#214)
+  - файл: python/examples/adk-demo/uv.lock
+- `17e5bb63f4` 2026-12-01 — chore(deps)(deps): bump mako in /python/examples/adk-demo (#223)
+  - файл: python/examples/adk-demo/uv.lock
+- `2c30b5a86d` 2026-12-01 — chore(deps)(deps): bump sqlparse in /python/examples/adk-demo (#224)
+  - файл: python/examples/adk-demo/uv.lock
+- `71f6f19974` 2026-12-01 — chore(deps)(deps): bump anyio from 4.10.0 to 4.14.2 in /python/x402_a2a (#235)
+  - файл: python/x402_a2a/uv.lock
+- `fe28d4b3cc` 2026-12-01 — chore(deps)(deps): bump certifi in /python/x402_a2a (#233)
+  - файл: python/x402_a2a/uv.lock
+- `841cc22882` 2026-12-01 — chore(deps)(deps): bump pyasn1 from 0.6.4 to 0.6.5 in /python/x402_a2a (#232)
+  - файл: python/x402_a2a/uv.lock
+- `de95308c0f` 2026-12-01 — chore(deps)(deps): bump werkzeug from 3.1.6 to 3.1.9 in /python/x402_a2a (#234)
+  - файл: python/x402_a2a/uv.lock
+- `78bf552cb6` 2026-12-01 — chore(deps)(deps): bump aiohttp in /python/x402_a2a (#231)
+  - файл: python/x402_a2a/uv.lock
+- `62b8d886e8` 2026-12-01 — chore(deps)(deps): bump anyio in /python/examples/adk-demo (#227)
+  - файл: python/examples/adk-demo/uv.lock
+- `be239b7430` 2026-12-01 — chore(deps)(deps): bump httplib2 in /python/examples/adk-demo (#228)
+  - файл: python/examples/adk-demo/uv.lock
+- `86881190d8` 2026-12-01 — chore(deps)(deps): bump python-multipart in /python/examples/adk-demo (#230)
+  - файл: python/examples/adk-demo/uv.lock
+- `d2c1189b2b` 2026-12-01 — chore(deps)(deps): bump idna in /python/examples/adk-demo (#236)
+  - файл: python/examples/adk-demo/uv.lock
+- `ee0ed7b980` 2026-12-01 — chore(deps)(deps): bump requests in /python/examples/adk-demo (#241)
+  - файл: python/examples/adk-demo/uv.lock
+- `d4106e1ca4` 2026-12-01 — chore(deps)(deps): bump pygments in /python/examples/adk-demo (#240)
+  - файл: python/examples/adk-demo/uv.lock
+- `4a7c0ecc9a` 2026-12-01 — chore(deps)(deps): bump python-dotenv in /python/examples/adk-demo (#238)
+  - файл: python/examples/adk-demo/uv.lock
 
 
 ### Merit-Systems/x402scan
@@ -189,83 +218,7 @@
 
 ### alchemyplatform/skills
 
-- `10cdca9025` 2026-04-22 — feat: add ecosystem-skills structure with Allium
-- `613d8b4dcd` 2026-04-29 — chore(ecosystem): flatten skills/ecosystem/skills/<x>/ to skills/ecosystem/<x>/
-- `c0200b15cf` 2026-04-29 — Merge pull request #27 from alchemyplatform/ecosystem-skills
-  - файл: .claude-plugin/plugin.json
-  - файл: skills/ecosystem/CONTRIBUTING.md
-  - файл: skills/ecosystem/README.md
-  - файл: skills/ecosystem/TEMPLATE/LICENSE.txt
-  - файл: skills/ecosystem/TEMPLATE/SKILL.template.md
-  - файл: skills/ecosystem/TEMPLATE/agents/openai.yaml
-- `3b2857f766` 2026-04-30 — feat(ecosystem): add OpenSea skill (NFT marketplace + Seaport trades)
-  - файл: .claude-plugin/plugin.json
-  - файл: skills/ecosystem/opensea/LICENSE.txt
-  - файл: skills/ecosystem/opensea/SKILL.md
-  - файл: skills/ecosystem/opensea/agents/openai.yaml
-  - файл: skills/ecosystem/opensea/references/marketplace.md
-- `93b1dae4c9` 2026-05-14 — chore(ecosystem/opensea): add .upstream.json provenance stamp
-  - файл: skills/ecosystem/opensea/.upstream.json
-- `c0a969e587` 2026-05-15 — Merge pull request #37 from alchemyplatform/ecosystem-opensea
-  - файл: .claude-plugin/plugin.json
-  - файл: skills/ecosystem/opensea/.upstream.json
-  - файл: skills/ecosystem/opensea/LICENSE.txt
-  - файл: skills/ecosystem/opensea/SKILL.md
-  - файл: skills/ecosystem/opensea/agents/openai.yaml
-  - файл: skills/ecosystem/opensea/references/marketplace.md
-- `21da9b2d9a` 2026-05-27 — [docs-agent] Weekly skills update 2026-05-27
-  - файл: plugins/alchemy/skills/alchemy-api/references/node-websocket-subscriptions.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/solana-das-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-account-kit.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-bundler.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-gas-manager.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-solana-notes.md
-- `546e264b73` 2026-05-27 — Merge pull request #39 from alchemyplatform/skills/weekly-update-2026-05-27
-  - файл: plugins/alchemy/skills/alchemy-api/references/node-websocket-subscriptions.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/solana-das-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-account-kit.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-bundler.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-gas-manager.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-solana-notes.md
-- `7acd5aed7c` 2026-08-24 — [docs-agent] Aggregated skills sync 2026-08-24 (drains #34..#43 stack)
-  - файл: plugins/alchemy/skills/alchemy-api/SKILL.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-nft-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-overview.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-stellar-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/node-debug-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/node-json-rpc.md
-- `0d078a83dd` 2026-08-24 — Merge pull request #44 from alchemyplatform/skills/aggregated-2026-08-24
-  - файл: plugins/alchemy/skills/alchemy-api/SKILL.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-nft-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-overview.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-stellar-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/node-debug-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/node-json-rpc.md
-- `d0e6ebca81` 2026-08-26 — [docs-agent] Add Admin API + Usage APIs skill coverage (DX-3680)
-  - файл: plugins/alchemy/skills/alchemy-api/references/operational-admin-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/skill-map.md
-  - файл: plugins/alchemy/skills/alchemy-cli/SKILL.md
-  - файл: skills/alchemy-api/references/operational-admin-api.md
-  - файл: skills/alchemy-api/references/skill-map.md
-  - файл: skills/alchemy-cli/SKILL.md
-- `fba154a563` 2026-08-26 — [docs-agent] Weekly skills update 2026-08-26
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-nft-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/operational-supported-networks.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/solana-rpc.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-wallet-apis.md
-  - файл: plugins/alchemy/skills/alchemy-mcp/SKILL.md
-  - файл: skills/alchemy-api/references/data-nft-api.md
-- `4caf3e555c` 2026-08-26 — Merge pull request #46 from alchemyplatform/skills/weekly-update-2026-08-26
-  - файл: plugins/alchemy/skills/alchemy-api/references/data-nft-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/operational-admin-api.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/operational-supported-networks.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/skill-map.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/solana-rpc.md
-  - файл: plugins/alchemy/skills/alchemy-api/references/wallets-wallet-apis.md
-- `21995825db` 2026-11-03 — Add Monad and pricing to x402 reference
-  - файл: plugins/alchemy/skills/agentic-gateway/rules/x402/reference.md
-- `add94e5059` 2026-11-03 — Merge pull request #58 from alchemyplatform/docs/x402-monad-pricing
-  - файл: plugins/alchemy/skills/agentic-gateway/rules/x402/reference.md
+- (API грешка: HTTP 403)
 
 
 ### tanaka-77/mart402-agent-kit
