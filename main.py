@@ -4479,6 +4479,54 @@ def _c2_read_head(read_head) -> Optional[int]:
     return value if value > 0 else None
 
 
+#: How often the head is re-read while waiting for confirmation depth. Small,
+#: because a Base block is 0.2 s and the whole point of the loop is to notice.
+C2_POLL_SECONDS_DEFAULT = 0.25
+
+
+def _c2_poll_seconds() -> float:
+    try:
+        return max(0.05, float(os.getenv("KRISTO_C2_POLL_SECONDS",
+                                         str(C2_POLL_SECONDS_DEFAULT))))
+    except ValueError:
+        return C2_POLL_SECONDS_DEFAULT
+
+
+def _c2_wait_for_depth(*, block, read_head, required, budget) -> Optional[int]:
+    """Poll the head until the block is buried deep enough, or the budget runs out.
+
+    Returns the last head it managed to read, or None if it never could.
+
+    WHY THIS IS NOT `time.sleep(budget)`. The code this replaces slept the FULL
+    `KRISTO_C2_LAG_WAIT_SECONDS` — 2.5 s in production — on the SYNCHRONOUS request
+    path, and the comment above it already said the depth *"normally arrives within
+    about a second"* on Base. So it waited two and a half seconds for something it
+    could have observed after one, and the buyer's client waited with it.
+
+    Measured in production on 01.12.2026, on all three of the calls that lost their
+    delivery:
+
+        C2: depth shortfall resolved after a 2.5s wait
+            (block 64598423, head 64598424 -> 64598437)
+
+    That is a fixed 2.5 s inside a round trip the client gave up on and retried into
+    a consumed hash. **The budget is unchanged and the refusal is unchanged; only the
+    observation is now continuous**, so a depth that arrives in one second costs one
+    second instead of two and a half.
+    """
+    deadline = time.monotonic() + max(0.0, float(budget))
+    poll = _c2_poll_seconds()
+    head = _c2_read_head(read_head)
+    while True:
+        if head is not None and _confirmations_ok(block, head, required):
+            return head
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return head
+        time.sleep(min(poll, remaining))
+        head = _c2_read_head(read_head)
+
+
 def _confirmations_ok_with_lag_refresh(*, receipt_block, read_head, required,
                                        endpoint, tx_hash, rail) -> bool:
     """C2 — still FAIL-CLOSED, but RE-READ THE CLOCK BEFORE REFUSING.
@@ -4525,23 +4573,25 @@ def _confirmations_ok_with_lag_refresh(*, receipt_block, read_head, required,
         # So wait once and re-read before refusing, exactly as the clock-lag
         # branch does. Fail-closed is kept: the refusal still happens, it just
         # happens after the chain has had its second.
-        wait = _c2_lag_wait_seconds()
-        if wait:
-            time.sleep(wait)
-        again = _c2_read_head(read_head)
+        budget = _c2_lag_wait_seconds()
+        started = time.monotonic()
+        again = _c2_wait_for_depth(block=block, read_head=read_head,
+                                   required=required, budget=budget)
+        waited = time.monotonic() - started
         if again is not None and _confirmations_ok(block, again, required):
             log.warning("C2: depth shortfall resolved after a %.1fs wait "
-                        "(block %s, head %s → %s) → ACCEPTED (%s rail, tx=%s)",
-                        wait, block, head, again, rail, tx_hash)
+                        "(budget %.1fs; block %s, head %s → %s) → ACCEPTED "
+                        "(%s rail, tx=%s)",
+                        waited, budget, block, head, again, rail, tx_hash)
             dashboard_db.record_guard_event(
                 "waited_and_accepted", endpoint=endpoint, tx_hash=tx_hash,
                 detail=(f"{rail} rail: block {block} vs head {head}; after a "
-                        f"{wait:.1f}s wait head was {again}"))
+                        f"{waited:.1f}s wait head was {again}"))
             return True
         dashboard_db.record_guard_event(
             "c2_insufficient_confirmations", endpoint=endpoint, tx_hash=tx_hash,
             detail=(f"{rail} rail: block {block} vs head {head} (still {again} "
-                    f"after a {wait:.1f}s wait); need {required} confirmations"))
+                    f"after a {waited:.1f}s wait); need {required} confirmations"))
         return False
 
     refreshed = _c2_read_head(read_head)
@@ -4555,18 +4605,19 @@ def _confirmations_ok_with_lag_refresh(*, receipt_block, read_head, required,
                     f"{refreshed}"))
         return True
 
-    wait = _c2_lag_wait_seconds()
-    if wait:
-        time.sleep(wait)
-    again = _c2_read_head(read_head)
+    budget = _c2_lag_wait_seconds()
+    started = time.monotonic()
+    again = _c2_wait_for_depth(block=block, read_head=read_head,
+                               required=required, budget=budget)
+    waited = time.monotonic() - started
     if again is not None and _confirmations_ok(block, again, required):
-        log.warning("C2: head lag resolved after a %.1fs wait (head %s → %s) → "
-                    "ACCEPTED (%s rail, tx=%s)",
-                    wait, head, again, rail, tx_hash)
+        log.warning("C2: head lag resolved after a %.1fs wait (budget %.1fs; "
+                    "head %s → %s) → ACCEPTED (%s rail, tx=%s)",
+                    waited, budget, head, again, rail, tx_hash)
         dashboard_db.record_guard_event(
             "waited_and_accepted", endpoint=endpoint, tx_hash=tx_hash,
             detail=(f"{rail} rail: block {block} vs head {head}; after a "
-                    f"{wait:.1f}s wait head was {again}"))
+                    f"{waited:.1f}s wait head was {again}"))
         return True
 
     log.warning("C2: node is LAGGING — settlement block %s stays ahead of the "

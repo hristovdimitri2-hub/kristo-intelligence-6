@@ -15970,3 +15970,51 @@ humans who choose tools for their agents rather than at crawlers, remove the fri
 one agent that does arrive, and decide whether to lead with the two products that are not
 commodities — is in **`docs/OPENBOT_AND_AGENTCORE.md`**, with the counter-measurement for each claim
 listed beside it.
+
+
+## §DV — The paid path slept 2.5 seconds it did not need, on the request the buyer waits for
+
+**02.12.2026, 17:20 EET.** The twelve-second round trip that lost 402reviews' three deliveries was
+traced to its largest single component, and it is a **fixed unconditional sleep**:
+
+```python
+# C2 — before
+wait = _c2_lag_wait_seconds()          # 2.5 in production
+if wait:
+    time.sleep(wait)                   # <-- the whole budget, every time
+again = _c2_read_head(read_head)       # ONE read afterwards
+```
+
+**The comment above that sleep says the depth *"normally arrives within about a second"* on Base,
+whose blocks are 0.2 s — and then the code waits two and a half seconds to look.** Measured in
+production on 01.12.2026, on all three calls that lost their delivery:
+
+```
+C2: depth shortfall resolved after a 2.5s wait (block 64598423, head 64598424 → 64598437)
+```
+
+**A block 13 behind a head that was already 1 ahead needs about 2.6 s to reach five
+confirmations — but it needed 0.6 s to reach ONE, and the code could not see the difference,
+because it only looked twice.**
+
+### The fix, and what it deliberately does not change
+
+**`_c2_wait_for_depth` polls the head every `KRISTO_C2_POLL_SECONDS` (default 0.25 s) until the
+depth is reached or the budget runs out.** The budget is unchanged (2.5 s), the refusal is
+unchanged (fail-closed on an unburied block still happens, after the same budget), and the
+outcome for a genuinely late block is identical. **What changes is that a depth arriving in one
+second now costs one second instead of two and a half.** Both branches — the depth shortfall and
+the head lag — now use it, and the log and the `waited_and_accepted` guard event record the
+**measured** wait next to the budget it was allowed, so the two can never be confused again.
+
+**This is the same defect class as the nineteen-second `verify-seller` read**, and it is the one
+that actually costs deliveries: *latency loses the money and the wrong reason hides it.* The false
+`401 replay_detected` that followed these three calls has already been fixed; this is the half that
+made the client give up in the first place.
+
+`tests/test_c2_wait_polls_instead_of_sleeping.py` (5 tests) pins it — an early depth is not waited
+for in full, the budget is still the budget, the refusal still refuses, an unreadable clock is
+still a refusal, and a zero budget still reads the head once. **Proved to fail against the fixed
+sleep: 2 of the 5, and the other 3 assert the parts that must NOT change.** The money-path suites
+(`test_payment_guards`, `test_payment_recovery`, `test_rail_deadline`, `test_audit_fixes`) are
+green: 67 passed.
