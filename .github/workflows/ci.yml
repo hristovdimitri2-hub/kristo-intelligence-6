@@ -146,3 +146,34 @@ jobs:
             echo "::error::the language audit failed without naming a file — read the job log"
             tail -n 40 lang-output.log
           fi
+
+  # THE DATED CLAIMS, CHECKED ON EVERY PUSH.
+  #
+  # `label-windows.yml` was written for this and runs on a `schedule`. It has never
+  # fired: its first opportunity was 02.12.2026 at 05:10 UTC and an hour later there
+  # was still no run, while a `workflow_dispatch` of the same file had succeeded the
+  # day before in 17 seconds. A separate probe workflow, whose only job is to fail on
+  # a schedule, missed its cron by fourteen hours. Both workflows report `state:
+  # active` and repository Actions are enabled, so the trigger itself is the thing
+  # that is not working — and a check that does not run is worse than no check,
+  # because it is believed.
+  #
+  # So the same two checks run HERE, where the trigger is a push and the evidence is
+  # three real failure emails already in the owner's inbox. It is offline,
+  # standard-library only, and needs no secrets.
+  dated:
+    name: Dated claims are inside their own window
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          # The same file Render reads — see `tests/test_python_version_is_one_place.py`.
+          python-version-file: ".python-version"
+
+      - name: Any label running on evidence that expired?
+        run: python3 scripts/remeasure_labels.py --check
+
+      - name: Is this month's demand-census snapshot taken?
+        run: python3 scripts/check_census_snapshot.py
