@@ -9,6 +9,20 @@ Last rebuilt: **2026-12-02.**
 
 ---
 
+## The strategy, and the four moves in it
+
+Full reasoning in `docs/OPENBOT_AND_AGENTCORE.md`. The short version, because the numbers
+behind it are the point: **87 days live, 10 external payers, $0.206 of real revenue, 286,110
+challenges met, 136 paid calls** — and the ten largest clients are all self-declared crawlers,
+probers and liveness checks. Two of the ten payers are auditors probing the listing.
+
+| # | move | owner | state |
+|---|---|---|---|
+| 1 | Add `/mcp` to OpenBot, fund its embedded wallet, buy one call of each route, keep the settlement receipts | owner (GUI) + me (verification) | not started |
+| 2 | Aim every listing submission at **humans who choose tools for their agents**, and describe a task rather than a price list | me | not started |
+| 3 | Fix the 19.6-second `verify-seller` read that returns `partial` — the one friction that silently kills an arriving buyer | me | needs one decision |
+| 4 | Lead with the two products that are not commodities (`/api/v1/verify-seller`, `/api/v1/demand-census`) instead of seven | owner | open |
+
 ## Waiting on a third party (nothing to do but watch)
 
 | task | filed | waits on |

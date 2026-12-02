@@ -15818,3 +15818,76 @@ what matters rather than the count, since the market decides how many opportunit
 
 `tests/test_arb_rows_are_distinct.py` (3 tests) pins it; **proved to fail without the dedupe: 3 of
 3 failed, and pass with it.**
+
+
+## §DU — The "OpenBot registry" is somebody's AWS account, and $0.206 in 87 days
+
+**02.12.2026, 16:30 EET.** The owner asked for a strategy for OpenBot rather than another task, so
+the first thing done was to finish reading the bundle. **Two claims this file made earlier do not
+survive it**, and both failed the same way: a schema was read out of a minified file without asking
+whose schema it was.
+
+### §DQ called it a directory. It is an AWS account's catalogue.
+
+`§DQ` quoted `DescriptorType = {A2A, AGENT_SKILLS, CUSTOM, MCP}` and
+`RegistryRecordStatus = {APPROVED, DEPRECATED, DRAFT, PENDING_APPROVAL, REJECTED}` and concluded
+this was *"a registry of MCP servers with an approval flow … a directory this service is exactly
+shaped for."* Reading the **endpoint** and the **field names** — the next pass — gives:
+
+| measured | so |
+|---|---|
+| `POST /registry-records/search`, one occurrence, in the command table beside `StartBrowserSession`, `StartCodeInterpreterSession`, `RetrieveMemoryRecords`, `ProcessPayment` | it belongs to a large AWS API, not to OpenBot |
+| `SearchRegistryRecordsRequest = {searchQuery, registryIds, maxResults, filters}` | you search registries you name **by id** |
+| `RegistryRecordSummary = {registryArn, recordArn, recordId, name, descriptorType, descriptors, version, status, createdAt, updatedAt, description}` | **ARNs** — an AWS resource in an AWS account |
+| `@aws-sdk/client-bedrock-agentcore`, `bedrock-agentcore.<region>`, `com.amazonaws.bedrockagentcore` | the owner of the namespace |
+| AWS's guide: *"un registro es un catálogo que se crea en la AWS cuenta"* | stated, not inferred |
+
+**It is Amazon Bedrock AgentCore's registry: a catalogue a customer creates inside their own
+account.** There is nothing to submit our MCP server to. `APPROVED` describes a record in somebody's
+account, not an entry in a marketplace.
+
+**And the same bundle answers the other half of §DQ — `PaymentType = {CRYPTO_X402, MPP}`,
+`EmbeddedCryptoWallet`, the Coinbase CDP and Stripe Privy token requests — as AgentCore Payments**,
+GA since 18 August 2026, whose documented merchant flow is: the agent calls a paid route, the
+merchant answers 402 with **amount, recipient, asset and network**, the agent signs and retries, the
+merchant verifies and settles. **No registration, no approval, no listing.** A merchant is an
+endpoint that answers 402 correctly, which is what we measured ourselves doing today.
+
+**So OpenBot is a client, not a shelf.** It can prove the wallet path end to end and test our rail
+against a new client class. It cannot bring a customer, and our own bot paying us is `own_key`
+revenue — our money moving to our receiver — which must never be claimed as a sale.
+
+### The number that reframes the question
+
+Live from `/api/dashboard/data`:
+
+```
+87 days live
+external payers, all time                     10        $0.206 across 22 settlements
+challenges met across 14 paid routes      286,110
+paid calls across those routes                136
+```
+
+**Two of the ten external payers are auditors probing the listing** — `0x26eb3ad54c…`, 402reviews,
+7 payments, $0.09; and `0x171d8021b9…`, PayAPI's route verification, 4 payments, $0.07. The other
+eight are single visits between September and November, $0.003 to $0.011 each.
+
+**And the traffic that produces 286,110 challenges is not buyers, by its own announcement.** The ten
+largest clients are Agent402's crawler (114,896), x402station's uptime probe (92,468),
+CarbonMonitor's healthcheck (42,284), x402-list-monitor (24,572), Mekler-Conformance (17,263),
+SentinelOracle's liveness check (16,100), alalanet-prober (14,773), `node` (14,584), mcptry's
+indexer (14,266) and mcpbeat's liveness check (10,023). **Not one buyer-shaped client in the top
+ten.**
+
+**That rules out the two explanations we have been working from.** "More listings" cannot be the
+answer when 286,110 agents already reach the paywall — discoverability is the one thing we have in
+industrial quantity. And "better conversion" cannot be the answer either: a rate computed over
+crawlers is a number about crawlers.
+
+**What is left is demand, and it is eight agents with money in 87 days.**
+
+The strategy that follows — prove the wallet path and keep the receipt, aim the listing effort at
+humans who choose tools for their agents rather than at crawlers, remove the friction that kills the
+one agent that does arrive, and decide whether to lead with the two products that are not
+commodities — is in **`docs/OPENBOT_AND_AGENTCORE.md`**, with the counter-measurement for each claim
+listed beside it.
