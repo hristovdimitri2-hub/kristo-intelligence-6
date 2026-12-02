@@ -3110,6 +3110,18 @@ agrees with the direction and supplies the one number the post does not carry, f
 running on the rail the post is about. **The endpoint's own caveat travels with it:** *"This is
 OUR ledger, not the ecosystem's… nothing here is a claim about any other seller's traffic."*
 
+
+**Part 1d — for a post about Stripe's x402 machine payments (266 characters):**
+
+```
+@joydeepbarik12 @stripe @base The rail is ready from both ends; demand is the open question. One small Base seller: 200 settlements, $2.56, of which $2.26 is our own keys. Ten strangers paid $0.14. Free: kristo-intelligence-api.onrender.com/api/v1/settlement-classes
+```
+
+**Why 1d exists.** Stripe arriving is a real change to who can pay, and the post's own last line says adoption
+*"will depend on reliability, security and real demand"* — **two of which we have just worked on and the third of
+which we measure.** The reply does not argue with any of it; **it supplies the one number the post names as the
+open question and does not carry.**
+
 **Part 2 — the class to check in their own figure (259 characters):**
 
 ```
