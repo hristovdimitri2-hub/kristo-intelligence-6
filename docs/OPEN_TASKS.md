@@ -49,6 +49,9 @@ Last rebuilt: **2026-12-02.**
 
 | question | what would close it |
 |---|---|
+| **The arrival ledger is losing writes** — measured live 02.12: `request log write failed (TimeoutError)`, `requests_summary[funnel] unavailable (QueryCanceled)`, `/health` `degraded`. **The instrument now names the work**: `held 8.0s by dashboard-refresh — statement: SELECT path, SUM(CASE WHEN status_code …` — a full-table aggregate over `request_log` holding the ONE shared Postgres link and starving every other caller | take the slow read off the shared link — three other call sites already open their own connection |
+| **One number, one date** — `x402station` reads 199,669 in one document and 92,468 in another; `Agent402` has three figures. **Each is right for its own date and none says which date** | one measurement with a stated window, then the four crawler letters |
+| **The recovery path for a paid-but-undelivered settlement** — `_admit_undelivered_payment` had no test; 5 now pin it and 2 were proved to fail without their property | done — see HANDOVER §EJ |
 | **The Bazaar row a settled, delivered, CDP-routed call did not create** — candidate: `_requirements_for` documents the same symptom measured on 16.11 (*a route settled through the live server is never listed; a direct local call is, within 45 seconds*). **A candidate, not an answer** | settle the same tool by a direct local call and watch the index for 45 seconds |
 | **`/health` reports the sales retro-scan as never run while it runs every minute** — the two sources are now published separately, so the next read says which half is empty | one `/health` read after this deploy |
 | **`_forensics/` and `_review_sdld/` read as project documentation** — an outside review reported their stale numbers as current | mark them unmistakably, or move them out of the public tree |
