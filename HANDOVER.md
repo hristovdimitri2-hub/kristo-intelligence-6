@@ -15513,3 +15513,35 @@ version of the test failed for the right reason — the loop was working and the
 wrong.
 
 **Full suite: 1742 passed, 1 skipped.**
+
+
+## §DP — The stale line on the listing was our own text
+
+**02.12.2026, 13:10 EET.** PayAPI notified us that two more routes passed their payment test —
+**`GET /api/sales` and `GET /api/bot-status`** — which makes **5 of 7 routes settlement-verified**.
+Reading the listing page itself rather than the notification found the remaining problem, and it is not
+theirs.
+
+> *"Seven paid routes, pay-per-call **$0.005-$0.050**, x402, no signup. **3 of 7 routes
+> settlement-verified**"*
+
+**The route count is now right. Two things in that line are stale and both are ours**, because the
+description is the text we submitted:
+
+**The ceiling is $0.25, not $0.050.** Read from our own `/mcp.json`:
+
+```
+price_per_call_usdc: 0.005
+price_max_usdc:      0.25
+```
+
+**The $0.25 route is `/api/v1/demand-census`, added after that text was submitted.** An agent that
+reads "$0.005-$0.050" and then meets a $0.25 challenge **has been misled by us**, which is the one
+thing this listing must not do.
+
+**And "3 of 7" is now "5 of 7".**
+
+**Corrected text sent, with the two changes and the MCP tools named**, and the note that if the form
+drives the verified count automatically then that part should be left to the form. **The three
+open items with Chet are otherwise closed:** the reliability index was recomputed to 81.3 on
+2 December, two more routes are verified, and both paid-probe failures are fixed.
