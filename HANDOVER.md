@@ -15232,3 +15232,58 @@ answered ambiguously.
 which makes `@ethy_agent` the nearest peer this file has found by name. **It is on the list as a peer to read,
 not as a lead to contact** — and reading it would answer a question this project keeps asking from its own side
 only: what a comparable endpoint actually charges and how it describes itself.
+
+
+## §DL — 4,109 agent findings, priced at $29 a month, against a conversion we publish ourselves
+
+**02.12.2026, 12:10 EET.** PayAPI Market notified us that **AI agents found our listing 4,109 times in the seven
+days to 1 December**, and said the thing most notifications of this shape leave out:
+
+> *"An agent finding happens when an AI agent finds your listing in a search or MCP query on PayAPI Market.
+> **It is not a call to your API and not a payment.**"*
+
+**And then offered Featured placement at $29 a month.** Chet wrote it himself, so the number can be read for what
+it is rather than argued about.
+
+### The offer, priced with our own numbers
+
+**This service publishes its conversion at `/api/v1/settlement-classes`, read live while writing the reply:**
+
+```
+external   10 payers   21 settlements   $0.201
+own_key     2 payers  143 settlements   $2.260
+canary      4 payers   19 settlements   $0.080
+sampler     4 payers   20 settlements   $0.077
+```
+
+**$0.201 over ten paying wallets is $0.0201 per payer. $29 a month therefore needs about 1,440 paying wallets a
+month to pay for itself, and over thirty days the entire service produced ten.**
+
+**And a finding sits one step EARLIER than an arrival.** The 457 agents that reached a paywall are already
+downstream of a finding, so 4,109 findings is upstream of a number that is already the small end of the chain.
+**The reply says exactly that, and adds the part that matters more:** *"If agents are finding the listing 4,109
+times and not calling, the problem is not that they cannot see it."*
+
+### What was asked for instead, and it is the third time
+
+**The listing an agent finds is not the service.** It carries **`price.max 0.05`** where the ceiling is **0.25**
+and **`endpoints_count 3`** where there are **eight tools across seven paid routes** — the same three open items
+from 1 December, all of them Chet's to close.
+
+> *"4,109 agents found a listing that understates the price by a factor of five and the surface by more than
+> half."*
+
+**Fixing that is worth more than $29, and it is worth more to him than to us** — a directory whose rows describe
+the service accurately is the only reason the next 4,109 come back.
+
+**And the notifications were not stopped**, which the mail invited. **This one is the first evidence either side
+has that the listing is seen at all**, and a series is worth more than a single number.
+
+### And something moved while this was being worked out
+
+**`external` went from 18 settlements and $0.141 to 21 settlements and $0.201** between yesterday's read and
+today's — **three more settlements and six cents more, from the same ten wallets.** Small, and it is the first
+movement in that class for days. **Not attributed here, because nothing in this file can attribute it**: the
+likely candidates are the Token Kiosk test credits offered on 12 November, or a buyer who arrived on their own,
+and the difference between those two is the whole question this project keeps asking. **Recorded as a
+measurement and not as a customer.**
