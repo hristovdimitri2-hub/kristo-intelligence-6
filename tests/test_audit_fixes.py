@@ -386,3 +386,92 @@ def test_a5_missing_receipt_polls_then_overrides_to_delivery(client, monkeypatch
     r = client.get("/api/stats", headers={"PAYMENT-SIGNATURE": _payment_header()})
     assert r.status_code == 200
     assert "PAYMENT-RESPONSE" in r.headers
+
+
+# ── A LOCK THAT COULD NOT BE READ IS NOT A REPLAY (02.12.2026) ─────────────
+#
+# WHY THIS SECTION EXISTS. `claim_payment_tx` returns False for one thing — the
+# `payment_guards` row was already there — and BOTH rails turned that False into
+# `401 replay_detected` / `invalid_payment_proof`, i.e. an accusation about the
+# buyer's own payment. But the fail-closed path returned the SAME False when the
+# durable lock could not be read at all. Measured 01.12.2026, reported by
+# 402reviews: three calls sent in PARALLEL settled on Base, every one came back
+# `401 replay_detected` with no data, and **no `payment_guards` row existed for
+# any of the three hashes** — which is the fact that proves the claim was never
+# attempted. Calls sent one at a time were served. The shared Postgres link was
+# busy past KRISTO_PG_LOCK_WAIT_SECONDS (2 s in production).
+#
+# A buyer told "replay" does not retry, so this class of hiccup silently eats
+# paid calls. The fix is not to stop refusing — refusing is still correct — but to
+# stop lying about why: the store now RAISES `ReplayLockUnavailable` and the rails
+# answer 425 "settled, NOT consumed, resend this exact request".
+
+
+def test_the_lock_failure_raises_and_a_real_replay_still_returns_false(
+        tmp_path, monkeypatch):
+    """THE ROOT, with the positive control that makes it mean something.
+
+    Without the control this would only prove that everything raises.
+    """
+    from integrations.dashboard_store import (DashboardStore, HistoryStore,
+                                              ReplayLockUnavailable)
+
+    store = DashboardStore(tmp_path / "lock.db")
+    consumed = "0x" + "77" * 32
+
+    # A HEALTHY lock: first consumer True, second False. THAT False is the only
+    # thing the word "replay" may ever be attached to.
+    assert store.claim_payment_tx(consumed, endpoint="/api/stats") is True
+    assert store.claim_payment_tx(consumed, endpoint="/api/stats") is False
+
+    def _boom(self, *args, **kwargs):
+        raise RuntimeError("database is down")
+    monkeypatch.setattr(HistoryStore, "_run", _boom)
+
+    with pytest.raises(ReplayLockUnavailable):
+        store.claim_payment_tx("0x" + "88" * 32, endpoint="/api/stats")
+
+
+def test_a_lock_failure_is_answered_425_and_never_as_a_replay(
+        client, monkeypatch):
+    """THE WIRING, driven through the real paywall rather than reasoned about.
+
+    `tests/test_audit_fixes.py::test_a5_successful_receipt_still_delivers` is the
+    positive control: the same request with a working lock answers 200.
+    """
+    import json as _json
+
+    import main
+    from integrations.dashboard_store import ReplayLockUnavailable
+
+    _install_web3(monkeypatch, receipt=_transfer_receipt(1, 100))
+
+    def _unavailable(*args, **kwargs):
+        raise ReplayLockUnavailable(
+            "the replay lock could not be read (postgresql): link busy for 2s")
+    monkeypatch.setattr(main.dashboard_db, "claim_payment_tx", _unavailable)
+
+    r = client.get("/api/stats", headers={"PAYMENT-SIGNATURE": _payment_header()})
+
+    # 425, not 401: the payment exists and the payer is not at fault. This is the
+    # same non-terminal shape the in-flight case uses, and never a 402 — a 402
+    # would ask for money that has already moved.
+    assert r.status_code == 425, (
+        "a lock that could not be read must not be reported as a replay; got %s"
+        % r.status_code)
+    payload = r.get_json()
+    assert payload["error"] == "settlement_claim_unavailable"
+    assert payload["settlement_pending"] is True
+    assert r.headers.get("Retry-After") == "4", (
+        "a client that respects the header had nothing to act on before")
+    assert "NOT been consumed" in payload["message"]
+    assert "resend this exact request" in payload["message"]
+    # The words the old answer used, and the reason they must not appear: they
+    # state that the buyer spent a payment twice.
+    blob = _json.dumps(payload)
+    assert "replay_detected" not in blob, blob
+    assert "invalid_payment_proof" not in blob, blob
+    assert "replay" not in payload["message"].lower(), payload["message"]
+    assert "already used" not in payload["message"].lower(), payload["message"]
+    # And the refusal still stands — fail-closed is unchanged.
+    assert r.status_code != 200

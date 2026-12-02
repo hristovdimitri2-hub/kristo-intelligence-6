@@ -791,6 +791,35 @@ class FairLock:
         self._cond.notify_all()
 
 
+class ReplayLockUnavailable(RuntimeError):
+    """The replay lock could not be READ, so "was this consumed" is UNKNOWN.
+
+    Deliberately NOT `False`, and this distinction cost three real payments.
+    `claim_payment_tx` returning False means one thing — the `payment_guards` row
+    was already there — and both rails report that to the buyer as
+    `401 replay_detected`, a statement about the buyer's own payment. Collapsing
+    "the database could not be reached" into the same False therefore tells a
+    paying agent that it replayed a payment it has never spent.
+
+    MEASURED 01.12.2026, reported by 402reviews after they paid for one call to
+    each of seven routes. Three calls sent in PARALLEL around 07:27 UTC settled on
+    Base and every one of them came back `401 replay_detected` with no data:
+
+        /api/v1/verify-seller  $0.05  0x1fc605e4…d1acb0
+        /api/sales             $0.005 0x6e1220e7…e330bb
+        /api/bot-status        $0.005 0x32211169…cc83f4
+
+    Three different hashes, and **no `payment_guards` row for any of them** — which
+    is the fact that decides it. A real replay leaves a row; these were refused
+    because no claim was ever ATTEMPTED: the shared Postgres link was busy past
+    `KRISTO_PG_LOCK_WAIT_SECONDS` (2 s in production) and the fail-closed path
+    returned False. Calls sent one at a time were all served. Raising here is what
+    lets the rails answer "not consumed, resend the same authorization" instead of
+    "you replayed me" — and refusing is still the outcome either way, so nothing
+    about the fail-closed property changes.
+    """
+
+
 class HistoryStore:
     """request_log + whaleflow_events + onchain_sales, SQLite or PostgreSQL."""
 
@@ -3203,10 +3232,15 @@ class HistoryStore:
 
         THREE PROPERTIES, in order of importance:
 
-          1. FAIL-CLOSED. If the lock cannot be read or written, this returns
-             False and the payment is REFUSED. An unreachable lock is a locked
-             door: serving a request on an unverifiable replay proof is exactly
-             the failure this guard exists to prevent.
+          1. FAIL-CLOSED, AND IT SAYS SO. A lock that cannot be read or written
+             REFUSES the payment: an unreachable lock is a locked door, and
+             serving a request on an unverifiable replay proof is exactly the
+             failure this guard exists to prevent. But it refuses by RAISING
+             `ReplayLockUnavailable`, never by returning False — because False
+             means "the row was already there", and the rails say that to the
+             buyer in words. Conflating the two produced three false
+             `401 replay_detected` answers to payments that were never consumed;
+             see that exception's docstring for the measurement.
           2. THE DATABASE IS THE TRUTH. The `INSERT ... ON CONFLICT DO NOTHING`
              row is authoritative and survives deploys, so a restart cannot
              resurrect a consumed proof.
@@ -3239,11 +3273,17 @@ class HistoryStore:
                 row,
             )
         except Exception as exc:
-            # FAIL-CLOSED. Say it loudly: every paid call is now refused, which
-            # is the safe direction but is also an outage the owner must see.
+            # FAIL-CLOSED, but with the TRUE reason. Returning False here said
+            # "the row was already there" about a lock that was never read, and
+            # the rails turned that into `401 replay_detected` for three parallel
+            # settled payments on 01.12.2026 that existed in no row at all. The
+            # caller must refuse either way; what it must not do is tell a paying
+            # agent it replayed. See ReplayLockUnavailable.
             log.error("C1 replay lock UNREACHABLE (%s) — refusing every payment "
                       "until it recovers (fail-closed): %s", self.backend, exc)
-            return False
+            raise ReplayLockUnavailable(
+                "the replay lock could not be read (%s): %s"
+                % (self.backend, exc)) from exc
         if rowcount > 0:
             self._remember_claim(tx)
             return True                            # we are the first consumer
@@ -4146,8 +4186,10 @@ HYBRID since 14.09:
 
         Thin wrapper (14.09) — see HistoryStore.claim_payment_tx. The lock now
         lives in the durable store and is FAIL-CLOSED: if the lock cannot be
-        reached, this returns False and the payment is REFUSED rather than served
-        on an unverifiable replay proof.
+        reached, the payment is REFUSED rather than served on an unverifiable
+        replay proof — and it is refused by RAISING `ReplayLockUnavailable`, not by
+        returning False, because False means "the row was already there" and the
+        rails say that to the buyer in words.
 
         `block_number`/`block_hash` (21.09) are the finality anchor: the
         confirming block, remembered so a later re-read can prove it was not

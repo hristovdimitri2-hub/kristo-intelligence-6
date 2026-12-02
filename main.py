@@ -715,6 +715,7 @@ from integrations.dashboard_store import (  # noqa: E402
     REQUEST_SNAPSHOT_INTERVAL_SECONDS,
     WHALE_RETENTION_DAYS_DEFAULT,
     DashboardStore,
+    ReplayLockUnavailable,
     redact_rpc,
 )
 from services.signal_track_record import CHECKPOINTS as SIGNAL_CHECKPOINTS  # noqa: E402
@@ -4903,9 +4904,31 @@ def _try_consume_payment_proof(proof: dict, price: float, ip: str,
 
     # C1 — DURABLE claim. This is the lock: one tx hash, one paid call, and
     # the fact survives restarts/deploys (an in-RAM set did not).
-    if not dashboard_db.claim_payment_tx(
-        tx, endpoint=endpoint, payer=proof["payer"], amount_usdc=amount
-    ):
+    try:
+        claimed = dashboard_db.claim_payment_tx(
+            tx, endpoint=endpoint, payer=proof["payer"], amount_usdc=amount
+        )
+    except ReplayLockUnavailable as exc:
+        # Not a replay. See the standard rail's twin block for the measurement;
+        # this rail is the one that answers `invalid_payment_proof`, whose text
+        # tells the agent its transaction is "unknown, already used, or below the
+        # required amount" — every one of which would be a guess here.
+        g.x402_in_flight = True
+        g.x402_in_flight_tx = tx
+        g.x402_claim_unavailable = True
+        g.x402_reject_reason = "claim_unavailable: %s" % (str(exc)[:200],)
+        log.error("x402 proof CLAIM UNAVAILABLE (not a replay): tx=%s path=%s "
+                  "— the settlement is not consumed and the same proof may be "
+                  "resent: %s", tx[:18], endpoint, exc)
+        _record_request("x402_claim_unavailable", False)
+        dashboard_db.record_guard_event(
+            "c1_lock_unavailable", endpoint=endpoint, tx_hash=tx,
+            detail="replay lock unreadable; settlement NOT consumed (%s)"
+                   % (str(exc)[:160],),
+        )
+        return False
+
+    if not claimed:
         # C1 refused. Correct for a DOUBLE SPEND, wrong for a paid call whose
         # response errored (audit #4 / F3): the durable row decides, and at
         # most ONE recovery gets in (the rest are told to retry shortly).
@@ -5548,10 +5571,36 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
     # C1 — durable replay lock on the standard rail too: the same settlement
     # tx can never buy a second call, even across restarts.
     recovered = False
-    if not dashboard_db.claim_payment_tx(
-        tx_hash, endpoint=path, payer=payer or "", amount_usdc=settled_amount,
-        block_number=block_number, block_hash=block_hash,
-    ):
+    try:
+        claimed = dashboard_db.claim_payment_tx(
+            tx_hash, endpoint=path, payer=payer or "",
+            amount_usdc=settled_amount,
+            block_number=block_number, block_hash=block_hash,
+        )
+    except ReplayLockUnavailable as exc:
+        # THE LOCK COULD NOT BE READ — which is NOT a replay, and saying it was
+        # is what happened to three parallel settled payments on 01.12.2026.
+        # Measured: three different tx hashes, `401 replay_detected` for each, and
+        # NO `payment_guards` row for any of them, because the claim was never
+        # attempted — the shared Postgres link was busy past its 2-second wait.
+        # Refusing is still correct and still happens; the reason changes from a
+        # false statement about the buyer to a true one about us.
+        g.x402_in_flight = True
+        g.x402_in_flight_tx = tx_hash
+        g.x402_claim_unavailable = True
+        g.x402_reject_reason = "claim_unavailable: %s" % (str(exc)[:200],)
+        log.error("standard x402 CLAIM UNAVAILABLE (not a replay): tx=%s path=%s "
+                  "— the settlement is not consumed and the same authorization "
+                  "may be resent: %s", tx_hash, path, exc)
+        _record_request("x402_claim_unavailable", False)
+        dashboard_db.record_guard_event(
+            "c1_lock_unavailable", endpoint=path, tx_hash=tx_hash,
+            detail="replay lock unreadable; settlement NOT consumed (%s)"
+                   % (str(exc)[:160],),
+        )
+        return False
+
+    if not claimed:
         # C1 refused — a replay, OR a paid call whose response never went out
         # (audit #4 / F3). The durable row decides; at most ONE recovery gets in.
         if _admit_undelivered_payment(tx_hash, endpoint=path):
@@ -6279,6 +6328,44 @@ def _x402_unready_payload(endpoint: str):
     }
 
 
+def _x402_claim_unavailable_response():
+    """425 for "your settlement is real, and our lock could not be read".
+
+    NOT a 401, and that is the entire point of this function. Both rails used to
+    turn a `False` from the C1 claim into `401 replay_detected` /
+    `invalid_payment_proof` — the first of which states, in words, that the buyer
+    replayed a payment. Measured 01.12.2026: three PARALLEL settled calls, three
+    different tx hashes, `401 replay_detected` each, and **no `payment_guards` row
+    for any of them**, because no claim was ever attempted — the shared Postgres
+    link was busy past `KRISTO_PG_LOCK_WAIT_SECONDS` (2 s in production) and the
+    fail-closed path returned False. Calls sent one at a time were all served.
+
+    A buyer told "replay" does not retry. A buyer told "settled, not consumed,
+    resend this exact request" does. The money did move on-chain, so this is 425
+    with `Retry-After` — the same non-terminal shape the in-flight case already
+    uses, and for the same reason: never 402 ("pay again") when the payment
+    exists. Refusing is unchanged; only the statement changes.
+    """
+    resp = jsonify({
+        "ok": False,
+        "error": "settlement_claim_unavailable",
+        "settlement_pending": True,
+        "message": (
+            "Your payment settled on-chain and has NOT been consumed, so no new "
+            "payment is needed and none will be taken. Our settlement lock could "
+            "not be read just now — resend this exact request in a few seconds "
+            "and the same authorization will be served."
+        ),
+        "transaction": getattr(g, "x402_in_flight_tx", ""),
+        "retry_after_seconds": 4,
+        "reason": getattr(g, "x402_reject_reason", ""),
+        "request_id": getattr(g, "request_id", ""),
+    })
+    resp.status_code = 425
+    resp.headers["Retry-After"] = "4"
+    return resp
+
+
 @app.before_request
 def _x402_paywall():
     """
@@ -6521,6 +6608,10 @@ def _x402_paywall():
                 price = _get_dynamic_price(ip, path)
                 if _try_consume_standard_payment(path, price, ip):
                     return None  # paid via the standard rail — allow through
+                if getattr(g, "x402_claim_unavailable", False):
+                    # The settlement exists and the LOCK failed, not the payment.
+                    # 425 "settled, not consumed, resend" — see the helper.
+                    return _x402_claim_unavailable_response()
                 if getattr(g, "x402_in_flight", False):
                     # F1/F6: the settlement EXISTS but our node has not caught
                     # up. Never 401 (that blames the payer) and never 402
@@ -6586,6 +6677,13 @@ def _x402_paywall():
                     price = _get_dynamic_price(ip, path)
                     if _try_consume_payment_proof(proof, price, ip, path=path):
                         return None  # paid call — allow through
+
+                    if getattr(g, "x402_claim_unavailable", False):
+                        # The proof's settlement is real and the LOCK failed. The
+                        # 401 below would tell the agent its transaction is
+                        # "unknown/unconfirmed ... or already used" — a guess, and
+                        # the wrong one. See the helper.
+                        return _x402_claim_unavailable_response()
 
                     # Credential WAS presented but is broken/unusable:
                     # unknown tx, replayed proof, or underpayment. 401 tells
