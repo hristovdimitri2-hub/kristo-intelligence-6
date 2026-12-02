@@ -16407,3 +16407,60 @@ The reply was drafted to `keith@anansidata.com`, a plausible address built from 
 **His address is `kburrus64@gmail.com`**, read off his own message before sending. **A guessed
 address is the same failure as a guessed value**, and it would have been a letter in the owner's
 name that never arrived — the one machine outcome this project treats as always mattering.
+
+
+## §ED — A route that already existed, and a contract that had been assumed rather than read
+
+**02.12.2026, 19:40 EET.** Three small additive changes, one of them to a file that was already
+being served — and the near-miss is worth more than the change.
+
+### The near-miss: `/.well-known/paycheck.json` was already there
+
+The plan was to add a `requests` block to the paycheck declaration. A route was written in
+`app/blueprints/discovery.py`, and **a test that already existed failed to be surprising**: the
+response came back as `{"payTo": ["0x…"]}` with no `requests` in it. The reason is that **`main.py`
+line 3751 already serves that path**, with a docstring explaining the rotation-versus-hijack
+argument, and the new route was a duplicate whose copy never reached the wire. **It was removed and
+the real one was extended.**
+
+**And the note it replaced was honest when it was written:**
+
+> *"The shape is exactly what their documentation asks for — no extra keys, because a parser written
+> against `{"payTo": [...]}` is the only contract here and adding fields would be guessing at one we
+> cannot see."*
+
+**`requests` is documented by them today**, under *"Declaring a test request (sellers)"* — and it
+was not when the file was first served. **A contract we can read beats a contract we assumed**, and
+the note now says so instead of being quietly overwritten.
+
+### What the `requests` block is for, and it is not cosmetic
+
+`/api/v1/verify-seller` **requires** `receiver`; without it the route answers `400
+receiver_required` and reads nothing. A grader's paid test sends the input the seller declares, and
+with none declared it sends none — **which their own grade table defines as `D`: *"the listing's
+example input gets 'not found'"*.** No money taken, and a bad grade, for a reason entirely ours.
+
+**And it is the one factor standing between us and their `A`.** Measured against their live grader:
+all eight routes at `C`, score 74, with `uptime 40/40`, `speed 15/15`, `stability 25/25` and the
+whole difference being a passed paid test. **So the declaration is what lets the test that lifts the
+grade actually run.** The address named is the illustrative one the 402 already publishes as its
+`example` — not ours, and not anybody else's, because their tester audits whoever this names.
+
+### And the diagnostic that lied to a reader
+
+`/health` reported `sales_scan_ok_at: null` with `sales_scan_block: 0` — **the DEFAULTS in
+`main.py`, i.e. "never published"** — while the service log showed four successful retro scans in
+the same window. The combined field is the freshest of two sources, so a null said *no evidence*
+without saying **where** the evidence was missing. **The two sources are now published separately
+and as explicit nulls** (`sales_scan_ok_at_local`, `shared_sales_scan_heartbeat_at`,
+`shared_monitor_heartbeat_at`), so the next reader can tell a loop that never reported from a store
+that cannot be read. **Nothing existing was renamed or removed.**
+
+### And the likely cause, fixed in the same class as this morning's
+
+`main.py` calls those keys *"keys ... in the SHARED store"* and says they exist so the worker
+process and the web process can tell each other the truth — **and they were written to the LOCAL
+SQLite file**, so in a split deployment they are shared only with whichever process happens to
+share a disk. **`monitor_heartbeat_at`, `monitor_heartbeat_block` and `sales_scan_heartbeat_at` are
+now named in `DURABLE_META_KEYS`**, which is the whole mechanism. **This is the same defect as
+`arb_last_scan` this morning**, on a different key, found by asking why a surface was lying.
