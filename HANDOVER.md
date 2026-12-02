@@ -16108,3 +16108,61 @@ it.**
 **The $0.25 is ours returning to our receiver**, classified `own_key`, and is not revenue. **`--all`
 was deliberately NOT run afterwards:** the measurement says a paid call does not create a row right
 now, so spending a further $0.09 to test the same thing would be paying for a known result.
+
+
+## §DY — Hosannaith said no to the data, for exactly the reason we publish our own ledger pinned
+
+**02.12.2026, 17:50 EET.** Cameron Vickers, who scores x402 endpoints on Algorand, answered the
+25 November letter in which we offered our demand census as an input to his reliability score.
+**He declined, with three reasons, and two of them are right.**
+
+> *"The score only includes what can be measured externally and verified. Every result is signed on
+> that basis. Demand figures come from the seller's ledger, which I cannot verify, so they cannot be
+> included in a signed result."*
+> *"The score answers a specific question: will this endpoint request payment correctly and respond?
+> Whether anyone buys there is a different question, and mixing the two would make both less clear."*
+> *"Your census describes a single endpoint. A score needs the same measurement for every endpoint it
+> covers."*
+
+**His first reason is our own rule, arrived at independently.** We publish our ledger with a pinned
+`sha256` precisely because "trust the script" is not verification — and his objection is the same
+argument one level up: a signed result resting on unverifiable data stops being a signed result.
+**His second reason is the separation our own strategy document makes**, that whether a rail can take
+money and whether anyone pays are different questions. **His third is simply true:** a census of one
+seller is one seller.
+
+**The fourth point is the one worth acting on.** *"If I ever add a demand signal, I would start with
+the part anyone can check: on-chain settlements to the address an endpoint names in its 402.
+Less reliable than your ledger, but measurable the same way for every endpoint."* **That is
+producible, it needs nobody's ledger, and it is the shape a signed demand signal can actually take.**
+It was offered to him for Base, **with the two limits stated rather than discovered later:** it is
+demand per SELLER and not per endpoint, because many endpoints share a `payTo`; and on-chain counting
+cannot separate a buyer from what our own classification calls a **`sampler`** — *"a crawler that
+paid us because we are in its crawl set"*, real money and not demand. **Twenty of our settlements are
+that class**, and an on-chain census would count every one as a sale.
+
+### What was corrected before he could cite us
+
+He asked whether he may quote our public figures, with a link. **He may — and the numbers in that
+letter were sent on 25 November and have moved:**
+
+```
+25.11   1,246,641 requests   457 distinct agents   12 payments   9 wallets   $0.055
+02.12   24 external settlements   10 payers   $0.261   over 87 days
+```
+
+**And two of those ten payers are not demand:** a paid-review service we commissioned to seed our
+listing, and a market's own verification probe of our routes. **Strip them and the base rate is
+smaller, not larger** — so the correction was sent with the letter rather than left for him to find.
+He was asked to quote the **arrivals** figure instead: 457 distinct agents in thirty days, with
+crawlers, probers and liveness checks in the top ten by volume. **That is the finding. The revenue is
+an anecdote.** He was also handed our own published caveat, in its own words, to carry beside
+whatever he quotes:
+
+> *"This is OUR ledger, not the ecosystem's. It is what one small seller can say about itself, and it
+> is offered as a worked example of the method rather than as a market measurement. Nothing here is a
+> claim about any other seller's traffic."*
+
+**And the standing offer that costs him nothing and us nothing:** when he covers Base, this endpoint
+is available as a test case with no request for favourable treatment — *"if it scores badly, publish
+it."*
