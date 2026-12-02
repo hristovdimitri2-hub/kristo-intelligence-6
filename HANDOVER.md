@@ -16166,3 +16166,62 @@ whatever he quotes:
 **And the standing offer that costs him nothing and us nothing:** when he covers Base, this endpoint
 is available as a test case with no request for favourable treatment — *"if it scores badly, publish
 it."*
+
+
+## §DZ — The 05.12 window is covered, and the Bazaar mystery has a documented candidate
+
+**02.12.2026, 18:10 EET.** Two answers, and the second one narrows an open finding without closing it.
+
+### The fallback facilitator accepts v2 — measured, not read from its own status page
+
+The one unknown for the CDP maintenance window on 05.12 was whether our fallback leg could take a
+v2 payload, because its `/supported` endpoint advertises `x402Version: 1`. **Two payloads, same
+endpoint, and the difference is the answer:**
+
+```
+POST facilitator.payai.network/verify   v1 → invalid_exact_evm_missing_eip712_domain
+POST facilitator.payai.network/verify   v2 → invalid_exact_evm_missing_eip712_domain
+POST facilitator.payai.network/settle   v1 → network "base"        missing_eip712_domain
+POST facilitator.payai.network/settle   v2 → network "eip155:8453" missing_eip712_domain
+```
+
+**The v2 payload parsed and reached the EIP-712 domain check — it was not rejected for its version
+or its network**, which is exactly how Meridian rejected ours (`503 invalid_network` for
+`eip155:8453`). And its `/supported` declares `x402Version` values `['1', '2']`: the base-specific
+kinds are v1, the set is not.
+
+**Our code sends v2 to every leg, and adds the legacy field for the ones that want it:**
+
+```python
+body = {"x402Version": 2, "paymentPayload": payload,
+        "paymentRequirements": _requirements_for(name, payment_requirements)}
+if name != "cdp":
+    # legacy facilitators (PayAI) also accept the raw header field
+    body["paymentHeader"] = payment_header
+```
+
+**So the 05.12 window is covered, and it was covered by design:** `verify=local canonical;
+settle=self-broadcast → CDP → payai`, with v2 on every leg and a fallback that accepts it.
+
+### And the Bazaar mystery has a candidate that is OURS, not theirs
+
+Today's finding was that a settled, delivered, CDP-routed paid call through `get_demand_census`
+created no row, with no mechanism visible. **`_requirements_for`'s own docstring documents the
+mechanism, measured on 16.11, in these words:**
+
+> *"why a route settled through the live server is never listed while the same route settled by a
+> direct local call is listed within 45 seconds. Two defects were found that way (`resource` as a
+> string, and our own `extra_name`/`extra_version`), and the remaining difference could not be found
+> by reading the code — only by comparing what actually leaves."*
+
+**A call settled through the live server not being listed is a defect this project has already
+measured once, and the fix for the two named causes is in the code.** Today's call was settled
+through the live server — our own `/mcp`, our own rail, via CDP. **So the leading explanation is
+that this is the same asymmetry, still not fully closed, rather than a new mechanism.**
+
+**It is recorded as a CANDIDATE and not as the answer**, because the same docstring says the
+remaining difference could not be found by reading the code, and because one guess of mine was
+already killed today by measurement. **The experiment that would settle it is named:** settle the
+same tool by a direct local call and watch the index for 45 seconds — the docstring's own number.
+Until that runs, `get_demand_census` has no Bazaar row and its absence has one documented candidate
+and no proof.
