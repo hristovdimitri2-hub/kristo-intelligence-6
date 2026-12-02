@@ -14748,3 +14748,82 @@ question** for PR #13219.
 **215, 253, 248, 259, 267 — zero mismatches**, checked by pairing each label with the block that follows it rather
 than with a block at an index. **Part 1c was added without a count at all**, which the check caught by skipping
 it: *a part with no count is a part nobody measures.*
+
+
+## §DD — x402 Trust grades us A and B on the paid routes, and eight free endpoints are pulling the host down
+
+**02.12.2026, 08:30 EET.** The open-threads reader surfaced a 19 October letter from **x402 Trust** — a
+provider-verification claim for our host that was started, never confirmed, and expired after 30 days. Nothing
+was broken by that, and it raised the question worth answering: **is the listing worth having?**
+
+**It already exists, and we never claimed it.**
+
+### What the site is, and why its grade matters
+
+```
+500,000+ catalogued endpoints graded A–F
+A 38,490 (12.2%)   B 81,193 (25.7%)   C 12,031   D 7,466
+F 91,189 (28.9%)   no grade yet 85,445 (27.1%)
+"We probe every listed endpoint around the clock, track price and pay-to history, and
+ measure real on-chain USDC settlement — so you never pay a dead, hijacked, or ghost
+ endpoint."
+```
+
+**That is the sentence a buyer reads before paying anyone**, it is 24/7, it tracks `payTo` history — **and it is
+what `verify_seller_receiver` does.** So this is a directory and a competitor at the same time, and both facts
+are worth having.
+
+### And we are on it, verified, with 22 rows
+
+```
+/api/sales                      A   80.1   verified
+/api/bot-status                 B   79.9   verified
+/api/arb/opportunities          B   79.6   verified
+/api/stats                      B   79.5   verified
+/api/v1/signal                  B   78.9   verified
+/api/v1/whaleflow               B   77.9   verified
+… seven more B, down to /mcp at B 68.8
+/health                         ?   30.9   verified
+/.well-known/x402               ?   30.9   verified
+/.well-known/x402.json          ?   30.9   verified
+/dashboard                      ?   30.9   verified
+/openapi.json                   ?   30.9   verified
+/api/mcp/manifest               ?   30.9   verified
+/llms.txt                       ?   30.9   verified
+/api/v1/agents                  ?   30.9   verified
+```
+
+**`providerVerified: true` on all 22**, so domain control was proven some other way than the expired email claim.
+**The paid routes grade A and B, which is a fair reading of the service.**
+
+### The defect, and it is eight rows
+
+**Eight of the twenty-two are not paid endpoints at all.** `/health`, `/.well-known/x402`, `/openapi.json`,
+`/llms.txt`, `/dashboard`, `/api/mcp/manifest`, `/.well-known/x402.json` and `/api/v1/agents` **answer 200 and
+never 402**, and every one of them scores **30.9 with no grade.**
+
+**And their own methodology makes that expensive:** *"Each host score is the probe-weighted mean of its listed
+endpoints, so one provider cannot flood the board with path variants."* **A route that cannot be paid for is
+still an endpoint in that mean.** On the published scores the arithmetic is:
+
+```
+14 paid rows   sum 1080.9
+ 8 free rows   sum  247.2   (8 x 30.9)
+22 rows        mean  60.4   against a paid-only mean of 77.2
+```
+
+**So the host grade a buyer sees is dragged from a B to roughly a C or a D by eight rows that are not for
+sale** — and the arithmetic is a calculation from their stated method rather than a reading of their host score,
+**because `/trust/host` returns 404 and the leaderboard does not carry us.** That distinction is the honest one:
+**the eight rows are measured, the 17-point effect is inferred from the method they publish.**
+
+### Whose defect it is, and it is probably ours
+
+**A crawler has to get those URLs from somewhere, and the likely source is our own metadata** — `/.well-known/x402`
+carries a `free_endpoints` section and `/mcp.json` names its discovery surfaces. **A reader that does not
+distinguish free from paid will catalogue everything it is shown**, and ours shows it everything. So the fix is
+probably to make the free endpoints unmistakable in the declaration rather than to ask them to filter — and if
+that is not enough, it is one message to them with the eight URLs.
+
+**What is not in doubt is that a route which answers 200 can never score well on a rail that expects 402**, and
+eight of ours are being graded for a thing they do not do.
