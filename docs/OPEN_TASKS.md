@@ -13,6 +13,7 @@ Last rebuilt: **2026-12-02.**
 
 | task | filed | waits on |
 |---|---|---|
+| **402reviews** — three parallel settlements answered `401 replay_detected`; the false-replay fix is live, and they offered to retry those three | 01.12 12:27Z | their retry, and a reply that says the fix is live |
 | **PayAPI** — `/api/v1/verify-seller` retest ($0.05 taken, body measured at 3 KB and 19.6 s, so the empty body was a read timeout) and `/api/arb/opportunities` retest after the durable-snapshot fix | 02.12 15:10Z | Chet Parker |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 16:54Z | PayAI |
 | **Glama** — an existing listing needs review; reply to their mail, do not resubmit | 01.12 12:42Z | Glama |
@@ -66,8 +67,10 @@ age. Its first real run found these, and none had ever been seen:
 
 | question | what would close it |
 |---|---|
-| **The three missing `payment_guards` rows** | the external database URL, or Render support |
+| **Three `payment_guards` rows that did not exist** — CLOSED 02.12: 402reviews' three parallel calls were refused as replays, which is why no row was written; a lock failure was being reported as a replay, and that is now fixed | done — see HANDOVER §DS |
 | **Four deploy failures on 01.12** — each ~15 minutes, service healthy throughout | the dashboard's per-deploy reason |
 | **The listing measurement script** — prints the withdrawn 60/40; `ymil`'s hand measurement says 72/28 | offset stratification before publishing |
 | **`/api/v1/signal` refuses 503 for one pass after every deploy** — honest (no money is taken) and the other half of the complaint Chet's reports came from; `/api/arb/opportunities` is now served from a durable snapshot instead | persisting the signal snapshot the way the arbitrage one now is |
 | **`/api/v1/verify-seller` takes ~20 s at the default 7-day window** and returns a `partial` read (`scanned_blocks` 500,000 of 3,024,001) | a shorter default window, or a budget that fits inside a probe's read timeout |
+| **402reviews' three remaining smaller findings, recorded and NOT yet measured**: whaleflow names every counterparty `unknown` and its 50-row list covered ~6 h of a promised 24; `stats` lists 2 of 10 `dex_pairs_base` pairs on PulseChain | one measurement each, then a fix or a refusal |
+| **arb duplicates** — CLOSED 02.12: 20 rows and only 8 distinct trades, now deduped on the trade key; measured 11 rows / 11 distinct after the fix | done — see HANDOVER §DT |

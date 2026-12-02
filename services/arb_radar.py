@@ -346,6 +346,36 @@ def _scan_for_arbitrage() -> List[dict]:
                 "scanned_at": datetime.now(timezone.utc).isoformat(),
             })
 
+    # ── ONE TRADE, ONE ROW ───────────────────────────────────────────────────
+    # `SEARCH_QUERIES` is eight queries and the same token pair answers several of
+    # them, because `by_token` is rebuilt per query. So the same opportunity was
+    # appended once per query that happened to return its pair.
+    #
+    # MEASURED 02.12.2026, and reported from the outside by 402reviews before it
+    # was measured here: **20 rows and only 8 distinct (pair, buy_dex, sell_dex).**
+    #
+    #     PEPE/WETH  quickswap -> uniswap      x5
+    #     cbBTC/WETH uniswap   -> pancakeswap  x6
+    #     cbXRP/WETH aero      -> pancakeswap  x4
+    #
+    # A buyer paid $0.005 for twenty rows of which twelve were copies, and the
+    # copies are indistinguishable from the originals: same pair, same two venues,
+    # same profit. The payload is worth eight trades, not twenty.
+    #
+    # KEYED ON THE TRADE — the pair AND both venues — not on the pair name alone.
+    # The same token pair on two DIFFERENT venue pairs is two real opportunities,
+    # and collapsing those would be the opposite defect: telling a buyer there is
+    # one trade where there are two. Where the same trade really does repeat, the
+    # copy with the best `est_profit_usd` is kept, so the dedupe can never make a
+    # row worse than the row it replaced.
+    best: dict = {}
+    for row in all_opportunities:
+        key = (row["pair_buy"], row["pair_sell"], row["buy_dex"], row["sell_dex"])
+        current = best.get(key)
+        if current is None or row["est_profit_usd"] > current["est_profit_usd"]:
+            best[key] = row
+    all_opportunities = list(best.values())
+
     # Sort by estimated profit, keep top N
     all_opportunities.sort(key=lambda x: -x["est_profit_usd"])
     return all_opportunities[:MAX_OPPORTUNITIES]

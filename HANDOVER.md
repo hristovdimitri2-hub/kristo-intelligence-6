@@ -15721,3 +15721,100 @@ to fail with the guard removed: 2 of 3 failed, and the third is the one that ass
 narrow.**
 
 **Suite: 1759 collected, 0 failures.**
+
+
+## §DS — Three settled payments were told they were replays, and they were not
+
+**02.12.2026, 15:30 EET.** Reading the mailbox in full rather than by subject found a letter from
+**402reviews** that had been sitting since 01.12 and that **closes the open question this file has
+carried for weeks: the three missing `payment_guards` rows.**
+
+### The measurement, and why it decided the question
+
+402reviews paid for one call to each of seven routes and reported that **three calls sent in
+PARALLEL** around 07:27 UTC on 1 December had settled on Base and then answered
+`401 replay_detected` with no data:
+
+```
+/api/v1/verify-seller  $0.05  0x1fc605e4…d1acb0
+/api/sales             $0.005 0x6e1220e7…e330bb
+/api/bot-status        $0.005 0x32211169…cc83f4
+```
+
+**Those are exactly the three hashes recorded in `docs/OPEN_TASKS.md` as "absent from all 171
+rows, nothing in the code deletes rows, unexplained."** And the absence is the fact that decides
+the cause. A real replay leaves a `payment_guards` row — the row IS the replay. These had none,
+so **the word "replay" was false about all three**: no claim was ever attempted.
+
+### The cause
+
+`HistoryStore.claim_payment_tx` returns `False` for one thing: `INSERT … ON CONFLICT DO NOTHING`
+matched, i.e. the row was already there. But its **fail-closed** path — the shared Postgres link
+busy past `KRISTO_PG_LOCK_WAIT_SECONDS` (2 s in production), or any statement error — **returned
+the same `False`**, and both rails render a `False` as `401 replay_detected` /
+`invalid_payment_proof`. Calls sent one at a time were all served, which is the same fact from the
+other side: nothing was wrong with those payments, only with the moment they arrived together.
+
+**So three outcomes collapsed into one value, and the value the buyer received was an accusation.**
+A buyer told "replay" does not retry. That is how a two-second lock hiccup eats a paid call.
+
+### The fix
+
+**The store now RAISES `ReplayLockUnavailable` instead of returning `False`**, so "the row was
+already there" and "the lock could not be read" can never be confused again. Both rails catch it and
+answer **425** with `error: settlement_claim_unavailable`, `Retry-After: 4`, and a sentence that is
+true: *"Your payment settled on-chain and has NOT been consumed … resend this exact request in a few
+seconds and the same authorization will be served."*
+
+**Refusing is unchanged — only the statement changes.** The refusal is still fail-closed; the money
+still does not buy an unverified call; and the buyer is told the one thing that lets them recover.
+`claim_payment_tx` returning `False` now means exactly one thing, and the two tests are proven to
+fail separately: the store half against the old `return False`, the wiring half against a rail that
+stops naming the cause (with the handler removed, the request still answers 425 through the
+in-flight branch — the right status and the wrong sentence, which is precisely what the assertion
+catches).
+
+### And the other half of the same letter, which is not closed
+
+402reviews also reported, and these are **recorded rather than answered**: whaleflow names every
+counterparty `unknown` (including Morpho and the mint/burn zero address) and its 50-transfer list
+covered about six hours of a promised 24; arb returns 20 rows that are only 10 distinct; `stats`
+lists 2 of its 10 `dex_pairs_base` pairs on PulseChain. Their point about `?receiver=` being
+undeclared in the request note is the one that was already fixed, and the 402 now declares it.
+
+
+## §DT — The arbitrage payload was selling the same trade five times
+
+**02.12.2026, 15:45 EET.** The same letter carried a second finding, and measuring it made it
+worse than the report.
+
+> *"arb: 20 rows, but only 10 distinct."*
+
+**Measured against the live DEX sources, and it was 20 rows and 8 distinct:**
+
+```
+rows returned       : 20
+distinct (pair,dex) : 8
+    PEPE/WETH  quickswap -> uniswap      x5
+    cbBTC/WETH uniswap   -> pancakeswap  x6
+    cbXRP/WETH aero      -> pancakeswap  x4
+```
+
+**The cause is the search loop.** `_scan_for_arbitrage` walks eight `SEARCH_QUERIES` and rebuilds
+its token grouping for each one, so a pair that answers several queries is appended once per query
+that returned it. **A buyer paid $0.005 for twenty rows of which twelve were copies, and the copies
+carry nothing that distinguishes them from the originals** — same pair, same two venues, same
+profit. The payload was worth eight trades.
+
+### The fix, and the defect it must not become
+
+**The list is now keyed on the TRADE — the pair AND both venues — and the copy with the best
+`est_profit_usd` is kept.** Not on the pair name alone, because the same token pair on two
+different venue pairs is two real opportunities, and collapsing those would be the opposite defect:
+telling a buyer there is one trade where there are two. A test asserts that narrowness explicitly.
+
+**Measured again after the fix, on the same live sources: 11 rows, 11 distinct.** The invariant is
+what matters rather than the count, since the market decides how many opportunities exist.
+
+`tests/test_arb_rows_are_distinct.py` (3 tests) pins it; **proved to fail without the dedupe: 3 of
+3 failed, and pass with it.**

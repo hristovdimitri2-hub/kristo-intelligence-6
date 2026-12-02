@@ -1039,8 +1039,15 @@ def test_an_unreachable_lock_refuses_the_payment_fail_closed(tmp_path,
         assert len([m for m in messages
                     if "fail-closed" in m]) == before, \
             "the fast path should not need the database at all"
-        # (b) A cold hash with the lock unreachable is REFUSED (fail-closed).
-        assert store.claim_payment_tx("0x" + "44" * 32) is False
+        # (b) A cold hash with the lock unreachable is REFUSED (fail-closed) —
+        #     and refused by RAISING, not by returning False. False means "the
+        #     row was already there", and both rails used to say exactly that to
+        #     the buyer: `401 replay_detected` for three parallel settled payments
+        #     on 01.12.2026 that existed in no row at all. See
+        #     ReplayLockUnavailable. The refusal itself is unchanged.
+        from integrations.dashboard_store import ReplayLockUnavailable
+        with pytest.raises(ReplayLockUnavailable):
+            store.claim_payment_tx("0x" + "44" * 32)
         assert len([m for m in messages
                     if "fail-closed" in m]) == before + 1, \
             "the refusal must be logged loudly"
