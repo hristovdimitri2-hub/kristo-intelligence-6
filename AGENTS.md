@@ -3,6 +3,47 @@
 These are read at the start of every session that works in this checkout. They are not
 documentation; they are rules about how work here is done.
 
+## 0. Name the competing explanation, and measure before you speak
+
+**The owner's instruction, 02.12.2026, and it comes first because it is the rule the other
+rules were failing to enforce:**
+
+> *"Before you give an answer about anything, work out a tactic. Thesis, antithesis,
+> synthesis — that is it. Why do you send it when you are not sure? This cannot go on,
+> going from mistake to mistake, sending answers without working out exactly what is
+> happening."*
+
+**So every diagnosis, every number and every outgoing letter passes this gate first:**
+
+1. **Thesis.** State the claim in one sentence.
+2. **Antithesis.** State what would have to be true for it to be WRONG — the strongest
+   competing explanation, not a weak one.
+3. **Synthesis.** Name the measurement that decides between them, **and take it.** The
+   answer is not written, and nothing is sent to anyone, until that measurement exists.
+
+**A diagnosis with no antithesis is a guess wearing the clothes of a finding.** The
+failures this rule exists for, all on one day:
+
+* **A default read instead of the configured value** — `PG_LOCK_WAIT_SECONDS` is 15 in the
+  code and was 2 on the service; the fix was briefly made worse before it was read back.
+* **A note read instead of the specification** — `accepts` and `accepted` were taken as two
+  names for one field, and they are fields of two different messages.
+* **A count taken by position instead of by association** — the labels beside four drafts
+  were matched to blocks by index, and the first block was a table.
+* **A letter sent on an unverified cause** — a third party was told a 120-second worker
+  timeout was losing his paid responses, when the code carries a 20-second budget and the
+  real cause was an endpoint that answers `eth_getLogs` at no range at all.
+
+**The last one is the expensive kind: it cost a counterparty's trust rather than an hour.**
+Two corollaries follow, and they are absolute:
+
+* **Read the whole thing before answering.** A subject line is not a message, a page is not
+  a catalogue, a comment is not a file. **A partial read is not a read**, and answering from
+  one is how a wrong answer gets sent with confidence.
+* **When a value exists in two places, read the one that is SET.** A declaration, a default,
+  a comment and a summary are all claims about a value; the value is what the running system
+  returns.
+
 ## 1. `docs/OPEN_TASKS.md` is the list, and every report ends with it
 
 `HANDOVER.md` is the record of what happened. `docs/NEXT_ACTIONS.md` is the full work
