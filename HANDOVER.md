@@ -14827,3 +14827,77 @@ that is not enough, it is one message to them with the eight URLs.
 
 **What is not in doubt is that a route which answers 200 can never score well on a rail that expects 402**, and
 eight of ours are being graded for a thing they do not do.
+
+
+## §DE — Render: the deploy that starts, binds the port, answers /health — and times out anyway
+
+**02.12.2026, 09:20 EET.** Four deploys failed on 01.12 and a fifth on 02.12, every one of them ~15 minutes
+after it started, with the service answering 200 on every health poll throughout. **Render's own output explains
+the shape and not the cause, and this section is the shape.**
+
+### Render says two things that cannot both be the whole story
+
+```
+==> Timed Out
+==> Common ways to troubleshoot your deploy: https://render.com/docs/troubleshooting-deploys
+==> Detected service running on port 10000
+==> Docs on specifying a port: https://render.com/docs/web-services#port-binding
+```
+
+**It detected the port and it timed out.** And the deploy's own window shows the new instance booting normally:
+
+```
+06:27:53  createdAt, startedAt (the instant the previous deploy finished — the Wait policy)
+06:28:45  ==> Running 'gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120 main:app'
+06:28:45  Starting gunicorn 26.2.0
+06:28:45  Listening at: http://0.0.0.0:10000
+06:28:45  Booting worker with pid: 81
+06:43:23  update_failed      <- 14m38s after the boot
+```
+
+**The service is up, and `/health` answers 200 fifty-six times in the last three minutes before the failure.**
+So the deploy does not fail because the app failed to start.
+
+### The candidate, and it is only a candidate
+
+**`/health` is a liveness check that always answers 200 — and it reads the shared Postgres link.**
+
+```python
+PG_LOCK_WAIT_SECONDS   = max(1.0, float(os.getenv("KRISTO_PG_LOCK_WAIT_SECONDS", "15")))
+PG_STATEMENT_TIMEOUT_MS = max(1000, int(os.getenv("KRISTO_PG_STATEMENT_TIMEOUT_MS", "8000")))
+```
+
+Measured from outside, `/health` takes **450–1069 ms, median 649 ms, over twenty requests** — and under
+contention it can wait the lock budget and then the statement timeout, so **a health check that takes ten
+seconds is possible and one that takes twenty-three was possible before the service was configured down.**
+**A platform health check has its own timeout**, and a check that occasionally exceeds it fails a deploy that
+would otherwise have succeeded.
+
+**The evidence that the shared link is the contended thing:** the failed deploy's window carries
+`request log write failed (OperationalError): consuming input failed: SSL error: unexpected eof` — the link
+dying — and the deploys that fail are the ones that overlap another deploy, when three instances are alive
+against one link.
+
+### And the mistake I made inside this investigation, which is the same one as everything else today
+
+**The code's default is `15`. The service's configured value was `2`.** I read the default, wrote a script that
+set it to `3` — **making the bound longer, which is the opposite of the fix** — and only then read back what had
+been there. **It was reverted within one call and the service is on `2` again.**
+
+**This is the fourth time in two days that a value was taken from where it is written rather than from where it
+is set** — the receiver's checksum copied by hand, the AO labels counted by position, the Glama record assumed
+absent, and now a timeout read from its default. **The rule is the same every time and it is short: read the
+value, not the declaration of it.**
+
+### What is established and what is not
+
+**Established:** five failures, each `update_failed` at ~15m30s; Render logs both `Timed Out` and `Detected
+service running on port 10000`; the new instance boots in ~52 seconds and binds port 10000; `/health` answers 200
+continuously; the failed window contains an SSL error on the shared Postgres link; `/health` reads that link and
+takes 649 ms at rest.
+
+**Not established:** that the health check's latency is what fails the deploy. **That is a candidate with
+evidence behind it and not a measurement of the failure**, and this file has already published two wrong causes
+for this defect. **The next step that would settle it is Render's own health-check timeout, which is not in the
+service configuration the API returns** — or making `/health` answer without touching the store at all, which
+would make the question moot and is the change the docstring's own reasoning argues for.
