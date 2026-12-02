@@ -27,7 +27,7 @@ probers and liveness checks. Two of the ten payers are auditors probing the list
 
 | task | filed | waits on |
 |---|---|---|
-| **402reviews** — three parallel settlements answered `401 replay_detected`; the false-replay fix is live, and they offered to retry those three | 01.12 12:27Z | their retry, and a reply that says the fix is live |
+| **402reviews** — the $0.06 refund was sent and verified on chain (three transfers, `0x8aef666a…`, `0x24bacb5f…`, `0xa2509753…`); the false-replay fix is live; and a correction was sent because the first explanation of their 401s was wrong about the sequence | 02.12 17:05Z | their retry of the three routes, and the tx hashes attached to the reviews |
 | **PayAPI** — `/api/v1/verify-seller` retest ($0.05 taken, body measured at 3 KB and 19.6 s, so the empty body was a read timeout) and `/api/arb/opportunities` retest after the durable-snapshot fix | 02.12 15:10Z | Chet Parker |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 16:54Z | PayAI |
 | **Glama** — an existing listing needs review; reply to their mail, do not resubmit | 01.12 12:42Z | Glama |
@@ -44,9 +44,9 @@ probers and liveness checks. Two of the ten payers are auditors probing the list
 | **X post 1b** — reply to `@x402` | `x.com/x402/status/2127810975461986434` | paste and reply (253 chars) |
 | **X post 1c** — reply to the Base post | the `@joydeepbarik12` post | paste and reply (248 chars) |
 | **X post 1** — reply to `@aiagentsarchive` | their launch post | paste and reply (215 chars) |
-| **The $0.06 refund** | three USDC transfers on Base to `0x26eb3Ad54c12fc7133a2b2b6eddc0692D94EbCEa` | **one word** — the receiver is on the do-not-touch list |
 | **The Render dashboard** | `…/deploys/dep-dc7gceek1f9s73a3fik0` (the 4th failure, 01.12 17:54Z) | the reason the API does not return |
 | **Explee** | `explee.com/app-auto-gtm` | sign up (no `/signup` page) and decide on the card |
+| ~~**The $0.06 refund**~~ | **DONE 02.12.** Three USDC transfers from the gas wallet, verified on chain: 0.05 / 0.005 / 0.005 to `0x26eb3Ad…` — `0x8aef666a…`, `0x24bacb5f…`, `0xa2509753…`, all `status 0x1`, sender and amounts checked against the Transfer event | ~~one word~~ — given, executed, verified |
 
 ## Dated
 
@@ -81,7 +81,9 @@ age. Its first real run found these, and none had ever been seen:
 
 | question | what would close it |
 |---|---|
-| **Three `payment_guards` rows that did not exist** — CLOSED 02.12: 402reviews' three parallel calls were refused as replays, which is why no row was written; a lock failure was being reported as a replay, and that is now fixed | done — see HANDOVER §DS |
+| **The paid round trip is ~12 seconds, and that is what lost 402reviews' three calls** — measured in the production log: settlement, then a 2.5 s C2 confirmation wait on each, then a contending Postgres link. The client's read window expired, it retried, and the retry met the lock failure | a shorter settle-to-response path; the same class as the 19.6 s `verify-seller` read |
+| **Three `payment_guards` rows that did not exist** — **the reason is NOT settled, and this entry was WRONG once already.** The first version said "no claim was attempted"; the production log shows each of the three WAS claimed and its sale recorded at 07:27:45, and that the `REPLAY blocked` lines at 07:27:49 are the buyer's RETRIES. Why `recent_claims` then held no row for a claim that succeeded is still unexplained. `NEXT_ACTIONS.md` row 83 says a third guess is not allowed, and the third guess was spent anyway | the row-level instrument, not another reading of the log |
+| **The access log's asymmetry: three refused, one served, in one batch** (`NEXT_ACTIONS.md` row 82) | unexplained, and not to be re-guessed |
 | **Four deploy failures on 01.12** — each ~15 minutes, service healthy throughout | the dashboard's per-deploy reason |
 | **The listing measurement script** — prints the withdrawn 60/40; `ymil`'s hand measurement says 72/28 | offset stratification before publishing |
 | **`/api/v1/signal` refuses 503 for one pass after every deploy** — honest (no money is taken) and the other half of the complaint Chet's reports came from; `/api/arb/opportunities` is now served from a durable snapshot instead | persisting the signal snapshot the way the arbitrage one now is |
