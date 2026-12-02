@@ -16225,3 +16225,69 @@ already killed today by measurement. **The experiment that would settle it is na
 same tool by a direct local call and watch the index for 45 seconds — the docstring's own number.
 Until that runs, `get_demand_census` has no Bazaar row and its absence has one documented candidate
 and no proof.
+
+
+## §EA — An outside grader has been reading our quote 250 times a week, and it reads it perfectly
+
+**02.12.2026, 18:40 EET.** Lumière PayCheck publishes free endpoints that answer questions we have
+been guessing at, and reading three of them settled the envelope question **against** the change
+this file was about to make.
+
+### The `maxAmountRequired` hypothesis is dead — measured
+
+The proposal was to add the v1 field name `maxAmountRequired` (mirroring `amount`) inside
+`accepts[0]`, on the theory that a v1 parser cannot build a payment from a v2 challenge. **Their
+monitor is exactly such a parser, it has been probing every route for a week, and it reads ours
+without complaint:**
+
+```
+uptime 100% of 250–253 checks in the last 7 days returned a VALID PAYMENT QUOTE
+speed  median 567–801 ms   (full points up to 1 second)
+wallet "Payout wallet stable"
+points uptime 40 of 40 · speed 15 of 15 · stability 25 of 25 · delivery not tested yet
+```
+
+Their vocabulary has a status for the failure I predicted — **`invalid_402`: "asked for payment,
+but the quote couldn't be read", which counts against uptime.** **It has never fired for us.** So
+the change would have been made on a belief, against evidence, on the one surface where a strict
+v2 validator could have broken something that currently works. **It is not made, and the
+hypothesis is recorded as wrong rather than as unproven.**
+
+### What the grade is actually capped by, and it is one thing
+
+```
+grade C (score 74) on all eight routes, verdict "caution"
+[delivery neutral] No paid test has confirmed delivery yet.
+                   A and B require a passed paid test, so the grade is C at most until one passes.
+```
+
+**Nothing else is failing.** The whole difference between C and A is that nobody has ever paid one
+of our routes *from their tester*. Their tester pays up to $0.05 a call on its own, so seven of our
+eight routes are inside the free budget — **but their queue answers `why: "paused"` today.** The
+eighth, `/api/v1/demand-census` at $0.25, answers **`why: "above_cap"`**: it stays C until someone
+funds one test, normally the seller.
+
+### And their on-chain index publishes the demand number, independently
+
+```json
+"usage": { "scope": "payout wallet", "volumeUsd30d": 1.53, "settlements30d": 82,
+           "buyers30d": 7, "topBuyerShare": 0.73, "medianUsd30d": 0.01,
+           "maxUsd30d": 0.25, "trend7d": 3.66, "firstSeen": "2026-11-16",
+           "facilitators": [ { "settler": "0x68efafe8…", "share": 0.21, "name": "Coinba…" } ] }
+```
+
+**$1.53 of volume, 82 settlements, 7 buyers in thirty days, and one buyer is 73% of it.** That is
+their index of public USDC payments into our payout wallet — it cannot separate our own keys from
+customers, which is exactly why their `topBuyerShare` is 0.73. **And it is the same measurement
+offered to Cameron one day earlier as something he would have to build:** Lumière already builds
+it, attributes it to facilitators, and gives it away free. `buyerIntegrity` goes further —
+`organicShare`, `coordinatedShare`, `selfFundedShare` — **which is our own `sampler` problem,
+solved by a third party and published.**
+
+### The failure that is foreseeable, and cheap to prevent
+
+**`/api/v1/verify-seller` requires `receiver`.** Their paid test sends the listing's declared
+input; with none declared it would get `400 receiver_required`, and their `D` grade is defined as
+*"the listing's example input gets 'not found'"* — **no money taken, and a bad grade.** They
+publish the fix: a `requests` block in `/.well-known/paycheck.json` naming the query a test should
+send. **Doing nothing is not neutral here; it is a D waiting for their queue to unpause.**
