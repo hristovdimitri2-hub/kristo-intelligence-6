@@ -15907,26 +15907,34 @@ endpoint that answers 402 correctly, which is what we measured ourselves doing t
 against a new client class. It cannot bring a customer, and our own bot paying us is `own_key`
 revenue — our money moving to our receiver — which must never be claimed as a sale.
 
-**AND THE CLIENT CANNOT READ OUR MCP CHALLENGE, which was measured an hour later and narrows the
-whole thing.** The AgentCore payment API's own input shapes say what the client consumes:
-
-```
-CryptoX402PaymentInput = { version, payload: PaymentDocument, permit2AllowanceLimit }
-MppPaymentInput       = { version, wwwAuthenticateHeaders, buyerPaysGasFees }
-```
-
-**The x402 input is a payment DOCUMENT it was handed; the MPP input is the `WWW-Authenticate`
-HEADERS it received.** So AgentCore does not discover the 402 — it is given the challenge by
-whatever made the HTTP call. And the OpenBot bundle contains **zero** occurrences of
+**AND THE CLIENT CANNOT READ OUR MCP CHALLENGE — that was written at 15:50 and WITHDRAWN at
+16:15, because the test was run and it says otherwise.** The reading was: the AgentCore payment
+input is a document it was handed, and the bundle contains **zero** occurrences of
 `payment_required`, `PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, `maxTimeoutSeconds`,
-`maxAmountRequired` and `spendingLimit`: **the client has no x402 vocabulary at all.**
+`maxAmountRequired` and `spendingLimit`, so the client has no x402 vocabulary. **That is still
+true and it did not matter.** OpenBot reached us and the requirement travelled anyway:
 
-**That works for our seven HTTP routes**, which answer a real 402 carrying amount, recipient,
-asset and network. **It does not obviously work for our MCP tools**, which by x402 v2 must answer
-an unpaid `tools/call` with HTTP 200 and `isError: true` — there is no 402 in that exchange to be
-handed to `ProcessPayment`, and no field for a tool result that asked for money. The prediction is
-recorded in `docs/OPENBOT_AND_AGENTCORE.md` as a prediction, with the OpenBot test as the
-measurement that confirms or kills it, rather than as a conclusion.
+```
+12:30:24.023  POST /mcp  200   119  Bun/1.4.3   (handshake)
+12:30:26.086  POST /mcp  200   474  Bun/1.4.3   (initialize, free)
+12:30:28.152  POST /mcp  202     0  Bun/1.4.3   (notification)
+12:30:30.251  POST /mcp  200  6231  Bun/1.4.3   (tools/call, unpaid)
+```
+
+**6231 bytes is exactly our unpaid tool result** — 200 with `isError: true` carrying
+`{"error":"payment_required","accepts":[…]}` — and the agent explained it back correctly:
+0.005 USDC, Base, `0xB4Fc…C844`. **So the MCP transport's spec-correct shape IS consumable by
+this client, and the payment requirement does reach the agent.** What stopped the call was
+`usage limit`, which in this client's own code is the **model provider's quota**
+(`cause: "model_usage_limit"`, *"Raise the limit at https://platform.claude.com/settings/limits"*),
+not our paywall and not a payment session. No credential was ever presented
+(`presented_total: 0`) and no second `tools/call` followed.
+
+**Two lessons, and both were nearly missed the same way.** The user-agent is **`Bun/1.4.3`**, so
+searching the log for "OpenBot" found nothing and very nearly became "the app never called us" —
+**a name a client may never send is not evidence about the client.** And a missing string in a
+bundle is not a missing mechanism: the vocabulary is absent because the payment is built
+elsewhere, and the requirement crossed anyway.
 
 ### The number that reframes the question
 
