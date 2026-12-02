@@ -168,6 +168,15 @@ def build_audit(transfers: List[dict], coverage: Optional[dict], *,
             "scanned_blocks": cov.get("scanned_blocks"),
             "failed_ranges": cov.get("failed_ranges"),
             "split_retries": cov.get("split_retries"),
+            # WHICH ENDPOINTS WERE DIALED (02.12.2026). A partial report is a
+            # claim about the chain, and this is what lets a reader check it
+            # against the endpoints behind it: "scanned 0 blocks" means
+            # something different when four endpoints were tried than when one
+            # was, and before this field existed the difference was invisible
+            # from outside — which is why a paying probe found the defect and
+            # this service did not.
+            "endpoint_attempts": cov.get("endpoint_attempts"),
+            "endpoints_tried": cov.get("endpoints_tried"),
         },
         "verdict": _verdict(read, classified, cov),
         # `classified` is published as-is: it already separates large
@@ -198,37 +207,103 @@ def audit_receiver(receiver: str, days: int = DEFAULT_AUDIT_DAYS,
 
     days = max(MIN_AUDIT_DAYS, min(MAX_AUDIT_DAYS, int(days or DEFAULT_AUDIT_DAYS)))
 
-    if not rpc_url:
+    if rpc_url:
+        # An explicit endpoint is a deliberate instruction and is used alone.
+        candidates = (rpc_url,)
+    else:
         try:
             from config import base_rpc_candidates
             candidates = base_rpc_candidates()
-            rpc_url = candidates[0] if candidates else ""
         except Exception:
-            rpc_url = ""
-    if not rpc_url:
+            candidates = ()
+    if not candidates:
         return build_audit([], None, receiver=receiver, days=days,
                            failed_reason="no_rpc_configured")
 
-    # One URL is enough here: the audit is a read we can retry, and a buyer
-    # waiting on a report is better served by an honest failure than by a long
-    # hunt through endpoints. `base_rpc_candidates()` remains the source of the
-    # primary, so this follows configuration rather than pinning a host.
-    #
     # `days` is passed THROUGH to the scanner. It used to stop here: the scanner
     # hardcoded a 7-day window while this function reported whatever it had been
     # asked for, so a report headed "last 30 days" had read 7. The window in the
     # report and the window walked are now the same value, and the coverage block
     # carries lookback_days so the two can be compared rather than trusted.
+    # EVERY CANDIDATE IS TRIED, NOT JUST THE FIRST (02.12.2026). This used to take
+    # `candidates[0]` with the reasoning that "the audit is a read we can retry, and
+    # a buyer waiting on a report is better served by an honest failure than by a
+    # long hunt through endpoints". The reasoning was wrong, and the measurement
+    # that shows it is Chet Parker's paid probe on 2 December: a $0.05 call to
+    # /api/v1/verify-seller returned `read: partial`, `scanned_blocks: 0`, sixteen
+    # failed ranges and a 21-second wait.
+    #
+    # The cause is that `mainnet.base.org` — the first candidate — refuses
+    # `eth_getLogs` with a topic filter at EVERY range tested:
+    #
+    #     endpoint                     50000  10000   5000   2000   1000    500    100
+    #     mainnet.base.org               ERR    ERR    ERR    ERR    ERR    ERR    ERR
+    #     base.drpc.org                  ERR    ERR    ERR    ERR    ERR    ERR     0L
+    #     base-rpc.publicnode.com         3L     0L     0L     0L     0L     0L     0L
+    #     base.llamarpc.com              ERR    ERR    ERR    ERR    ERR    ERR    ERR
+    #
+    # So the adaptive halving spent its whole budget descending from 50,000 blocks
+    # toward a size the endpoint would accept, and the endpoint would not accept any
+    # size. `scanned_blocks: 0` is the honest report of that, and it is not what a
+    # buyer paid for.
+    #
+    # A failure that costs one call is not a reason to stop; it is a reason to try
+    # the next endpoint. The budget is shared across the attempts rather than
+    # restarted, so a chain of dead endpoints cannot stretch the route's wall clock.
     stats: dict = {}
     kwargs = {"stats": stats, "days": days,
               "max_seconds": AUDIT_TIME_BUDGET_SECONDS}
     if usdc_contract:
         kwargs["usdc_contract"] = usdc_contract
-    try:
-        transfers = recon.fetch_incoming_transfers(rpc_url, receiver, **kwargs)
-    except Exception as exc:
-        log.warning("seller audit could not read %s: %s", receiver, type(exc).__name__)
-        return build_audit([], stats, receiver=receiver, days=days,
-                           failed_reason=f"rpc_read_failed: {type(exc).__name__}")
 
-    return build_audit(transfers, stats, receiver=receiver, days=days)
+    started = time.monotonic()
+    fallback = None          # (transfers, stats) from the best attempt so far
+    last_failure = ""
+    tried = []
+    for index, url in enumerate(candidates):
+        remaining = AUDIT_TIME_BUDGET_SECONDS - (time.monotonic() - started)
+        if remaining <= 1.0:
+            last_failure = last_failure or "time_budget_exhausted_before_reading"
+            break
+        # EACH CANDIDATE GETS ITS OWN SHARE, and this is the part that makes the
+        # loop work. A shared budget is consumed by the FIRST endpoint: a broken one
+        # spends every remaining second halving ranges toward a size it will never
+        # accept, and the endpoint that can actually answer is never reached. Sharing
+        # it out means a dead candidate costs one slice instead of the whole route.
+        left = len(candidates) - index
+        slice_seconds = max(2.0, min(remaining, remaining / left))
+        attempt_stats: dict = {}
+        attempt_kwargs = dict(kwargs, stats=attempt_stats,
+                              max_seconds=slice_seconds)
+        tried.append(url)
+        try:
+            transfers = recon.fetch_incoming_transfers(url, receiver, **attempt_kwargs)
+        except Exception as exc:                                   # noqa: BLE001
+            last_failure = "rpc_read_failed: %s" % type(exc).__name__
+            log.warning("seller audit: %s failed for %s (%s)",
+                        url.split("://", 1)[-1].split("/")[0], receiver,
+                        type(exc).__name__)
+            continue
+        # An endpoint that answered without reading a single block has not served
+        # the request, whatever it returned. The next candidate may.
+        scanned = int(attempt_stats.get("scanned_blocks") or 0)
+        if scanned > 0:
+            attempt_stats["endpoint_attempts"] = len(tried)
+            return build_audit(transfers, attempt_stats, receiver=receiver, days=days)
+        last_failure = last_failure or str(attempt_stats.get("reason")
+                                           or "no_blocks_scanned")
+        if fallback is None or scanned > int(fallback[1].get("scanned_blocks") or 0):
+            fallback = (transfers, attempt_stats)
+        log.warning("seller audit: %s scanned 0 blocks for %s, trying the next endpoint",
+                    url.split("://", 1)[-1].split("/")[0], receiver)
+
+    if fallback is not None:
+        transfers, fallback_stats = fallback
+        fallback_stats["endpoint_attempts"] = len(tried)
+        fallback_stats["endpoints_tried"] = [
+            u.split("://", 1)[-1].split("/")[0] for u in tried]
+        return build_audit(transfers, fallback_stats, receiver=receiver, days=days,
+                           failed_reason=last_failure)
+    return build_audit([], stats, receiver=receiver, days=days,
+                       failed_reason=last_failure or "no_rpc_answered")
+

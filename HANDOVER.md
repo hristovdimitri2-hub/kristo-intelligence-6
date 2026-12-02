@@ -15434,3 +15434,82 @@ caveat is the only thing that keeps that honest.**
 **Both defects, their causes, and the fixes — and no request for another $0.05 to find out.** Plus the sentence
 that is true and worth having on the record: **the passes told us what we already believed, and the failures told
 us something that could not be measured from inside.**
+
+
+## §DO — Both defects fixed, and the first one had been costing every buyer of that route
+
+**02.12.2026, 13:00 EET.** Chet Parker's two paid-probe failures are fixed, measured, and
+committed.
+
+### `/api/v1/verify-seller` — it was reading nothing
+
+**The reported symptom was an empty body. The defect was worse: the audit scanned ZERO
+blocks and described the result as a floor.** Measured on the engine directly:
+
+```
+before:  days=1  scanned_blocks=0        read=partial  failed_ranges=16 of 16   26.9s
+after:   days=1  scanned_blocks=432001   read=clean    failed_ranges=0          18.5s
+after:   days=7  scanned_blocks=500000   read=partial  (of 3,024,001)           17.8s
+```
+
+**The cause: the audit dialled one endpoint — `candidates[0]` — and that endpoint cannot
+answer `eth_getLogs` with a receiver filter at ANY range.** Measured against all four
+configured endpoints at seven range sizes:
+
+```
+endpoint                     50000  10000   5000   2000   1000    500    100
+mainnet.base.org               ERR    ERR    ERR    ERR    ERR    ERR    ERR
+base.drpc.org                  ERR    ERR    ERR    ERR    ERR    ERR     0L
+base-rpc.publicnode.com         3L     0L     0L     0L     0L     0L     0L
+base.llamarpc.com              ERR    ERR    ERR    ERR    ERR    ERR    ERR
+```
+
+**So the adaptive halving spent the whole budget descending from 50,000 blocks toward a size
+the first endpoint would never accept, and the endpoint that could answer was never dialled.**
+`scanned_blocks: 0` was the honest report of that, and it is not what a buyer paid for.
+
+**The fix, in `services/seller_audit.py`:** every configured candidate is tried, **each with
+its own share of the budget** — a shared budget is consumed by the first endpoint, which is
+why the first attempt at this fix still scanned nothing — and an attempt is accepted only if
+it actually read blocks. **An explicitly named `rpc_url` is still used alone**, because that
+is an instruction rather than a hint.
+
+**And the coverage block now publishes `endpoint_attempts` and `endpoints_tried`.** A partial
+report is a claim about the chain, and *"scanned 0 blocks"* means something different when
+four endpoints were tried than when one was — **the difference was invisible from outside,
+which is why a paying probe found this and the service did not.**
+
+**A 7-day window is still `partial`** — 500,000 of 3,024,001 blocks inside a 20-second budget
+— and it says so with the window walked and the endpoints tried. **A 1-day window is `clean`
+and complete.** That is the honest shape of a $0.05 route against a chain producing 5 blocks
+per second.
+
+### `/api/arb/opportunities` — the guard was right and its evidence was wrong
+
+**`no_opportunities_to_deliver` exists so a route never charges for a snapshot that has never
+been filled**, and its rule is the correct one: *"has the producer run"*, not *"is the list
+empty"*. **But the evidence lived in the process's memory, so every restart reset it and the
+route refused for up to a minute after each deploy — and this service deployed five times
+that morning.**
+
+**The fix, in `services/arb_radar.py`:** the scan clock and count are written to the shared
+store on every pass (`arb_last_scan`, `arb_scan_count`) and read back by the next process, so
+a restart no longer looks like a scanner that has never run. `get_scan_info()` also reports
+`clock_from_store`, so a reader can tell which clock answered.
+
+**The shape complaint is not fully answered and the reply says so.** A 503 still reads as
+"come back later" rather than "there is no spread right now"; it carries `Retry-After` and a
+body stating nothing was charged, and the window is now a genuine first-run case rather than
+every deploy. **If he would rather have 200 with an explicit `complete: false`, that is a
+change worth making on his judgement rather than defended.**
+
+### Tests
+
+**`tests/test_audit_tries_every_endpoint.py`, five tests, and they assert the WIRING rather
+than the shape of a transfer:** a candidate list whose first entry scans nothing and whose
+second does, and the assertion that the second was dialled and that its coverage is what the
+report carries. **That is the assertion that would have caught the defect**, and the first
+version of the test failed for the right reason — the loop was working and the fixture was
+wrong.
+
+**Full suite: 1742 passed, 1 skipped.**
