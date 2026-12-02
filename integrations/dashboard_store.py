@@ -4111,7 +4111,25 @@ HYBRID since 14.09:
                          # every deploy. A key is durable only if it is named
                          # here; that is the whole mechanism, and these were not.
                          "arb_last_scan", "arb_scan_count",
-                         "arb_last_opportunities")
+                         "arb_last_opportunities",
+                         # ── the PROOF-OF-LIFE heartbeats (02.12.2026) ──────────
+                         # `main.py` calls these "keys ... in the SHARED store" and
+                         # says they exist so the worker process and the web process
+                         # can tell each other the truth. They were written to the
+                         # LOCAL SQLite file, so in a split deployment they were
+                         # shared only with whichever process happened to share a
+                         # disk — which is not the split they were written for, and
+                         # `/health` reads their absence as "no evidence at all".
+                         #
+                         # Measured 02.12: `/health` reported `sales_scan_ok_at:
+                         # null` and `sales_scan_block: 0` — the DEFAULTS in main.py —
+                         # while the service log showed four successful
+                         # `Dashboard retro scan: …` passes in the same window. An
+                         # outside reviewer read the surface, saw "possibly never
+                         # scanned", and wrote it down. A heartbeat on an ephemeral
+                         # disk is not a heartbeat; it is a rumour with a timestamp.
+                         "monitor_heartbeat_at", "monitor_heartbeat_block",
+                         "sales_scan_heartbeat_at")
 
     def get_meta(self, key: str, default: Optional[str] = None) -> Optional[str]:
         if key in self.DURABLE_META_KEYS:

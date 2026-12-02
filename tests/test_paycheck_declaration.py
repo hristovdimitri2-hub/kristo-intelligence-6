@@ -31,11 +31,46 @@ def test_the_declaration_is_the_documented_shape(client):
     r = c.get("/.well-known/paycheck.json")
     assert r.status_code == 200
     body = r.get_json()
-    assert set(body) == {"payTo"}, (
-        "Lumiere documents `{\"payTo\": [...]}` and nothing else; extra keys "
-        "would be guessing at a parser we cannot see. Got %r" % sorted(body))
+    # `requests` was NOT in this set when the file was first served, and the note
+    # here said adding keys "would be guessing at a parser we cannot see". That was
+    # honest then and is wrong now: their documentation names `requests` under
+    # "Declaring a test request (sellers)". A contract we can read beats one we
+    # assumed, and the reason the key is here at all is in the next test.
+    assert set(body) == {"payTo", "requests"}, (
+        "expected exactly the two documented keys; got %r" % sorted(body))
     assert isinstance(body["payTo"], list)
     assert len(body["payTo"]) == 1
+
+
+def test_the_declared_request_is_accepted_by_the_route_it_names(client):
+    """THE POINT OF THE `requests` BLOCK, and it is not cosmetic.
+
+    `/api/v1/verify-seller` requires `receiver`. A grader's paid test sends the
+    input the seller declares; with none declared it sends none, gets
+    `400 receiver_required`, and their grade table calls that `D` — *"the listing's
+    example input gets 'not found'"*. That is a bad grade for a reason entirely
+    ours, and it is the one factor standing between us and their `A`: measured
+    02.12, our eight routes are `C` (74) with every other factor at full marks.
+    """
+    c, _main = client
+    declared = c.get("/.well-known/paycheck.json").get_json()[
+        "requests"]["/api/v1/verify-seller"]["query"]["receiver"]
+
+    body = c.get("/api/v1/verify-seller?receiver=%s" % declared).get_json()
+    assert body.get("error") != "receiver_required", (
+        "the declaration must supply the input the route demands")
+    assert body.get("error") != "invalid_receiver", (
+        "the declared address must parse as an EVM address: %r" % declared)
+
+
+def test_the_declared_test_address_is_nobody_real(client):
+    """Their tester audits whoever this names, on our instruction."""
+    c, main = client
+    declared = c.get("/.well-known/paycheck.json").get_json()[
+        "requests"]["/api/v1/verify-seller"]["query"]["receiver"]
+    assert declared.lower() != main.X402_RECEIVER_ADDRESS.lower()
+    assert declared == "0x" + "1" * 40, (
+        "keep the illustrative address the 402 already publishes as its `example`")
 
 
 def test_the_declared_wallet_is_the_one_the_402_quotes(client):

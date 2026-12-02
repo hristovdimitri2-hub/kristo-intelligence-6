@@ -130,6 +130,31 @@ def test_a_dead_monitor_no_longer_reports_the_chain_as_down(client, monkeypatch)
     assert body["status"] == "ok", body
 
 
+def test_health_names_which_half_of_the_sales_heartbeat_is_empty(client):
+    """A null must say WHERE the evidence is missing, not only that it is.
+
+    WHY THIS EXISTS. `/health` reported `sales_scan_ok_at: null` with
+    `sales_scan_block: 0` — both DEFAULTS in `main.py`, i.e. "never published" —
+    while the service log showed four successful `Dashboard retro scan: …` passes
+    inside the same window. The combined field is the freshest of TWO sources, so
+    a null said "no evidence" without saying which source was empty, and an
+    outside reviewer read the surface, wrote "possibly never scanned", and had no
+    way to tell a broken loop from a broken link to it.
+
+    The combined fields stay exactly as they were, so no existing reader breaks.
+    """
+    flask_client, _main_mod = client
+    chain = flask_client.get("/health").get_json()["blockchain"]
+
+    for key in ("sales_scan_ok_at_local", "shared_sales_scan_heartbeat_at",
+                "shared_monitor_heartbeat_at"):
+        assert key in chain, (
+            "%r must be present — and explicitly null when empty — so that a "
+            "reader can tell the two cases apart" % key)
+    assert "sales_scan_ok_at" in chain and "sales_scan_block" in chain, (
+        "the combined fields are what existing readers use; do not remove them")
+
+
 def test_but_the_monitor_failure_is_still_visible(client, monkeypatch):
     """The split must not become a way to hide the monitor being dead."""
     flask_client, main_mod = client

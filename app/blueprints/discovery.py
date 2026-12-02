@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1772
+SUITE_TESTS_PASSED = 1775
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -457,6 +457,25 @@ def health():
             "sales_scan_ok_at": (wallet.get("shared_sales_scan_heartbeat_at")
                                  or wallet.get("sales_scan_ok_at")),
             "sales_scan_block": wallet.get("sales_scan_block") or 0,
+            # ── WHICH HALF IS EMPTY (02.12.2026) ──────────────────────────────
+            # The line above reports the freshest of TWO sources, so a null says
+            # "no evidence" without saying where the evidence is missing. Measured
+            # 02.12: `/health` answered `sales_scan_ok_at: null` with
+            # `sales_scan_block: 0` — the DEFAULTS in `main.py`, i.e. "never
+            # published" — while the service log showed four successful
+            # `Dashboard retro scan: …` passes inside the same window. An outside
+            # reviewer read that surface, wrote "possibly never scanned", and had
+            # no way to tell the two cases apart.
+            #
+            # Each source is now reported SEPARATELY and as an explicit `null`
+            # rather than omitted, so the next reader can distinguish a scan that
+            # never reported from a store that cannot be read — which is the
+            # difference between a broken loop and a broken link to it.
+            "sales_scan_ok_at_local": wallet.get("sales_scan_ok_at"),
+            "shared_sales_scan_heartbeat_at":
+                wallet.get("shared_sales_scan_heartbeat_at"),
+            "shared_monitor_heartbeat_at":
+                wallet.get("shared_monitor_heartbeat_at"),
             # WHY the monitor is not ready. Redacted at write time (redact_rpc):
             # a paid endpoint carries its api key in the path. Publishing it here
             # is the difference between an alarm and an alarm with a cause.

@@ -3765,11 +3765,41 @@ def paycheck_declaration():
     A declaration that can disagree with the 402 quote it describes is worse
     than no declaration, and the two are the same fact.
 
-    The shape is exactly what their documentation asks for — no extra keys,
-    because a parser written against `{"payTo": [...]}` is the only contract
-    here and adding fields would be guessing at one we cannot see.
+    AND THE `requests` BLOCK, added 02.12.2026, WHICH IS NOT HOUSEKEEPING.
+    `/api/v1/verify-seller` requires a `receiver`; without one the route answers
+    `400 receiver_required` and reads nothing. Their paid test sends the input a
+    seller declares, and with none declared it sends none — which their own grade
+    table defines as `D`: *"the listing's example input gets 'not found'"*. **No
+    money taken, and a bad grade, for a reason entirely ours.**
+
+    Measured against their live grader on 02.12: all eight of our routes sit at
+    `C`, score 74, with uptime 40/40, speed 15/15 and stability 25/25 — and the
+    whole difference between C and A is a passed paid test. `/api/v1/demand-census`
+    answers `why: "above_cap"` (their tester pays up to $0.05 from its own budget),
+    and the rest are inside it. So this declaration is what lets the test that
+    lifts the grade actually run.
+
+    This contradicts the note that used to be here — *"no extra keys, because a
+    parser written against `{"payTo": [...]}` is the only contract here"* — and the
+    note was honest when written: `requests` is documented by them today (under
+    "Declaring a test request (sellers)"), and it was not when the file was first
+    served. A contract we can read beats a contract we assumed.
+
+    The address named for the test is the SAME illustrative one our 402 already
+    publishes as its `example`: not our receiver, and not anybody else's, because
+    their tester would otherwise audit a real third party on our instruction.
     """
-    return jsonify({"payTo": [X402_RECEIVER_ADDRESS]})
+    return jsonify({
+        "payTo": [X402_RECEIVER_ADDRESS],
+        "requests": {"/api/v1/verify-seller": {
+            "query": {"receiver": PAYCHECK_TEST_RECEIVER}}},
+    })
+
+
+#: The address a grader should audit when it paid-tests /api/v1/verify-seller.
+#: Illustrative, non-existent by construction, and already published as the 402's
+#: own `example` — so a test of it returns a real, complete report about nobody.
+PAYCHECK_TEST_RECEIVER = "0x1111111111111111111111111111111111111111"
 
 
 #: Agent Economy Report's domain-control token for this host.
