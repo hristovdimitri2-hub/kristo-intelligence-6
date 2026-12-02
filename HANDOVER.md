@@ -15746,17 +15746,67 @@ rows, nothing in the code deletes rows, unexplained."** And the absence is the f
 the cause. A real replay leaves a `payment_guards` row — the row IS the replay. These had none,
 so **the word "replay" was false about all three**: no claim was ever attempted.
 
+### CORRECTED THE SAME DAY: the mechanism was right and the SEQUENCE was wrong
+
+**The paragraph above is a wrong reading of the absence, and the production logs say so.** It was
+written from `docs/OPEN_TASKS.md`'s own summary instead of from the instrument, and it was published
+to a counterparty before it was checked — the failure `AGENTS.md` §0 exists for, committed while
+writing about §0.
+
+**Render's log API was reachable all along** (`GET /v1/logs?ownerId=…&resource=<bare service id>`,
+which is the only spelling it accepts — `resourceId` and the typed forms both 400), and for each of
+the three hashes it says the same five things:
+
+```
+07:27:40.301  standard x402 settled via cdp: tx=0x1fc605e4…        (verify-seller)
+07:27:43.114  C2: depth shortfall resolved after a 2.5s wait → ACCEPTED
+07:27:45.653  Real USDC transfer detected: $0.050000 from 0x26eb3ad…
+07:27:45.653  Recorded real sale: USDC $0.050000 (tx=0x1fc605e4…)
+07:27:47.065  C1 replay lock UNREACHABLE (postgresql) — shared Postgres
+              link busy for 2s; holder=ThreadPoolExecutor-3_1 held=2s
+07:27:49.115  standard x402 REPLAY blocked: tx=0x1fc605e4… path=/api/v1/verify-seller
+```
+
+**So the first attempt of each of the three WAS claimed and its sale WAS recorded** —
+`_record_real_sale` runs only after a successful claim — **and the buyer's retry is what met the
+`REPLAY blocked` line.** The refusal did come from the fail-closed exception path, exactly as the
+paragraph above says; what the paragraph gets wrong is *which* attempt it refused, and therefore
+what the buyer lost.
+
+**The settled account, in order:**
+
+1. The payment settled; the claim succeeded; the sale was booked; the first call was served.
+2. **The round trip took about twelve seconds** — a CDP settlement, then a 2.5-second C2
+   confirmation wait on all three, then a Postgres link that was already contending. The client's
+   read window expired, it stopped listening, and it retried.
+3. The retry arrived while the shared Postgres link was busy for 2 s. The replay lock could not be
+   read, the fail-closed path returned `False`, and the retry was answered **`401 replay_detected`**
+   — a false statement about the buyer. **A lock that cannot be read is not a replay.**
+4. From the client's side that reads as *charged, and then a 401 with no data* — which is exactly
+   what 402reviews reported, and they were right.
+
+**Two defects, not one, and only one of them is what this section fixes.** The false reason is
+fixed. **The twelve-second round trip is the defect that actually lost the delivery**, and it is the
+same class as the nineteen-second `verify-seller` read: **latency loses the money, and the wrong
+reason hides it.** That is recorded in `docs/OPEN_TASKS.md` as the open item it is.
+
+**Two things remain unexplained and are NOT to be re-guessed:** why `sections.guards.recent_claims`
+had no row for a claim the logs show succeeding, and the access log's three-refused-one-served
+asymmetry. `docs/NEXT_ACTIONS.md` row 83 says a third guess is not allowed — it was right, and this
+section is the third guess it warned about.
+
 ### The cause
 
 `HistoryStore.claim_payment_tx` returns `False` for one thing: `INSERT … ON CONFLICT DO NOTHING`
 matched, i.e. the row was already there. But its **fail-closed** path — the shared Postgres link
 busy past `KRISTO_PG_LOCK_WAIT_SECONDS` (2 s in production), or any statement error — **returned
 the same `False`**, and both rails render a `False` as `401 replay_detected` /
-`invalid_payment_proof`. Calls sent one at a time were all served, which is the same fact from the
-other side: nothing was wrong with those payments, only with the moment they arrived together.
+`invalid_payment_proof` — **measured in the log above, not inferred**: three `C1 replay lock
+UNREACHABLE` lines at 07:27:47 and three `REPLAY blocked` lines at 07:27:49 for the same hashes.
 
 **So three outcomes collapsed into one value, and the value the buyer received was an accusation.**
-A buyer told "replay" does not retry. That is how a two-second lock hiccup eats a paid call.
+A buyer told "replay" does not retry. That is how a two-second lock hiccup turns a served call into
+a lost one.
 
 ### The fix
 
