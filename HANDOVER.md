@@ -16051,3 +16051,60 @@ every paid route with a real payment, which is worth more in a listing than any 
 could write.** Two things it does *not* say, and they must not be written as though it did: it is
 not a statement about demand, and the money is still $0.261 of external revenue against $2.26 of
 our own keys.
+
+
+## §DX — A paid call refreshed nothing in the Bazaar, and the 2.5-second sleep is gone
+
+**02.12.2026, 17:35 EET.** Two things from one paid call: a fix confirmed on a real payment, and a
+finding that is measured but NOT explained.
+
+### First, the fix, confirmed in production on the first paid call after the deploy
+
+```
+13:14:23.899  self-broadcast declined: authorization would revert
+13:14:24.932  standard x402 settled via cdp: tx=0x9793337a…
+13:14:24.933  x402 settle TOTAL 1.80s (settled via cdp)
+13:14:25.634  C2: depth shortfall resolved after a 0.4s wait (budget 2.5s;
+              block 65134446, head 65134448 → 65134450) → ACCEPTED
+13:14:25.644  Recorded real sale: USDC $0.250000
+```
+
+**0.4 seconds, not 2.5 — the budget is intact and the observation is continuous.** §DV's fix is
+therefore measured on a real settlement, not only in tests. It also shows the rail's own order
+plainly: self-broadcast was *declined* (an authorization that would revert is not worth gas on),
+CDP settled in 1.80 s, and the depth arrived in under half a second.
+
+### Then, the finding: a settled paid call through `get_demand_census` created NO Bazaar row
+
+The gap was measured first: the Bazaar carried **seven** MCP rows and we advertise **eight** tools,
+with **no row for `get_demand_census`, the dearest product at $0.25.** The refresh tool
+(`scripts/mcp_paid_refresh.py`) held seven tools in its own `TOOLS` dict, so `--all` refreshed the
+same seven and **nothing failed loudly**. That gap is fixed — the dict now carries all eight, and
+`tests/test_the_bazaar_refresh_covers_every_tool.py` compares the dict against what `_mcp_tools()`
+advertises **and checks each call against the tool's own `inputSchema`** (the comparison whose
+absence caused this). **Proved to fail without the entry: 2 of 3.**
+
+**And the call that was meant to fix it changed nothing:**
+
+| what was measured | result |
+|---|---|
+| the paid call | HTTP 200, **DELIVERED** |
+| the settlement | **via CDP** (`standard x402 settled via cdp`), 1.80 s, tx `0x9793337a…` |
+| the transfer on chain | 250000 atomic, gas wallet → receiver, block **65134446**, `0x1` |
+| the echo sent | `extensions: ['bazaar','builder-code']`, `resource: …/mcp` |
+| the challenge vs a tool that HAS a row | **structurally identical** — `info.input.type: mcp`, **`toolName` present**, `transport: streamable-http`, `inputSchema` present |
+| the index, three reads over nine minutes | **21 rows before, 21 rows after, `get_demand_census` absent** |
+
+**So it is not index lag, and it is not our declaration.** The two mechanisms guessed so far are
+both wrong and are recorded as wrong: **"self-broadcast stops the indexing"** was killed by the log
+(the settlement went through CDP), and **"the bazaar extension is malformed for this tool"** was
+killed by the comparison (the extension is identical to one that has a row).
+
+**Nothing further is guessed.** The instrument that would settle it is the open
+`coinbase/cdp-sdk` issue about stale Bazaar rows, or CDP directly — and the honest statement is:
+**a settled, delivered, CDP-settled paid call created no row, and no mechanism we can see explains
+it.**
+
+**The $0.25 is ours returning to our receiver**, classified `own_key`, and is not revenue. **`--all`
+was deliberately NOT run afterwards:** the measurement says a paid call does not create a row right
+now, so spending a further $0.09 to test the same thing would be paying for a known result.
