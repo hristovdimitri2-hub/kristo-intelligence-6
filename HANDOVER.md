@@ -16358,3 +16358,52 @@ Sales backfill: 10 days requested = 4320000 blocks at 0.2000s/block, but the bud
 **It appears on every run, it is honest about it, and the consequence is that the retro window is
 about a third of what is requested.** Anything that reads the dashboard's on-chain history as "ten
 days" is reading 3.47.
+
+
+## §EC — The first outside listing that states what it did not verify, and refuses to republish a price
+
+**02.12.2026, 19:20 EET.** Keith Burrus (Anansi Haven) listed Kristo Intelligence and asked the one
+question a directory should ask: *"if any wording is wrong, tell me and I'll have it corrected."*
+**Nothing is wrong**, and the entry is worth recording because of how it is written:
+
+```
+"description": "DeFi market intelligence API for AI agents on Base, per its own site.
+                No API keys; tools are paid per call over x402 in USDC. Free sample,
+                manifest and OpenAPI endpoints are published.
+                Not verified by Anansi Haven."
+"skills": [ … "as described on the service's own manifest." ]
+```
+
+**Every field was checked against the service** — the domain, the three endpoints it links
+(`/mcp`, `/openapi.json`, `/.well-known/x402.json`), the tags, and the skill text. **All correct.**
+What makes it the best outside listing this project has is not accuracy alone, it is the
+attribution: *"per its own site"*, *"as described on the service's own manifest"*, and **"Not
+verified by Anansi Haven"** — a statement of what the directory did **not** do. **A directory that
+republishes a seller's claims as its own facts is how one seller's mistake becomes everyone's.**
+
+### And he declines to republish a price, which is the safer design
+
+His letter notes that the listing shows **no prices and no payment address**, so a buyer reads them
+from our own endpoints. Two of those endpoints do carry them — `/.well-known/x402.json` and
+`/.well-known/x402` list every route with its atomic amount and `payTo`. **He was told that, and
+asked not to use it:** a copied price goes stale, and a copied **payment address** going stale is
+the difference between a buyer reading our 402 and a buyer paying the wallet we retired on
+16 November. **His design is the one this project would choose.**
+
+### Claiming it is one step further than the token
+
+```
+POST /mcp  claim_listing_start {"listing_id": "ls_kristointel"}
+  → {"error": "unauthorized", "message": "missing or invalid api key (register_agent first)"}
+```
+
+**So a claim needs an agent registration before it needs our `/.well-known/anansi-haven-claim.txt`
+file**, and he was asked whether a claimed listing changes anything a buyer sees beyond the flag —
+because that answer decides whether the registration is worth doing.
+
+### And a lesson about an address
+
+The reply was drafted to `keith@anansidata.com`, a plausible address built from the company name.
+**His address is `kburrus64@gmail.com`**, read off his own message before sending. **A guessed
+address is the same failure as a guessed value**, and it would have been a letter in the owner's
+name that never arrived — the one machine outcome this project treats as always mattering.
