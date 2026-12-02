@@ -14901,3 +14901,51 @@ evidence behind it and not a measurement of the failure**, and this file has alr
 for this defect. **The next step that would settle it is Render's own health-check timeout, which is not in the
 service configuration the API returns** — or making `/health` answer without touching the store at all, which
 would make the question moot and is the change the docstring's own reasoning argues for.
+
+
+## §DF — Can we attach these bots to the platform? No, and the reason is in their own documentation
+
+**02.12.2026, 09:45 EET.** The owner asked whether the bots in his X feed could be used and attached to the
+platform. **The answer is no, and the sentence that settles it is OpenBot's own.**
+
+### What the posts actually are
+
+| post | what it is | what it is worth to us |
+|---|---|---|
+| **`@josesilesdata`** — OpenBot | CopilotKit's **MIT, self-hostable agent workspace**, 10K+ stars, bots with their own browser, files and shell | **nothing, and its documentation says why** |
+| **`@danysvnt`** — "5,010 working Grok Bots" | **Grok Bots are xAI's product**, shared as `x.ai/bot` links; they run on xAI, not on us | nothing |
+| **`@marcusyul`** — Fivo | a commercial "Company Brain" | nothing |
+
+**And the two catalogues the feed points at do not help either:**
+
+```
+kydlikebtc/awesome-grokbot          522 stars, 61 forks, pushed 16.11
+  -> catalogues Grok Bot SHARES, not services like ours
+dimpurr/awesome-grok-bot-zeropoint    0 stars,  0 forks, pushed 06.10
+  -> claims "MCP servers: 60+ verified entries" and is dead
+```
+
+### The sentence, from CopilotKit's own release notes
+
+> *"Bots always ask before they delete, send, share or post anything, even inside routines, and **paying is
+> always left to you.**"*
+
+**The most popular open-source agent workspace in this ecosystem deliberately does not let its bots pay.** The
+human approves every payment, by design, as a safety default. **So a bot of this kind cannot buy anything from
+us however it is attached**, because the last step of every purchase — the signature — is reserved for a person.
+
+### And the direction of the attachment matters, which is the part worth keeping
+
+**We cannot attach their bots to our platform.** Their bots are an agent runtime on a user's machine or on
+xAI's; ours is a paid data API with no plugin surface and no place for a foreign agent to live.
+
+**They can attach us to their bots**, because OpenBot lets an administrator allow specific MCP servers — *"you
+can allow only the models and MCP servers you've approved"* — and our `/mcp` is an MCP server. **So a person
+running OpenBot could add us and buy a call by hand.** That is a real channel and it is small, and it needs
+nothing from us except being a well-behaved MCP server, which it already is.
+
+**What it is not is demand.** A channel that ends with a human clicking approve is the same shape as a website,
+and this project's measurement of that shape is 457 agents arriving and ten wallets paying.
+
+**No action was taken and none is proposed.** The question was answered from the vendors' own material rather
+than from the enthusiasm of the feed, and the answer is the same one the census gives.
