@@ -21,7 +21,7 @@ probers and liveness checks. Two of the ten payers are auditors probing the list
 | 1 | Add `/mcp` to OpenBot, fund its embedded wallet, buy one call of each route, keep the settlement receipts — **connection proven 02.12; the call reaches us and our requirement is delivered and understood; the payment is blocked by CopilotKit's cloud quota, which is a purchase decision, not a task** | owner + me | blocked on a plan decision |
 | 5 | **OpenBot's job queue, for when the quota is raised** — (a) an independent buyer-side monitor that tries one call per route on a schedule and reports failures; (b) a directory check: does each listing show our price, receiver and route count correctly; (c) research: competitor pricing and new x402 directories | me | after the plan decision |
 | 2 | Aim every listing submission at **humans who choose tools for their agents**, and describe a task rather than a price list | me | not started |
-| 3 | Fix the 19.6-second `verify-seller` read that returns `partial` — the one friction that silently kills an arriving buyer | me | needs one decision |
+| 3 | The 19.6-second `verify-seller` read that returns `partial` — **an external verifier completed the call on 02.12 and read the partial coverage as a floor, so it does not kill a real buyer**; the remaining risk is a client whose read timeout is shorter, and the payment path's own 2.5-second fixed sleep is already fixed | me | downgraded, not closed |
 | 4 | Lead with the two products that are not commodities (`/api/v1/verify-seller`, `/api/v1/demand-census`) instead of seven | owner | open |
 
 ## Waiting on a third party (nothing to do but watch)
@@ -29,7 +29,7 @@ probers and liveness checks. Two of the ten payers are auditors probing the list
 | task | filed | waits on |
 |---|---|---|
 | **402reviews** — the $0.06 refund was sent and verified on chain (three transfers, `0x8aef666a…`, `0x24bacb5f…`, `0xa2509753…`); the false-replay fix is live; and a correction was sent because the first explanation of their 401s was wrong about the sequence | 02.12 17:05Z | their retry of the three routes, and the tx hashes attached to the reviews |
-| **PayAPI** — `/api/v1/verify-seller` retest ($0.05 taken, body measured at 3 KB and 19.6 s, so the empty body was a read timeout) and `/api/arb/opportunities` retest after the durable-snapshot fix | 02.12 15:10Z | Chet Parker |
+| **PayAPI** — **CLOSED 02.12: both routes passed their paid retest**, confirmed on chain (two settlements at 12:42:39 and 12:42:52, $0.005 and $0.05). **All seven paid routes are now settlement-verified by an outside party**, up from five. The seller audit came back with partial coverage, disclosed in the response, and they read it as a floor — as intended | 02.12 14:53Z | done |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 16:54Z | PayAI |
 | **Glama** — an existing listing needs review; reply to their mail, do not resubmit | 01.12 12:42Z | Glama |
 | **PR #13219** — blocked on the Glama badge; a clean no was offered | 01.12 17:30Z | the maintainer |

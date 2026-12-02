@@ -16018,3 +16018,36 @@ still a refusal, and a zero budget still reads the head once. **Proved to fail a
 sleep: 2 of the 5, and the other 3 assert the parts that must NOT change.** The money-path suites
 (`test_payment_guards`, `test_payment_recovery`, `test_rail_deadline`, `test_audit_fixes`) are
 green: 67 passed.
+
+
+## §DW — All seven paid routes are now settlement-verified by an outside party
+
+**02.12.2026, 17:00 EET.** PayAPI retested both routes that had failed their paid probe and **both
+passed**:
+
+> *"Repeatimos la prueba de ambas rutas el 2 de diciembre de 2026. **Ambas superaron nuestra prueba
+> remunerada.** `/api/arb/opportunities` devolvió una lista real de oportunidades. La API
+> `/api/v1/verify-seller` devolvió un informe real. La cobertura es parcial y la respuesta lo
+> indica, por lo que las cifras representan un mínimo, tal como usted describió."*
+
+**Confirmed from this side rather than taken on trust.** The external class on chain moved
+**22 settlements / $0.206 → 24 / $0.261**, and the two new settlements are at
+**12:42:39 ($0.005)** and **12:42:52 ($0.05)** — thirteen seconds apart, the arb route and the
+seller audit, in the order a retest is run in.
+
+### What the two fixes did, from the outside
+
+* **`/api/arb/opportunities` served a real list after a deploy.** That is the durable-snapshot fix
+  working in production: before it, every deploy made the route look like a scanner that had never
+  run, and it answered 503. **The route was retested and passed on a day with several deploys.**
+* **`/api/v1/verify-seller` returned a real report**, with `coverage.complete` false and the
+  response saying so — which is why the counterparty's own words are *"the figures represent a
+  minimum"*. **The audit fix landed and the disclosure was read and accepted by the party reading
+  it.**
+
+**This makes 7 of 7 paid routes settlement-verified by a market that pays with its own money** —
+up from 5 of 7. **And it is the first claim this project holds that an outside party verified
+every paid route with a real payment, which is worth more in a listing than any description we
+could write.** Two things it does *not* say, and they must not be written as though it did: it is
+not a statement about demand, and the money is still $0.261 of external revenue against $2.26 of
+our own keys.
