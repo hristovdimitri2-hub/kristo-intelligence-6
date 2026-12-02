@@ -16691,3 +16691,58 @@ record says so rather than reporting a bug that does not exist.
 
 **Most of the 21 are the owner's own mail, not the project's.** Two are ours, and one of them is
 seven copies of the same failure.
+
+
+## §EI — Five letters to one person, and the guard I wrote sent the fourth
+
+**02.12.2026, 17:55 EET.** An outside reviewer said Token Kiosk had already been answered twice,
+minutes apart, with identical text — a claim about my own actions, so it was measured. **It was
+right, and the measurement is worse than the claim.**
+
+### What is actually in the sent folder
+
+```
+1.  01.12 22:54:42 PST   sha 8c899d358b4d   2221 chars
+    "Thank you for writing twice — the second note is what I am answering…"
+2.  01.12 22:56:45 PST   sha 8c899d358b4d   IDENTICAL — a duplicate, two minutes later
+3.  02.12 07:26:23 PST   sha 190d8711f0db   2832 chars   ← written today
+    "You wrote twice and I did not answer, which was rude of me…"
+
+five messages in total to hung.cheng@gaib.ai, two of them exact duplicates
+```
+
+**So a previous session had already replied**, and its reply went out twice. **And the letter I
+wrote today opens by asserting that we never answered — which is false**, and it was sent to someone
+who had by then received a reply, a duplicate of that reply, and a letter denying both.
+
+### The cause, and it is a real gap rather than bad luck
+
+**Before writing, I checked the sent folder for the address and not for the thread.** That is §0's
+own rule — *a partial read is not a read* — applied to a mailbox rather than a document: I asked
+"what is the right address" and never asked "have we already written". **`send_letter.py` has no
+retry loop**, so the duplicate was two invocations, the second because the first looked like it had
+not worked. Nothing refused it, because nothing was checking.
+
+### And then the guard I wrote against it sent another duplicate
+
+`already_sent()` was added to `send_letter.py`: before sending, hash the body and compare it against
+every earlier message to the same recipient, and refuse unless `--allow-duplicate`. **Its first live
+test sent the letter a second time**, because it hashed the file's bytes against Gmail's decoded copy
+verbatim — and those are never equal: the file holds `\r\n` on Windows, `io.open` hands the script
+`\n`, and the transmitted part is quoted-printable with its own endings. **The check silently passed
+and the test produced the exact duplicate it exists to prevent.**
+
+**Fixed by normalising line endings and trailing space before hashing, and proved: it now refuses,
+naming the earlier message** — `5 earlier message(s) to hung.cheng@gaib.ai` … `REFUSING … (Wed, 02 Dec
+2026 07:32:23 -0800)`, exit 2.
+
+**The rule this establishes, and it is the same one as the payment rail: a guard that has never been
+seen to refuse is not a guard.** `--dry-run` was no help, because the half that failed was the check
+and not the send.
+
+### What is being done about it: nothing further, on purpose
+
+**No sixth letter.** Five messages, two duplicated pairs and one false statement is already more
+than the thread can carry, and an apology for the duplication would be a sixth message explaining
+the fifth. **The repair is to answer properly when he replies**, which is the letter that already
+stands: does an agent that funds itself actually **spend** the balance, and can he see it.
