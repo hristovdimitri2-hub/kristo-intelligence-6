@@ -86,17 +86,74 @@ def get_opportunities() -> List[dict]:
     return rows
 
 
+#: Where the scan clock is persisted, so a restart does not empty it.
+SCAN_CLOCK_KEY = "arb_last_scan"
+SCAN_COUNT_KEY = "arb_scan_count"
+
+
+def _persisted_scan_clock() -> tuple:
+    """The last scan time and count from the shared store, or (None, 0).
+
+    WHY THIS EXISTS (02.12.2026). `_last_scan` is process-local, so every deploy
+    reset it to None — and `/api/arb/opportunities` refuses with 503
+    `no_opportunities_to_deliver` while it is None, because a snapshot that has
+    never been filled must not be sold. The rule is right and the evidence was
+    wrong: a restart does not mean the scanner has never run, it means THIS
+    PROCESS has not run it yet.
+
+    A paying third party hit exactly that on 2 December — the same day this
+    service deployed five times — and reported it as a broken route, which from
+    outside is what it was.
+    """
+    last = None
+    count = 0
+    try:
+        from main import dashboard_db
+        raw = dashboard_db.get_meta(SCAN_CLOCK_KEY, "")
+        if raw:
+            last = datetime.fromisoformat(str(raw))
+        raw_count = dashboard_db.get_meta(SCAN_COUNT_KEY, "")
+        if raw_count:
+            count = int(raw_count)
+    except Exception:                                              # noqa: BLE001
+        pass
+    return last, count
+
+
+def _persist_scan_clock(when: datetime, count: int) -> None:
+    """Write the clock where the next process can read it. Best-effort."""
+    try:
+        from main import dashboard_db
+        dashboard_db.set_meta(SCAN_CLOCK_KEY, when.isoformat())
+        dashboard_db.set_meta(SCAN_COUNT_KEY, str(count))
+    except Exception:                                              # noqa: BLE001
+        pass
+
+
 def get_scan_info() -> dict:
-    """Return metadata about the last scan."""
+    """Return metadata about the last scan.
+
+    Falls back to the persisted clock when this process has not scanned yet, so a
+    deploy does not make a working route look like a producer that never ran.
+    """
+    with _lock:
+        last = _last_scan
+        count = _scan_count
+    if last is None:
+        persisted, persisted_count = _persisted_scan_clock()
+        if persisted is not None:
+            last = persisted
+            count = max(count, persisted_count)
     with _lock:
         return {
-            "last_scan": _last_scan.isoformat() if _last_scan else None,
-            "scan_count": _scan_count,
+            "last_scan": last.isoformat() if last else None,
+            "scan_count": count,
             "opportunity_count": len(_opportunities),
             "scan_interval_seconds": SCAN_INTERVAL,
             "block_number": _last_block,
             "gas_cost_usdc": GAS_COST_USDC,
             "gas_safety_multiplier": GAS_SAFETY_MULT,
+            "clock_from_store": _last_scan is None and last is not None,
         }
 
 
@@ -251,6 +308,10 @@ def arb_radar_loop():
                 _last_scan = datetime.now(timezone.utc)
                 _scan_count += 1
                 _last_block = opps[0]["block_number"] if opps else None
+                stamp, count = _last_scan, _scan_count
+            # Persisted so the NEXT process can answer "has the producer run"
+            # without waiting for its own first pass. See _persisted_scan_clock.
+            _persist_scan_clock(stamp, count)
             log.info("Arb Radar scan #%d: %d opportunities found (block=%s).",
                      _scan_count, len(opps),
                      opps[0]["block_number"] if opps else "?")
