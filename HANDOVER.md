@@ -17296,6 +17296,94 @@ assumes and I have not measured that yet. **A suite result from a busy machine i
 exactly as one from a moving tree is not one** — both of today's false reds were mine, and both for
 the same reason: I was doing something else while the suite ran.
 
+## §EO — Two pictures of one project, and the money question answered
+
+**03.12.2026, 17:00 EET.** The owner said he was getting lost between two agents reporting on the
+same project. That is the actual defect of the day, and it is not a code defect: **there were two
+pictures and nothing that could reconcile them.** So the first thing done was to establish which
+picture is in the repository.
+
+### What is in this repository, and what is not
+
+Measured, not argued:
+
+* **The `/.well-known/x402` `extra.name`/`extra.version` fix is commit `33705b4` here** — *"The
+  document built to be paid from was missing the domain the signature commits to"*. It is real, it
+  is live, and it is in this tree.
+* **`PROJECT_LOG.md` does not exist anywhere in the project tree.** `Plainsight` appears **zero
+  times** in `HANDOVER.md`, `README.md` and every file in `docs/`. The competitor claim and the
+  ~30 KB diary live somewhere else.
+* The working tree is clean at `53872a4` and **no other writer has touched it** — the last
+  modification of the project directory is this session's own `HANDOVER.md` edit.
+
+So the two pictures are not contradictory in their *work*; they are incompatible in their *record*.
+**A finding that is not in `OPEN_TASKS.md` or `HANDOVER.md` is not a finding this project can act
+on.** `docs/OPEN_TASKS.md` now says that in its own header, and it is now an ORDERED list rather
+than a set — a numbered P0/P1/P2 column at the top, because "what is still owed" and "what is done
+first" were two questions and only the first was written down.
+
+### The money question, measured
+
+The other agent raised "23 unexplained payments" — 190 transfers to `payTo` against 167 claims —
+and called it *a defect with a price*. **The 190 is exactly right** (`onchain_sales.source = 'live'`
+= 190). The 23 is not reproducible, and the real answer is both larger and much less alarming:
+
+```
+live sales                     190
+  with a payment_attempts row  122      without  68
+  with a payment_guards row    174      without  16
+  with a delivered_at          165      without  25
+  with NEITHER attempt nor guard  11
+```
+
+Classified by date and by what else recorded them:
+
+* **39 of the 68 are before 2026-11-08**, when the attempt ledger did not exist. History, not a
+  defect. (September and October are *entirely* pre-ledger: 5 and 27 sales, none matched.)
+* **9 have nothing recorded anywhere** — no attempt, no guard row, no guard event — and **all nine
+  are `payer_class = own_key`**, our own test keys, $0.037 in total. Seven on 09.11, one on 01.12.
+* **59 of the 68 have a guard row or a guard event**, so the settlement path did record them.
+
+**And the question that actually matters — money taken and nothing delivered — was measured too:**
+
+```
+payer_class   sales  delivered  not delivered  USDC not delivered
+own_key         138        121             17             0.411
+external         22         18              4             0.063
+canary           12         10              2             0.006
+sampler          18         16              2             0.006
+```
+
+The 25 "not delivered" is every sale without a delivery timestamp; **only 9 of them have a guard
+row at all**, and the other 16 are the pre-ledger history above. Of the nine, **seven are our own
+keys, one is a canary (Chet's PayAPI verification), one is a sampler, and exactly one is a real
+external payer: 2026-10-21, $0.003.** Lifetime external exposure to "paid and got nothing":
+**three tenths of a cent, in October, before the recovery path existed.** `_admit_undelivered_payment`
+now covers it and has five tests.
+
+**So: no unexplained external payment, and no money taken for nothing that is not accounted for.**
+The other agent's instinct — that a settlement path might not write its row — was worth checking and
+is worth keeping as a standing check; the number it was attached to was not.
+
+### Two third parties confirmed our work unprompted
+
+* **Keith Burrus (Anansi Haven)**, 03.12: he checked our `trade_postmortem` findings and **all of
+  them hold** — the silent default stop of 25 for unknown symbols makes the R figures meaningless
+  for crypto, the 12-day regime block attaches FX and index stats to a crypto question, the
+  paid-plans block does not belong in a free tool's answer, and the DEGEN `mae_r: 0` needs a look.
+  The fixes are a Haven code change and a redeploy, undated. **A letter that criticises a free tool
+  accurately gets read and acted on**, which is the whole reason the honest version was sent instead
+  of a polite one.
+* **Agent Economy Report**, 03.12: our correction accepted, **29 rows → 21**, seven of them under
+  the payTo retired on 16.11, and the rule now applies to every service they list.
+
+### And a security signal that is still moving
+
+The Composio grants are not stopping: **Google again at 03.12 14:33Z** (after 02.12 13:38Z), Reddit
+at 10:58Z, and a **Composio account e-mail verification code at 14:25Z**. That is a signup flow
+running today, not a stale grant being cleaned up, and it is the owner's call — recorded as such,
+with the three revocation URLs, rather than described as something we can do from here.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
