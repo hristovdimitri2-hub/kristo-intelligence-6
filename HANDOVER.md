@@ -17446,6 +17446,39 @@ nothing to read. Restored byte-for-byte, verified by sha256 in the same run.
 named — because a silently malformed workflow file is an alarm that never runs, which is the same
 class of failure as an alarm that never fires.
 
+### The full-suite run then produced two reds, and only one of them was the code
+
+**`test_open_tasks_file.py::test_the_dated_section_names_the_alarms` — a real regression of mine.**
+Rewriting `OPEN_TASKS.md` into an ordered list dropped the label-window row (`06.12 · 12.12 ·
+29.12`), and a test exists precisely to catch that, because those three dates fire whether or not
+anyone remembers them. Restored, with the alarm script named. *The list that exists so nothing is
+forgotten forgot something, and the test is the only reason it was noticed — which is the argument
+for having it.*
+
+**`test_health_never_blocks.py` — not the code, and the investigation found a real weakness in the
+route.** The ten-probe assertion (`worst < 1.0s` against a 0.3s read budget) went red twice in one
+day on a route that had not changed, and it is now measured rather than argued:
+
+```
+hanging store, read budget 0.30s
+  alone on an idle machine     0.30s
+  loaded                       1.19s   <- the old bound was red here
+  loaded, ten probes           2.33s   <- and here
+```
+
+`Thread.join(timeout=0.3)` returns late when the process is not being scheduled, so a 1.0s
+assertion was reporting **the load on the box**, not the route. Both health tests now assert the
+property the five failed deploys were actually about — *the route does not wait for the store*,
+which hangs thirty seconds — and the budget itself is still asserted directly against its constant.
+**10 consecutive runs of the file, 0 failures**, against 2 in 8 before.
+
+**And the reason the ten probes accumulate is worth keeping:** a FAILED dependency read never
+populates the cache, so with the store hanging **every** probe pays the full budget and leaves one
+more blocked worker behind it. That is the route's behaviour and it is recorded as an open item —
+the fix is to cache the failure with a short TTL, so a sustained store outage costs one budget
+instead of one per probe. *A flaky test that turns out to be describing a real weakness is worth
+more than a flaky test that is quietly loosened.*
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**

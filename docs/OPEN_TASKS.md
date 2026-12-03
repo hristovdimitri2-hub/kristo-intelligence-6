@@ -113,6 +113,7 @@ reaches `.github/workflows/`, which is where CI reads this repository's secrets.
 | when | what |
 |---|---|
 | **05.12 15:00–19:00 UTC** | CDP maintenance — **the window is covered**: the fallback takes a v2 payload (measured), and settlement self-broadcasts first |
+| **06.12 · 12.12 · 29.12** | the five behavioural payer labels expire — 06.12 (one 7-day window), 12.12 (one 13-day), 29.12 (three 30-day). The alarm is `scripts/remeasure_labels.py --check`, read daily |
 | **10.12 04:10 UTC** | Render maintenance on **kristo-db (Postgres)** — unavailable for a few minutes. Nothing to do, but the behaviour during a Postgres outage is worth one measurement |
 | **20.12** | the December demand-census snapshot — **take it on or after the 20th, not before**: an early one is a partial month, and archiving it would silence the alarm that exists to catch a skipped month |
 | **25.12** | Blockchain IQ contest entries close |
@@ -126,4 +127,4 @@ reaches `.github/workflows/`, which is where CI reads this repository's secrets.
 | **The sales backfill is clamped to 3.47 days while 10 are requested** | raise `KRISTO_SALES_RETRO_MAX_BLOCKS`, or stop calling it ten days |
 | **21 returned letters in the mailbox**, the newest on 27.11 | two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |
 | **402reviews' three remaining findings** — whaleflow naming every counterparty `unknown` and its 50-row list covering ~6 h of a promised 24, and `stats` pairs on PulseChain | one measurement each |
-| **`tests/test_health_never_blocks.py` is load-sensitive** — 1.19s worst-of-ten against a 1.0s budget while another process ran; green idle | a budget measured against a stated load |
+| **A hanging store makes EVERY `/health` probe pay the full read budget** — a failed dependency read never populates the cache, so each probe waits `HEALTH_READ_BUDGET_SECONDS` (0.3s) and leaves one more blocked worker thread behind it: ten by the tenth probe. Measured 03.12.2026 against a store hanging 30s: **0.30s per probe idle, 2.33s worst-of-ten under load**. The route, not the test — and the same scenario as the five failed deploys | cache the FAILURE too, with a short TTL, so a sustained store outage costs one budget instead of one per probe |
