@@ -1604,6 +1604,93 @@ def _record_real_sale(token: str, amount_usd: float, tx_hash: str, sender: str =
 # returns an actual SIGNAL instead of operational stats).
 _latest_signals: dict = {"generated_at": None, "signals": []}
 
+#: Where the published signal snapshot is persisted so that a restart does not
+#: empty it. `services/arb_radar.py` learned this the expensive way and both of
+#: its lessons are repeated here rather than rediscovered — see its
+#: `_persisted_snapshot`, and `tests/test_arb_snapshot_survives_a_restart.py`:
+#:
+#:   1. THE CLOCK IS NOT THE PRODUCT. A persisted `generated_at` whose rows died
+#:      with the process makes the unready guard stand down while the route sells
+#:      `signal_count: 0` — the paid non-answer the guard exists to prevent. The
+#:      rows travel with the clock or neither is used.
+#:   2. THE STORE HAS TO SURVIVE THE DEPLOY. A key not named in
+#:      `DashboardStore.DURABLE_META_KEYS` is written to the LOCAL SQLite file,
+#:      which on Render is the ephemeral disk and is wiped by every deploy — so
+#:      the process the snapshot was written for can never read it.
+#:
+#: WHAT IT COSTS WITHOUT THIS. `/api/v1/signal` answered 503
+#: `no_signal_to_deliver` for the first pass after EVERY deploy, because
+#: `_latest_signals` starts at `generated_at: None` and the guard reads exactly
+#: that as "no producer has run here". One auto-deploy every push meant one false
+#: refusal per push, and a refusal that recurs on a schedule is indistinguishable
+#: from a route that is broken.
+SIGNAL_CLOCK_KEY = "signal_generated_at"
+SIGNAL_ROWS_KEY = "signal_last_published"
+
+
+def _persisted_signal_snapshot() -> tuple:
+    """`(generated_at, rows)` from the shared store.
+
+    `rows` is `None` when no snapshot has ever been written, and a list —
+    possibly empty — when one has. The distinction is load-bearing and is the
+    whole point of this function: an empty LIST is a real answer ("the engine ran
+    and published nothing directional"), while `None` is "no producer has run
+    here", and only the second of those is a non-answer.
+    """
+    generated_at = None
+    rows = None
+    try:
+        raw = dashboard_db.get_meta(SIGNAL_CLOCK_KEY, "")
+        if raw:
+            generated_at = str(raw)
+        raw_rows = dashboard_db.get_meta(SIGNAL_ROWS_KEY, "")
+        if raw_rows:
+            parsed = json.loads(raw_rows)
+            if isinstance(parsed, list):
+                rows = parsed
+    except Exception:                                              # noqa: BLE001
+        pass
+    return generated_at, rows
+
+
+def _persist_signal_snapshot(generated_at, published) -> None:
+    """Write the clock AND the rows where the next process can read them.
+
+    Best-effort and effectively all-or-nothing: the guard stands down only when
+    the rows come back, so a half-written store costs one refusal cycle instead of
+    a paid non-answer. The rows go LAST for that reason — a clock without rows is
+    the dangerous state, so it must never be the state a reader catches mid-write.
+    """
+    try:
+        dashboard_db.set_meta(SIGNAL_CLOCK_KEY, str(generated_at))
+        dashboard_db.set_meta(SIGNAL_ROWS_KEY, json.dumps(published))
+    except Exception:                                              # noqa: BLE001
+        pass
+
+
+def _signal_snapshot() -> dict:
+    """The published signals: from this process if it has published, else the store.
+
+    `snapshot_available` answers the narrow question the unready guard asks — not
+    "has a publish ever happened anywhere" but "is there a product in hand right
+    now". A clock whose rows are missing is NOT an available snapshot, and
+    reporting it as one is how a route comes to charge for `signal_count: 0`.
+    """
+    with _lock:
+        generated_at = _latest_signals.get("generated_at")
+        signals = [dict(s) for s in (_latest_signals.get("signals") or [])]
+    if generated_at is not None:
+        return {"generated_at": generated_at, "signals": signals,
+                "snapshot_available": True, "served_from_store": False}
+    persisted_at, persisted_rows = _persisted_signal_snapshot()
+    if persisted_at is not None and persisted_rows is not None:
+        return {"generated_at": persisted_at,
+                "signals": [dict(s) for s in persisted_rows],
+                "snapshot_available": True, "served_from_store": True}
+    return {"generated_at": persisted_at, "signals": [],
+            "snapshot_available": False,
+            "served_from_store": persisted_at is not None}
+
 
 def _publish_agent_signals(decisions) -> None:
     """Map raw trading-agent decisions into the published signal schema for
@@ -1628,10 +1715,14 @@ def _publish_agent_signals(decisions) -> None:
             "note": d.get("note") or d.get("reason") or "",
         })
     published.sort(key=lambda s: (s.get("confidence") or 0), reverse=True)
+    generated_at = datetime.now(timezone.utc).isoformat()
     with _lock:
-        _latest_signals["generated_at"] = datetime.now(
-            timezone.utc).isoformat()
+        _latest_signals["generated_at"] = generated_at
         _latest_signals["signals"] = published
+    # Persist BEFORE the public track record is written: the record is a
+    # deliverable of its own and must not be able to fail first and leave the
+    # snapshot unwritten, which is the state the guard reads as "never ran".
+    _persist_signal_snapshot(generated_at, published)
     _record_track_record(published)
 
 
@@ -6372,10 +6463,18 @@ def _x402_unready_payload(endpoint: str):
         return None
     producer, error = spec
     if canonical == "/api/v1/signal":
-        with _lock:
-            generated_at = _latest_signals.get("generated_at")
-        produced = generated_at is not None
-        evidence = {"signal_generated_at": generated_at}
+        # NOT `_latest_signals["generated_at"] is not None`, and this cost a
+        # measurement to learn. That is true only in the process that published,
+        # so every deploy produced one false `no_signal_to_deliver` while the
+        # persisted snapshot sat unread. The question the guard asks is "is there
+        # a product in hand", and `_signal_snapshot` answers it from either
+        # source, refusing to count a clock whose rows are gone.
+        snapshot = _signal_snapshot()
+        generated_at = snapshot["generated_at"]
+        produced = snapshot["snapshot_available"]
+        evidence = {"signal_generated_at": generated_at,
+                    "signal_snapshot_available": snapshot["snapshot_available"],
+                    "signal_served_from_store": snapshot["served_from_store"]}
     elif canonical == "/api/v1/demand-census":
         # "Has the producer run" is, for this route, "is the snapshot on disk":
         # the file is written whole or not at all, so its presence IS the
@@ -8422,11 +8521,12 @@ def api_signal():
     that /api/stats undersells the signals work. Refreshed every
     AGENT_POLL_INTERVAL seconds by the background agent.
     """
-    with _lock:
-        snapshot = {
-            "generated_at": _latest_signals.get("generated_at"),
-            "signals": list(_latest_signals.get("signals") or []),
-        }
+    # From this process if it has published, else from the durable store — the
+    # same fallback `/api/arb/opportunities` uses, for the same reason: a deploy
+    # must serve the previous publish with its real age stated rather than an
+    # empty list, and it must not be possible for a paying caller to receive
+    # `signals: []` merely because the process restarted a minute ago.
+    snapshot = _signal_snapshot()
     # Фаза 1 (07.10.2026): rule-based проверяващ слой „никой не лъже" —
     # кръстосана проверка на числата CoinGecko × DexScreener ПРЕДИ доставка.
     # б1 (Вариант А): отхвърлените живеят в rejected_signals[] — клиентът
