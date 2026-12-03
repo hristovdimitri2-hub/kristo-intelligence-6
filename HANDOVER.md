@@ -17276,6 +17276,16 @@ signal route got the same bug because the lesson was applied file by file instea
 flakiness itself: **12 consecutive runs of the two files, 0 failures**, against 2 failures in ~21
 runs before the fix.
 
+**Full suite on the frozen tree `882e0e0`: 1818 passed, 1 skipped, 0 failed** (1819 collected,
+10m52s). **One fewer skip than the previous run at the same code path** — 2 skipped before, 1 now —
+and that is recorded rather than glossed, because a skip that changes without a code change is the
+same class of thing this section is about: **something in the suite is deciding whether to run a
+test from ambient state.** Two candidates, both already visible in the tree:
+`test_settlement_export.py` skips when "the local ledger has no claims to shape-check" (DB state),
+and `test_market_evaluator_markdown.py` skips when live DeFiLlama is unreachable (network). Naming
+which one needs a `-rs` run, which is 11 minutes, so it is written down as a question rather than
+answered with a guess.
+
 ### And the second flake, which is a different thing and is not fixed
 
 `tests/test_health_never_blocks.py::test_health_stays_within_the_budget_repeatedly` went red on an
