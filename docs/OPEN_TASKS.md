@@ -36,8 +36,6 @@ Last rebuilt: **2026-12-03.**
 | **x402station** | **96,348 arrivals**, same window (two strings) | the same, and that its own two figures for us (199,669 / 92,468) cannot both be dated |
 | **CarbonMonitor** | **43,148 arrivals**, same window | the same |
 | **x402-list-monitor** | **24,649 arrivals**, same window | the same |
-| **Anansi Haven** — a reply he asked for: the free `trade_postmortem` result, honestly | — | nothing; he asked to hear whether it was useful |
-| **Hosannaith** — a reply: yes to the citation, and the on-chain shape he named is one we can supply | — | nothing |
 
 ## The owner's, and each is small
 
