@@ -17587,6 +17587,72 @@ And the route gap is now a row in `OPEN_TASKS.md`: **five external settlements w
 `payment_guards.endpoint`, 20% of external revenue, unattributable.** That is the same shape as the
 arrival-ledger gap §EK closed, and it was found by a query written to test somebody else's number.
 
+## §ER — A phishing DM, and a stranger asking the question we can answer from measurement
+
+**03.12.2026, 20:15 EET.** The owner sent three Discord screenshots with no text, which is its own
+instruction: *read these and tell me what matters.* Two of the three did, and they are opposite in
+kind — one is an attack, one is an opening.
+
+### What matters first: the DM is a phishing attempt
+
+In his direct messages, from an account named **"Coinbase Developer | Support"**
+(`coinbasedevelopersupport`), on **03.12 at 10:12**:
+
+> *"Coinbase Developer is having discussion about the upcoming airdrop, You can join here Zoom
+> meeting"*
+
+**It is a plain Discord USER — the profile says "member since 03.03.2026", and it carries Block /
+Remove-friend / View-profile controls — not the server's support channel.** The real CDP support surface is inside the server, in
+the ticketing channel the same screenshot shows. What put it in his DMs is a plausible-looking
+thread from **18–20 October**, where "support" opened a ticket and he replied that the issue had
+resolved itself — **which is precisely the pattern: an old conversation used as the trust anchor for
+a new link.** The hooks are the three that never change: an unannounced **airdrop**, an out-of-band
+**Zoom** link, and urgency. Coinbase does not run token airdrops and does not invite developers to
+them by DM; their own consumer guidance on giveaway scams is the place to send a reader who wants
+the general shape ([Coinbase, *Is That Crypto Giveaway Real?*](https://www.coinbase.com/en-gb/blog/state-of-walletsState%20of%20Bridging%20-%20Ventures%20-%20Article%20Card)).
+
+**Nothing of ours is exposed by it** — the account is a Discord DM, not a CDP credential, and our
+`secrets/` never left this repository. So the action is one thing only: **do not open the link, and
+never enter a wallet, seed phrase or API key on the other side of it.** To verify it, ask in the
+server's `#help`; never through the DM. Recorded at the top of the owner's list in
+`docs/OPEN_TASKS.md`, because a security item that lives in a screenshot is not recorded.
+
+### And the opening: a stranger asked exactly the question we have measured for 87 days
+
+In CDP's public `#x402` channel, two days ago, **ProjectPenny**:
+
+> *"Hi everyone, is it possible for an individual developer in the UK to receive x402 payments on
+> Base without business verification or upfront costs? Thank you."*
+
+**We are the measurement for that question**, and it is not a matter of opinion: this service is one
+individual, on Base, with no business verification anywhere in the path, no CDP wallet secret, and a
+`payTo` that is simply an address we control — **87 days live, 190 settlements, 24 of them from
+strangers.** Somebody else in the channel (`noxLim`) answered it correctly from the FAQ within
+hours, so the answer exists; ours would add the part the FAQ cannot: what it looks like after three
+months.
+
+### And an unanswered report that is the same defect we are carrying
+
+**AIONPHI**, in the same channel, asked the CDP team twice — 03.12 01:37 and again at 01:14 today,
+**two days with no reply** — about Bazaar indexing: *four PHION routes missing from discovery*, and
+*"the RWA listing still showed an older input schema with only `asset` marked as required"*.
+
+**That is our own open Bazaar row, reported independently by somebody else.** Our version, measured
+16.11: *a route settled through the live server is never listed; a direct local call is, within 45
+seconds.* Two unrelated builders describing the same index behaviour is no longer one project's bad
+luck, and the question that closes it for both of us is the same one: **does the index refresh on
+SETTLEMENT or on a CRAWL?** It is now written into `OPEN_TASKS.md` in those words, with the credit
+to AIONPHI, because the answer is owed to both of us.
+
+### Two messages, drafted and NOT sent
+
+Both are the owner's surface — this session has no Discord credential, and Discord was already
+recorded as his, separately from the Glama `#support` message. So they are drafted for him to paste:
+one answering ProjectPenny with our measured experience rather than an opinion, one adding our
+Bazaar measurement to AIONPHI's unanswered thread. **An unsent draft has the value of no draft**
+(`AGENTS.md` §2) — which is why they are in the report that carries this section rather than in a
+file.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
