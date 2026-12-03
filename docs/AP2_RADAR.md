@@ -1,6 +1,6 @@
 # AP2 RADAR — какво се промени от миналия път
 
-Проверено: 2026-12-01 18:00 UTC · read-only, публични артефакти, без идентичности.
+Проверено: 2026-12-03 05:44 UTC · read-only, публични артефакти, без идентичности.
 
 ## Промени по мониторирани repos
 
@@ -11,209 +11,69 @@
 
 ### google-agentic-commerce/a2a-x402
 
-- `84d913d11f` 2026-12-01 — chore(deps)(deps): bump authlib in /python/examples/adk-demo (#214)
-  - файл: python/examples/adk-demo/uv.lock
-- `17e5bb63f4` 2026-12-01 — chore(deps)(deps): bump mako in /python/examples/adk-demo (#223)
-  - файл: python/examples/adk-demo/uv.lock
 - `2c30b5a86d` 2026-12-01 — chore(deps)(deps): bump sqlparse in /python/examples/adk-demo (#224)
-  - файл: python/examples/adk-demo/uv.lock
 - `71f6f19974` 2026-12-01 — chore(deps)(deps): bump anyio from 4.10.0 to 4.14.2 in /python/x402_a2a (#235)
-  - файл: python/x402_a2a/uv.lock
 - `fe28d4b3cc` 2026-12-01 — chore(deps)(deps): bump certifi in /python/x402_a2a (#233)
-  - файл: python/x402_a2a/uv.lock
 - `841cc22882` 2026-12-01 — chore(deps)(deps): bump pyasn1 from 0.6.4 to 0.6.5 in /python/x402_a2a (#232)
-  - файл: python/x402_a2a/uv.lock
 - `de95308c0f` 2026-12-01 — chore(deps)(deps): bump werkzeug from 3.1.6 to 3.1.9 in /python/x402_a2a (#234)
-  - файл: python/x402_a2a/uv.lock
 - `78bf552cb6` 2026-12-01 — chore(deps)(deps): bump aiohttp in /python/x402_a2a (#231)
-  - файл: python/x402_a2a/uv.lock
 - `62b8d886e8` 2026-12-01 — chore(deps)(deps): bump anyio in /python/examples/adk-demo (#227)
-  - файл: python/examples/adk-demo/uv.lock
 - `be239b7430` 2026-12-01 — chore(deps)(deps): bump httplib2 in /python/examples/adk-demo (#228)
-  - файл: python/examples/adk-demo/uv.lock
 - `86881190d8` 2026-12-01 — chore(deps)(deps): bump python-multipart in /python/examples/adk-demo (#230)
-  - файл: python/examples/adk-demo/uv.lock
 - `d2c1189b2b` 2026-12-01 — chore(deps)(deps): bump idna in /python/examples/adk-demo (#236)
-  - файл: python/examples/adk-demo/uv.lock
 - `ee0ed7b980` 2026-12-01 — chore(deps)(deps): bump requests in /python/examples/adk-demo (#241)
-  - файл: python/examples/adk-demo/uv.lock
 - `d4106e1ca4` 2026-12-01 — chore(deps)(deps): bump pygments in /python/examples/adk-demo (#240)
-  - файл: python/examples/adk-demo/uv.lock
 - `4a7c0ecc9a` 2026-12-01 — chore(deps)(deps): bump python-dotenv in /python/examples/adk-demo (#238)
-  - файл: python/examples/adk-demo/uv.lock
+- `f526279196` 2026-12-02 — chore(deps)(deps): bump protobuf in /python/examples/adk-demo (#245)
+- `d7e3378e2c` 2026-12-02 — chore(deps)(deps): bump flask in /python/examples/adk-demo (#244)
 
 
 ### Merit-Systems/x402scan
 
-- `37c10ade3a` 2026-08-24 — remove upsert from proxy
-  - файл: apps/proxy/.env.example
-  - файл: apps/proxy/package.json
-  - файл: apps/proxy/src/routes/proxy.ts
-  - файл: apps/proxy/src/server.ts
 - `80b9f357b1` 2026-08-24 — remove db from the scan and admin
-  - файл: apps/scan/package.json
-  - файл: apps/scan/src/app/(app)/_contexts/sorting/resource-search/context.ts
-  - файл: apps/scan/src/app/(app)/admin/resource-search/_components/table/columns.tsx
-  - файл: apps/scan/src/app/(app)/admin/resource-search/_components/table/results-table.tsx
-  - файл: apps/scan/src/env.ts
-  - файл: apps/scan/src/services/resource-search/clickhouse-search.ts
 - `b305581faa` 2026-08-24 — remove trigger job and delete clickaus db since it is no longer used
-  - файл: .changeset/config.json
-  - файл: .changeset/pre.json
-  - файл: .github/workflows/deploy-analytics.yml
-  - файл: knip.config.ts
-  - файл: package.json
-  - файл: packages/internal/databases/analytics/.gitignore
 - `4b29346e90` 2026-08-24 — Merge pull request #1096 from Merit-Systems/aec/cleanup-db
-  - файл: .changeset/config.json
-  - файл: .changeset/pre.json
-  - файл: .github/workflows/deploy-analytics.yml
-  - файл: apps/proxy/.env.example
-  - файл: apps/proxy/package.json
-  - файл: apps/proxy/src/routes/proxy.ts
 - `f6fc282bf5` 2026-08-25 — Merge remote-tracking branch 'origin/main' into feat/svm-channel-schemes-indexing
-  - файл: .changeset/config.json
-  - файл: .changeset/pre.json
-  - файл: .github/workflows/deploy-analytics.yml
-  - файл: .oxlintrc.json
-  - файл: apps/proxy/.env.example
-  - файл: apps/proxy/package.json
 - `32249e1c59` 2026-08-25 — chore(svm): type payout extractor input structurally, run sync tests in CI
-  - файл: package.json
-  - файл: sync/transfers/scripts/probe-channels.ts
-  - файл: sync/transfers/test/channels-query.test.ts
-  - файл: sync/transfers/trigger/chains/solana/bitquery-channels/query.ts
 - `ab37d7322d` 2026-08-25 — fix(svm): track a sync-state cursor for the channels sync
-  - файл: sync/transfers/trigger/chains/solana/bitquery-channels/config.ts
-  - файл: sync/transfers/trigger/sync.ts
 - `e2526d65fe` 2026-08-25 — Merge pull request #1091 from lgalabru/feat/svm-channel-schemes-indexing
-  - файл: package.json
-  - файл: packages/internal/databases/transfers/prisma/migrations/20260821000000_transfer_event_scheme/migration.sql
-  - файл: packages/internal/databases/transfers/prisma/schema.prisma
-  - файл: pnpm-lock.yaml
-  - файл: sync/transfers/db/services.ts
-  - файл: sync/transfers/package.json
 - `f1f3428e5c` 2026-09-01 — Remove unused example servers and evals
-  - файл: .changeset/config.json
-  - файл: evals/.gitignore
-  - файл: evals/README.md
-  - файл: evals/fixtures/express-openapi/package.json
-  - файл: evals/fixtures/express-openapi/server.js
-  - файл: evals/fixtures/next-wellknown/app/.well-known/x402/route.js
 - `3700a520dc` 2026-09-01 — Merge pull request #1130 from Merit-Systems/json/remove-example-servers-and-evals
-  - файл: .changeset/config.json
-  - файл: evals/.gitignore
-  - файл: evals/README.md
-  - файл: evals/fixtures/express-openapi/package.json
-  - файл: evals/fixtures/express-openapi/server.js
-  - файл: evals/fixtures/next-wellknown/app/.well-known/x402/route.js
-- `dbe073f50d` 2026-09-16 — better warnings ← КЛЮЧОВИ ДУМИ: discovery
-  - файл: apps/scan/src/app/(app)/(home)/resources/register/_components/form.tsx
-  - файл: apps/scan/src/app/(app)/_components/discovery/discovery-actions.tsx
-  - файл: apps/scan/src/app/(app)/_components/discovery/discovery-panel.tsx
-  - файл: apps/scan/src/lib/discovery/favicon-blocked.test.ts
-  - файл: apps/scan/src/lib/discovery/favicon-blocked.ts
-  - файл: apps/scan/src/lib/discovery/server-host-mismatch.test.ts
+- `dbe073f50d` 2026-09-16 — better warnings
 - `131a5d3ca9` 2026-09-16 — rm cal link
-  - файл: apps/scan/src/app/(app)/(home)/resources/register/_components/form.tsx
 - `c0c178675c` 2026-10-14 — rm cal link from register support links
-  - файл: apps/scan/src/app/(app)/(home)/resources/register/page.tsx
 - `5732bb83c8` 2026-10-14 — fix build: use <a> for mailto link (typedRoutes rejects string href)
-  - файл: apps/scan/src/app/(app)/(home)/resources/register/_components/form.tsx
 - `6bfa173802` 2026-11-23 — feat(facilitators): add Brave facilitator (#1346)
-  - файл: apps/scan/public/brave.png
-  - файл: packages/external/facilitators/src/facilitators/brave.ts
-  - файл: packages/external/facilitators/src/facilitators/index.ts
-  - файл: packages/external/facilitators/src/lists/all.ts
+- `306ec1717e` 2026-12-01 — improvements
 
 
 ### developerfred/x402-conformance-probe
 
 - `e6904c30d5` 2026-11-02 — feat: x402 conformance probe with 20 endpoints, fixtures, report, test endpoint, and paid retry
-  - файл: .gitignore
-  - файл: REPORTED.md
-  - файл: discover.ts
-  - файл: endpoints-discovered.json
-  - файл: fixtures/averray-verify-verify-runs.json
-  - файл: fixtures/browserbase-x402-endpoint.json
 - `25883ed0b0` 2026-11-02 — feat: add REPORTED.md with issue links for all defects
-  - файл: REPORTED.md
 - `9918c61ab1` 2026-11-02 — feat: expand to 30 endpoints, add response time/body size columns, CI workflow, Vercel deploy
-  - файл: .github/workflows/conformance.yml
-  - файл: .gitignore
-  - файл: fixtures/averray-verify-verify-runs.json
-  - файл: fixtures/browserbase-x402-endpoint.json
-  - файл: fixtures/coinmarketcap-dex-search.json
-  - файл: fixtures/exa-search-api.json
 - `e0fb7d3161` 2026-11-02 — feat: add landing page and vercel config so production site has full documentation
-  - файл: index.html
 - `8344b30a8b` 2026-11-02 — feat: track vercel.json in repo (remove from gitignore)
-  - файл: .gitignore
-  - файл: vercel.json
 - `8d9bf500bc` 2026-11-02 — feat: melhorar diagramação do REPORTED.md e templates de issue no GitHub
-  - файл: .github/ISSUE_TEMPLATE/config.yml
-  - файл: .github/ISSUE_TEMPLATE/x402-conformance-defect.md
-  - файл: REPORTED.md
-  - файл: discover-all.ts
-  - файл: endpoints-discovered.json
-  - файл: generate-config.ts
 
 
 ### alchemyplatform/alchemy-x402
 
 - `1cf2ff51ae` 2026-03-10 — Merge branch 'main' into chris/architecture-required
-  - файл: .changeset/config.json
-  - файл: .changeset/switch-changelog-github.md
-  - файл: .github/workflows/publish.yml
-  - файл: CHANGELOG.md
-  - файл: MAINTAINERS.md
-  - файл: package.json
 - `99aa16e2b4` 2026-03-10 — Merge pull request #24 from alchemyplatform/chris/architecture-required
-  - файл: README.md
 - `fdd3b3934d` 2026-03-11 — gp/revert changes - i give up for now (#36)
-  - файл: .github/workflows/publish.yml
-  - файл: package.json
 - `2960f9edef` 2026-03-11 — chore: add changeset for v0.6.3 (#37)
-  - файл: .changeset/update-readme-solana-support.md
-  - файл: .claude/skills/changeset/SKILL.md
-  - файл: MAINTAINERS.md
 - `a6337cf358` 2026-03-11 — chore: release v0.6.3
-  - файл: .changeset/update-readme-solana-support.md
-  - файл: CHANGELOG.md
-  - файл: package.json
 - `a4b4575e38` 2026-03-11 — chore: add husky pre-commit hook with lint-staged (#38)
-  - файл: .husky/pre-commit
-  - файл: package.json
-  - файл: pnpm-lock.yaml
 - `d6527e270e` 2026-03-11 — fix(ci): restore GitHub release creation in publish workflow (#39)
-  - файл: .changeset/fix-github-release.md
-  - файл: .github/workflows/publish.yml
 - `24e04a21eb` 2026-03-11 — chore: release v0.6.4
-  - файл: .changeset/fix-github-release.md
-  - файл: CHANGELOG.md
-  - файл: package.json
 - `fef4a164ec` 2026-03-11 — fix(ci): upgrade GitHub Actions to Node.js 24-compatible versions (#40)
-  - файл: .github/workflows/ci.yml
-  - файл: .github/workflows/publish.yml
 - `b88e5d2c09` 2026-03-11 — gp/test OIDC again (#41)
-  - файл: .changeset/puny-doodles-thank.md
-  - файл: .github/workflows/publish.yml
 - `9f40ecd33e` 2026-03-11 — chore: release v0.6.4
-  - файл: .changeset/puny-doodles-thank.md
 - `97584c3122` 2026-03-11 — fix: add missing version bump and validate changeset files in CI (#42)
-  - файл: .changeset/fix-missed-version-bump.md
-  - файл: .github/workflows/ci.yml
 - `34163bc903` 2026-03-11 — chore: release v0.6.5
-  - файл: .changeset/fix-missed-version-bump.md
-  - файл: CHANGELOG.md
-  - файл: package.json
 - `3c691c6580` 2026-03-11 — fix: add repository URL to package.json for npm provenance verification (#43)
-  - файл: .changeset/fix-repository-url.md
-  - файл: package.json
 - `b5253ae81d` 2026-03-11 — chore: release v0.6.6
-  - файл: .changeset/fix-repository-url.md
-  - файл: CHANGELOG.md
-  - файл: package.json
 
 
 ### alchemyplatform/skills

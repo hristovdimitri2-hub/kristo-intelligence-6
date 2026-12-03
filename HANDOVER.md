@@ -16636,7 +16636,35 @@ transport.
 sell to the SELLERS, not to the anonymous agents. Two things were measured before agreeing, and
 both change the shape of the work.
 
-### The rail exists and is switched off
+### The rail exists — and CORRECTION: it was never switched off
+
+**The paragraph below was written from a boot log line that came from a LOCAL run, not from
+production.** I read *"Stripe: none of STRIPE_API_KEY/STRIPE_SECRET_KEY is set → checkout is
+disabled"* in a local boot (no `.env` Stripe vars) and recorded it as the live state. **Measured
+03.12.2026 against the Render environment and the service's own log:**
+
+```
+Render env        STRIPE_API_KEY            (set, 107 chars)
+                  STRIPE_PUBLISHABLE_KEY    (set, 107 chars)
+                  STRIPE_WEBHOOK_SECRET     (set, 38 chars)
+service log       Request to Stripe api  GET /v1/checkout/sessions?limit=100
+                  Stripe API response    response_code=200      ← every 60 seconds
+scripts/audit_payment_path.py
+                  no checkout.session.completed event found in the last 100
+                  types present: []
+                  refunds found: 0
+```
+
+**So the rail is armed, the key works, the fulfilment path exists and is tested
+(`catalog_store.grant_entitlement`, the webhook at `main.py:8760`, `test_stripe_vip_flow.py`) — and
+nobody has ever paid through it.** The sharper statement is therefore not *"the subscription product
+and the population are on opposite sides of a rail that does not exist"* but **the rail exists, it
+is armed, and there is no card-holder on either side of it.**
+
+**Owner's decision, 03.12.2026: leave it armed and promote nothing.** It costs nothing, nobody knows
+it is there, and it is ready the moment a buyer with a card appears. The reviewer's warning was
+against **promoting** a card-only product to a wallet-only audience, which is a decision about
+promotion and not about the key — and that is the decision that was taken.
 
 ```
 integrations/payment_integration.py   PLAN_PRICES = {"starter": 29.0, "pro": 79.0, "api": 149.0}
@@ -16645,14 +16673,12 @@ integrations/stripe_checkout.py       a full service: create_checkout_session,
                                       plan amounts READ from PLAN_PRICES (drift-tested)
 main.py:8157                          /launch renders its prices from the same constant
 main.py:3405                          /api/v1/agents/<product_id>/checkout, per product
-boot log                              "Stripe: none of STRIPE_API_KEY/STRIPE_SECRET_KEY is
-                                      set → checkout is disabled"
 scripts/stripe_readiness.py · stripe_health.py · wire_stripe_webhook.py   readiness tooling
 ```
 
 **A three-tier monthly plan at $29 / $79 / $149 — the range the reframing proposes — is not a
-build. It is a key and a webhook**, with the readiness scripts already written for both. That is
-the difference between a week and a month, and it is the first thing worth knowing.
+build, and it was not even a key.** That is the difference between a week and a month, and it is
+the first thing worth knowing.
 
 ### And the correction that matters more: the free tier as described cannot be built
 
