@@ -21,14 +21,18 @@ Last rebuilt: **2026-12-03.**
 
 | # | what | why it is here | owner |
 |---|---|---|---|
-| **P0.1** | **Retention heartbeat** — the `request_log` DELETE runs only at process start and nothing measures that it ran | the bound on a 1.12M-row table is an assumption; the failure is *Postgres storage full*, which takes payments down | us |
-| **P0.2** | **The sales that have no delivery timestamp** — 25 of 190, of which **9 have a guard row** (7 ours, 1 external $0.003 on 21.10.2026, 1 canary, 1 sampler); the other 16 predate the guard ledger | money taken and nothing delivered is worse than refusing; measured once, and the recovery path now covers it | us |
-| **P0.3** | **The Glama listing** — reported to describe 3 tools where 8 are live, and a price that does not mention the $0.25 census | our own public description being wrong is the one defect a buyer reads before paying | us |
-| **P0.4** | **The skip that moved 2 → 1 with no code change** | something in the suite decides whether to run a test from ambient state; 11 minutes to name it | us |
+| **P0.1** | **The Glama listing** — reported to describe 3 tools where 8 are live, and a price that does not mention the $0.25 census | our own public description being wrong is the one defect a buyer reads before paying | us |
+| **P0.2** | **The skip that moved 2 → 1 with no code change** | something in the suite decides whether to run a test from ambient state; 11 minutes to name it | us |
 | **P1.1** | **The on-chain demand aggregate, in the shape Hosannaith named** — settlements to the address in our 402, dated, with a window | the only thing we have that nobody else does, in the only form the trust layer said it would accept | us |
 | **P1.2** | **One letter to Agent402** — their number (112,424 over five user-agent strings), not ours | the channel is the ceiling, and this is the one crawler whose number is worth a letter | us |
-| **P2** | **The owner's small items** — three Composio revocations, Discord, four X posts, Render, Explee, CopilotKit | each is minutes, and three of them are security | owner |
+| **P2** | **The owner's small items** — Discord, four X posts, Render, Explee, CopilotKit | each is minutes | owner |
 | **P3** | **Waiting and dated** | nothing to do but watch, and two dates that cost real money if missed | — |
+
+**Closed 03.12.2026: the retention bound has an instrument.** It was P0.1 and it is done — the pass
+stamps itself into the durable store, `/health` ages the stamp, a daily job fails when it is overdue,
+and 13 tests pin all of it (four defects proved red, restored byte-for-byte). See HANDOVER §EP.
+Measured before the fix: 1,121,511 rows, 5,277 older than 30 days, **none older than 60**, oldest at
+exactly 30.0 days. **Closed the same day: the payment-book reconciliation** — see HANDOVER §EO.
 
 ## The strategic question, which is the owner's
 
@@ -81,12 +85,28 @@ that is actually wrong in public is the whole point.
 
 | task | where | what it needs |
 |---|---|---|
-| **The Composio grants — now three, and a fourth signup** — Google (02.12 13:38Z and **again 03.12 14:33Z**), GitHub (02.12 13:53Z, with `repo` and `workflow`), Reddit (03.12 10:58Z), and a **Composio e-mail verification code at 03.12 14:25Z** | `myaccount.google.com/connections`, `github.com/settings/connections/applications/37beeaa7020925b04e40`, `reddit.com/settings/apps` | revoke all of them; and if you did not create them, say so, because a signup flow ran today |
 | **Discord `#support`** — the two questions to Glama | `discord.com/channels/1263698833520562196/1333268445172863028` | paste and send; 1,598-char version in `_tools/discord_glama_short.txt` |
 | **Four X posts** — `@aiagentsarchive` (215), `@x402` reply (253), the Base post (248), the Stripe post (266) | — | paste and send |
 | **The Render dashboard** — the 4th deploy failure, 01.12 17:54Z | `…/deploys/dep-dc7gceek1f9s73a3fik0` | why the API does not return |
 | **Explee** — sign up and decide on the card | `explee.com/app-auto-gtm` | no `/signup` page; decide on the card |
 | **The CopilotKit plan** — OpenBot connects and cannot pay under its quota | `dashboard.operations.copilotkit.ai` | buy it for the demonstration, or stop here |
+
+## Known standing access (recorded, not questioned)
+
+Asked and answered 03.12.2026: **the owner uses Composio**, so the grants stay. Recorded here so
+that the next session — and the next reviewer — reads a known integration instead of an unknown
+credential, and so that a future incident has a named starting point rather than a mystery.
+
+| grant | created | scope worth knowing |
+|---|---|---|
+| **Composio → Google** | 02.12 13:38Z, and again 03.12 14:33Z | read, compose, send and **permanently delete all mail** from Gmail; see and download contacts |
+| **Composio → GitHub** | 02.12 13:53Z | full control of private repositories, and **update GitHub Actions workflows**; plus codespaces, gists, projects, notifications |
+| **Composio → Reddit** | 03.12 10:58Z | post and read as the account |
+
+The project itself does not use Composio — zero references in code, config or dependencies — so
+this is the owner's tooling, not ours. The GitHub grant is the one to remember: `workflow` scope
+reaches `.github/workflows/`, which is where CI reads this repository's secrets.
+
 
 ## Dated
 
@@ -101,8 +121,7 @@ that is actually wrong in public is the whole point.
 
 | question | what would close it |
 |---|---|
-| **`request_log` has no retention *problem*, but its bound has no instrument** — measured 03.12.2026: 1,121,511 rows, 5,277 older than 30 days, **0 older than 60**, 377 MB; 21,031–39,972 rows/day. Retention works; nothing measures that it ran | P0.1 — a durable `request_log_retention_at` and a test that the bound is holding |
-| **The `request_log` aggregates are still full scans** over ~1.12M rows | a rollup table (per hour or per day) that the dashboard reads instead of the raw table |
+| **The `request_log` aggregates are still full scans** over ~1.12M rows — the bound now has an instrument, the scan cost does not | a rollup table (per hour or per day) that the dashboard reads instead of the raw table |
 | **The Bazaar row a settled, delivered, CDP-routed call did not create** — candidate: `_requirements_for` documents the same symptom measured on 16.11 | settle the same tool by a direct local call and watch the index for 45 seconds |
 | **The sales backfill is clamped to 3.47 days while 10 are requested** | raise `KRISTO_SALES_RETRO_MAX_BLOCKS`, or stop calling it ten days |
 | **21 returned letters in the mailbox**, the newest on 27.11 | two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |

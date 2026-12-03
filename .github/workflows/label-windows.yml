@@ -41,3 +41,58 @@ jobs:
         run: python scripts/remeasure_labels.py --check
       - name: Is this month's demand-census snapshot taken?
         run: python scripts/check_census_snapshot.py
+
+  retention:
+    # A THIRD dated claim, added 03.12.2026, and it is a different kind of check
+    # from the two above: those are OFFLINE and read files, this one asks the
+    # running service. It is a separate job for exactly that reason — the `windows`
+    # job above promises no network and no dependencies, and that promise is worth
+    # keeping rather than quietly widening.
+    #
+    # WHAT IT ASKS. `request_log` is the only table here with no natural limit.
+    # What limits it is a DELETE that runs ONCE, at process start — so the bound is
+    # an assumption about restarts, and auto-deploy is the only reason it has ever
+    # held. Measured 03.12.2026: 1,121,511 rows, 5,277 older than 30 days, **none
+    # older than 60**, the oldest at exactly 30.0 days. That is what a healthy
+    # bound looks like, and until today the only way to see it was to read the shape
+    # of the data. If the process stops restarting, the table grows at 21,000–40,000
+    # rows a day and the failure is *Postgres storage full*, which takes payments
+    # down with it.
+    #
+    # THE CONTRACT, stated so a red run means one thing: this job fails when
+    # `/health` says `retention.overdue` is TRUE — the pass has not run in over
+    # `KRISTO_RETENTION_OVERDUE_HOURS` (48 by default). A `null` or missing field
+    # means "the dependency read has not run yet", which happens for a minute after
+    # every deploy, so it is reported and does NOT fail: an alarm that cries wolf
+    # is the defect this file exists to avoid.
+    name: Is the bound on request_log still being held?
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ask /health whether the retention pass has run lately
+        run: |
+          set -euo pipefail
+          body=$(curl -fsS --max-time 30 https://kristo-intelligence-api.onrender.com/health)
+          printf '%s' "$body" | python3 -c '
+          import json, sys
+          body = json.load(sys.stdin)
+          block = body.get("retention")
+          if not isinstance(block, dict):
+              print("no retention block on /health — the alarm cannot read it, "
+                    "which is not the same as the bound holding")
+              sys.exit(0)
+          overdue = block.get("overdue")
+          print("retention: last_run_at=%s age_hours=%s removed=%s overdue=%s"
+                % (block.get("last_run_at"), block.get("age_hours"),
+                   block.get("removed"), overdue))
+          if overdue is None:
+              print("the dependency read has not run yet (normal for a minute "
+                    "after a deploy) — not a failure")
+              sys.exit(0)
+          if overdue:
+              print("FAIL: the request_log retention pass has not run and the "
+                    "bound on that table is not being held. It runs at process "
+                    "start; this service has not restarted since the limit.")
+              sys.exit(1)
+          print("the bound is being held")
+          '
+

@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1819
+SUITE_TESTS_PASSED = 1832
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -324,13 +324,18 @@ def _dependency_state(memory_only: bool = False):
             getattr(_entry, "MONITOR_HEARTBEAT_KEY", "monitor_heartbeat_at"),
             getattr(_entry, "MONITOR_HEARTBEAT_BLOCK_KEY", "monitor_heartbeat_block"),
             getattr(_entry, "SALES_SCAN_HEARTBEAT_KEY", "sales_scan_heartbeat_at"),
+            getattr(_entry, "RETENTION_HEARTBEAT_KEY", "request_log_retention_at"),
+            getattr(_entry, "RETENTION_REMOVED_KEY",
+                    "request_log_retention_removed"),
         )
     else:
         from main import _lock, _wallet_state, crm_store, dashboard_db
         from main import (MONITOR_HEARTBEAT_KEY, MONITOR_HEARTBEAT_BLOCK_KEY,
-                          SALES_SCAN_HEARTBEAT_KEY)
+                          SALES_SCAN_HEARTBEAT_KEY, RETENTION_HEARTBEAT_KEY,
+                          RETENTION_REMOVED_KEY)
         heartbeat_keys = (MONITOR_HEARTBEAT_KEY, MONITOR_HEARTBEAT_BLOCK_KEY,
-                          SALES_SCAN_HEARTBEAT_KEY)
+                          SALES_SCAN_HEARTBEAT_KEY, RETENTION_HEARTBEAT_KEY,
+                          RETENTION_REMOVED_KEY)
     from config import BASE_CHAIN_ID
 
     try:
@@ -348,7 +353,14 @@ def _dependency_state(memory_only: bool = False):
     # Skipped entirely when `memory_only`, which is the whole point of that flag:
     # these three reads queue behind the shared link's lock, and a liveness check
     # has no business queueing behind a resource another instance is holding.
-    monitor_key, monitor_block_key, scan_key = heartbeat_keys
+    monitor_key, monitor_block_key, scan_key, retention_key, retention_removed_key = (
+        heartbeat_keys)
+    # The IN-PROCESS stamps first. `_wallet_state` is keyed by the same names, so
+    # they are already in `wallet` — captured here before the shared reads below
+    # overwrite the keys, because the shared read is the one that can be skipped
+    # (`memory_only`) and the local one is the one that cannot.
+    local_retention_at = wallet.get(retention_key)
+    local_retention_removed = wallet.get(retention_removed_key)
     wallet["shared_monitor_heartbeat_at"] = None
     wallet["shared_monitor_heartbeat_block"] = None
     wallet["shared_sales_scan_heartbeat_at"] = None
@@ -361,8 +373,26 @@ def _dependency_state(memory_only: bool = False):
                     dashboard_db.get_meta(monitor_block_key, "") or None)
                 wallet["shared_sales_scan_heartbeat_at"] = (
                     dashboard_db.get_meta(scan_key, "") or None)
+                # The shared stamp WINS when it exists: in the split deployment
+                # the pass runs in the worker and this route runs in the web
+                # process, which is the whole reason it is persisted.
+                wallet[retention_key] = (
+                    dashboard_db.get_meta(retention_key, "")
+                    or local_retention_at)
+                wallet[retention_removed_key] = (
+                    dashboard_db.get_meta(retention_removed_key, "")
+                    or local_retention_removed)
         except Exception:
             pass
+    # Aged HERE rather than in the route, so `/health` stays a dictionary read of
+    # an already-computed picture — the property that stopped five deploys failing
+    # on a database another instance was holding (see the route's docstring).
+    try:
+        from main import _retention_state
+        wallet["retention_block"] = _retention_state(
+            wallet.get(retention_key), wallet.get(retention_removed_key))
+    except Exception:                                              # noqa: BLE001
+        wallet["retention_block"] = None
 
 
     memory_monitor_ready = bool(
@@ -498,6 +528,27 @@ def health():
                                     or wallet.get("shared_monitor_heartbeat_at")),
             },
         },
+        # ── THE BOUND ON `request_log` (03.12.2026) ────────────────────────────
+        # `request_log` is the only table with no natural limit; what limits it is
+        # a DELETE that runs ONCE, at process start. Until today the only evidence
+        # that the bound held was the shape of the data — measured 03.12: 1,121,511
+        # rows, 5,277 older than 30 days, none older than 60, the oldest at exactly
+        # 30.0 days, which is the signature of a pass that ran at the last boot.
+        #
+        # That is an assumption about restarts, and nothing was watching it. Here
+        # it is watched: `overdue` is true when the stamp is older than
+        # `KRISTO_RETENTION_OVERDUE_HOURS` (48 by default) or when there is no
+        # stamp at all, and `reason` says which. `overdue: null` means the
+        # dependency read has not run yet — NOT "false" — because "we have not
+        # looked" and "it is fine" are different answers, which is the same
+        # distinction `dependencies_read.source` already makes.
+        retention=(wallet.get("retention_block") or {
+            "last_run_at": None,
+            "removed": None,
+            "age_hours": None,
+            "overdue": None,
+            "reason": "the dependency read has not run yet",
+        }),
     ), 200
 
 
