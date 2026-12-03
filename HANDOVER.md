@@ -17653,6 +17653,74 @@ Bazaar measurement to AIONPHI's unanswered thread. **An unsent draft has the val
 (`AGENTS.md` §2) — which is why they are in the report that carries this section rather than in a
 file.
 
+## §ES — Three teams are building the money side, and nobody is building the delivery side
+
+**03.12.2026, 20:30 EET.** The owner sent an `r/x402` thread. It is the same opening as §ER's
+Discord thread, from the opposite direction, and it is worth more than the post itself.
+
+### What Stabledrop asked
+
+`u/farAwaySailor`, 10 hours earlier, disclosing his own stake: *"I run Stabledrop, a payments service
+on Base."*
+
+> *"x402 is good at what it was built for: a few cents for an API call, paid and done. The gap shows
+> up when the amount is bigger than 'who cares'. An agent pays 40 USDC for a report, the report is
+> empty, and there is nothing in the protocol to get it back. For cards that job is done by
+> chargebacks; for x402 it is done by nobody."*
+
+What he built: funds held in a contract that can pay only the buyer or the seller; the seller paid on
+a payout date **unless the buyer disputes first**; a dispute freezes the money until two of buyer,
+seller and a Third Voter agree a split; the seller gets a signed **AP2 receipt** saying the money is
+committed so they can deliver immediately. He is explicit about the limit: *"the wrong tool for a 5
+cent call: the wait and a 30 cent minimum fee make no sense there... the line is somewhere around a
+few dollars."*
+
+And then he asks sellers two direct questions: **have you had a buyer ask for money back yet, and what
+did you do; would you accept a delayed payout on larger orders in exchange for buyers being willing
+to spend more.**
+
+### We are one of the few sellers who can answer the first question with a yes
+
+Not a hypothetical — a case with hashes, from §CA: **402reviews** paid 0.005–0.05 USDC for a call to
+seven of our routes, and **three of those calls settled on Base and returned `401 replay_detected`
+with no data at all.** Our replay guard could not tell *"the same authorisation presented twice"* from
+*"three distinct authorisations arriving in the same second"*. Total to refund, their arithmetic with
+their hashes: **0.060000 USDC.** We sent three separate transfers, attached each hash to its review so
+the calls stopped counting as *"charged, no result"*, and fixed the cause.
+
+**A seller who has actually refunded, and can say why it was his fault, is the most useful reply in
+that thread** — and it is the opposite of what most sellers would post.
+
+### But the more valuable thing is what the thread shows about the field
+
+Look at who is building what, from this project's own catalogue and today's mail:
+
+| who | what they build | side |
+|---|---|---|
+| **Stabledrop** | contract-held funds, dispute window, two-of-three arbitration, AP2 receipt | money |
+| **x402r** | non-custodial refund and arbitration protocol | money |
+| **zauth** | a refund SDK, and a refund policy built on "payments fail" | money |
+| **Plainsight** | which categories convert, across 517 funded operators | demand, buyer side |
+| **us** | whether a call that settled actually returned anything | **delivery** |
+
+**Three teams on the money side, one on the demand side, and nobody on the delivery side.** The
+protocol gap Stabledrop describes is real, and his answer to it — escrow the money and arbitrate —
+is the expensive one. **The cheap one is to publish what happened**, which is the field we are
+already standing in: our `settled` versus `delivered` split is cited in the x402 measurement-profile
+thread, and it is the one input a buyer's agent cannot get after the fact from anything else.
+
+**That is now written into the strategic section of `OPEN_TASKS.md`**, because it is the first
+evidence that Path B's field is empty while its neighbours are filling up — and an empty field is
+either an opening or a warning. Here it is an opening: the two things a buyer needs are *did it
+deliver* (ours) and *will it deliver again* (Hosannaith's, and he cannot get it without us).
+
+### And the answer to his second question is no, with a number
+
+*"Would you accept a delayed payout on larger orders?"* Our dearest route is **0.25 USDC**, and his
+own break-even is a **30 cent** minimum fee. **A payout delay on a 25-cent sale is a worse product
+than the risk it removes** — the fee is a multiple of the sale rather than a fraction of it. That is
+worth telling him plainly, because it is the boundary of his design stated from the outside.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
