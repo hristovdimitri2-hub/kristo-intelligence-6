@@ -17177,6 +17177,16 @@ failed deploy looks like. The file was live and correct the whole time; the toke
 generation behind. **Start once, verify as often as you like** — and the second call is the thing to
 suspect when a domain-control token "does not match".
 
+**The claim is verified.** `claim/verify` against the deployed route answered `200` with
+`status: "claimed"`, `unclaimed: false`, `claimed_by: "ag_0006a"` — and the public listing at
+`https://anansi-haven.anansidata.workers.dev/v1/directory/ls_kristointel` now reads the same, so it
+is the listing a buyer sees and not just our own call returning. A second verify answers
+`409 no_claim: call claim_listing_start first (same agent)`, which is the confirmation that the
+claim was consumed rather than left open. **`verify_disabled` was not hit: domain verification is
+switched on in the live deployment**, which is the one thing Keith could not confirm from his side.
+The listing's description still says "Not verified by Anansi Haven" — that is Haven's verification
+of the SERVICE, a different claim from the owner's, and he said so.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
@@ -17199,7 +17209,8 @@ suspect when a domain-control token "does not match".
   `4381 / §1–§66` second copy removed.
 * **Anansi Haven claim** — `app/blueprints/discovery.py`: `/.well-known/anansi-haven-claim.txt`
   serves `anansi-haven-claim.txt` byte-for-byte; `tests/test_anansi_claim_file.py` **new, 4 tests**.
-  Agent registered as `ag_0006a`; `claim/verify` waits on this deploy.
+  Agent registered as `ag_0006a`; the claim is **verified live** (`status: claimed`,
+  `claimed_by: ag_0006a`, confirmed on the public listing as well as our own call).
 
 **MEASURED:**
 * arrivals window **2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z (30.02 days)**: Agent402 112,424
@@ -17233,9 +17244,8 @@ suspect when a domain-control token "does not match".
   sent.
 * `_x402_unready_payload` now performs up to two durable meta reads per credentialed request on
   `/api/v1/signal`. Small, unbounded in principle, and unmeasured.
-* **The Anansi claim is not finished until `claim/verify` is called against the deployed route**,
-  and his code answers `501 verify_disabled` if verification is off in the live deployment. The
-  token file is committed and the route is tested; the verify call is the next action.
+* **The Anansi claim is done** — verified live 03.12.2026, and `verify_disabled` was not hit. What
+  remains is the reply he asked for (the `trade_postmortem` result).
 * **One credential was printed** (see above) and one filter was wrong. The operator key is stored
   outside the repository and is low-value; it is not rotated, because rotating it would need a
   second registration and the exposure is a name with no balance behind it.
