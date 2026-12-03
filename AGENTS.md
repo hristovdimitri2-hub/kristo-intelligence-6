@@ -43,6 +43,16 @@ Two corollaries follow, and they are absolute:
 * **When a value exists in two places, read the one that is SET.** A declaration, a default,
   a comment and a summary are all claims about a value; the value is what the running system
   returns.
+* **EVERY FIGURE IN AN OUTGOING LETTER MUST BE REPRODUCIBLE FROM THIS REPOSITORY, and a claim
+  that is not measured must be labelled as unverified in the letter itself.** Recorded
+  03.12.2026: a reply to Plainsight (a competitor selling x402 demand data) went out in the
+  owner's name saying our conversion is **0.047%**. Measured afterwards against every
+  candidate denominator in the same window — 1,116,216 requests, 294,039 challenges, 434,202
+  requests on paid routes, 15 external settlements — the real figure is **0.0013% to 0.0051%**.
+  The number was wrong by a factor of ten, in the direction that flatters us, in front of the
+  one audience that checks arithmetic. A correction was sent unprompted the same day.
+  **The mailbox is shared**, so a figure cannot be checked by remembering who wrote it: check
+  it. And if a claim was a reading rather than a count, say so in the sentence that makes it.
 
 ## 1. `docs/OPEN_TASKS.md` is the list, and every report ends with it
 
