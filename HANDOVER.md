@@ -17187,6 +17187,20 @@ switched on in the live deployment**, which is the one thing Keith could not con
 The listing's description still says "Not verified by Anansi Haven" — that is Haven's verification
 of the SERVICE, a different claim from the owner's, and he said so.
 
+### The suite, and one red that was mine and not the code's
+
+Frozen tree at `d399425`, nothing else running: **1816 passed, 2 skipped, 0 failed** (1818
+collected, 10m10s).
+
+The run before it was **red on `tests/test_health_never_blocks.py::test_health_stays_within_the_budget_repeatedly`**
+— *"worst of ten probes was 1.19s"* against a 1.0s budget — and that red was **mine**: I ran the
+full suite while a second Python process was polling Render for the claim-file deploy. The test
+passes twice in isolation (7 passed each time) and passes in the idle full run, so the assertion is
+**load-sensitive, not wrong**. It is recorded rather than shrugged at, because a timing test that
+goes red whenever the machine is busy is a gate that cries wolf, and this project has already paid
+for not reading a red gate: the run that produced it was itself invalid — **a suite result from a
+busy machine is not a result, exactly as a suite result from a moving tree is not one.**
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
@@ -17244,6 +17258,11 @@ of the SERVICE, a different claim from the owner's, and he said so.
   sent.
 * `_x402_unready_payload` now performs up to two durable meta reads per credentialed request on
   `/api/v1/signal`. Small, unbounded in principle, and unmeasured.
+* **`tests/test_health_never_blocks.py` is load-sensitive.** Measured 03.12.2026: 1.19s worst-of-ten
+  while a second Python process was running, against a 1.0s budget; green twice in isolation and
+  green in the idle full run (1816 passed / 2 skipped / 0 failed at `d399425`). Either the budget
+  needs to be measured against a stated load, or the test needs to say what load it assumes —
+  today it fails for a busy machine, which is not a claim about `/health`.
 * **The Anansi claim is done** — verified live 03.12.2026, and `verify_disabled` was not hit. What
   remains is the reply he asked for (the `trade_postmortem` result).
 * **One credential was printed** (see above) and one filter was wrong. The operator key is stored
