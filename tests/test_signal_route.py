@@ -259,6 +259,40 @@ def test_the_guard_starts_the_arbitrage_scanner_too(monkeypatch):
     assert calls == [1], "the arbitrage scanner was not started"
 
 
+def test_no_test_can_leave_a_live_producer_behind(monkeypatch):
+    """A test that proves a refusal must not start the thing it refuses.
+
+    The kick starts `_background_agent_loop`: an infinite loop that PUBLISHES, so
+    a live one writes `_latest_signals` and the durable snapshot into whichever
+    store the next test installs. Measured 03.12.2026 — that is what made two tests
+    in `test_signal_snapshot_survives_a_restart.py` fail intermittently, once in CI
+    and once locally: four published rows where one had been written, and a
+    `generated_at` 128 microseconds newer than the value a test had just set.
+
+    The rule is enforced for the whole suite by
+    `tests/conftest.py::_no_test_may_leave_a_real_producer_running`. This asserts
+    the ENFORCEMENT rather than the intention: with the real loop running, the
+    thread outlives the request, because it never returns.
+    """
+    import threading
+    import time
+    import main
+
+    monkeypatch.setattr(main, "_unready_kick_attempted", set())
+    main._kick_unready_producer("/api/v1/signal")
+
+    alive = []
+    for _ in range(50):
+        alive = [t for t in threading.enumerate() if t.name == "agent-loop-kick"]
+        if not alive:
+            break
+        time.sleep(0.02)
+    assert not alive, (
+        "an agent-loop-kick thread outlived the kick, so the real producer is "
+        "publishing into later tests — see "
+        "tests/conftest.py::_no_test_may_leave_a_real_producer_running")
+
+
 def test_the_rest_are_not_guarded_and_have_nothing_to_kick(client, monkeypatch):
     """Only producers that begin empty on a deploy are guarded and kicked."""
     import main
@@ -306,6 +340,17 @@ def test_the_guard_is_scoped_to_the_routes_that_start_empty(client, monkeypatch)
     monkeypatch.setattr(main, "_latest_signals",
                         {"generated_at": None, "signals": []})
     monkeypatch.setattr(main, "_persisted_signal_snapshot", lambda: (None, None))
+    # AND THE KICK IS DISARMED, which this test originally did not do. It drives
+    # the real guard through the client, so `_kick_unready_producer` started the
+    # REAL `_background_agent_loop` — a daemon thread that never exits and
+    # publishes into whichever store the next test installs. That is what made two
+    # tests in `test_signal_snapshot_survives_a_restart.py` fail intermittently on
+    # 03.12.2026: four published rows where one had been written, and a
+    # `generated_at` 128 microseconds newer than the value a test had just set.
+    # `tests/conftest.py::_no_test_may_leave_a_real_producer_running` now disarms
+    # this for every test; the line is repeated here because this is the test that
+    # caused it, and a rule is worth stating where it was broken.
+    monkeypatch.setattr(main, "_background_agent_loop", lambda: None)
     monkeypatch.setattr(main, "FREE_TIER_LIMIT", 0)
     monkeypatch.setattr(main, "_free_tier_usage", {"127.0.0.1": 1})
 

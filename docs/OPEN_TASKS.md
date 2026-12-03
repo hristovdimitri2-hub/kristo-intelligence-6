@@ -41,7 +41,7 @@ Last rebuilt: **2026-12-03.**
 
 | task | where | what it needs |
 |---|---|---|
-| **The two OAuth grants** — **Composio** on Google and on GitHub (with `repo` and `workflow`); in progress: the Google removal dialog and the GitHub app page are both open | `myaccount.google.com/connections` and `github.com/settings/connections/applications/37beeaa7020925b04e40` | confirm and revoke |
+| **The OAuth grants** — **Composio** on Google and on GitHub (with `repo` and `workflow`), and a **third one on Reddit** authorised 03.12 10:58Z; in progress: the Google removal dialog and the GitHub app page are both open | `myaccount.google.com/connections`, `github.com/settings/connections/applications/37beeaa7020925b04e40`, `reddit.com/settings/apps` | confirm and revoke all three |
 | **Discord `#support`** — the two questions to Glama | `discord.com/channels/1263698833520562196/1333268445172863028` | paste and send; 1,598-char version in `_tools/discord_glama_short.txt` |
 | **Four X posts** — `@aiagentsarchive` (215), `@x402` reply (253), the Base post (248), the Stripe post (266) | — | paste and send |
 | **The Render dashboard** — the 4th deploy failure, 01.12 17:54Z | `…/deploys/dep-dc7gceek1f9s73a3fik0` | why the API does not return |
@@ -53,6 +53,7 @@ Last rebuilt: **2026-12-03.**
 | when | what |
 |---|---|
 | **05.12 15:00–19:00 UTC** | CDP maintenance — **the window is covered**: the fallback takes a v2 payload (measured), and settlement self-broadcasts first |
+| **10.12 04:10 UTC** | Render maintenance on **kristo-db (Postgres)** — the database is unavailable for a few minutes. Nothing on our side to do, but the durable store, the dashboard and `/health` all read it, so the behaviour during a Postgres outage is worth one measurement |
 | **06.12 · 12.12 · 29.12** | the label windows expire |
 | **20.12** | the December demand-census snapshot — **take it on or after the 20th, not before**: an early one is a partial month, and archiving it would silence the alarm that exists to catch a skipped month |
 | **25.12** | Blockchain IQ contest entries close |
@@ -67,4 +68,4 @@ Last rebuilt: **2026-12-03.**
 | **21 returned letters in the mailbox**, the newest on 27.11 | who they went to, and why — two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |
 | **402reviews' three remaining findings** — whaleflow naming every counterparty `unknown` and its 50-row list covering ~6 h of a promised 24, and `stats` pairs on PulseChain | one measurement each |
 | **The three missing `payment_guards` rows** — one explanation was published and was wrong about the sequence | the row-level instrument, not another reading of the log |
-| **`tests/test_health_never_blocks.py` is load-sensitive** — measured 03.12.2026: 1.19s worst-of-ten with a second Python process running, against a 1.0s budget; green twice in isolation and green in the idle full run (1816 passed / 2 skipped / 0 failed at `d399425`) | a budget measured against a stated load, or a test that says what load it assumes |
+| **Two tests whose result depends on the session, not on the code** — `test_health_never_blocks` is load-sensitive (1.19s worst-of-ten against a 1.0s budget while a second Python process ran; green idle), and the signal snapshot tests were poisoned by a live producer a sibling test started — **that second one is fixed**, see HANDOVER §EN | a budget measured against a stated load; and, for the class, a rule that no test may leave a background producer running |

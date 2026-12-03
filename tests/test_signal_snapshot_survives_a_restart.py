@@ -170,8 +170,18 @@ def test_publishing_persists_the_clock_and_the_rows(tmp_path, monkeypatch):
                                          "reasoning": "momentum"}})
 
     written_at, rows = main._persisted_signal_snapshot()
-    assert written_at is not None, "the clock must reach the store"
-    assert rows is not None and len(rows) == 1
+    # The assertion explains itself. This test failed ONCE in three runs during the
+    # session of 03.12.2026 with FOUR rows — real published signals — where it had
+    # written one, and a bare `4 == 1` says nothing about which store answered.
+    where = ("main.dashboard_db is the store: %s; the store itself says %r; "
+             "DATABASE_URL set: %s"
+             % (main.dashboard_db is store,
+                store.get_meta(main.SIGNAL_ROWS_KEY, "")[:80],
+                bool(os.environ.get("DATABASE_URL"))))
+    assert written_at is not None, "the clock must reach the store — " + where
+    assert rows is not None and len(rows) == 1, (
+        "one row was published and %s came back — %s"
+        % (len(rows) if rows is not None else "None", where))
     assert rows[0]["token"] == "ETH"
     assert rows[0]["action"] == "buy"
     # And the very next process — a fresh dict, no publish of its own — serves it.
