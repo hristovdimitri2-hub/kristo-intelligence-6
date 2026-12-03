@@ -65,6 +65,7 @@ keep selling). The first B deliverable is P1.1 and it is one endpoint.
 | **402reviews** — refund sent and verified on chain; false-replay fix live; correction sent | 02.12 | their retry of the three routes, and the tx hashes on the reviews |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 | PayAI |
 | **Glama** — an existing listing needs review; replied, do not resubmit | 01.12 | Glama |
+| **Plainsight** (`shop.obols.net`) — a competitor selling an x402 demand snapshot for $0.25, 27 endpoints of their own, tracking 517 funded operators. They wrote cold; we asked for the free weekly digest and offered the refusal-side breakdown in exchange; a correction to a wrong figure of ours went the same day | 03.12 | their digest, and what it contains |
 | **PR #13219** — blocked on the Glama badge; a clean no was offered | 01.12 | the maintainer |
 | **x402 WG #19** — the listing's ordering, so sampling is possible | 01.12 | the working group |
 | **x402 #4127** — the measurement profile; our settled/delivered split is cited in it | — | the working group |
@@ -123,6 +124,7 @@ reaches `.github/workflows/`, which is where CI reads this repository's secrets.
 | question | what would close it |
 |---|---|
 | **The `request_log` aggregates are still full scans** over ~1.12M rows — the bound now has an instrument, the scan cost does not | a rollup table (per hour or per day) that the dashboard reads instead of the raw table |
+| **Five of our 24 external settlements carry no route at all** — measured 03.12.2026: 20% of external revenue cannot be attributed to a route. `/api/v1/signal` 6 sales / $0.025, no-route 5 / $0.068, `/api/v1/verify-seller` 3 / $0.110, then five routes with 1–3 sales each | find the path that settles without writing `payment_guards.endpoint` — the same shape as the arrival-ledger gap §EK closed |
 | **The Bazaar row a settled, delivered, CDP-routed call did not create** — candidate: `_requirements_for` documents the same symptom measured on 16.11 | settle the same tool by a direct local call and watch the index for 45 seconds |
 | **The sales backfill is clamped to 3.47 days while 10 are requested** | raise `KRISTO_SALES_RETRO_MAX_BLOCKS`, or stop calling it ten days |
 | **21 returned letters in the mailbox**, the newest on 27.11 | two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |

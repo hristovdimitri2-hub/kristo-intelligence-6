@@ -17515,6 +17515,78 @@ difference is seven hours of arrivals crossing the 30-day line, and it is the ar
 window arriving exactly where it should. Until today that deletion happened silently; now it
 happens, is counted, and is aged by the surface the alarm reads.
 
+## §EQ — A competitor replied, and one of our own figures was wrong
+
+**03.12.2026, 19:20 EET.** Reading the mailbox turned up two things that belong together: the first
+outside evidence about the x402 demand market, and a number we had already sent to that market.
+
+### Plainsight wrote — and they are selling what we are thinking of selling
+
+`studio@netlobo.com`, 03.12 12:05Z, subject *"what x402 agents actually pay for (30-day data)"*:
+
+> *"We run an x402 shop (27 endpoints, USDC on Base)... Right now the top x402 category is pulling
+> ~800 distinct buyers a month. We track all 517 funded operators and publish the numbers as a
+> single $0.25 call: which x402 categories are converting (ranked by distinct buyers, not looping
+> volume); the price split that clears (sub-$0.10 volume vs. the premium ceiling); which categories
+> are crowded vs. open."*
+
+**This is the first hard evidence in either direction on the A/B question, and it is worth stating
+plainly: a demand dataset for x402 is already a product, at our own price point, from a seller with
+27 endpoints of their own.** Their angle is the buyer side — which categories convert, across 517
+funded operators — and it is the complement of ours, which is the arrival and refusal side at one
+paywall. Note also what they chose to rank by: **distinct buyers, explicitly "not looping volume"**.
+That is the same correction this project made to its own arrivals figures in §EM, arrived at
+independently by a stranger.
+
+Our reply went out at 14:47Z (the mailbox is shared; it was not written from this session). It asked
+for the free digest, offered the refusal-side breakdown in exchange, and quoted our arrival figures.
+
+### And the reply contained a figure that is not reproducible
+
+It said: *"Our conversion across 87 days is 0.047%."*
+
+Two of its three numbers check out exactly against `snapshots/arrivals_2026-12-03.json`:
+**276,569** challenges in 30 days is 112,424 + 96,348 + 43,148 + 24,649 — the four crawlers, summed —
+and **9,212 a day** is that over 30.02 days. The third does not. Measured in one window
+(2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z):
+
+```
+all requests                 1,116,216     of which challenges      294,039
+requests on paid routes        434,202     challenges              294,037
+                                           delivered               106,671
+external settlements in window      15     0.230 USDC, 4 wallets
+external settlements lifetime       24     10 wallets, 2026-09-06 → 2026-12-02
+
+external / all requests                0.0013%
+external / all challenges              0.0051%
+external / paid-route requests         0.0035%
+external / paid-route challenges       0.0051%
+external lifetime / all requests       0.0022%
+```
+
+**Not one denominator produces 0.047%.** The real figure is between 0.0013% and 0.0051% — the sent
+number is wrong by a factor of roughly ten, and wrong **in the direction that flatters us**, in
+front of the one audience that checks arithmetic for a living.
+
+**A correction was sent unprompted the same day**, naming the wrong figure, the window, all four
+candidate denominators, and the fact that the true number is about twenty times worse than what was
+sent. It also marked two other claims in the original as *readings rather than measurements*: that
+the largest class of refusals is clients whose listing did not match the endpoint they called, and
+that our external settlements are route-attributable — because **five of the 24 carry no route at
+all.**
+
+### What was mechanised rather than apologised for
+
+`AGENTS.md` §0 gains a corollary, in the section that already carries the expensive example of a
+letter sent on an unverified cause: **every figure in an outgoing letter must be reproducible from
+this repository, a claim that is not measured must be labelled unverified in the letter itself, and
+the mailbox is shared, so a figure cannot be checked by remembering who wrote it — it has to be
+checked.**
+
+And the route gap is now a row in `OPEN_TASKS.md`: **five external settlements with no
+`payment_guards.endpoint`, 20% of external revenue, unattributable.** That is the same shape as the
+arrival-ledger gap §EK closed, and it was found by a query written to test somebody else's number.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
