@@ -17143,6 +17143,31 @@ takes payments down with it. The instrument that is missing is the same shape as
 for the shared link: a retention heartbeat, so that "the bound is holding" is a measurement rather
 than an assumption.
 
+### A promise kept: the Anansi Haven claim, and a credential printed by my own filter
+
+We told Keith Burrus in writing on 02.12.2026: *"If the answer is 'the flag, and your own words
+instead of an import', I will register and claim it."* He answered exactly that, and added that
+nothing in the claim code makes a claimed listing eligible for work — so it is cosmetic. **By our
+own stated criterion it is therefore owed**, and a promise kept at the price of one endpoint is
+cheap.
+
+Done 03.12.2026: registered (`ag_0006a`, operator `op_00069`), `claim_listing_start` returned a
+one-time token and a `verify_url` of `/.well-known/anansi-haven-claim.txt`, and that path is now a
+route in `app/blueprints/discovery.py` serving `anansi-haven-claim.txt` from the repository root
+byte-for-byte, 404 while absent — the same shape as the four other domain-control claims, and the
+path is copied from their reply rather than inferred, because the SealKeeper claim is the standing
+proof of what guessing it costs.
+
+**And I printed a credential doing it.** The registration reply carries two secrets — `api_key`
+and `operator_key` — and my withholding filter listed whole names (`api_key`, `key`, `secret`,
+`token`). It caught the first and printed the second into the transcript. The operator key is
+low-value (an anonymous operator, unverified, zero reputation, no balance) and it has been stored
+and will be rotated if it ever matters, but **the mistake is the same class as every other leak in
+this project: a deny-list of whole names does not survive contact with a service that names its
+fields.** The filter now matches substrings, stores what it withholds, and prints only the NAMES of
+what it withheld. Recorded rather than quietly fixed, because the next service will name its fields
+differently again.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
@@ -17163,6 +17188,9 @@ than an assumption.
   crawler letters and the two owed replies added, and a new row for the `request_log` scan cost.
 * `docs/INDEX.md`: the two `HANDOVER.md §62` pointers now name `docs/OPEN_TASKS.md`; the
   `4381 / §1–§66` second copy removed.
+* **Anansi Haven claim** — `app/blueprints/discovery.py`: `/.well-known/anansi-haven-claim.txt`
+  serves `anansi-haven-claim.txt` byte-for-byte; `tests/test_anansi_claim_file.py` **new, 4 tests**.
+  Agent registered as `ag_0006a`; `claim/verify` waits on this deploy.
 
 **MEASURED:**
 * arrivals window **2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z (30.02 days)**: Agent402 112,424
@@ -17196,6 +17224,12 @@ than an assumption.
   sent.
 * `_x402_unready_payload` now performs up to two durable meta reads per credentialed request on
   `/api/v1/signal`. Small, unbounded in principle, and unmeasured.
+* **The Anansi claim is not finished until `claim/verify` is called against the deployed route**,
+  and his code answers `501 verify_disabled` if verification is off in the live deployment. The
+  token file is committed and the route is tested; the verify call is the next action.
+* **One credential was printed** (see above) and one filter was wrong. The operator key is stored
+  outside the repository and is low-value; it is not rotated, because rotating it would need a
+  second registration and the exposure is a name with no balance behind it.
 
 **DECIDED:**
 * **A crawler is a list of user-agent strings, not one string**, and the sum is printed beside its
