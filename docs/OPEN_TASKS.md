@@ -42,6 +42,13 @@ paid (276,569 requests between them). The market we are in has a median sale of 
 is not a defect — it is the ceiling of the inbound channel, and no amount of seller-side polish
 moves it.
 
+**And the field is filling up on one side only.** Three teams are now building the MONEY side of the
+x402 gap — **Stabledrop** (contract-held funds, two-of-three arbitration, 03.12), **x402r**
+(non-custodial refund and arbitration protocol), **zauth** (a refund SDK) — plus **Plainsight**
+selling demand data from the buyer side. **Nobody is building the delivery side**: whether a call
+that settled actually returned anything, published as a comparable fact. That is the field we are
+already standing in, and it is the one thing here that is not contested.
+
 * **Path A — build the census as a product for sellers** ($29–149/month). The document already
   exists and is already listed at $0.25; what does not exist is an audience, and outbound sales is
   the work we have never done.
@@ -66,6 +73,7 @@ keep selling). The first B deliverable is P1.1 and it is one endpoint.
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 | PayAI |
 | **Glama** — an existing listing needs review; replied, do not resubmit | 01.12 | Glama |
 | **Plainsight** (`shop.obols.net`) — a competitor selling an x402 demand snapshot for $0.25, 27 endpoints of their own, tracking 517 funded operators. They wrote cold; we asked for the free weekly digest and offered the refusal-side breakdown in exchange; a correction to a wrong figure of ours went the same day | 03.12 | their digest, and what it contains |
+| **Stabledrop** (r/x402, `u/farAwaySailor`) — building a dispute window for x402: funds held in a contract, released to the seller on a payout date unless the buyer disputes first, two-of-three arbitration, a signed AP2 receipt so the seller can deliver immediately. **He asked sellers directly: have you had a buyer ask for money back, and what did you do; would you accept delayed payout on larger orders** | 03.12 | our answer, drafted and not posted — Reddit is the owner's surface |
 | **PR #13219** — blocked on the Glama badge; a clean no was offered | 01.12 | the maintainer |
 | **x402 WG #19** — the listing's ordering, so sampling is possible | 01.12 | the working group |
 | **x402 #4127** — the measurement profile; our settled/delivered split is cited in it | — | the working group |
