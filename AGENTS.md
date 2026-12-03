@@ -90,7 +90,40 @@ project has earned:
 `Select-Object -Last N` can hide the one line that names an offender, which is how a
 red check was pushed once already.
 
-## 4. The owner's list of things not to touch without asking
+## 4. A document is not a safe change
+
+Recorded 03.12.2026, after the third red push of that week and the first one that stayed red for
+four hours:
+
+**This repository has tests that pin documents.** Rewriting `docs/OPEN_TASKS.md` into an ordered
+list dropped the label-window row (`06.12 · 12.12 · 29.12`) — three dates that fire whether or not
+anyone remembers them. It was committed as `8eca9a1` and pushed as "only docs". CI went red at
+14:58Z, it was found by hand at 19:00Z, and the fix is `43a8580`.
+
+> It is only a document" is false here.
+
+| what pins a document | the test |
+|---|---|
+| the dated rows in `docs/OPEN_TASKS.md` | `tests/test_open_tasks_file.py` |
+| the derived numbers in `docs/INDEX.md` | `tests/test_index_is_not_stale.py` |
+| the suite size in `README.md` and `/validation` | `tests/test_visibility_seo.py` |
+| English, in every committed document | `scripts/doc_language_audit.py` |
+
+**So the rule is: push only after the gates are green ON THE COMMIT YOU ARE PUSHING**, and when a
+document changed, this subset is the cheap version of that and it takes seconds:
+
+```
+python scripts/doc_language_audit.py
+python scripts/bump_suite_count.py --check
+python -m pytest tests/test_open_tasks_file.py tests/test_index_is_not_stale.py \
+    tests/test_visibility_seo.py -q
+```
+
+**An exit code that is printed and not acted on is not a gate**, and neither is a suite that was run
+on a different commit, or on a moving tree, or on a machine too busy to schedule it. If a gate could
+not be run, say so in the report rather than implying it passed.
+
+## 5. The owner's list of things not to touch without asking
 
 Prices, `payTo`, the receiver address, commission, the 402 envelope, `secrets/`,
 `config.py`, `.env`. The RPC URL is a credential and is never printed. Creating a new

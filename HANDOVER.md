@@ -17455,8 +17455,26 @@ anyone remembers them. Restored, with the alarm script named. *The list that exi
 forgotten forgot something, and the test is the only reason it was noticed — which is the argument
 for having it.*
 
-**`test_health_never_blocks.py` — not the code, and the investigation found a real weakness in the
-route.** The ten-probe assertion (`worst < 1.0s` against a 0.3s read budget) went red twice in one
+**And the homework on it is worse than the mistake.** That commit is `8eca9a1`, and it was pushed
+as "only docs" **without running the suite at all**. Read from GitHub afterwards:
+
+```
+8eca9a1  failure  2026-12-03T14:58:42Z   test_the_dated_section_names_the_alarms
+fdd9c10  failure  2026-12-03T16:42:23Z   the same test — the fix had not landed yet
+43a8580  success  2026-12-03T17:02:25Z   the fix
+```
+
+**CI was red for four hours and nobody looked.** This is the third red push in a week and the first
+one that stayed red, and the class is identical to the two recorded in §EL: *an exit code that is
+printed and not acted on is not a gate.* So it is now mechanised where the next session will read it
+— **`AGENTS.md` §4, "A document is not a safe change"** — with the four tests that pin documents
+named, the cheap four-command subset written out, and the rule stated in the form that would have
+caught this: **push only after the gates are green on the commit you are pushing, and if a gate
+could not be run, say so rather than implying it passed.**
+
+### `test_health_never_blocks.py` — not the code, and the investigation found a real weakness
+
+The ten-probe assertion (`worst < 1.0s` against a 0.3s read budget) went red twice in one
 day on a route that had not changed, and it is now measured rather than argued:
 
 ```
