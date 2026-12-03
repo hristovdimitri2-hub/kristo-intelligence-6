@@ -69,3 +69,4 @@ Last rebuilt: **2026-12-03.**
 | **21 returned letters in the mailbox**, the newest on 27.11 | who they went to, and why — two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |
 | **402reviews' three remaining findings** — whaleflow naming every counterparty `unknown` and its 50-row list covering ~6 h of a promised 24, and `stats` pairs on PulseChain | one measurement each |
 | **The three missing `payment_guards` rows** — one explanation was published and was wrong about the sequence | the row-level instrument, not another reading of the log |
+| **`tests/test_health_never_blocks.py` is load-sensitive** — measured 03.12.2026: 1.19s worst-of-ten with a second Python process running, against a 1.0s budget; green twice in isolation and green in the idle full run (1816 passed / 2 skipped / 0 failed at `d399425`) | a budget measured against a stated load, or a test that says what load it assumes |
