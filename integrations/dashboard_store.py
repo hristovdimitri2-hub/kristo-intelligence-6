@@ -4210,7 +4210,17 @@ HYBRID since 14.09:
                          # scanned", and wrote it down. A heartbeat on an ephemeral
                          # disk is not a heartbeat; it is a rumour with a timestamp.
                          "monitor_heartbeat_at", "monitor_heartbeat_block",
-                         "sales_scan_heartbeat_at")
+                         "sales_scan_heartbeat_at",
+                         # ── the published signal snapshot (03.12.2026) ─────────
+                         # The same defect as the arbitration keys above, on the
+                         # route next door: `/api/v1/signal` refused with
+                         # `no_signal_to_deliver` for the first pass after every
+                         # deploy, because the guard read an in-process value that
+                         # starts at `None` and Render wipes the local file this
+                         # snapshot would otherwise have landed in. See
+                         # `main.SIGNAL_CLOCK_KEY` and
+                         # `tests/test_signal_snapshot_survives_a_restart.py`.
+                         "signal_generated_at", "signal_last_published")
 
     def get_meta(self, key: str, default: Optional[str] = None) -> Optional[str]:
         if key in self.DURABLE_META_KEYS:

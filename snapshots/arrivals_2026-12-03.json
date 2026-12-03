@@ -1,0 +1,213 @@
+{
+  "measured_at": "2026-12-03T10:31:10+00:00",
+  "window_start": "2026-11-03T06:19:02.306931+00:00",
+  "window_end": "2026-12-03T06:49:26.117420+00:00",
+  "window_days": 30.02,
+  "source": {
+    "document": "snapshots/demand_census.json",
+    "generated_at": "2026-12-03T06:50:00+00:00",
+    "sha256": "8e5446b3b6e6f8d01e716e5a0faec96c1571500defdd090125aec1d38dbd3a05"
+  },
+  "note": "Every arrivals figure is the number of request_log rows for the user-agent strings listed beneath it, over the ONE window stated on this row. A figure without this window is not comparable with any other figure for the same crawler.",
+  "crawlers": [
+    {
+      "crawler": "Agent402",
+      "window_start": "2026-11-03T06:19:02.306931+00:00",
+      "window_end": "2026-12-03T06:49:26.117420+00:00",
+      "measured_at": "2026-12-03T10:31:10+00:00",
+      "arrivals": 112424,
+      "challenged": 56219,
+      "delivered": 0,
+      "ever_paid": false,
+      "user_agent_count": 5,
+      "user_agents": [
+        {
+          "user_agent": "Mozilla/5.0 (compatible; Agent402/1.0; +https://agent402.tools/crawler)",
+          "arrivals": 109441,
+          "challenged": 54917,
+          "delivered": 0,
+          "ever_paid": false,
+          "first_seen": "2026-11-03T06:25:08.484400+00:00",
+          "last_seen": "2026-12-03T06:40:53.314234+00:00"
+        },
+        {
+          "user_agent": "Mozilla/5.0 (compatible; Agent402-Probe/1.0; +https://agent402.tools/crawler)",
+          "arrivals": 2496,
+          "challenged": 1301,
+          "delivered": 0,
+          "ever_paid": false,
+          "first_seen": "2026-11-16T18:26:51.406996+00:00",
+          "last_seen": "2026-12-02T02:30:50.040495+00:00"
+        },
+        {
+          "user_agent": "Mozilla/5.0 (compatible; Agent402-Crawler/1.0; +https://agent402.tools/crawler)",
+          "arrivals": 469,
+          "challenged": 0,
+          "delivered": 0,
+          "ever_paid": false,
+          "first_seen": "2026-11-16T18:26:50.817404+00:00",
+          "last_seen": "2026-12-03T06:28:51.249533+00:00"
+        },
+        {
+          "user_agent": "agent402-live/1 (+https://agent402.tools)",
+          "arrivals": 17,
+          "challenged": 0,
+          "delivered": 0,
+          "ever_paid": false,
+          "first_seen": "2026-11-09T07:09:37.293830+00:00",
+          "last_seen": "2026-12-02T09:03:39.639727+00:00"
+        },
+        {
+          "user_agent": "agent402-runner",
+          "arrivals": 1,
+          "challenged": 1,
+          "delivered": 0,
+          "ever_paid": false,
+          "first_seen": "2026-12-03T06:18:16.136519+00:00",
+          "last_seen": "2026-12-03T06:18:16.136519+00:00"
+        }
+      ],
+      "matched": true
+    },
+    {
+      "crawler": "x402station",
+      "window_start": "2026-11-03T06:19:02.306931+00:00",
+      "window_end": "2026-12-03T06:49:26.117420+00:00",
+      "measured_at": "2026-12-03T10:31:10+00:00",
+      "arrivals": 96348,
+      "challenged": 69763,
+      "delivered": 26576,
+      "ever_paid": false,
+      "user_agent_count": 2,
+      "user_agents": [
+        {
+          "user_agent": "x402station/0.1 (+https://x402station.io) uptime-probe",
+          "arrivals": 96339,
+          "challenged": 69763,
+          "delivered": 26576,
+          "ever_paid": false,
+          "first_seen": "2026-11-03T06:23:18.542541+00:00",
+          "last_seen": "2026-12-03T06:48:26.290860+00:00"
+        },
+        {
+          "user_agent": "x402station/1.0 (+https://x402station.io; catch-all-probe)",
+          "arrivals": 9,
+          "challenged": 0,
+          "delivered": 0,
+          "ever_paid": false,
+          "first_seen": "2026-11-15T04:01:28.227096+00:00",
+          "last_seen": "2026-11-29T04:00:53.511826+00:00"
+        }
+      ],
+      "matched": true
+    },
+    {
+      "crawler": "CarbonMonitor",
+      "window_start": "2026-11-03T06:19:02.306931+00:00",
+      "window_end": "2026-12-03T06:49:26.117420+00:00",
+      "measured_at": "2026-12-03T10:31:10+00:00",
+      "arrivals": 43148,
+      "challenged": 36748,
+      "delivered": 6400,
+      "ever_paid": false,
+      "user_agent_count": 1,
+      "user_agents": [
+        {
+          "user_agent": "CarbonMonitor/0.1 healthcheck (+https://carbon-cashmere.de)",
+          "arrivals": 43148,
+          "challenged": 36748,
+          "delivered": 6400,
+          "ever_paid": false,
+          "first_seen": "2026-11-09T07:41:02.246244+00:00",
+          "last_seen": "2026-12-03T06:48:12.690651+00:00"
+        }
+      ],
+      "matched": true
+    },
+    {
+      "crawler": "x402-list-monitor",
+      "window_start": "2026-11-03T06:19:02.306931+00:00",
+      "window_end": "2026-12-03T06:49:26.117420+00:00",
+      "measured_at": "2026-12-03T10:31:10+00:00",
+      "arrivals": 24649,
+      "challenged": 16496,
+      "delivered": 2,
+      "ever_paid": false,
+      "user_agent_count": 1,
+      "user_agents": [
+        {
+          "user_agent": "x402-list-monitor/1.0 (+https://x402-list.com)",
+          "arrivals": 24649,
+          "challenged": 16496,
+          "delivered": 2,
+          "ever_paid": false,
+          "first_seen": "2026-11-03T06:34:08.347285+00:00",
+          "last_seen": "2026-12-03T06:43:37.393528+00:00"
+        }
+      ],
+      "matched": true
+    }
+  ],
+  "unmatched_top": [
+    {
+      "user_agent": "Render/1.0",
+      "arrivals": 560300
+    },
+    {
+      "user_agent": "Mekler-Conformance/1.0 (+https://mekler.ai)",
+      "arrivals": 17259
+    },
+    {
+      "user_agent": "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes tools)",
+      "arrivals": 15779
+    },
+    {
+      "user_agent": "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+      "arrivals": 15310
+    },
+    {
+      "user_agent": "node",
+      "arrivals": 14966
+    },
+    {
+      "user_agent": "mcptry.com indexer (+https://mcptry.com/about)",
+      "arrivals": 14618
+    },
+    {
+      "user_agent": "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+      "arrivals": 10083
+    },
+    {
+      "user_agent": "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+      "arrivals": 9953
+    },
+    {
+      "user_agent": "python-httpx/0.28.1",
+      "arrivals": 9666
+    },
+    {
+      "user_agent": "PayAI-Bazaar/1.0 (+https://docs.payai.network/x402/facilitators/bazaar)",
+      "arrivals": 9054
+    },
+    {
+      "user_agent": "nohumans.directory-probe/1.0 (+https://nohumans.directory; liveness check, no payment sent)",
+      "arrivals": 8622
+    },
+    {
+      "user_agent": "JarvisClaw-HealthCheck/1.0",
+      "arrivals": 8338
+    },
+    {
+      "user_agent": "AgentRankProbe/0.1 (+https://spark.tail6ec125.ts.net/developers)",
+      "arrivals": 7897
+    },
+    {
+      "user_agent": "python-requests/2.34.2",
+      "arrivals": 6915
+    },
+    {
+      "user_agent": "CoinbaseBazaarDiscovery/1.0 (+https://docs.cdp.coinbase.com/x402)",
+      "arrivals": 6676
+    }
+  ]
+}

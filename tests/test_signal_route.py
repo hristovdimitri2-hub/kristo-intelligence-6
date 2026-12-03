@@ -192,6 +192,14 @@ def test_no_payment_is_taken_when_the_engine_has_no_signal(client, monkeypatch):
     import main
     monkeypatch.setattr(main, "_latest_signals",
                         {"generated_at": None, "signals": []})
+    # "No producer has run HERE OR ANYWHERE", stated in full rather than assumed.
+    # The premise is no longer only the in-process cache: since 03.12.2026 the
+    # guard falls back to the durable store exactly as the arbitrage one does, so
+    # a snapshot left in this machine's store — by an earlier publish, or by any
+    # other test that wrote one — turns this assertion into a claim about the
+    # session. Cleared the same way `test_the_guard_is_scoped_...` clears the
+    # radar's, and for the same reason.
+    monkeypatch.setattr(main, "_persisted_signal_snapshot", lambda: (None, None))
     # Exhaust the free tier so the request reaches the credential path, and
     # present a credential so the guard is reached before any settlement.
     monkeypatch.setattr(main, "FREE_TIER_LIMIT", 0)
@@ -297,6 +305,7 @@ def test_the_guard_is_scoped_to_the_routes_that_start_empty(client, monkeypatch)
         "this test cannot make its claim while a producer is live in this process")
     monkeypatch.setattr(main, "_latest_signals",
                         {"generated_at": None, "signals": []})
+    monkeypatch.setattr(main, "_persisted_signal_snapshot", lambda: (None, None))
     monkeypatch.setattr(main, "FREE_TIER_LIMIT", 0)
     monkeypatch.setattr(main, "_free_tier_usage", {"127.0.0.1": 1})
 

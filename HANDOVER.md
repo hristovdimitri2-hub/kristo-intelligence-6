@@ -16983,3 +16983,241 @@ Suite **1793 passed, 2 skipped, 0 failed.**
    in isolation and passed in the next frozen run. **A suite result from a moving tree is not a
    result.**
 3. **Commit before the suite, not after.** The two green runs today both followed that order.
+
+
+## §EM — One number, one window; and the reviewer's own claim did not survive a measurement
+
+**03.12.2026, 09:00 EET.** Three of the five priorities close, the fourth produced the number
+the four crawler letters were waiting for, and the fifth turned up a claim in the brief itself
+that the production database contradicts.
+
+### P2.5 — `/api/v1/signal` refused 503 for one pass after every deploy
+
+`_latest_signals` is an in-process dict that starts `{"generated_at": None, "signals": []}`, and
+the unready guard read exactly that as **"no producer has run here"**. So on every deploy — and
+auto-deploy runs on every push — a working route answered `no_signal_to_deliver` for the first
+pass, which is a refusal that recurs on a schedule and is therefore indistinguishable from a
+route that is broken. `/api/arb/opportunities` had the identical defect and was fixed by
+persisting its snapshot; the signal route now does the same, and repeats both of the lessons that
+fix cost, rather than rediscovering them:
+
+* **The clock is not the product.** `_signal_snapshot()` answers the narrow question the guard
+  asks — *is there a product in hand right now* — from this process first, then from the store,
+  and **a persisted `generated_at` whose rows are missing is not a product**: it reports
+  `snapshot_available: False` and the guard still refuses. The arb version learned this the hard
+  way, after a clock written by a dead process made the route sell `count: 0` for $0.005.
+* **The store has to survive the deploy.** `signal_generated_at` and `signal_last_published` are
+  now named in `DashboardStore.DURABLE_META_KEYS`. A key not named there is written to the local
+  SQLite file, which on Render is the ephemeral disk and is wiped by the deploy it was written for.
+
+`api_signal()` also serves the persisted publish, so a deploy sells the previous signals with
+their real `generated_at` rather than an empty list. The rows are written **before** the public
+track record, so a failure there cannot leave the snapshot unwritten — which is the state the
+guard reads as "never ran".
+
+**`tests/test_signal_snapshot_survives_a_restart.py`, 10 tests.** Proved against three restored
+defects, one at a time: the in-process guard → `test_the_guard_stands_down_when_a_real_snapshot_is_available`
+red; the in-process serve path → `test_the_served_route_returns_the_persisted_signals` red; the
+keys un-named → `test_the_signal_keys_are_named_as_durable` red. Restored byte-for-byte, verified
+by sha256 in the same run.
+
+### And a test premise that was incomplete, which only the full suite could find
+
+The change made four tests red, and two of them were right to be. `test_signal_route.py` states
+its premise in full — *"no producer has run, HERE OR ANYWHERE"* — and cleared only the in-process
+dict. Once the guard falls back to the store, that premise is incomplete: **a durable snapshot left
+by any other test in the session makes the assertion a claim about the session rather than about
+the guard.** Both tests now clear `_persisted_signal_snapshot` exactly as the neighbouring arb
+block already cleared `arb_radar._persisted_snapshot`, and the comment says why. Measured: 4 failed
+→ 30 passed across the two files. *The suite found what reading did not, which is the third time
+today.*
+
+### P1.3 — one measurement, one window, one date
+
+The four crawler letters open with **their** number, and checking that number first found the same
+defect three times over — **one fact, several places, no date**:
+
+```
+x402station   199,669  (HANDOVER:15337)   and   92,468  (OPENBOT_AND_AGENTCORE:125)
+Agent402      151,318  /  115,162  /  114,896    — three figures, three dates, none stated
+```
+
+Each was true when it was measured and none of them says when, so no letter could be written
+against any of them. The production census was taken, and its window is computed from the rows
+actually found rather than assumed:
+
+```
+window   2026-11-03T06:19:02Z -> 2026-12-03T06:49:26Z   (30.02 days)
+requests 1,115,294      sales 207 over 90.99 days      attempts 179 over 23.79 days
+agents   1,774 rows, 557 challenged, 637 delivered, 19 ever paid
+```
+
+**`scripts/record_arrival_windows.py`** writes a dated snapshot in which **every row repeats the
+window**, so a row quoted out of the file on its own is still a number with a date. The four
+numbers, one window, `snapshots/arrivals_2026-12-03.json`:
+
+| crawler | arrivals | user-agent strings |
+|---|---|---|
+| **Agent402** | **112,424** | 5 — `Agent402/1.0`, `Agent402-Probe/1.0`, `Agent402-Crawler/1.0`, `agent402-live/1`, `agent402-runner` |
+| **x402station** | **96,348** | 2 — `x402station/0.1`, `x402station/1.0` |
+| **CarbonMonitor** | **43,148** | 1 |
+| **x402-list-monitor** | **24,649** | 1 |
+
+**One operator is five user-agent strings, and that is precisely how one figure became three.**
+The snapshot prints every matched string with its own count beside the sum, so a reader adds it up
+rather than trusting it; a family that matched nothing reports `matched: false` instead of reading
+zero, because *"0 arrivals"* and *"no string matched"* are different claims and a letter that opens
+with a zero because a string was renamed opens with a falsehood; and the top unmatched agents are
+published so the table can be extended rather than guessed at.
+
+**9 tests** in `tests/test_arrival_windows_snapshot.py`, proved against three restored defects —
+the per-row window dropped → red; an unmatched family claiming `matched: true` → red; the recorded
+census digest falsified → red — and restored byte-for-byte.
+
+**And the staleness guard earned its place within the hour.** The snapshot records the sha256 of
+the census it came from, and a test fails if `snapshots/demand_census.json` has been refreshed
+since. It was taken twice today and the two runs disagree:
+
+```
+1,115,046 requests   window ended 2026-12-03T06:40:56Z
+1,115,294 requests   window ended 2026-12-03T06:49:26Z
+```
+
+**Eight and a half minutes moved the number by 248.** That is the entire argument for the window,
+in one line, and it is why the live census was refreshed and the arrivals snapshot re-recorded
+against it rather than the two drifting apart.
+
+### `/health` and the sales retro-scan — closed
+
+Live read 03.12.2026 06:47:36Z: `sales_scan_ok_at 2026-12-03T06:46:42.596064Z`, identical to
+`shared_sales_scan_heartbeat_at`, with `shared_monitor_heartbeat_at 2026-12-03T06:47:10.865251Z` —
+**both halves move, and they move together.** `sales_scan_ok_at_local` is empty because the scan
+runs in another process, which is the explanation the surface was changed to make visible. The row
+is removed.
+
+### `_forensics/` and `_review_sdld/` — the premise was wrong, for the second time in two days
+
+Measured: **neither directory exists in the repository.** Both live in the session workspace
+(`C:\Users\AlienWare\.dsh\state\superagent`), which is not the public tree, so there is nothing to
+move and nothing to mark. The row is removed. This is the same class of error as §EB — *a partial
+read is not a read, and a listing that is not the repository's is not evidence about the
+repository* — and it is the second time in two days that a task existed only because I looked in
+the wrong tree.
+
+### `docs/INDEX.md` carried three more stale numbers that the derivation did not cover
+
+§EL derived the threshold, the prose line count and the size table. Three other numbers in the same
+file were unchecked and stale: `| HANDOVER.md | 4381 | … §1–§66 |` — **a second copy of a fact §0
+already states and a test already checks** — and two pointers to `HANDOVER.md §62` as *"the only
+live list"*, which has been `docs/OPEN_TASKS.md` for some time. Fixed by **removing the second
+copies rather than restating them**, which is the only version of that fix that does not go stale
+again.
+
+### The brief's own claim about `request_log` does not survive a measurement
+
+The brief says *"request_log: about 783K rows, no retention"* — the 783K is from 05.11.2026 —
+and quotes it in Bulgarian. Measured in production, read-only, 03.12.2026:
+
+```
+request_log       1,121,511 rows   oldest 2026-11-03T06:19:02Z   newest 2026-12-03T10:38:01Z
+older than 30d        5,277 rows
+older than 60d            0 rows
+size                394,854,400 bytes total (376.6 MiB), 230,326,272 heap
+per day             21,031 (21.11) … 39,972 (27.11) … 39,917 (02.12)
+```
+
+**Retention is running.** `main._request_log_retention` deletes rows older than 30 days on its own
+Postgres link, and the evidence is in the shape of the data: the oldest row sits at **exactly
+30.0 days**, and **not one row is older than 60 days**. The 5,277 rows between 30.00 and 30.18 days
+are the ones that arrived after the last pass's cutoff. So the table is bounded, the brief's
+"no retention" is not correct, and the honest correction is worth more than the agreement would
+have been — *the same standard this project applies to everyone else's claims, applied to a claim
+that agreed with my own instinct.*
+
+**What is actually expensive is narrower and worse than "no retention": the bound is a boot-time
+pass and nothing measures that it ran.** `_request_log_retention` is a daemon thread started once,
+at startup; if the process stops restarting — auto-deploy switched off, a long-lived instance, a
+stuck deploy — the table grows at ~40K rows/day with **no alarm, no heartbeat and no test that
+notices**, and the failure is not "the dashboard is slow", it is *Postgres storage full*, which
+takes payments down with it. The instrument that is missing is the same shape as the one §EK added
+for the shared link: a retention heartbeat, so that "the bound is holding" is a measurement rather
+than an assumption.
+
+### REPORT FOR EXTERNAL REVIEWER
+
+**DONE:**
+* **P2.5** — `main.py`: `SIGNAL_CLOCK_KEY`/`SIGNAL_ROWS_KEY`, `_persisted_signal_snapshot()`,
+  `_persist_signal_snapshot()`, `_signal_snapshot()`; `_publish_agent_signals` persists before the
+  track record; the unready guard and `api_signal()` both read `_signal_snapshot()`.
+  `integrations/dashboard_store.py`: two keys added to `DURABLE_META_KEYS`.
+  `tests/test_signal_snapshot_survives_a_restart.py` **new, 10 tests**; two existing tests in
+  `tests/test_signal_route.py` had their premise completed. Suite before this work: 1793 passed /
+  2 skipped. Collected now: **1,814**.
+* **P1.3** — `scripts/record_arrival_windows.py` **new**; `snapshots/arrivals_2026-12-03.json`
+  **new**; `snapshots/demand_census.json` refreshed; `tests/test_arrival_windows_snapshot.py`
+  **new, 9 tests**.
+* **P0.1 / P0.2 / P1.4** — closed in §EL and earlier; `docs/INDEX.md` gained three more stale
+  pointers removed (§EM above).
+* **`docs/OPEN_TASKS.md` rebuilt first, before this section was written** — closed rows removed
+  (arrival ledger, one number one date, sales-scan `/health`, signal 503, `_forensics/`), the four
+  crawler letters and the two owed replies added, and a new row for the `request_log` scan cost.
+* `docs/INDEX.md`: the two `HANDOVER.md §62` pointers now name `docs/OPEN_TASKS.md`; the
+  `4381 / §1–§66` second copy removed.
+
+**MEASURED:**
+* arrivals window **2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z (30.02 days)**: Agent402 112,424
+  across 5 user-agent strings; x402station 96,348 across 2; CarbonMonitor 43,148; x402-list-monitor
+  24,649. Source `snapshots/demand_census.json` sha256 `8e5446b3b6e6f8d0…`.
+* the same census taken twice inside nine minutes: 1,115,046 (window to 06:40:56Z) vs 1,115,294
+  (window to 06:49:26Z).
+* `request_log` 03.12.2026 10:38Z: 1,121,511 rows, 5,277 older than 30 days, **0 older than 60
+  days**, 394,854,400 bytes; 21,031–39,972 rows/day over 21.11–02.12.
+* `/health` 03.12.2026 06:47:36Z: `sales_scan_ok_at` = `shared_sales_scan_heartbeat_at` =
+  06:46:42.596064Z; `shared_monitor_heartbeat_at` 06:47:10.865251Z; `database.ready true`.
+* `/api/v1/signal` and `/api/arb/opportunities` guards: proved red against the in-process-only
+  reading and green against the store-backed one, in the same run.
+* Anansi Haven's free `trade_postmortem` (called 03.12.2026, no key, no registration): a real
+  losing ETH call from our own published track record (entry 1661.37, exit 1645.4147,
+  −0.6382 R) was graded **B / 78**, and the tool reported a `stop_distance` of 25 that was never
+  given to it.
+
+**OPEN:**
+* **The retention bound has no heartbeat.** The pass runs only at process start; nothing measures
+  that it ran, and the failure mode is Postgres storage full, which takes payments with it.
+  Suggested instrument, in the shape of §EK's: a durable `request_log_retention_at` + a test that
+  the bound is holding.
+* **The `request_log` aggregates are still full scans** (~1.12M rows, 377 MB). The shared-link
+  starvation is fixed; the scan cost is not, and a rollup table is the standing suggestion — now
+  with a measured size to argue about.
+* **The 20.12 census archive is manual.** A missed month cannot be measured again, and an early
+  snapshot is a partial month, so archiving before the 20th would silence the alarm rather than
+  satisfy it.
+* Four crawler letters, two owed replies (Anansi Haven, Hosannaith) — numbers in hand, text not
+  sent.
+* `_x402_unready_payload` now performs up to two durable meta reads per credentialed request on
+  `/api/v1/signal`. Small, unbounded in principle, and unmeasured.
+
+**DECIDED:**
+* **A crawler is a list of user-agent strings, not one string**, and the sum is printed beside its
+  parts. One operator, five strings, three published figures — the fix is visibility, not a bigger
+  number.
+* **An unmatched family reports `matched: false`, not `arrivals: 0`.** A zero that is really a
+  typo is the most expensive kind of number to publish.
+* **The December census will not be archived before the 20th**, even though taking it early would
+  make the alarm green: an early snapshot measures a partial month, and a green alarm over a
+  partial month is worse than a red one.
+* **The `docs/INDEX.md` fixes delete second copies rather than correct them**, so the same fact
+  cannot go stale in two places again.
+* Stripe stays armed and unpromoted, as instructed. No sixth letter to Hung Cheng, as instructed.
+
+**ASKS:**
+1. **Is a rollup table the right shape for the `request_log` aggregates, or is an index enough?**
+   The table is 1,121,511 rows / 377 MB, bounded at 30 days by a boot-time pass, with ten dashboard
+   aggregates scanning it. A rollup means a second write path and a second thing that can fall
+   behind; an index means the scans stay scans.
+2. **Should the retention pass move from "once at boot" to a schedule with a heartbeat?** My read
+   is yes and I have not done it, because it changes what deletes production data and when.
+3. **For the four crawler letters: is "state the window" the right ask, or should they be asked to
+   stop crawling?** Their traffic is 276,569 of 1,115,294 requests in the window and none of the
+   four has ever paid. I have drafted them as a request for a dated number, not a complaint, and I
+   would rather be told if that is the wrong letter before four of them go out.
