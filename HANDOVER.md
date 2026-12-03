@@ -17168,6 +17168,15 @@ fields.** The filter now matches substrings, stores what it withholds, and print
 what it withheld. Recorded rather than quietly fixed, because the next service will name its fields
 differently again.
 
+**And the first verify failed for a reason that reads like a deployment bug and was not one.**
+`claim/start` issues a **new token on every call** and silently invalidates the previous one. The
+first attempt called `start` once to obtain the token, deployed it, and then called `start` a second
+time inside the verify script — so it verified against a file it had just made stale and got
+`403 token_mismatch: token not found at https://…/anansi-haven-claim.txt`, which is exactly what a
+failed deploy looks like. The file was live and correct the whole time; the token was one
+generation behind. **Start once, verify as often as you like** — and the second call is the thing to
+suspect when a domain-control token "does not match".
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**

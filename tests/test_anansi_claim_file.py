@@ -22,7 +22,14 @@ PATH = "/.well-known/anansi-haven-claim.txt"
 #: The one-time token `claim_listing_start` issued on 03.12.2026. It is meant to be
 #: public — it is fetched over the open internet by their verifier — so unlike the
 #: API key that requested it, it is not a secret.
-TOKEN = "haven-claim-cf7f83c2d10709000a187e5b1b87d529"
+#:
+#: IT WAS ROTATED ONCE, AND THAT IS WORTH KNOWING: `claim/start` issues a NEW token
+#: on every call and silently invalidates the previous one. The first verify attempt
+#: called `start` a second time, got a fresh token, and then checked against the file
+#: it had just made stale — `403 token_mismatch`, which reads like a deployment
+#: failure and was a second call to `start`. **Start once; verify as often as you
+#: like.**
+TOKEN = "haven-claim-658625b4df8274e540b143889ae69a01"
 
 
 @pytest.fixture()
