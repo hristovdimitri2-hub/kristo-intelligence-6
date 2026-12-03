@@ -17479,6 +17479,24 @@ the fix is to cache the failure with a short TTL, so a sustained store outage co
 instead of one per probe. *A flaky test that turns out to be describing a real weakness is worth
 more than a flaky test that is quietly loosened.*
 
+### And the instrument answered on its first real reading
+
+Live `/health`, 03.12.2026 19:07 EET:
+
+```
+retention.last_run_at  2026-12-03T17:06:00.253177+00:00
+retention.removed      8786
+retention.age_hours    0.08
+retention.overdue      False
+retention.reason       null
+```
+
+**8,786 rows deleted**, by the pass that ran when this commit deployed at 17:06Z — against the 5,277
+rows that were older than 30 days when the same table was measured at 10:38Z the same morning. The
+difference is seven hours of arrivals crossing the 30-day line, and it is the arithmetic of the
+window arriving exactly where it should. Until today that deletion happened silently; now it
+happens, is counted, and is aged by the surface the alarm reads.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
