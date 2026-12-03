@@ -17,7 +17,7 @@ Last rebuilt: **2026-12-03.**
 
 | task | filed | waits on |
 |---|---|---|
-| **Anansi Haven** — listed us free, entry accurate, **nothing to correct**; a claim is cosmetic (it marks the listing owner-verified and adds nothing a buyer can act on), the REST claim route exists, and he asks for no money | 02.12 | whether claim verification is switched on live (his code answers `501 verify_disabled` if not) |
+| **Anansi Haven** — listed us free, entry accurate, **nothing to correct**; a claim is cosmetic (it marks the listing owner-verified and adds nothing a buyer can act on), so we registered and claimed it anyway because we said we would | 02.12 | `claim/verify` against the deployed route — and his code answers `501 verify_disabled` if verification is off live |
 | **Hosannaith** — declined the census as a score input, correctly; may cite our figures with a link; named the shape he would accept (on-chain settlements to the address in the 402) | 02.12 | his word, and his Algorand coverage reaching Base |
 | **Lumière PayCheck** — our paid-test queue for seven routes answers `why: "paused"`; a passed test is the whole difference between their **C** and **A** | 02.12 | their queue |
 | **402reviews** — refund sent and verified on chain; false-replay fix live; correction sent | 02.12 | their retry of the three routes, and the tx hashes on the reviews |

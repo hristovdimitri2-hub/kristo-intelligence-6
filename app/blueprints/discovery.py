@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1814
+SUITE_TESTS_PASSED = 1818
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3049,6 +3049,44 @@ def api_reviews_claim():
     except Exception as exc:                      # missing or unreadable
         logging.getLogger(__name__).info(
             "api-reviews.txt not served yet: %s", exc)
+        return Response("claim file not present\n", status=404,
+                        mimetype="text/plain")
+
+
+@discovery_bp.route("/.well-known/anansi-haven-claim.txt")
+def anansi_haven_claim():
+    """Anansi Haven's domain-control token, served BYTE FOR BYTE.
+
+    THE PATH IS THEIRS, NOT OURS. `claim_listing_start` answers with a
+    `verify_url` — `https://kristo-intelligence-api.onrender.com/.well-known/
+    anansi-haven-claim.txt` — and Haven fetches exactly that address. The path is
+    copied from their reply rather than inferred from the pattern, because the
+    SealKeeper claim below is the standing proof of what guessing the path costs:
+    a claim served at the wrong URL looks perfectly correct from here and 404s to
+    the verifier, and nothing in our own logs ever says so.
+
+    WHY WE CLAIMED IT. We told Keith Burrus in writing on 02.12.2026 that if a
+    claim meant *"the flag, and your own words instead of an import"* we would
+    register and claim the listing. He confirmed exactly that — and that it is
+    otherwise cosmetic, with nothing in the claim code making a claimed listing
+    eligible for work. **A promise kept at the price of one endpoint is cheap.**
+
+    The file may contain other lines (their instructions say so), so it is served
+    unprocessed from the repository root: the bytes served are the bytes committed,
+    and 404 while the file is absent rather than an empty 200.
+    """
+    import logging
+    import os as _os
+
+    repo_root = _os.path.dirname(_os.path.dirname(_os.path.dirname(
+        _os.path.abspath(__file__))))
+    path = _os.path.join(repo_root, "anansi-haven-claim.txt")
+    try:
+        with open(path, "rb") as handle:
+            return Response(handle.read(), mimetype="text/plain")
+    except Exception as exc:                      # missing or unreadable
+        logging.getLogger(__name__).info(
+            "anansi-haven-claim.txt not served yet: %s", exc)
         return Response("claim file not present\n", status=404,
                         mimetype="text/plain")
 
