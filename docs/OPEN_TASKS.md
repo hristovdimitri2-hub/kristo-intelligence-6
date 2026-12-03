@@ -1,15 +1,52 @@
 # Open tasks
 
-**The single list.** Everything still open, who owns it, and what it waits on.
-`HANDOVER.md` is the record of what happened; `NEXT_ACTIONS.md` is the full work list.
-**This file is what is still owed** — a closed item is removed rather than struck through, and
-its history lives in `HANDOVER.md`. It is meant to be read in a minute, so it is rebuilt from
-the current state rather than appended to.
+**The single list, in the order they are done.** Everything still open, who owns it, and what it
+waits on. `HANDOVER.md` is the record of what happened; `NEXT_ACTIONS.md` is the full work list.
+**This file is what is still owed** — a closed item is removed rather than struck through, and its
+history lives in `HANDOVER.md`. It is meant to be read in a minute, so it is rebuilt from the
+current state rather than appended to.
 
 **This file is the STATE; `HANDOVER.md` is the HISTORY. Where they disagree, this file is right** —
 so it is the first thing touched when a task closes, and `HANDOVER.md` afterwards.
 
+**There is one project and one list.** A finding that is not in this file or in `HANDOVER.md` is not
+a finding this project can act on — it is a claim from somewhere else, and reconciling two pictures
+cost more time on 03.12.2026 than any defect that day.
+
 Last rebuilt: **2026-12-03.**
+
+---
+
+## In order
+
+| # | what | why it is here | owner |
+|---|---|---|---|
+| **P0.1** | **Retention heartbeat** — the `request_log` DELETE runs only at process start and nothing measures that it ran | the bound on a 1.12M-row table is an assumption; the failure is *Postgres storage full*, which takes payments down | us |
+| **P0.2** | **The sales that have no delivery timestamp** — 25 of 190, of which **9 have a guard row** (7 ours, 1 external $0.003 on 21.10.2026, 1 canary, 1 sampler); the other 16 predate the guard ledger | money taken and nothing delivered is worse than refusing; measured once, and the recovery path now covers it | us |
+| **P0.3** | **The Glama listing** — reported to describe 3 tools where 8 are live, and a price that does not mention the $0.25 census | our own public description being wrong is the one defect a buyer reads before paying | us |
+| **P0.4** | **The skip that moved 2 → 1 with no code change** | something in the suite decides whether to run a test from ambient state; 11 minutes to name it | us |
+| **P1.1** | **The on-chain demand aggregate, in the shape Hosannaith named** — settlements to the address in our 402, dated, with a window | the only thing we have that nobody else does, in the only form the trust layer said it would accept | us |
+| **P1.2** | **One letter to Agent402** — their number (112,424 over five user-agent strings), not ours | the channel is the ceiling, and this is the one crawler whose number is worth a letter | us |
+| **P2** | **The owner's small items** — three Composio revocations, Discord, four X posts, Render, Explee, CopilotKit | each is minutes, and three of them are security | owner |
+| **P3** | **Waiting and dated** | nothing to do but watch, and two dates that cost real money if missed | — |
+
+## The strategic question, which is the owner's
+
+Measured 03.12.2026: **87 days live, $0.261 from external payers, 10 wallets, and two of the ten are
+auditors.** 1,115,294 requests in 30 days; the four largest clients are crawlers that have never
+paid (276,569 requests between them). The market we are in has a median sale of **21 cents**. That
+is not a defect — it is the ceiling of the inbound channel, and no amount of seller-side polish
+moves it.
+
+* **Path A — build the census as a product for sellers** ($29–149/month). The document already
+  exists and is already listed at $0.25; what does not exist is an audience, and outbound sales is
+  the work we have never done.
+* **Path B — sell the measurement to the trust layer**, in the on-chain-derivable shape they can
+  verify. Slower, no audience needed, and it is the one asset nobody else has.
+* **Path C — stop developing and leave it as a working research artefact** with a unique dataset.
+
+**Recommendation: B, with A kept as the free side bet it already is** (the census costs nothing to
+keep selling). The first B deliverable is P1.1 and it is one endpoint.
 
 ---
 
@@ -17,7 +54,8 @@ Last rebuilt: **2026-12-03.**
 
 | task | filed | waits on |
 |---|---|---|
-| **Anansi Haven** — listed us free, entry accurate, **nothing to correct**; the claim is **done and verified live** 03.12 (`status: claimed`, `claimed_by: ag_0006a`), and `verify_disabled` was not hit | 02.12 | nothing — he asked for no money and no correction |
+| **Anansi Haven** — entry accurate, **nothing to correct**; the claim is **done and verified live** 03.12 (`status: claimed`, `claimed_by: ag_0006a`); he confirmed our `trade_postmortem` findings and is fixing them in the Haven code | 02.12 | his redeploy, and he will tell us |
+| **Agent Economy Report** — accepted the correction: 29 rows → 21, seven were under the payTo retired on 16.11; the rule now applies to every service | 03.12 | nothing |
 | **Hosannaith** — declined the census as a score input, correctly; may cite our figures with a link; named the shape he would accept (on-chain settlements to the address in the 402) | 02.12 | his word, and his Algorand coverage reaching Base |
 | **Lumière PayCheck** — our paid-test queue for seven routes answers `why: "paused"`; a passed test is the whole difference between their **C** and **A** | 02.12 | their queue |
 | **402reviews** — refund sent and verified on chain; false-replay fix live; correction sent | 02.12 | their retry of the three routes, and the tx hashes on the reviews |
@@ -28,20 +66,22 @@ Last rebuilt: **2026-12-03.**
 | **x402 #4127** — the measurement profile; our settled/delivered split is cited in it | — | the working group |
 | **Blockchain IQ** — the listing is set for day one | 02.12 | their launch date |
 
-## Ours to write, and the number is now in hand
+## Ours to write
 
 | letter | the number it opens with | what it asks for |
 |---|---|---|
 | **Agent402** | **112,424 arrivals**, 2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z, across the five user-agent strings it crawls us with (`snapshots/arrivals_2026-12-03.json`) | that a published count for us states its window — the same operator has three figures in the wild (151,318 / 115,162 / 114,896) |
-| **x402station** | **96,348 arrivals**, same window (two strings) | the same, and that its own two figures for us (199,669 / 92,468) cannot both be dated |
-| **CarbonMonitor** | **43,148 arrivals**, same window | the same |
-| **x402-list-monitor** | **24,649 arrivals**, same window | the same |
+
+The other three crawlers (x402station 96,348, CarbonMonitor 43,148, x402-list-monitor 24,649) have
+their numbers recorded in the same snapshot and **no letter**. Four letters to four crawlers that
+have never paid is the five-letters-to-one-person mistake in reverse; one letter with the number
+that is actually wrong in public is the whole point.
 
 ## The owner's, and each is small
 
 | task | where | what it needs |
 |---|---|---|
-| **The OAuth grants** — **Composio** on Google and on GitHub (with `repo` and `workflow`), and a **third one on Reddit** authorised 03.12 10:58Z; in progress: the Google removal dialog and the GitHub app page are both open | `myaccount.google.com/connections`, `github.com/settings/connections/applications/37beeaa7020925b04e40`, `reddit.com/settings/apps` | confirm and revoke all three |
+| **The Composio grants — now three, and a fourth signup** — Google (02.12 13:38Z and **again 03.12 14:33Z**), GitHub (02.12 13:53Z, with `repo` and `workflow`), Reddit (03.12 10:58Z), and a **Composio e-mail verification code at 03.12 14:25Z** | `myaccount.google.com/connections`, `github.com/settings/connections/applications/37beeaa7020925b04e40`, `reddit.com/settings/apps` | revoke all of them; and if you did not create them, say so, because a signup flow ran today |
 | **Discord `#support`** — the two questions to Glama | `discord.com/channels/1263698833520562196/1333268445172863028` | paste and send; 1,598-char version in `_tools/discord_glama_short.txt` |
 | **Four X posts** — `@aiagentsarchive` (215), `@x402` reply (253), the Base post (248), the Stripe post (266) | — | paste and send |
 | **The Render dashboard** — the 4th deploy failure, 01.12 17:54Z | `…/deploys/dep-dc7gceek1f9s73a3fik0` | why the API does not return |
@@ -53,8 +93,7 @@ Last rebuilt: **2026-12-03.**
 | when | what |
 |---|---|
 | **05.12 15:00–19:00 UTC** | CDP maintenance — **the window is covered**: the fallback takes a v2 payload (measured), and settlement self-broadcasts first |
-| **10.12 04:10 UTC** | Render maintenance on **kristo-db (Postgres)** — the database is unavailable for a few minutes. Nothing on our side to do, but the durable store, the dashboard and `/health` all read it, so the behaviour during a Postgres outage is worth one measurement |
-| **06.12 · 12.12 · 29.12** | the label windows expire |
+| **10.12 04:10 UTC** | Render maintenance on **kristo-db (Postgres)** — unavailable for a few minutes. Nothing to do, but the behaviour during a Postgres outage is worth one measurement |
 | **20.12** | the December demand-census snapshot — **take it on or after the 20th, not before**: an early one is a partial month, and archiving it would silence the alarm that exists to catch a skipped month |
 | **25.12** | Blockchain IQ contest entries close |
 
@@ -62,11 +101,10 @@ Last rebuilt: **2026-12-03.**
 
 | question | what would close it |
 |---|---|
-| **`request_log` has no retention and one table carries every aggregate** — ~1.1M rows in the 30-day window (2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z, measured), and the dashboard's ten aggregates scan it. The shared-link starvation is fixed; the scan cost is not, and it grows every day | a rollup table (per hour or per day) that the dashboard reads instead of the raw table |
-| **The Bazaar row a settled, delivered, CDP-routed call did not create** — candidate: `_requirements_for` documents the same symptom measured on 16.11 (*a route settled through the live server is never listed; a direct local call is, within 45 seconds*). **A candidate, not an answer** | settle the same tool by a direct local call and watch the index for 45 seconds |
+| **`request_log` has no retention *problem*, but its bound has no instrument** — measured 03.12.2026: 1,121,511 rows, 5,277 older than 30 days, **0 older than 60**, 377 MB; 21,031–39,972 rows/day. Retention works; nothing measures that it ran | P0.1 — a durable `request_log_retention_at` and a test that the bound is holding |
+| **The `request_log` aggregates are still full scans** over ~1.12M rows | a rollup table (per hour or per day) that the dashboard reads instead of the raw table |
+| **The Bazaar row a settled, delivered, CDP-routed call did not create** — candidate: `_requirements_for` documents the same symptom measured on 16.11 | settle the same tool by a direct local call and watch the index for 45 seconds |
 | **The sales backfill is clamped to 3.47 days while 10 are requested** | raise `KRISTO_SALES_RETRO_MAX_BLOCKS`, or stop calling it ten days |
-| **21 returned letters in the mailbox**, the newest on 27.11 | who they went to, and why — two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |
+| **21 returned letters in the mailbox**, the newest on 27.11 | two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |
 | **402reviews' three remaining findings** — whaleflow naming every counterparty `unknown` and its 50-row list covering ~6 h of a promised 24, and `stats` pairs on PulseChain | one measurement each |
-| **Something in the suite decides whether to RUN a test from ambient state** — the skip count went 2 → 1 between two runs of the same code path (03.12.2026, `882e0e0`). Candidates: `test_settlement_export.py` ("the local ledger has no claims to shape-check", DB state) and `test_market_evaluator_markdown.py` (live DeFiLlama unreachable, network) | one `pytest -rs` run to name it, then the same treatment §EN gave the producer leak |
-| **The three missing `payment_guards` rows** — one explanation was published and was wrong about the sequence | the row-level instrument, not another reading of the log |
-| **Two tests whose result depends on the session, not on the code** — `test_health_never_blocks` is load-sensitive (1.19s worst-of-ten against a 1.0s budget while a second Python process ran; green idle), and the signal snapshot tests were poisoned by a live producer a sibling test started — **that second one is fixed**, see HANDOVER §EN | a budget measured against a stated load; and, for the class, a rule that no test may leave a background producer running |
+| **`tests/test_health_never_blocks.py` is load-sensitive** — 1.19s worst-of-ten against a 1.0s budget while another process ran; green idle | a budget measured against a stated load |
