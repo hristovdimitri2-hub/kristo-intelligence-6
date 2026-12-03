@@ -4220,7 +4220,15 @@ HYBRID since 14.09:
                          # snapshot would otherwise have landed in. See
                          # `main.SIGNAL_CLOCK_KEY` and
                          # `tests/test_signal_snapshot_survives_a_restart.py`.
-                         "signal_generated_at", "signal_last_published")
+                         "signal_generated_at", "signal_last_published",
+                         # ── the retention heartbeat (03.12.2026) ───────────────
+                         # The bound on `request_log` is a daemon thread that runs
+                         # once, at process start. Its stamp is the only thing that
+                         # can tell a later reader whether that bound is still being
+                         # held — and on the ephemeral disk it would be wiped by the
+                         # very restart it is describing, which is the same defect
+                         # the arbitrage keys above had. See `main._retention_state`.
+                         "request_log_retention_at", "request_log_retention_removed")
 
     def get_meta(self, key: str, default: Optional[str] = None) -> Optional[str]:
         if key in self.DURABLE_META_KEYS:

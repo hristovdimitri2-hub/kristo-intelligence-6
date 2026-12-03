@@ -804,6 +804,11 @@ def _request_log_retention() -> None:
         removed = store.purge_old_requests()
         log.info("Request-log retention: %d row(s) older than %d days removed.",
                  removed, REQUEST_LOG_RETENTION_DAYS_DEFAULT)
+        # Stamp it, or the only evidence the bound is holding is the shape of the
+        # data — which is what we had until 03.12.2026. See
+        # RETENTION_HEARTBEAT_KEY for why an unstamped bound is a risk rather than
+        # a detail.
+        _publish_retention_heartbeat(removed)
     except Exception as exc:  # pragma: no cover - defensive
         log.warning("Request-log retention failed (non-fatal): %s", exc)
 
@@ -909,6 +914,96 @@ _wallet_state = {
 MONITOR_HEARTBEAT_KEY = "monitor_heartbeat_at"
 MONITOR_HEARTBEAT_BLOCK_KEY = "monitor_heartbeat_block"
 SALES_SCAN_HEARTBEAT_KEY = "sales_scan_heartbeat_at"
+
+#: The retention pass's proof of life, in the SHARED store, and the only thing
+#: that bounds `request_log`.
+#:
+#: WHY THIS EXISTS (03.12.2026). `_request_log_retention` is a daemon thread
+#: started ONCE, at process start. Measured that day: the table held 1,121,511
+#: rows, **5,277 of them older than 30 days and none older than 60**, which is the
+#: signature of a pass that ran at the last boot and deleted everything past its
+#: cutoff — the oldest surviving row sat at exactly 30.0 days. So the bound was
+#: holding, and the only reason we could say so was by reading the shape of the
+#: data.
+#:
+#: That is not good enough, because the bound is an ASSUMPTION about restarts.
+#: Auto-deploy restarts this service on every push, which is why nobody has
+#: noticed that nothing else does: switch auto-deploy off, or leave one instance
+#: running, and the table grows at 21,000–40,000 rows a day with no alarm, no
+#: heartbeat and no test. The failure is not "the dashboard is slow", it is
+#: **Postgres storage full**, which takes payments down with it.
+#:
+#: So the pass stamps itself, and `/health` ages the stamp. `RETENTION_OVERDUE_HOURS`
+#: is deliberately short: with deploys on, a two-day-old stamp already means the
+#: process has not restarted in two days, which is exactly when the bound stops
+#: being held.
+RETENTION_HEARTBEAT_KEY = "request_log_retention_at"
+RETENTION_REMOVED_KEY = "request_log_retention_removed"
+RETENTION_OVERDUE_HOURS = max(
+    1.0, float(os.getenv("KRISTO_RETENTION_OVERDUE_HOURS", "48")))
+
+
+def _retention_state(stamp, removed=None, now=None) -> dict:
+    """Age a retention stamp and say whether the bound is still being held.
+
+    `overdue` is `True` for a stamp that is too old AND for one that does not
+    exist, because "no pass has ever been recorded" is the worst version of the
+    same fact — but `last_run_at` stays `None` in that case, so a reader can tell
+    them apart. The `reason` says which one it is in words, because a boolean
+    cannot.
+
+    Pure and clock-injectable: the only way to test an age is to be able to say
+    what "now" is.
+    """
+    now = now or datetime.now(timezone.utc)
+    parsed = None
+    if stamp:
+        try:
+            parsed = datetime.fromisoformat(str(stamp))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+        except Exception:                                          # noqa: BLE001
+            parsed = None
+    if parsed is None:
+        return {
+            "last_run_at": None,
+            "removed": removed,
+            "age_hours": None,
+            "overdue": True,
+            "reason": ("no retention pass has ever been recorded in the shared "
+                       "store, so the bound on request_log is an assumption"),
+        }
+    age_hours = max(0.0, (now - parsed).total_seconds() / 3600.0)
+    overdue = age_hours > RETENTION_OVERDUE_HOURS
+    return {
+        "last_run_at": parsed.isoformat(),
+        "removed": removed,
+        "age_hours": round(age_hours, 2),
+        "overdue": overdue,
+        "reason": (None if not overdue else
+                   "the pass runs at process start and this process has not "
+                   "started for %.1f hours (limit %.0f)" % (age_hours,
+                                                            RETENTION_OVERDUE_HOURS)),
+    }
+
+
+def _publish_retention_heartbeat(removed: int) -> str:
+    """Stamp a completed retention pass, in memory AND in the shared store.
+
+    Written only on SUCCESS, so the stamp ages when the pass stops running. The
+    store half is best-effort: a store that cannot be written must not turn a
+    completed deletion into a failed one.
+    """
+    now = datetime.now(timezone.utc).isoformat()
+    with _lock:
+        _wallet_state[RETENTION_HEARTBEAT_KEY] = now
+        _wallet_state[RETENTION_REMOVED_KEY] = int(removed)
+    try:
+        dashboard_db.set_meta(RETENTION_HEARTBEAT_KEY, now)
+        dashboard_db.set_meta(RETENTION_REMOVED_KEY, str(int(removed)))
+    except Exception as exc:                                       # noqa: BLE001
+        log.debug("Retention heartbeat could not be persisted: %s", exc)
+    return now
 
 
 def _publish_heartbeat(state_key: str, meta_key: str, block: Optional[int] = None,

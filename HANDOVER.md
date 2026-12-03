@@ -17384,6 +17384,68 @@ at 10:58Z, and a **Composio account e-mail verification code at 14:25Z**. That i
 running today, not a stale grant being cleaned up, and it is the owner's call — recorded as such,
 with the three revocation URLs, rather than described as something we can do from here.
 
+## §EP — The bound on `request_log` had no instrument, only a shape
+
+**03.12.2026, 19:30 EET.** P0.1, done. It was the smallest change of the day and the one with the
+largest unexamined consequence behind it.
+
+### What was actually true, and why it was not enough
+
+Measured that afternoon in production, read-only:
+
+```
+request_log       1,121,511 rows   oldest 2026-11-03T06:19:02Z   newest 2026-12-03T10:38:01Z
+older than 30d        5,277 rows
+older than 60d            0 rows
+394,854,400 bytes total, 230,326,272 heap, and 21,031–39,972 rows/day over 21.11–02.12
+```
+
+The oldest surviving row sat at **exactly 30.0 days** and **not one row was older than 60**. That is
+the signature of a 30-day DELETE that ran at the last boot and removed everything past its cutoff.
+So the bound was holding — **and the only way to know that was to read the shape of the data.**
+
+### Why that is a risk and not a detail
+
+`main._request_log_retention` is a daemon thread started **once, at process start**. Nothing
+schedules it and nothing measures it. Auto-deploy restarts this service on every push, which is the
+only reason the bound has ever held — **and means nobody has ever seen the case where it does not.**
+Switch auto-deploy off, or leave one instance running, and the table grows at 21,000–40,000 rows a
+day with no alarm, no heartbeat and no test. The failure is not "the dashboard is slow"; it is
+**Postgres storage full**, which takes payments down with it.
+
+*This is the same shape as §EK's finding and the reviewer's own claim about the same table: the
+number was right, the conclusion drawn from it was an assumption.*
+
+### The instrument, in the shape this project already uses for two others
+
+* **The pass stamps itself on success** — `_publish_retention_heartbeat(removed)` writes
+  `request_log_retention_at` and `request_log_retention_removed` into memory **and the shared
+  store**, only after a completed deletion, so the stamp ages when the pass stops running.
+* **Both keys are named in `DURABLE_META_KEYS`.** On the ephemeral disk the stamp would be wiped by
+  the very restart it describes — the defect the arbitrage and signal snapshots already paid for
+  twice, and the third time would have been the charm.
+* **`/health` ages it.** `_retention_state()` returns `last_run_at`, `removed`, `age_hours`,
+  `overdue` and a `reason` in words, and the block is computed inside the bounded background
+  dependency read — so `/health` stays a dictionary read and cannot be held open by the database
+  another instance is holding. That property is why five deploys stopped failing on 02.12.
+* **`overdue: null` is a third answer and is not `false`.** "The dependency read has not run yet" is
+  what happens for a minute after every deploy; `dependencies_read.source` already makes that
+  distinction and this block repeats it rather than collapsing it.
+* **A daily alarm**, as a second job in `label-windows.yml`, fails when `retention.overdue` is
+  **true**. It is a separate job because the two existing checks promise no network and no
+  dependencies, and that promise is worth keeping rather than quietly widening. A `null` prints a
+  line and passes: **an alarm that cries wolf is the defect the file exists to avoid.**
+
+**`tests/test_retention_has_a_heartbeat.py`, 13 tests.** Proved against four restored defects, one at
+a time, each turning a *different* test red: the age never crossing the limit → the stale case reads
+as healthy; the pass not stamping itself → the bound stays unwatched; the keys un-named as durable →
+the stamp dies with the restart it describes; `/health` not publishing the block → the alarm has
+nothing to read. Restored byte-for-byte, verified by sha256 in the same run.
+
+**And the new workflow YAML is validated rather than assumed** — parsed, both jobs present, the step
+named — because a silently malformed workflow file is an alarm that never runs, which is the same
+class of failure as an alarm that never fires.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
@@ -17408,6 +17470,13 @@ with the three revocation URLs, rather than described as something we can do fro
   serves `anansi-haven-claim.txt` byte-for-byte; `tests/test_anansi_claim_file.py` **new, 4 tests**.
   Agent registered as `ag_0006a`; the claim is **verified live** (`status: claimed`,
   `claimed_by: ag_0006a`, confirmed on the public listing as well as our own call).
+* **P0.1, the retention heartbeat (§EP)** — `main.py`: `RETENTION_HEARTBEAT_KEY`,
+  `RETENTION_REMOVED_KEY`, `RETENTION_OVERDUE_HOURS`, `_retention_state()`,
+  `_publish_retention_heartbeat()`, and the call from `_request_log_retention`;
+  `integrations/dashboard_store.py`: both keys added to `DURABLE_META_KEYS`;
+  `app/blueprints/discovery.py`: the `retention` block on `/health`;
+  `.github/workflows/label-windows.yml`: a second job that fails when it is overdue;
+  `tests/test_retention_has_a_heartbeat.py` **new, 13 tests**.
 
 **MEASURED:**
 * arrivals window **2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z (30.02 days)**: Agent402 112,424
@@ -17427,18 +17496,20 @@ with the three revocation URLs, rather than described as something we can do fro
   given to it.
 
 **OPEN:**
-* **The retention bound has no heartbeat.** The pass runs only at process start; nothing measures
-  that it ran, and the failure mode is Postgres storage full, which takes payments with it.
-  Suggested instrument, in the shape of §EK's: a durable `request_log_retention_at` + a test that
-  the bound is holding.
-* **The `request_log` aggregates are still full scans** (~1.12M rows, 377 MB). The shared-link
-  starvation is fixed; the scan cost is not, and a rollup table is the standing suggestion — now
-  with a measured size to argue about.
+* **The retention bound has an instrument; the `request_log` AGGREGATES still do not.** ~1.12M rows
+  and ten dashboard aggregates scan them in full. The bound is watched now; the scan cost is not,
+  and it grows with the table.
+* **The four crawler letters are not sent.** One letter to Agent402 is the right number and it still
+  waits on the owner's read of the strategic question — four letters to four crawlers that have
+  never paid is the five-letters-to-one-person mistake in reverse.
+* **The skip that moved 2 → 1 without a code change** — something in the suite decides whether to run
+  a test from ambient state. Two candidates named, neither confirmed.
 * **The 20.12 census archive is manual.** A missed month cannot be measured again, and an early
   snapshot is a partial month, so archiving before the 20th would silence the alarm rather than
   satisfy it.
-* Four crawler letters, two owed replies (Anansi Haven, Hosannaith) — numbers in hand, text not
-  sent.
+* **The Glama listing** is reported to describe 3 tools where 8 are live, and a price that omits the
+  $0.25 census. Not verifiable from here — Glama's API needs a key — so it is recorded as reported
+  and unconfirmed while the live tool list (8, including `get_demand_census`) is measured.
 * `_x402_unready_payload` now performs up to two durable meta reads per credentialed request on
   `/api/v1/signal`. Small, unbounded in principle, and unmeasured.
 * **CI went red on `d399425`** and the cause was a test, not the code — fixed in §EN, with the
