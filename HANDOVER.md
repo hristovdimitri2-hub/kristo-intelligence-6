@@ -17201,6 +17201,26 @@ goes red whenever the machine is busy is a gate that cries wolf, and this projec
 for not reading a red gate: the run that produced it was itself invalid — **a suite result from a
 busy machine is not a result, exactly as a suite result from a moving tree is not one.**
 
+### The two owed replies, sent and confirmed in the sent folder
+
+Both went out 03.12.2026 through the project's own sender, and both are in `[Gmail]/Enviados` —
+confirmed by reading the folder back rather than by trusting the send, which is the only way a
+letter counts here:
+
+* **Anansi Haven** (03:17:08 PST) — the claim is done and verified, and the `trade_postmortem`
+  result with the trade it was tested on: a real losing call from our own published record, graded
+  **B / 78** for a −0.64R loss, with a `stop_distance` of 25 the tool invented and computed `r`
+  from, plus FX/index telemetry and a checkout link inside a free tool's answer. The short version
+  sent to him: **useful for the markets it was built for, and quietly wrong outside them, which is
+  a worse failure than refusing.** His USDC offer was declined in words, not just in action.
+* **Hosannaith** (03:17:38 PST) — yes to the citation with two conditions he already keeps (state
+  the window; do not call a seller's ledger an independent measurement), and the on-chain shape he
+  named is one we can supply without him taking anything on trust: the address in our 402 and in
+  `/.well-known/x402`, settlements public on Base.
+
+Bounces in the mailbox: **21, newest 27.11.2026 — none from today.** The duplicate guard did not
+fire on either letter, which is the correct answer: both are new text to those two people.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
