@@ -107,6 +107,38 @@ def _reset_request_summary_caches():
 
 
 @pytest.fixture(autouse=True)
+def _no_test_may_leave_a_real_producer_running(monkeypatch):
+    """A test that proves a refusal must not start the thing it refuses.
+
+    `main._kick_unready_producer("/api/v1/signal")` starts `_background_agent_loop`
+    as a daemon thread that never exits, and that loop PUBLISHES: it writes
+    `_latest_signals` and the durable signal snapshot, into whichever store the
+    next test happens to have installed. So one test driving the guard with an
+    empty cache poisons every later test that asserts on either.
+
+    Measured 03.12.2026, and it cost two CI runs and an hour to find because the
+    symptom was nowhere near the cause:
+
+      * `test_signal_snapshot_survives_a_restart.py::test_publishing_persists_the_clock_and_the_rows`
+        failed with FOUR published rows where it had written one;
+      * `...::test_a_persisted_snapshot_is_served_when_the_process_has_not_published`
+        failed in CI with a `generated_at` 128 microseconds NEWER than the value
+        the test had set, because the in-process branch had been filled in between
+        the two lines.
+
+    Both are the same thread. `tests/test_arb_snapshot_survives_a_restart.py` states
+    the rule in its own fixture and disarms the arbitrage radar the same way; this
+    is that rule applied once, for the whole suite, instead of file by file. A test
+    that wants to SEE the kick happen still can, and
+    `test_the_guard_starts_a_producer_that_never_ran_in_this_process` does: it
+    re-patches this itself.
+    """
+    import main
+    monkeypatch.setattr(main, "_background_agent_loop", lambda: None)
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _no_market_data_retry_sleep(monkeypatch):
     """A CoinGecko retry must not sleep inside a request a test is timing.
 

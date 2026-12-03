@@ -17221,6 +17221,71 @@ letter counts here:
 Bounces in the mailbox: **21, newest 27.11.2026 — none from today.** The duplicate guard did not
 fire on either letter, which is the correct answer: both are new text to those two people.
 
+## §EN — The CI red was a test that started the thing it refuses
+
+**03.12.2026, 13:30 EET.** CI failed on `d399425` — **my commit** — and the annotation named a test
+in the file I had just written. It is the most useful red of the day, because the cause was nowhere
+near the symptom, and because the rule it broke was already written down one file away.
+
+### The symptom, twice, in two different disguises
+
+```
+CI, d399425:
+  test_signal_snapshot_survives_a_restart.py::test_a_persisted_snapshot_is_served_when_the_process_has_not_published
+  AssertionError: assert '2026-12-03T1....576576+00:00' == '2026-12-03T1....576704+00:00'
+
+locally, 1 run in 7:
+  ...::test_publishing_persists_the_clock_and_the_rows
+  AssertionError: assert ([{eth…}, {…}, {degen…}] is not None and 4 == 1)
+```
+
+A `generated_at` **128 microseconds newer** than the value the test had just set, and **four
+published rows where the test had written one**. Two different assertions, one cause — and the
+second one only became findable after the first assertion was made to explain itself, which is why
+the message now names which store answered.
+
+### The cause
+
+`tests/test_signal_route.py::test_the_guard_is_scoped_to_the_routes_that_start_empty` drives the
+**real** guard through the client with an empty cache. The guard refuses — correctly — and then calls
+`_kick_unready_producer("/api/v1/signal")`, which starts **`_background_agent_loop`**: a daemon
+thread with `while True` in it, which **publishes**. It writes `_latest_signals["generated_at"]` and
+the durable signal snapshot **into whichever store the next test happens to have installed**.
+
+So one test that proves a refusal poisons every later test that asserts on either. The 128 µs is the
+loop's publish landing between `when = datetime.now()` and the read two lines later; the four rows
+are the loop's real signals arriving inside a test that had written one.
+
+**And the rule was already written down, in the file next door.** `tests/test_arb_snapshot_survives_a_restart.py`
+says it in its own fixture: *"A test that proves a refusal must not start the thing it refuses"* — and
+disarms the arbitrage radar for exactly this reason, after this exact defect cost it a session. The
+signal route got the same bug because the lesson was applied file by file instead of once.
+
+### The fix, at the level the rule is actually about
+
+* **A suite-wide autouse fixture**, `tests/conftest.py::_no_test_may_leave_a_real_producer_running`,
+  disarms `main._background_agent_loop` for every test. A test that wants to SEE the kick still can —
+  `test_the_guard_starts_a_producer_that_never_ran_in_this_process` re-patches it and still passes.
+* **The line is repeated at the site that caused it**, with the reason, because a rule is worth
+  stating where it was broken.
+* **A new test asserts the ENFORCEMENT rather than the intention**: after a kick,
+  `test_no_test_can_leave_a_live_producer_behind` fails if an `agent-loop-kick` thread outlives the
+  request — which it does, because the real loop never returns.
+
+**Proved:** removing the conftest disarm turns that test red; restored byte-for-byte. And the
+flakiness itself: **12 consecutive runs of the two files, 0 failures**, against 2 failures in ~21
+runs before the fix.
+
+### And the second flake, which is a different thing and is not fixed
+
+`tests/test_health_never_blocks.py::test_health_stays_within_the_budget_repeatedly` went red on an
+earlier run of mine — *"worst of ten probes was 1.19s"* against a 1.0s budget — while a second Python
+process was polling Render. It is **load-sensitive, not wrong**: green twice in isolation, green in
+the idle full run. Recorded, not fixed, because the honest fix is to state the load the budget
+assumes and I have not measured that yet. **A suite result from a busy machine is not a result,
+exactly as one from a moving tree is not one** — both of today's false reds were mine, and both for
+the same reason: I was doing something else while the suite ran.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
@@ -17278,6 +17343,11 @@ fire on either letter, which is the correct answer: both are new text to those t
   sent.
 * `_x402_unready_payload` now performs up to two durable meta reads per credentialed request on
   `/api/v1/signal`. Small, unbounded in principle, and unmeasured.
+* **CI went red on `d399425`** and the cause was a test, not the code — fixed in §EN, with the
+  suite-wide disarm and a test that asserts it. `d656772` and later are green on CI.
+* **`tests/test_health_never_blocks.py` is load-sensitive** and NOT fixed: measured 1.19s
+  worst-of-ten against a 1.0s budget while a second Python process ran; green twice in isolation and
+  green in the idle full run. The fix is to state the load the budget assumes.
 * **`tests/test_health_never_blocks.py` is load-sensitive.** Measured 03.12.2026: 1.19s worst-of-ten
   while a second Python process was running, against a 1.0s budget; green twice in isolation and
   green in the idle full run (1816 passed / 2 skipped / 0 failed at `d399425`). Either the budget
