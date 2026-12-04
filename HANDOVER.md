@@ -18137,6 +18137,109 @@ So a card product has to be a **bundle or a subscription with a quota** — and 
 already counts calls, so a quota is available. That, plus which routes go behind it, is the price
 decision.
 
+## §FA — The measurement for any endpoint, and two things it flushed out
+
+**04.12.2026, 19:15 EET.** The owner stopped delegating decisions and said so plainly: he does not
+understand what we are building, he cannot judge it, and **the decisions are ours to take** — in his
+words, if it is good, act on it and do it. *His words are in the report that delivered this section,
+in Bulgarian, where they belong; this file is English.* So this section is a decision and a build,
+not a question.
+
+### The decision
+
+**`endpoint-demand`: the demand for ANY x402 endpoint.** Given any endpoint, read its 402, take the
+`payTo` it names, read the USDC transfers to that address on Base, and return a dated aggregate —
+settlements, distinct payers, value moved, and the window the rows actually cover. Built as
+`scripts/build_endpoint_demand.py`.
+
+**Price: $0.25**, matching the census and the one price in this market that is known (Plainsight sells
+a buyer-side version of the same thing at $0.25). **Delivery: a dated snapshot written by a job**, not
+a live query — because `eth_getLogs` is chunk-capped and, at the block time measured below, a 30-day
+window is about **13 million blocks**. A request cannot pay that; a job can.
+
+**What it refuses to say, in the document itself:** a chain transfer carries the payer and the amount
+and **not the route that was called**, so there is no per-route split, and it says so in a
+`cannot_say` field rather than leaving a reader to assume one. That is exactly the limit Hosannaith
+named when he told us the only shape he would accept.
+
+### And it flushed out two things, one of which was mine
+
+**1. Base produces a block every 0.2 seconds. I assumed 2.0.** Measured from block timestamps at four
+spans — 1,000 / 10,000 / 50,000 / 200,000 blocks — all four agreeing on **0.200 s and 5.00 blocks/s**.
+
+* **The repository was right and I was wrong**: `services/arb_radar.py` already carries
+  `ARB_BLOCK_TIME_SECONDS = 0.2`. My new script had `2.0`, so a `--days 3` scan covered **7.4 hours**
+  and reported **zero settlements for an address that had them** — a wrong answer that looks exactly
+  like a real one, which is the failure mode this whole product exists to avoid. Fixed, and the
+  constant now reads the same environment variable the rest of the code does.
+* The first third-party scan reported zero and was believed for one revision. **It was a wrong
+  window, not an empty market** — and the only reason it was caught is that a control scan of our own
+  receiver reported zero too, and we *knew* that one had settlements in it.
+
+**2. `redact_rpc` did not redact the RPC key this service actually uses, and it leaked.** A diagnostic
+printed:
+
+```
+rpc: https://api.developer.coinbase.com/rpc/v1/base/YHWXBa8d5CDiNOIInvG1MMfHeS9J1jxI
+```
+
+The existing rule keys on `/v[0-9]+/` followed by the key; this provider puts the key **after the
+network name**, so the rule matched `/v1/`, captured `base`, and left the secret in place. **A
+redactor that misses one provider's URL shape is a redactor that leaks that provider's key, and the
+failure is silent — the output looks redacted because the function was called.** Fixed with a narrow
+rule keyed on the provider's *path*, four tests pinning the leak and the shapes that already worked,
+and one test asserting that ordinary URLs are left alone.
+
+**And one limitation that fix does not cover, recorded rather than implied:** an **unhandled
+exception's traceback bypasses `redact_rpc` entirely.** The same key appeared a second time inside a
+`requests.ConnectionError` traceback during the scan — `redaction` is called where a message is
+*created*, and a library's traceback is not ours to create. The remedy is to catch and redact at the
+boundary, which the script now has reason to do.
+
+### What is decided and what is next
+
+The card door (P0.0b) is **decided, not pending**: the store's `CATALOG_SEED` holds eight products
+that are not live routes while `/api/v1/agents` advertises checkouts for eight ids the store cannot
+resolve — so **every card checkout for the API 404s**. It gets replaced with the real routes, the
+census at **$19 one-off**, and a **30-day API plan at $29 with a call quota**, because a card sale of
+a $0.005 call is upside-down against Stripe's fee. That is the next piece of work.
+
+### And then the scanner failed its own control, which is why it is not shipped
+
+**The first live runs reported zero settlements for our own receiver over three days.**
+A hand-written `eth_getLogs` for a single 1,000-block range *inside that same window*
+returned exactly one — and its hash is the settlement we have recorded at
+2026-12-02T13:14:25Z in block 65,134,446:
+
+```
+scan_settlements(RECEIVER, 65134000, 65134999)   -> rows=0 failures=0
+hand-written, identical parameters                -> 1 log, 0x9793337ad22c0c8a…
+```
+
+**Same process, same RPC, adjacent calls, identical parameters as far as reading can
+tell.** So the plumbing may be right and the live call is not, or the reverse — and
+either way **the output is not a measurement and the product is not shipped.**
+
+*The rule this project applies to guards applies here too:* **a scanner that has never
+been seen to find is not a scanner.** The first third-party scan — StableDomains'
+valuation endpoint, a domain seller, which is exactly the category-agnostic case this
+exists for — reported zero, and that zero means nothing until the scanner finds a
+settlement we already know about.
+
+**What is proven:** the plumbing, by six tests against a fake RPC — chunking, the
+32-byte topic padding, row construction, `failures` counting, the three-consecutive-
+failure stop, the `cannot_say` block, and the refusal to scan a Solana offer as if it
+were Base USDC. **What is not proven:** the live call, and the test file says so in its
+own docstring rather than letting a green run imply otherwise.
+
+**And one design decision is recorded because it will not be obvious later:** a wrong
+`--days`→blocks conversion was mine, not the repository's. `services/arb_radar.py`
+already carried `ARB_BLOCK_TIME_SECONDS = 0.2`; my new script had `2.0`, so a three-day
+scan covered **7.4 hours** and reported zero for an address that had settlements — **a
+wrong answer that looks exactly like a real one, which is the failure mode this product
+exists to avoid.** Fixed, and it now reads the same environment variable the rest of the
+code does.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**

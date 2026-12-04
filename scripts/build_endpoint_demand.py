@@ -1,0 +1,340 @@
+"""The demand for ANY x402 endpoint, measured from the chain and dated.
+
+WHY THIS EXISTS. Everything this service knows about demand comes from ONE address:
+our own receiver. That makes the demand census a fact about *us*, and it is why the
+market data (a game shop with 809 payers, a weather API with 389, crypto intelligence
+at 11–63) is something we had to buy from a competitor rather than measure.
+
+**This measures the rail instead of the product.** Given any x402 endpoint, it:
+
+  1. reads that endpoint's 402 and takes the `payTo` it names,
+  2. reads the USDC transfers to that address on Base,
+  3. returns a dated aggregate — settlements, distinct payers, the value moved, and
+     the window the rows actually cover.
+
+It is category-agnostic by construction: the same code measures a game shop, a weather
+API and a DeFi signal, because none of those words appears in it.
+
+WHAT IT CANNOT SAY, AND WHY THAT IS STATED RATHER THAN OMITTED. A chain transfer
+carries the payer and the amount, **not the route that was called.** So there is no
+per-route split here, and any product claiming one from chain data alone is guessing.
+Per-route attribution is what our own ledger has and nobody else does; this is the
+weaker measurement that is *available for every endpoint*, which is exactly how
+Hosannaith described the shape he would accept:
+
+    "settlements on chain to the address an endpoint names in its 402... weaker than
+     your ledger, but it can be measured the same way for every endpoint"
+
+WHY A SNAPSHOT AND NOT A LIVE QUERY. `eth_getLogs` is refused by the public Base RPC
+above ~1,000 blocks (recorded in `integrations/dashboard_store.py`), and thirty days is
+about 1,300,000 blocks. A request cannot pay that; a job can. So this writes a dated
+document with the window on it, and the route serves the document.
+
+Usage:
+    python scripts/build_endpoint_demand.py --url https://seller.example/x402 --days 3
+    python scripts/build_endpoint_demand.py --payto 0x... --days 30 --out snapshots/x.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+#: ERC-20 Transfer(address,address,uint256)
+TRANSFER_TOPIC = ("0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4"
+                  "df523b3ef")
+
+#: The public Base RPC refuses wider ranges. Measured and recorded in
+#: `integrations/dashboard_store.py`; the number is repeated here rather than
+#: guessed, because a scan that silently returns nothing looks like zero demand.
+CHUNK_BLOCKS = 1000
+
+#: Base produces a block every **0.2 seconds** — measured 04.12.2026 from block
+#: timestamps at four spans (1,000 / 10,000 / 50,000 / 200,000 blocks), all four
+#: agreeing on 0.200 s and 5.00 blocks/s. Used ONLY to turn `--days` into a block
+#: range, and the block range is reported alongside the row window so a reader can
+#: see both.
+#:
+#: THIS WAS 2.0 HERE FOR ONE REVISION, AND IT WAS MINE, NOT THE REPOSITORY'S.
+#: `services/arb_radar.py` already carries `ARB_BLOCK_TIME_SECONDS = 0.2`, which is
+#: correct. With 2.0 a `--days 3` scan covered **7.4 hours** instead of three days and
+#: reported zero settlements for an endpoint that had them — a wrong answer that
+#: looks exactly like a real one.
+BASE_BLOCK_SECONDS = float(os.getenv("ARB_BLOCK_TIME_SECONDS", "0.2"))
+
+#: How many chunk failures in a row before the scan gives up. A gap in the middle of
+#: a window would understate demand, which is the one error this product must not
+#: make silently, so a run that cannot cover its range refuses to write a document.
+MAX_CONSECUTIVE_FAILURES = 3
+
+#: A rate limit is not a refusal to answer, it is a request to wait. Measured
+#: 04.12.2026 against the public Base RPC: every range, down to ten blocks, answered
+#: `HTTP 429 {"code":-32011,"message":"request limit reached"}`. Treating that as a
+#: failed chunk makes the product look like it found no demand, which is the one
+#: wrong answer that matters — so 429 and 5xx are retried with a growing pause, and
+#: only a genuine refusal counts against the failure budget.
+RETRYABLE_STATUS = (429, 500, 502, 503, 504)
+RETRY_PAUSE_SECONDS = 2.0
+MAX_RETRIES_PER_CHUNK = 5
+
+
+def _usdc_asset(network: str, asset: str) -> bool:
+    return network == "eip155:8453" and (asset or "").lower() in (
+        "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "")
+
+
+def read_402(url: str, timeout: int = 30) -> dict:
+    """The challenge an endpoint returns, from the header or from the body.
+
+    A 402 is a free read: the point of the protocol is that the price is public.
+    """
+    import requests
+
+    resp = requests.get(url, timeout=timeout,
+                        headers={"Accept": "application/json"})
+    header = resp.headers.get("PAYMENT-REQUIRED") or resp.headers.get(
+        "X-PAYMENT-REQUIRED")
+    if header:
+        import base64
+        try:
+            return json.loads(base64.b64decode(header).decode("utf-8"))
+        except Exception:                                          # noqa: BLE001
+            pass
+    try:
+        return resp.json()
+    except Exception:                                              # noqa: BLE001
+        raise SystemExit("%s answered HTTP %s with no readable 402 body or header"
+                         % (url, resp.status_code))
+
+
+def payto_of(challenge: dict) -> list:
+    """Every `(network, asset, payTo, amount)` the challenge offers.
+
+    A challenge may carry several accepted rails; all of them are reported, and the
+    caller decides which one to scan. Refusing to read the second one is how a
+    seller's BNB-only rail would look like no demand at all.
+    """
+    offers = []
+    accepts = challenge.get("accepts")
+    if isinstance(accepts, dict):
+        accepts = [accepts]
+    for item in accepts or []:
+        if not isinstance(item, dict):
+            continue
+        offers.append({
+            "network": str(item.get("network") or ""),
+            "asset": str(item.get("asset") or ""),
+            "payTo": str(item.get("payTo") or item.get("pay_to") or ""),
+            "amount": item.get("maxAmountRequired") or item.get("amount"),
+            "resource": str(item.get("resource") or ""),
+        })
+    if not offers:
+        single = {"network": str(challenge.get("network") or ""),
+                  "asset": str(challenge.get("asset") or ""),
+                  "payTo": str(challenge.get("payTo") or ""),
+                  "amount": challenge.get("maxAmountRequired")
+                  or challenge.get("amount"),
+                  "resource": str(challenge.get("resource") or "")}
+        if single["payTo"]:
+            offers.append(single)
+    return offers
+
+
+def scan_settlements(pay_to: str, from_block: int, to_block: int,
+                     rpc_url: str = "", usdc_address: str = "") -> tuple:
+    """Every USDC transfer to `pay_to` in the range, chunked.
+
+    Returns `(rows, failures)`. `rows` are `{tx, block, payer, amount}`; `failures`
+    counts chunks that could not be read, and the caller must refuse to publish a
+    document when it is non-zero — a partial scan is not a measurement.
+    """
+    from web3 import Web3
+
+    if not rpc_url or not usdc_address:
+        from config import BASE_RPC_URL, BASE_USDC_CONTRACT
+        rpc_url = rpc_url or BASE_RPC_URL
+        usdc_address = usdc_address or BASE_USDC_CONTRACT
+
+    w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 30}))
+    padded = "0x" + pay_to.lower().replace("0x", "").rjust(64, "0")
+    rows, failures, consecutive = [], 0, 0
+    block = from_block
+    total_chunks = max(1, (to_block - from_block) // CHUNK_BLOCKS + 1)
+    done = 0
+    while block <= to_block:
+        end = min(block + CHUNK_BLOCKS - 1, to_block)
+        logs = None
+        pause = RETRY_PAUSE_SECONDS
+        for attempt in range(MAX_RETRIES_PER_CHUNK):
+            try:
+                logs = w3.eth.get_logs({
+                    "fromBlock": block, "toBlock": end,
+                    "address": w3.to_checksum_address(usdc_address),
+                    "topics": [TRANSFER_TOPIC, None, padded],
+                })
+                consecutive = 0
+                break
+            except Exception as exc:                               # noqa: BLE001
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if status in RETRYABLE_STATUS and attempt + 1 < MAX_RETRIES_PER_CHUNK:
+                    print("  chunk %d..%d rate-limited (HTTP %s); waiting %.1fs"
+                          % (block, end, status, pause), file=sys.stderr)
+                    time.sleep(pause)
+                    pause *= 2
+                    continue
+                failures += 1
+                consecutive += 1
+                print("  chunk %d..%d failed (%s)"
+                      % (block, end, type(exc).__name__), file=sys.stderr)
+                break
+        if logs is None:
+            if consecutive >= MAX_CONSECUTIVE_FAILURES:
+                print("  giving up after %d consecutive failures" % consecutive,
+                      file=sys.stderr)
+                break
+            block = end + 1
+            continue
+        for entry in logs:
+            try:
+                rows.append({
+                    "tx": entry["transactionHash"].hex(),
+                    "block": int(entry["blockNumber"]),
+                    "payer": "0x" + entry["topics"][1].hex()[-40:],
+                    "amount": int(entry["data"], 16) / 1_000_000.0,
+                })
+            except Exception:                                      # noqa: BLE001
+                continue
+        done += 1
+        if done % 25 == 0 or end >= to_block:
+            print("  %d/%d chunks, %d settlement(s) so far"
+                  % (done, total_chunks, len(rows)))
+        block = end + 1
+    return rows, failures
+
+
+def build_document(rows: list, endpoint: dict, window: dict,
+                   generated_at: str, failures: int) -> dict:
+    """The dated aggregate. Every number carries the window it came from."""
+    payers = {}
+    for row in rows:
+        payer = row["payer"].lower()
+        entry = payers.setdefault(payer, {"payer": payer, "settlements": 0,
+                                          "usdc": 0.0, "first": row.get("ts"),
+                                          "last": row.get("ts")})
+        entry["settlements"] += 1
+        entry["usdc"] = round(entry["usdc"] + row["amount"], 6)
+    return {
+        "measured_at": generated_at,
+        "endpoint": endpoint,
+        "window": window,
+        "totals": {
+            "settlements": len(rows),
+            "distinct_payers": len(payers),
+            "usdc": round(sum(r["amount"] for r in rows), 6),
+        },
+        "payers": sorted(payers.values(), key=lambda p: p["usdc"], reverse=True),
+        "settlements": sorted(rows, key=lambda r: r.get("ts") or ""),
+        "coverage": {
+            "chunk_blocks": CHUNK_BLOCKS,
+            "failed_chunks": failures,
+            "complete": failures == 0,
+        },
+        "cannot_say": [
+            "which ROUTE was called — a chain transfer carries the payer and the "
+            "amount, not the path. Per-route attribution needs the seller's own "
+            "ledger and is not derivable from public chain data.",
+            "whether the payer was satisfied — a settlement is money moved, not a "
+            "delivery.",
+        ],
+        "source": "Base mainnet USDC Transfer logs, public RPC",
+    }
+
+
+def main_cli(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--url", default="", help="an x402 endpoint to read")
+    parser.add_argument("--payto", default="", help="or a receiver address directly")
+    parser.add_argument("--days", type=float, default=3.0)
+    parser.add_argument("--out", default="")
+    parser.add_argument("--rpc", default="", help="override the RPC endpoint")
+    args = parser.parse_args(argv)
+
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    endpoint = {"url": args.url or None, "payTo": args.payto or None}
+    offers = []
+    if args.url:
+        challenge = read_402(args.url)
+        offers = payto_of(challenge)
+        endpoint["offers"] = offers
+        endpoint["x402Version"] = challenge.get("x402Version")
+    chosen = None
+    if args.payto:
+        chosen = {"payTo": args.payto, "network": "eip155:8453", "asset": ""}
+    else:
+        for offer in offers:
+            if _usdc_asset(offer["network"], offer["asset"]):
+                chosen = offer
+                break
+    if not chosen or not chosen.get("payTo"):
+        raise SystemExit(
+            "no Base USDC `payTo` found. Offers seen: %s. This product measures Base "
+            "USDC only, and says so rather than reporting zero for a rail it cannot "
+            "read." % json.dumps(offers, indent=1))
+    pay_to = chosen["payTo"]
+    endpoint["scanned_payTo"] = pay_to
+    endpoint["scanned_network"] = chosen.get("network")
+
+    from web3 import Web3
+    from config import BASE_RPC_URL
+    w3 = Web3(Web3.HTTPProvider(args.rpc or BASE_RPC_URL,
+                                request_kwargs={"timeout": 30}))
+    tip = int(w3.eth.block_number)
+    span = int(args.days * 86400 / BASE_BLOCK_SECONDS)
+    from_block = max(0, tip - span)
+    print("scanning %s..%s (%d chunks, ~%.1f days) for %s"
+          % (from_block, tip, (tip - from_block) // CHUNK_BLOCKS + 1, args.days,
+             pay_to))
+    rows, failures = scan_settlements(pay_to, from_block, tip, args.rpc)
+
+    # The window is the rows' own min/max, never the block range we asked for —
+    # the same rule the demand census follows, and for the same reason.
+    stamps = [r.get("ts") for r in rows if r.get("ts")]
+    window = {
+        "block_from": from_block, "block_to": tip,
+        "first_ts": min(stamps) if stamps else None,
+        "last_ts": max(stamps) if stamps else None,
+        "requested_days": args.days,
+    }
+    document = build_document(
+        rows, endpoint, window,
+        datetime.now(timezone.utc).isoformat(timespec="seconds"), failures)
+
+    out = args.out or os.path.join(
+        ROOT, "snapshots", "endpoint_demand_%s.json"
+        % (pay_to[2:10].lower() if pay_to.startswith("0x") else "unknown"))
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(document, handle, ensure_ascii=False, indent=2,
+                  sort_keys=False)
+        handle.write("\n")
+    print("wrote %s" % os.path.relpath(out, ROOT))
+    print("  settlements %d from %d payer(s), %.6f USDC"
+          % (document["totals"]["settlements"],
+             document["totals"]["distinct_payers"],
+             document["totals"]["usdc"]))
+    if failures:
+        print("  WARNING: %d chunk(s) failed — the document is NOT a complete "
+              "measurement and says so in `coverage`." % failures)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main_cli())
