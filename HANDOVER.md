@@ -17792,6 +17792,68 @@ dashboard — one day after a phishing DM invited the owner to a Zoom link about
 dollars of somebody else's tokens is not worth a wallet connection**, and nothing in this project
 needs an LLM token reseller.
 
+## §EU — The correction has one place left, and the $5 credit has a better reason
+
+**04.12.2026, 08:00 EET.** The owner read the mailbox himself, owned the 0.047% as his mistake, and
+asked two direct questions. Both have answers, and one of them changes what the $5 credit is for.
+
+### Where the wrong number still stands
+
+He cited **0.047%** to Plainsight, in a **Slack channel to `takeshi` (vet402.com)**, and in reports to
+this session. Checked one at a time:
+
+* **Plainsight — already corrected, by them and by us.** The correction went out 03.12 at 19:21 EET
+  and their five replies acknowledge it: *"the correction is welcome — we'll use 0.002%, and we'll
+  treat the refusal classification as your reading, not a count we've published."* **Nothing to do
+  there, and a second correction would be the duplicate-letter mistake this project has already
+  made once.**
+* **The reports to this session — already corrected.** §EQ carries the measurement and the four
+  candidate denominators; that is the record.
+* **The Slack channel to `takeshi` — this is the one that is still wrong.** He is in our record
+  (`HANDOVER.md:1607`): *"`takeshi` (vet402.com) asked whether discovery should carry..."* — a
+  counterparty in the discovery conversation, which is exactly the audience where a flattering
+  number is expensive.
+
+**And the answer to "until we are sure which number is right" is that we are sure.** The figure is
+**denominator-dependent, not uncertain**: 0.0013% against all requests, 0.0035% against paid-route
+requests, 0.0051% against challenges, 0.0022% lifetime against the same 30-day request count. **The
+defect was never the arithmetic — it was a rate published without its denominator**, which is the
+same discipline this project keeps re-learning from the other direction.
+
+### And the $5 credit is not about latency
+
+The owner's read was that redeeming it measures *"real latency"*. Measured first:
+
+* **`services/ai_engine.py` is the only LLM in this repository**, and it is called from exactly one
+  place: `telegram_sales.generate_market_bulletin` → `send_market_bulletin`. **No paid route calls
+  it.** So an inference reseller's latency does not touch anything a buyer experiences, and a
+  latency benchmark would be a measurement of nothing we sell.
+
+* **But Token Kiosk takes x402.** From their own documentation, fetched 04.12: *"API-key auth for
+  inference, **SIWE** for key management, and **x402 for payments"*, and a page titled **"Top up
+  (x402) — Fund your balance with USDC or USDT using the x402 payment protocol"**, plus *"Build a UI
+  with wallet connect, **x402 top-up**, SIWE sign-in, and completions."*
+
+**So they are a buyer on our rail, and that is the reason to walk their flow.** Not to measure their
+latency — to walk the **paying side of an x402 top-up** from a wallet we control and see the whole
+thing end to end: their 402, their facilitator, their settlement, and whether the two rails agree on
+the envelope. **That is a measurement on the subject we are trying to own**, and it is available for
+$5 of somebody else's credit.
+
+**The wallet rule, and it is absolute:** the **retired** receiver `0xd4cdA900…`, which holds nothing
+and is not described publicly or otherwise. **Never the live receiver, never the gas wallet.** SIWE
+signs a message rather than sending a transaction, so a wallet with no funds is exactly the right
+instrument — and the owner's standing instruction about why that address was retired stays in force.
+
+### Two corrections to the framing, both from measurement
+
+* **"17 of 189 listings fall because of a missing example input" is not our number** — it is a third
+  party's rate, recorded at `HANDOVER.md:10046` next to our own **4 of 189** that answered 402 with
+  an empty description, and the two are different defects. **The owner's conclusion still holds**,
+  for a better reason: our own `openapi.json` has 16 paths and **zero** examples, measured 04.12.
+  That is a fact about us, not about anybody's rate.
+* **PayAPI's $49 stays declined**, and the free half is P0.1.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
