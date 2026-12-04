@@ -18311,6 +18311,74 @@ question belongs in the x402 repository rather than in a reply on X, because the
 answer would be authoritative — and this session holds no GitHub token, so the text is prepared for
 the owner to post rather than posted.
 
+## §FD — The plan executed: we bought the list, measured three sellers, and the market answered
+
+**04.12.2026, 20:10 EET.** The owner said *go ahead* — in his words, act — to a three-step plan. All
+three steps ran, in one sitting, and the answer is the first hard fact this project has ever had about
+its own lane.
+
+### Step 1 — we bought the list, with our own agent, on the rail
+
+Plainsight's export at **0.25 USDC**, paid from the gas wallet through our own client:
+
+```
+receipt: {success: true, payer: 0x5f6d3F20282A8958C6607D7E17dC8C83B1F0Ee74,
+          transaction: 0x84032bba0567e30bfa023417f411fff3c94887fe06e57133eb4eb0a2ead2f01c,
+          network: eip155:8453}
+```
+
+**So the rail works from the paying side, end to end, against a seller we have never
+spoken to.** That had never been demonstrated with our own money before. The export is
+26,609 bytes: **276 services seen, 2,945 calls in 30 days, median 2 calls per service**,
+plus 25 named endpoints, 25 buyers, 14 categories and a pricing table.
+
+**And the purchase found a real conformance defect in our own client.** The first attempt
+was rejected `400 invalid_payload` — and the cause was the encoding, not the signature:
+`base64url` with padding stripped (what `pay_any_x402.py` sends, and what our own server
+accepts) is refused, and only **standard base64 with padding** works. **Our own reference
+client would fail against a strict facilitator**, which is exactly the kind of silent
+failure that costs a sale: the buyer's code is written, the seller's facilitator says no,
+and nothing explains why.
+
+### Step 2 — the scanner, made fast enough to use
+
+`getLogs` was assumed to be capped at 1,000 blocks. Measured against the production RPC,
+same query, growing spans: **1,000 → 0.2s, 10,000 → 0.2s, 50,000 → 0.3s, 200,000 →
+refused.** So the ceiling is fifty times higher than the file assumed, and a 30-day scan
+dropped from ~13,000 calls to ~260. The chunk size is now **adaptive** — a refused range is
+halved and retried, down to a floor — and the refactor pinned the failure it could have
+introduced: a `for` loop bounded by the retry count runs out of iterations halfway down
+the halving and **silently skips the range**. *The same silent-skip defect as the dropped
+rows, one layer up, caught before it shipped.*
+
+### Step 3 — three real sellers, measured and told
+
+| endpoint | window | settlements | payers | USDC |
+|---|---|---|---|---|
+| **agent402.tools/api/image-gen** | 2026-10-26T20:01:23Z → 2026-12-04T18:04:37Z | **14,883** | **275** | **365.494483** |
+| **agent-data-tools…/weather** | 2026-11-07T14:45:59Z → 2026-12-04T18:00:25Z | **4,527** | **183** | **87.135058** |
+| **stabletravel.dev/api/google-flights/search** | 2026-10-27T04:12:35Z → 2026-12-04T16:03:04Z | **1,122** | **85** | **18.730000** |
+| **us** — eight paid routes | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z | **15** | **4** | **0.230000** |
+
+**One image-generation endpoint earns 1,589× our thirty-day external revenue from 69× the
+payers, on the same rail, in the same window.** Weather is 379×, flight search 81×.
+
+**And the market is not dead.** That is the sentence this project needed and could not
+produce for six months: the difference between us and a working x402 seller is not the
+rail, not the protocol, not the settlement, and not the chain. **It is the lane.**
+
+**All three letters went out, each with its own numbers and two observations drawn from
+them** — the concentration in each (one wallet is 50.1% of image-gen's calls and 45.9% of
+its value; a single 27.91 USDC payment is 32.0% of weather's value; the top flight buyer
+is 22.7% of calls), and the repeat behaviour underneath. The Agent402 letter carries the
+window request as well, because their published figure for us appears in three places with
+three different numbers and none states its window.
+
+**And the reason this worked is the least technical thing in the section:** the measurement
+was given away. Nothing else this project owns is worth as little to keep and as much to
+hand over, and a seller who has never seen its own demand measured is the one audience for
+whom the number is new.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
