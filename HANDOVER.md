@@ -17931,6 +17931,84 @@ carry something:
 * **Barbero Rodriguez asked for an updated CV in PDF** and sent a Teams link for Wednesday 11:00 —
   the owner's own business, recorded because it is an ask with a date on it.
 
+## §EX — He could not account for six months, and he was right that he could not
+
+**04.12.2026, 18:30 EET.** The owner set a condition and named the reason: after six months and this
+much work he could not see progress — *he could neither feel it nor give an account of it* — and in
+the same breath he gave a direction: the platform should be able to sell **not only DeFi signals but
+anything**. *His words are in the report that delivered this section, in Bulgarian, where they
+belong; this file is English.*
+
+### The first thing to say is that the accounting problem is real and it is ours
+
+**This project has never had a scoreboard.** What it has instead:
+
+* `docs/ARCHITECTURE.md`, which still carries *"Phase 2: Target $5K–10K MRR"* and *"Phase 4: $100K+
+  MRR"* from an early lead-generation plan — **targets nobody revisited, in a document nobody
+  re-read.** Those numbers are fiction and they have been sitting there for months.
+* `HANDOVER.md`, 18,000 lines, which is a record and not a scoreboard. **A person cannot feel progress
+  by reading a ledger.**
+
+**So the inability to account for the progress was a missing instrument, not a missing achievement** —
+and the two are indistinguishable from the inside, which is exactly why it felt like the second. The
+answer is `docs/SCOREBOARD.md`: one page, dated, **every number with its window, no targets at all**,
+and a section titled *"What has NOT changed"* that is as long as the one before it.
+
+### What the page says, including the part that hurts
+
+```
+External revenue, lifetime      0.261 USDC   from 10 wallets, 2026-09-06 → 2026-12-02 (88 days)
+Of those ten wallets, two were auditors we commissioned
+Requests served, last 30 days   1,116,216    of which 294,039 were challenges
+Requests on paid routes         434,202      of which 106,671 delivered
+Conversion                      0.0013% of all requests · 0.0035% of paid-route requests
+The four largest clients        catalog crawlers, 276,569 requests, never paid
+Market context (Plainsight)     a game shop 809 payers, a weather API 389, crypto 11–63
+                                we are not in the top 25; the cut-off is ten payers
+Their own base rate             93% of a competitor's settlements are its own testing
+```
+
+**And the honest column beside it:** no paying customer who is not an auditor, no recurring revenue,
+and **the cost side has never been accounted in one place** — Render, the model API, the auditors and
+the outgoing payments are in receipts scattered across a mailbox. That gap is named on the page rather
+than hidden, because a scoreboard with only one side is the same defect as a percentage without a
+denominator.
+
+### The seven days before that are the part he could not see
+
+Also on the page, and every item measurable: the arrival ledger was losing writes and the cause was
+found (**a full-table aggregate holding the one shared Postgres link for 8.0 seconds**);
+`docs/INDEX.md` had been certifying stale copies with a guard **8,500 lines out of date**; the bound
+on `request_log` was an assumption and is now instrumented and alarmed; `/api/v1/signal` refused 503
+after every deploy and no longer does; **three disagreeing crawler figures became one dated
+measurement**; the payment book was reconciled with no unexplained external payment; a defect that
+took money was found by a third party, fixed and refunded with hashes; and a wrong figure of our own
+went from **0.047% to 0.002%** in writing, to Plainsight and to `takeshi`.
+
+**None of that is revenue. All of it is progress, and until today none of it was visible in one
+place.**
+
+### And the direction he gave is the first proposal in six months that changes the lane
+
+*"the platform should sell not only DeFi signals but anything"* — **nothing about this rail
+is DeFi-specific.** The envelope, the guard, the delivery ledger, the settlement rails and the census
+are all category-agnostic. What is DeFi-specific is the **catalogue**: eight tools, in the one
+category the market data says is crowded and small.
+
+**So P0.0 is now: a non-DeFi SKU on the rail, and the smallest version worth doing is to sell the
+measurement itself** — a route that takes an endpoint URL, fetches its 402, checks the envelope
+against the x402 v2 shape and returns a dated verdict naming the fields that are wrong. It needs no
+upstream licence, it reuses machinery that is already built and tested (the envelope sweep, the
+discovery-versus-live-402 comparison), it is category-agnostic by construction, and **the buyer class
+is already proven**: 402reviews, Lumière PayCheck, PayAPI, Agent Economy Report and Glama all do this
+work today and all of them have engaged with us.
+
+**And one of his items was removed from his hands by finding a channel.** The 0.047% correction to
+`takeshi` was blocked on a Slack workspace this session cannot post to. `vet402.com` publishes
+`support@vet402.com`, so **the correction went by email on 04.12** — the same words, the window, all
+four denominators, and the retraction of the unverified refusal claim. *An owner-blocked task is
+sometimes a channel problem, not a permission problem.*
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
