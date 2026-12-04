@@ -26,7 +26,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 ```
 
 **How to tell that a copy is stale:**
-- `HANDOVER.md` must be **over 18 000 lines** and must reach **§FA**.
+- `HANDOVER.md` must be **over 18 000 lines** and must reach **§FC**.
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
 - If you see a file `HANDOVER.md.` (with a dot) — that is a manual copy through the
   web editor, it is not a version. The live repo does not contain it.
@@ -56,7 +56,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 18,372 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 18,420 lines |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
