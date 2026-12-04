@@ -18064,6 +18064,79 @@ project has never had a first one.** That is not fixable by polish, and it is th
 anything" is the right instinct — selling *measurement of the rail itself* is the only product here
 whose customer is not a DeFi buyer.
 
+## §EZ — The first door was a drawing of a door
+
+**04.12.2026, 19:00 EET.** The owner approved opening the card door for the census, with x402 kept as
+the second door. Measuring before changing anything turned up something worse than a missing link,
+and two of my own inferences had to be corrected on the way.
+
+### Two corrections first, because both were mine
+
+* **"Nothing links to the checkout."** Wrong. `/pricing` documents the card products and points at the
+  launch page, and `/launch` links `/sales/checkout?plan=starter|pro|api` with three priced buttons.
+  It is linked from `/`. **I had read a link graph instead of reading the page.**
+* **"Glama answered on Discord"** (earlier the same day) — also wrong, and corrected in §EV.
+
+**Both are the same error: inferring from a structure instead of reading the thing itself.** That is
+the failure `AGENTS.md` §0 names, committed twice in one day, in a session whose whole job was to
+stop doing it.
+
+### What the card door actually sells, measured
+
+```
+/launch                    200, links /sales/checkout?plan=starter|pro|api, three priced buttons
+/sales/checkout            200, renders Starter $29 / Pro $79 / API Access $149
+/pricing                   200, and says it plainly: "Human products — separate, bought with a
+                           card... They are Telegram products. The monthly VIP ($29) does not
+                           unlock the API."
+```
+
+**So the card door is open, linked, priced, honest — and sells Telegram VIP, not the API.** That part
+of the design is deliberate and documented.
+
+### And the part that is broken
+
+`/api/v1/agents` advertises a `stripe_checkout` path for **eight** SKUs. Probed one at a time, with an
+empty body so nothing could be created:
+
+```
+signal  stats  arb-opportunities  bot-status  sales  whale-flow  verify-seller  demand-census
+   -> 404 agent_not_found   (all eight)
+```
+
+`catalog_store.get_product()` cannot resolve **any** of them. So the store was read:
+
+```
+CATALOG_SEED: whaleflow-radar, cross-venue-signal-divergence, token-launch-rug-risk-scanner,
+              defi-yield-risk-optimizer, gas-route-optimizer, ai-sentiment-narrative-pulse,
+              smart-contract-security-triage, signal-to-channel-publisher
+              prices: $12 – $49, each with price_stripe and price_x402
+```
+
+**Two catalogues, eight products each, sharing no id — and not one of the store's eight is a live
+route.** `token-launch-rug-risk-scanner`, `gas-route-optimizer`, `ai-sentiment-narrative-pulse`,
+`smart-contract-security-triage` and `signal-to-channel-publisher` are names for endpoints that this
+service does not serve. **They carry card prices for products that do not exist.**
+
+**So the card door for the API has never worked and could never have worked.** Not a missing link, not
+a switch left off: **a drawing of a door, next to a price list for rooms that were never built.**
+Nobody could have bought anything, and nothing in six months of testing noticed, because the tests
+exercise the entitlement machinery downstream (`grant_entitlement`, the bearer token, the webhook,
+`test_stripe_vip_flow.py`) and never ask whether the id in the listing exists in the store.
+
+### What this makes the work
+
+**The build is small and the only missing input is the owner's prices.** Replace the fictional seed
+with the real routes — the eight the API actually serves, including `demand-census` — each with a
+card price, and the existing machinery does the rest: a 30-day entitlement, a signed bearer token, and
+the webhook that grants it.
+
+**And one structural decision sits inside it**, which is why it is not mine to make: a card purchase
+cannot sensibly sell one call when the cheapest route is $0.005 and Stripe's fee is a multiple of it.
+So a card product has to be a **bundle or a subscription with a quota** — and the entitlement table
+already counts calls, so a quota is available. That, plus which routes go behind it, is the price
+decision.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
