@@ -17854,6 +17854,66 @@ instrument — and the owner's standing instruction about why that address was r
   That is a fact about us, not about anybody's rate.
 * **PayAPI's $49 stays declined**, and the free half is P0.1.
 
+## §EV — The bulk rule was eating a counterparty, and the mail read as a whole
+
+**04.12.2026, 17:00 EET.** The owner's instruction was to read the mail **without underrating any
+letter**. Doing that literally found a defect in the reader itself.
+
+### The digest was filing a real letter as a newsletter
+
+`Chet Parker <chet@payapi.market>` — the counterparty who verified two of our routes, found two real
+defects in them, and is now offering a paid audit — arrived classified **BULK**. The headers, read
+rather than guessed:
+
+```
+From:             Chet Parker <chet@payapi.market>
+Subject:          What's missing on your PayAPI listing card
+List-Unsubscribe: <mailto:chet@payapi.market?subject=no%20thanks>
+```
+
+Their sending platform (`send.payapi.market`) stamps `List-Unsubscribe` for compliance on a personal
+letter — **and the unsubscribe address is the sender himself.** A real list unsubscribes you through
+the platform or a list address; it does not ask you to write to the author.
+
+**Why the existing rescue did not catch it:** `is_reply` classifies anything starting `Re:` as a
+person, and PayAPI's earlier letters were saved by that alone. **This one had a fresh subject, so it
+had no rescue at all.** A counterparty who writes about something new fell straight through the rule
+that exists to catch exactly this, and `AGENTS.md` tells the reader to check the bulk bucket because
+of it.
+
+**Fixed header-only and offline**, deliberately: the alternative — remembering which domains are
+people — is the list this file keeps proving it cannot keep. When the only unsubscribe route is the
+sender's own address, the header is boilerplate. **Proved on the live mailbox**: re-running the
+digest moved Chet Parker out of bulk and into the people bucket, and `6 tests` in
+`tests/test_the_bulk_rule_does_not_eat_a_counterparty.py` pin both directions — the measured case,
+and four real lists that must stay bulk (a URL unsubscribe, a two-route unsubscribe, `Precedence:
+bulk`, and a message with no `From:`).
+
+### What reading every letter actually turned up
+
+**Nine people-bucket letters and forty-four bulk letters, gone through one at a time.** The ones that
+carry something:
+
+* **Glama answered — on Discord, not by email.** Two messages, `#general` and `#support`, notified
+  04.12 07:28Z. The Glama listing question has been open since 01.12 and the answer has been sitting
+  in a surface nobody was watching. **This is the second time a third party's reply arrived somewhere
+  other than the inbox.**
+* **`x402 #4367` — "Buyer-side measurements from 25,011 paid x402 calls"** — a watched thread that
+  **mentions us**, and the only third-party dataset of paid calls we have seen. The comment that
+  surfaced it is a vendor pitching a paid release review at another member, so the comment is not for
+  us; **the thread is.** 25,011 paid calls is the buyer-side counterpart of our arrival ledger and it
+  has not been read.
+* **The x402 Slack has one unread message**, and it is the workspace where the 0.047% correction to
+  `takeshi` has to go. A correction that is owed in a place nobody opens is not a correction.
+* **A new GitHub OAuth app: "WorkOS Login", `user:email` only** — the narrowest scope of anything on
+  the standing-access list, from an enterprise SSO provider. Recorded so it is not mistaken for
+  Composio and not re-investigated.
+* **Alchemy is not ours.** Two newsletters and an earlier "pay your Alchemy bill" — measured: the
+  string `alchemy` appears **nowhere** in this repository. If there is an Alchemy account it is the
+  owner's, and it is not this project's.
+* **Barbero Rodriguez asked for an updated CV in PDF** and sent a Teams link for Wednesday 11:00 —
+  the owner's own business, recorded because it is an ask with a date on it.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**

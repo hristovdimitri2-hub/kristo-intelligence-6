@@ -21,6 +21,7 @@ Last rebuilt: **2026-12-03.**
 
 | # | what | why it is here | owner |
 |---|---|---|---|
+| **P0.0** | **Read `x402 #4367`** — *"Buyer-side measurements from 25,011 paid x402 calls"*, a thread that mentions us and the only third-party dataset of paid calls we have seen | it is the buyer-side counterpart of the arrival ledger, and it is somebody else's measurement of the same market we are trying to describe | us |
 | **P0.1** | **Example request and example response in our own `openapi.json`** — measured 04.12.2026: 16 paths and **zero** `example`, `examples` or `requestBody` anywhere in the document | it is the document a buying agent reads before it pays, and PayAPI is charging **$49** to fill exactly these two fields into their copy of it. We know our own responses better than they do, and this half is free | us |
 | **P0.2** | **The Glama listing** — reported to describe 3 tools where 8 are live, and a price that does not mention the $0.25 census | our own public description being wrong is the one defect a buyer reads before paying | us |
 | **P0.3** | **The skip that moved 2 → 1 with no code change** | something in the suite decides whether to run a test from ambient state; 11 minutes to name it | us |
@@ -91,7 +92,8 @@ OpenAPI and finds no example response has no way to know what it is buying.
 | **Lumière PayCheck** — our paid-test queue for seven routes answers `why: "paused"`; a passed test is the whole difference between their **C** and **A** | 02.12 | their queue |
 | **402reviews** — refund sent and verified on chain; false-replay fix live; correction sent | 02.12 | their retry of the three routes, and the tx hashes on the reviews |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 | PayAI |
-| **Glama** — an existing listing needs review; replied, do not resubmit | 01.12 | Glama |
+| **Glama** — an existing listing needs review; replied, do not resubmit. **And Glama answered on Discord 04.12** (two messages, `#general` and `#support`) | 01.12 | read the Discord messages |
+| **x402 #4367 — "Buyer-side measurements from 25,011 paid x402 calls"** — a watched thread that mentions us, and the only third-party dataset of paid calls we have seen. A vendor (`llorix218`) is pitching a paid release review inside it, addressed to another member, so the comment itself is not for us — but the thread is | 04.12 | read the thread's substance and compare it with our 15-settlement window |
 | **Plainsight** (`shop.obols.net`) — a competitor selling an x402 demand snapshot for $0.25, 27 endpoints of their own, tracking 517 funded operators. **The swap is agreed**: their buyer-side cut for our refusal-side breakdown, each published with its own window and cited to its source. Their one-page digest arrived 04.12 and its numbers are in the strategic section above; they accepted the correction and will quote **0.002%**, not 0.047% | 03.12 | nothing — reply "weekly" to keep the digest coming |
 | **PayAPI Market** (Chet Parker) — offered a **$49 agent-readiness audit** to fill an example request and an example response into their copy of our listing card, and add a badge. **Measured: our own `openapi.json` has 16 paths and zero examples**, so the gap is real and the free half is ours to close (P0.1) | 04.12 | our decision; the free half first |
 | **Token Kiosk** (Hung Cheng) — **replied** 04.12 02:04Z with a **$5 test credit** (`UFPIOXX3-CBKUJP70`) and sign-in instructions, and asked us for **latency benchmarks**. **Their own docs say they take x402 for top-ups** — *"API-key auth for inference, SIWE for key management, and x402 for payments"*, and a page titled *"Top up (x402) — Fund your balance with USDC or USDT using the x402 payment protocol"* — so they are a **buyer on our rail**, which is a better reason to walk their flow than latency is | 04.12 | redeem with the **retired** wallet (`0xd4cdA900…`, holds nothing) — never the live receiver, never the gas wallet — then benchmark and answer him |
@@ -103,20 +105,22 @@ OpenAPI and finds no example response has no way to know what it is buying.
 
 ## Ours to write
 
-| letter | the number it opens with | what it asks for |
-|---|---|---|
-| **Agent402** | **112,424 arrivals**, 2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z, across the five user-agent strings it crawls us with (`snapshots/arrivals_2026-12-03.json`) | that a published count for us states its window — the same operator has three figures in the wild (151,318 / 115,162 / 114,896) |
+**One letter, to Agent402, and its number is in the P1.2 row above**: 112,424 arrivals over
+2026-11-03T06:19:02Z → 2026-12-03T06:49:26Z, across the five user-agent strings it crawls us with
+(`snapshots/arrivals_2026-12-03.json`). It asks that a published count for us states its window —
+the same operator has three figures in the wild (151,318 / 115,162 / 114,896).
 
 The other three crawlers (x402station 96,348, CarbonMonitor 43,148, x402-list-monitor 24,649) have
-their numbers recorded in the same snapshot and **no letter**. Four letters to four crawlers that
-have never paid is the five-letters-to-one-person mistake in reverse; one letter with the number
-that is actually wrong in public is the whole point.
+their numbers in the same snapshot and **no letter**. Four letters to four crawlers that have never
+paid is the five-letters-to-one-person mistake in reverse.
 
 ## The owner's, and each is small
 
 | task | where | what it needs |
 |---|---|---|
-| **A phishing DM in Discord — do not click** — the account "Coinbase Developer \| Support" (`coinbasedevelopersupport`) DM'd on **03.12 10:12**: *"Coinbase Developer is having discussion about the upcoming airdrop, You can join here Zoom meeting"*. It is a plain Discord USER (member since 03.03.2026), not the server's support channel, and the October ticket in the same DM is how it got there | the DM itself | **do not open the link and never enter a wallet, seed phrase or API key there.** Report the message to Discord, and if you want to verify it, ask in the CDP server's `#help` — never through the DM |
+| **Discord: Glama answered — 2 new messages** — one in `#general`, one in `#support`, notified 04.12 07:28Z. This is the server the Glama listing question has been open in since 01.12 | the Glama Discord server | open it and read both; if it is their answer on the listing review, that closes a row that has been waiting three days |
+| **The x402 Slack — 1 unread message**, and it is where the **0.047% correction to `takeshi`** has to go (the text is in the report that delivered this list) | the x402 Slack workspace | paste the correction, then read the unread |
+| **A phishing DM in Discord — do not click** — the account "Coinbase Developer \| Support" (`coinbasedevelopersupport`) DM'd on **03.12 10:12**: *"Coinbase Developer is having discussion about the upcoming airdrop, You can join here Zoom meeting"*. It is a plain Discord USER, not the server's support channel | the DM itself | **do not open the link and never enter a wallet, seed phrase or API key there.** Report the message to Discord, and verify inside the server's `#help` if you want to |
 | **Two Discord messages, drafted and ready to paste** — one answering ProjectPenny's question in CDP `#x402` (can an individual take x402 payments on Base without business verification), one adding our own measurement to AIONPHI's unanswered Bazaar report | `discord.com/channels/1220414409550336183/1369344440237424670` | paste and send; the text is in the report that delivered this list |
 | **Discord `#support`** — the two questions to Glama (a separate server and a separate account from the phishing DM above) | `discord.com/channels/1263698833520562196/1333268445172863028` | paste and send; 1,598-char version in `_tools/discord_glama_short.txt` |
 | **Four X posts** — `@aiagentsarchive` (215), `@x402` reply (253), the Base post (248), the Stripe post (266) | — | paste and send |
@@ -132,9 +136,8 @@ credential, and so that a future incident has a named starting point rather than
 
 | grant | created | scope worth knowing |
 |---|---|---|
-| **Composio → Google** | 02.12 13:38Z, and again 03.12 14:33Z | read, compose, send and **permanently delete all mail** from Gmail; see and download contacts |
-| **Composio → GitHub** | 02.12 13:53Z | full control of private repositories, and **update GitHub Actions workflows**; plus codespaces, gists, projects, notifications |
-| **Composio → Reddit** | 03.12 10:58Z | post and read as the account |
+| **Composio → Google, GitHub, Reddit** | Google 02.12 13:38Z and again 03.12 14:33Z; GitHub 02.12 13:53Z; Reddit 03.12 10:58Z | Google: read, compose, send and **permanently delete all mail**, plus contacts. GitHub: full control of private repositories and **update GitHub Actions workflows**. Reddit: post and read as the account. The project itself does not use Composio — zero references in code, config or dependencies — so this is the owner's tooling. **The GitHub grant is the one to remember: `workflow` scope reaches `.github/workflows/`, which is where CI reads this repository's secrets** |
+| **WorkOS Login → GitHub** | 04.12 | `user:email` **only** — the narrowest scope of anything on this list, from an enterprise SSO provider. Recorded so it is not mistaken for Composio, and not re-investigated |
 
 The project itself does not use Composio — zero references in code, config or dependencies — so
 this is the owner's tooling, not ours. The GitHub grant is the one to remember: `workflow` scope
