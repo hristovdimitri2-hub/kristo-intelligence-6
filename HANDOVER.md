@@ -18263,6 +18263,54 @@ what `endpoint-demand` is.
    as cheaply, and a seller who has never seen their own demand measured is the one
    audience for whom this is new.
 
+## §FC — Base's quantum roadmap, and the field the envelope does not have
+
+**04.12.2026, 19:50 EET.** The owner forwarded a Base ecosystem post about quantum-resistant
+cryptography, tagging Base and Jesse Pollak, with no commentary — which in this session has come to
+mean *decide whether it matters and act if it does.*
+
+### It is real, and it is dated
+
+Base has put quantum security on its **2027 roadmap**, with the **Everest** upgrade laying the
+framework ([KuCoin](https://www.kucoin.com/blog/base-quantum-security-everest-upgrade),
+[CoinMarketCap](https://coinmarketcap.com/community/articles/6b0495681dcc4814d4b73173/)). So the post
+is not chatter about a distant problem; it is about a scheduled change to the chain this service
+settles on.
+
+### And there is one question in it that is ours, which we can answer by reading
+
+**Does the x402 envelope name the signature algorithm?** Measured, both halves:
+
+* **Our own live 402** — `accepts[0]` carries exactly `scheme, network, amount, payTo, asset,
+  maxTimeoutSeconds, extra`, and `extra` carries exactly `name, version`. `scheme: "exact"` names
+  the *transfer* scheme (exact amount), not a signature algorithm. **No field names one.**
+* **The spec itself** — `specs/schemes/exact/scheme_exact_evm.md`, fetched and searched: it names the
+  **AssetTransferMethod** (`EIP-3009` recommended, `Permit2` fallback) and requires `extra.name` /
+  `extra.version` as the **EIP-712 domain** of the token contract. **`ECDSA` appears zero times.
+  `secp256k1` appears zero times.** The word "signature" appears 35 times — always as the thing being
+  constructed, never as a named algorithm.
+
+**So the envelope declares how the money moves and the domain it is signed over, and leaves the
+signature algorithm implicit in the chain's own transaction rules.** Whether that is deliberate or a
+gap is a question with a checkable answer, and it is the one this project is positioned to ask:
+
+> When a chain adds a signature type — and Base's 2027 work is the concrete case — **an x402 client
+> reading a 402 has no field in which to learn that it must sign differently.** Is that intentional
+> (the chain's rules are the declaration, and a client must already support the chain), or is `extra`
+> meant to carry a scheme identifier?
+
+### What this is, and what it is not
+
+**It is a two-hour observation in our lane, not a strategy.** The three-step plan from §FB — buy the
+export, measure three sellers, send them their numbers — is untouched by it, and it is the plan that
+addresses the thing actually wrong with this project, which is that nobody buys.
+
+**What it is worth:** it is specific, it is verifiable by anyone, it comes from the only team that
+reads 402 envelopes for a living, and it is addressed to a conversation Base is already having. The
+question belongs in the x402 repository rather than in a reply on X, because the spec is where the
+answer would be authoritative — and this session holds no GitHub token, so the text is prepared for
+the owner to post rather than posted.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
