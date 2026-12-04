@@ -195,10 +195,56 @@ def is_bulk(message):
     for header in ("List-Unsubscribe", "List-Id", "List-Post", "Precedence"):
         value = (message.get(header) or "").strip().lower()
         if value and value not in ("normal", "list"):
+            # ── AN UNSUBSCRIBE THAT GOES TO THE AUTHOR IS NOT A NEWSLETTER ──────
+            # Measured 04.12.2026: Chet Parker's "What's missing on your PayAPI
+            # listing card" was filed as bulk, and the reason was one header:
+            #
+            #     List-Unsubscribe: <mailto:chet@payapi.market?subject=no%20thanks>
+            #     From: Chet Parker <chet@payapi.market>
+            #
+            # Their sending platform (`send.payapi.market`) stamps the header for
+            # compliance on a personal letter, and the unsubscribe address is
+            # **the sender himself**. A real list unsubscribes you through the
+            # platform or a list address; it does not ask you to write to the
+            # author. So when the only unsubscribe route is the sender's own
+            # address, the header is boilerplate and not evidence of a list.
+            #
+            # This matters because PayAPI is a counterparty we have corresponded
+            # with for a week, and a real letter in the bulk bucket is exactly the
+            # failure `AGENTS.md` tells the reader to check for. Their previous
+            # letters were classified `person` only because their subjects began
+            # with `Re:`; a fresh subject had no rescue at all.
+            if header == "List-Unsubscribe" and _unsubscribes_to_the_sender(
+                    value, message):
+                continue
             return True
         if value == "list":
             return True
     return False
+
+
+def _unsubscribes_to_the_sender(value, message):
+    """True when every unsubscribe route in `List-Unsubscribe` is the sender.
+
+    Header-only and offline on purpose: the alternative — remembering which
+    domains are people — is the list this file keeps proving it cannot keep.
+    """
+    sender = address_of(message.get("From") or "").lower()
+    if not sender:
+        return False
+    routes = re.findall(r"<([^>]+)>", value) or [value]
+    seen = 0
+    for route in routes:
+        route = route.strip().lower()
+        if route.startswith("mailto:"):
+            route = route[len("mailto:"):]
+        route = route.split("?", 1)[0].strip()
+        if not route:
+            continue
+        seen += 1
+        if route != sender:
+            return False
+    return seen > 0
 
 
 def is_reply(subject):
