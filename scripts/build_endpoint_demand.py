@@ -164,6 +164,7 @@ def scan_settlements(pay_to: str, from_block: int, to_block: int,
     w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 30}))
     padded = "0x" + pay_to.lower().replace("0x", "").rjust(64, "0")
     rows, failures, consecutive = [], 0, 0
+    unreadable = 0
     block = from_block
     total_chunks = max(1, (to_block - from_block) // CHUNK_BLOCKS + 1)
     done = 0
@@ -206,20 +207,41 @@ def scan_settlements(pay_to: str, from_block: int, to_block: int,
                     "tx": entry["transactionHash"].hex(),
                     "block": int(entry["blockNumber"]),
                     "payer": "0x" + entry["topics"][1].hex()[-40:],
-                    "amount": int(entry["data"], 16) / 1_000_000.0,
+                    # `int(HexBytes, 16)` IS A TypeError, and it was the whole bug.
+                    # See the comment on `unreadable` below.
+                    "amount": int.from_bytes(bytes(entry["data"]), "big")
+                    / 1_000_000.0,
                 })
-            except Exception:                                      # noqa: BLE001
+            except Exception as exc:                               # noqa: BLE001
+                # ── A DROPPED ROW IS A WRONG NUMBER, NOT A MISSING ONE ─────────
+                # This `except` used to be a bare `continue`, and it silently turned
+                # every transfer into no transfer: `entry["data"]` is a `HexBytes`,
+                # and `int(HexBytes, 16)` raises `TypeError: int() can't convert
+                # non-string with explicit base`. So the scan read the logs
+                # correctly, failed to convert each one, dropped all of them, and
+                # reported **zero settlements for our own receiver over three days**
+                # while a hand-written query on one chunk inside that window found
+                # the settlement we had recorded. `failures` stayed 0, so the
+                # document would have been published as COMPLETE.
+                #
+                # The lesson is not "fix the cast". It is that a row this scanner
+                # cannot read must make the measurement incomplete rather than
+                # quietly smaller — understating demand is the one error this
+                # product must not be able to make silently.
+                unreadable += 1
+                print("  could not read a log entry (%s): %s"
+                      % (type(exc).__name__, exc), file=sys.stderr)
                 continue
         done += 1
         if done % 25 == 0 or end >= to_block:
             print("  %d/%d chunks, %d settlement(s) so far"
                   % (done, total_chunks, len(rows)))
         block = end + 1
-    return rows, failures
+    return rows, failures, unreadable
 
 
 def build_document(rows: list, endpoint: dict, window: dict,
-                   generated_at: str, failures: int) -> dict:
+                   generated_at: str, failures: int, unreadable: int = 0) -> dict:
     """The dated aggregate. Every number carries the window it came from."""
     payers = {}
     for row in rows:
@@ -243,7 +265,12 @@ def build_document(rows: list, endpoint: dict, window: dict,
         "coverage": {
             "chunk_blocks": CHUNK_BLOCKS,
             "failed_chunks": failures,
-            "complete": failures == 0,
+            "unreadable_rows": unreadable,
+            # A number is complete only when nothing was refused AND nothing was
+            # dropped. `unreadable_rows` exists because a bare `except: continue`
+            # once turned every transfer into no transfer and still reported the
+            # document as complete.
+            "complete": failures == 0 and unreadable == 0,
         },
         "cannot_say": [
             "which ROUTE was called — a chain transfer carries the payer and the "
@@ -302,7 +329,8 @@ def main_cli(argv=None) -> int:
     print("scanning %s..%s (%d chunks, ~%.1f days) for %s"
           % (from_block, tip, (tip - from_block) // CHUNK_BLOCKS + 1, args.days,
              pay_to))
-    rows, failures = scan_settlements(pay_to, from_block, tip, args.rpc)
+    rows, failures, unreadable = scan_settlements(pay_to, from_block, tip,
+                                                  args.rpc)
 
     # The window is the rows' own min/max, never the block range we asked for —
     # the same rule the demand census follows, and for the same reason.
@@ -315,7 +343,8 @@ def main_cli(argv=None) -> int:
     }
     document = build_document(
         rows, endpoint, window,
-        datetime.now(timezone.utc).isoformat(timespec="seconds"), failures)
+        datetime.now(timezone.utc).isoformat(timespec="seconds"), failures,
+        unreadable)
 
     out = args.out or os.path.join(
         ROOT, "snapshots", "endpoint_demand_%s.json"
@@ -330,9 +359,10 @@ def main_cli(argv=None) -> int:
           % (document["totals"]["settlements"],
              document["totals"]["distinct_payers"],
              document["totals"]["usdc"]))
-    if failures:
-        print("  WARNING: %d chunk(s) failed — the document is NOT a complete "
-              "measurement and says so in `coverage`." % failures)
+    if failures or unreadable:
+        print("  WARNING: %d chunk(s) failed and %d row(s) could not be read — the "
+              "document is NOT a complete measurement, and says so in `coverage`."
+              % (failures, unreadable))
     return 0
 
 
