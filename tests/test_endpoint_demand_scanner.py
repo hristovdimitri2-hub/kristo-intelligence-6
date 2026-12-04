@@ -24,9 +24,21 @@ from __future__ import annotations
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts import build_endpoint_demand as build  # noqa: E402
+
+
+class _HexBytes(bytes):
+    """What web3 returns for a log field, and what `int(x, 16)` refuses."""
+
+    def hex(self):
+        return "0x" + bytes(self).hex()
+
+    def __int__(self):
+        raise TypeError("int() can't convert non-string with explicit base")
 
 RECEIVER = "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
 
@@ -113,8 +125,8 @@ def test_a_chunk_that_fails_is_counted_and_the_caller_can_refuse(monkeypatch):
     eth = FakeEth({}, fail_ranges=(0,))
     _patch(monkeypatch, eth)
 
-    rows, failures = build.scan_settlements(RECEIVER, 0, 999, "http://x",
-                                            "0x" + "22" * 20)
+    rows, failures, _unreadable = build.scan_settlements(
+        RECEIVER, 0, 999, "http://x", "0x" + "22" * 20)
 
     assert rows == []
     assert failures >= 1, "a refused chunk must be counted, not ignored"
@@ -125,11 +137,70 @@ def test_a_scan_that_cannot_cover_its_range_stops(monkeypatch):
     eth = FakeEth({}, fail_ranges=(0, 1000, 2000, 3000, 4000))
     _patch(monkeypatch, eth)
 
-    _rows, failures = build.scan_settlements(RECEIVER, 0, 9999, "http://x",
-                                             "0x" + "22" * 20)
+    _rows, failures, _unreadable = build.scan_settlements(
+        RECEIVER, 0, 9999, "http://x", "0x" + "22" * 20)
 
     assert failures == build.MAX_CONSECUTIVE_FAILURES, failures
     assert len(eth.queries) == build.MAX_CONSECUTIVE_FAILURES, eth.queries
+
+
+# ── the defect that stopped the product from shipping ──────────────────────
+
+
+def test_a_log_this_scanner_cannot_READ_makes_the_measurement_INCOMPLETE(monkeypatch):
+    """THE BUG, pinned. `int(HexBytes, 16)` is a TypeError.
+
+    On 04.12.2026 the scanner read the logs correctly, failed to convert every one
+    of them, dropped all of them through a bare `except: continue`, and reported
+    **zero settlements for our own receiver over three days** — while a hand-written
+    query on a single 1,000-block range inside that window found the settlement we had
+    recorded. `failures` stayed 0, so the document would have been published as
+    COMPLETE.
+
+    So there are two properties here, and the second is the one that matters:
+    a row that cannot be read must not silently vanish, and it must make the
+    measurement incomplete.
+    """
+    good = _log()
+    # `data` as a plain string is exactly what `int(x, 16)` accepts, so a scanner
+    # that only handles strings passes this test and fails on the chain.
+    good["data"] = b"\x00\x03\xd0\x90"          # 250000 as raw bytes
+    unreadable_entry = dict(good)
+    del unreadable_entry["data"]                # a log with no amount at all
+
+    eth = FakeEth({0: [good, unreadable_entry]})
+    _patch(monkeypatch, eth)
+
+    rows, failures, unreadable = build.scan_settlements(
+        RECEIVER, 0, 999, "http://x", "0x" + "22" * 20)
+
+    assert len(rows) == 1, "the readable row must survive"
+    assert rows[0]["amount"] == pytest.approx(0.25), rows
+    assert unreadable == 1, (
+        "a row that could not be read must be COUNTED, not dropped — an understated "
+        "demand figure is the one error this product cannot make silently")
+    assert failures == 0
+
+    document = build.build_document(
+        rows, {"url": "x"}, {"first_ts": None, "last_ts": None}, "now",
+        failures, unreadable)
+    assert document["coverage"]["complete"] is False, (
+        "the document must not call itself complete while a row is missing")
+
+
+def test_a_hexbytes_amount_is_converted(monkeypatch):
+    """The exact shape the chain returns, which the first version could not read."""
+    entry = _log()
+    entry["data"] = _HexBytes(b"\x00\x03\xd0\x90")
+
+    eth = FakeEth({0: [entry]})
+    _patch(monkeypatch, eth)
+
+    rows, failures, unreadable = build.scan_settlements(
+        RECEIVER, 0, 999, "http://x", "0x" + "22" * 20)
+
+    assert (failures, unreadable) == (0, 0)
+    assert rows and rows[0]["amount"] == pytest.approx(0.25)
 
 
 def test_the_document_states_what_it_cannot_say():

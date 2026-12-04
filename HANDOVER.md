@@ -18204,7 +18204,7 @@ resolve — so **every card checkout for the API 404s**. It gets replaced with t
 census at **$19 one-off**, and a **30-day API plan at $29 with a call quota**, because a card sale of
 a $0.005 call is upside-down against Stripe's fee. That is the next piece of work.
 
-### And then the scanner failed its own control, which is why it is not shipped
+### And then the scanner failed its own control — and the cause was a bare `except`
 
 **The first live runs reported zero settlements for our own receiver over three days.**
 A hand-written `eth_getLogs` for a single 1,000-block range *inside that same window*
@@ -18216,29 +18216,52 @@ scan_settlements(RECEIVER, 65134000, 65134999)   -> rows=0 failures=0
 hand-written, identical parameters                -> 1 log, 0x9793337ad22c0c8a…
 ```
 
-**Same process, same RPC, adjacent calls, identical parameters as far as reading can
-tell.** So the plumbing may be right and the live call is not, or the reverse — and
-either way **the output is not a measurement and the product is not shipped.**
+`rows=0` **and** `failures=0` was the whole clue, and it took a second reading to see it:
+the scanner was reading the logs correctly and then **dropping every row**, because
 
-*The rule this project applies to guards applies here too:* **a scanner that has never
-been seen to find is not a scanner.** The first third-party scan — StableDomains'
-valuation endpoint, a domain seller, which is exactly the category-agnostic case this
-exists for — reported zero, and that zero means nothing until the scanner finds a
-settlement we already know about.
+```python
+"amount": int(entry["data"], 16) / 1_000_000.0
+```
 
-**What is proven:** the plumbing, by six tests against a fake RPC — chunking, the
-32-byte topic padding, row construction, `failures` counting, the three-consecutive-
-failure stop, the `cannot_say` block, and the refusal to scan a Solana offer as if it
-were Base USDC. **What is not proven:** the live call, and the test file says so in its
-own docstring rather than letting a green run imply otherwise.
+`entry["data"]` from web3 is a `HexBytes`, and `int(HexBytes, 16)` raises
+`TypeError: int() can't convert non-string with explicit base`. The bare
+`except Exception: continue` swallowed it, row by row, and the scan reported **zero
+settlements with a COMPLETE coverage flag.**
 
-**And one design decision is recorded because it will not be obvious later:** a wrong
-`--days`→blocks conversion was mine, not the repository's. `services/arb_radar.py`
-already carried `ARB_BLOCK_TIME_SECONDS = 0.2`; my new script had `2.0`, so a three-day
-scan covered **7.4 hours** and reported zero for an address that had settlements — **a
-wrong answer that looks exactly like a real one, which is the failure mode this product
-exists to avoid.** Fixed, and it now reads the same environment variable the rest of the
-code does.
+**So the lesson is not "fix the cast".** It is that **a row this scanner cannot read must
+make the measurement incomplete rather than quietly smaller** — understating demand is
+the one error this product must not be able to make silently. Both halves are fixed:
+the amount is read with `int.from_bytes(bytes(entry["data"]), "big")`, and an unreadable
+row now increments `unreadable`, which is published in `coverage` and makes
+`complete: false`.
+
+**Validated the way it should have been from the start — against a number we already
+knew.** After the fix, the same three-day scan of our own receiver:
+
+```
+1297/1297 chunks, 7 settlements from 3 payers, 0.370000 USDC
+```
+
+**And that is the rule this project already applies to guards, applied to a scanner:** *a
+scanner that has never been seen to find is not a scanner.* The first third-party scan —
+StableDomains' valuation endpoint, a domain seller, exactly the category-agnostic case
+this exists for — reported zero, and that zero meant nothing until the scanner found a
+settlement we already had recorded.
+
+### What this makes possible, and the plan is now three steps
+
+The Elfa reading has a consequence that was not drawn when §EY was written: **every one of
+the 25 sellers in Plainsight's digest already sells over x402** — that is why they are in
+a list ranked by x402 payers. **They do not need a door. They need measurement**, which is
+what `endpoint-demand` is.
+
+1. **Buy Plainsight's $0.25 export** — all 517 funded operators with per-operator payer
+   counts. Buying it with our own agent is itself a demonstration of the rail, and it
+   turns a competitor's product into our prospect list.
+2. **Measure three of them** with the validated scanner.
+3. **Send each their own dated numbers, free.** Nothing else we have is worth giving away
+   as cheaply, and a seller who has never seen their own demand measured is the one
+   audience for whom this is new.
 
 ### REPORT FOR EXTERNAL REVIEWER
 
