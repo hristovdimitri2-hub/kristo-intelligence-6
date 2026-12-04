@@ -21,8 +21,9 @@ Last rebuilt: **2026-12-03.**
 
 | # | what | why it is here | owner |
 |---|---|---|---|
-| **P0.1** | **The Glama listing** — reported to describe 3 tools where 8 are live, and a price that does not mention the $0.25 census | our own public description being wrong is the one defect a buyer reads before paying | us |
-| **P0.2** | **The skip that moved 2 → 1 with no code change** | something in the suite decides whether to run a test from ambient state; 11 minutes to name it | us |
+| **P0.1** | **Example request and example response in our own `openapi.json`** — measured 04.12.2026: 16 paths and **zero** `example`, `examples` or `requestBody` anywhere in the document | it is the document a buying agent reads before it pays, and PayAPI is charging **$49** to fill exactly these two fields into their copy of it. We know our own responses better than they do, and this half is free | us |
+| **P0.2** | **The Glama listing** — reported to describe 3 tools where 8 are live, and a price that does not mention the $0.25 census | our own public description being wrong is the one defect a buyer reads before paying | us |
+| **P0.3** | **The skip that moved 2 → 1 with no code change** | something in the suite decides whether to run a test from ambient state; 11 minutes to name it | us |
 | **P1.1** | **The on-chain demand aggregate, in the shape Hosannaith named** — settlements to the address in our 402, dated, with a window | the only thing we have that nobody else does, in the only form the trust layer said it would accept | us |
 | **P1.2** | **One letter to Agent402** — their number (112,424 over five user-agent strings), not ours | the channel is the ceiling, and this is the one crawler whose number is worth a letter | us |
 | **P2** | **The owner's small items** — Discord, four X posts, Render, Explee, CopilotKit | each is minutes | owner |
@@ -47,7 +48,24 @@ x402 gap — **Stabledrop** (contract-held funds, two-of-three arbitration, 03.1
 (non-custodial refund and arbitration protocol), **zauth** (a refund SDK) — plus **Plainsight**
 selling demand data from the buyer side. **Nobody is building the delivery side**: whether a call
 that settled actually returned anything, published as a comparable fact. That is the field we are
-already standing in, and it is the one thing here that is not contested.
+standing in, and it is the one thing here that is not contested.
+
+### What the buyer side actually looks like — Plainsight's digest, 04.12.2026
+
+Their one-page cut, from the **CDP Bazaar discovery API**, top 25 by 30-day distinct payers. **The
+full table is in `HANDOVER.md` §ET** — it is evidence rather than work, and this file is for work.
+What it says, in four lines:
+
+* **A game shop leads the market with 809 payers in 30 days, and a weather API is second with 389.**
+  The crypto-intelligence sellers sit between **11 and 63** payers (Crypto Market Brief 63,
+  CoinGecko 36, Arkham 14, Glassnode 11).
+* **The cut-off for 25th place is ten payers in thirty days, and we are not in the top 25** — our own
+  measurement says four wallets. Nobody is hiding that from us but us.
+* Their reading of their own data: *"the open lane is premium, differentiated goods"* — which is the
+  lane the demand census is in, and the one a $0.005 utility call is not.
+* **Their own base rate, volunteered:** trailing 24h — 1,286 knocks, 19 settlements, $3.95, of which
+  **$0.27 is external.** About 93% of a competitor's settlements are its own testing. **Our shape is
+  the market's shape, not our execution** — the most useful thing anybody said this week.
 
 * **Path A — build the census as a product for sellers** ($29–149/month). The document already
   exists and is already listed at $0.25; what does not exist is an audience, and outbound sales is
@@ -57,7 +75,9 @@ already standing in, and it is the one thing here that is not contested.
 * **Path C — stop developing and leave it as a working research artefact** with a unique dataset.
 
 **Recommendation: B, with A kept as the free side bet it already is** (the census costs nothing to
-keep selling). The first B deliverable is P1.1 and it is one endpoint.
+keep selling). The first B deliverable is P1.1 and it is one endpoint. **But P0.1 now comes first**,
+because it is the same argument at the cheapest possible point: a buying agent that reads our
+OpenAPI and finds no example response has no way to know what it is buying.
 
 ---
 
@@ -72,7 +92,9 @@ keep selling). The first B deliverable is P1.1 and it is one endpoint.
 | **402reviews** — refund sent and verified on chain; false-replay fix live; correction sent | 02.12 | their retry of the three routes, and the tx hashes on the reviews |
 | **PayAI** `docs#122` — remove 8 rows paying the retired address, and the `?payTo=` case bug | 01.12 | PayAI |
 | **Glama** — an existing listing needs review; replied, do not resubmit | 01.12 | Glama |
-| **Plainsight** (`shop.obols.net`) — a competitor selling an x402 demand snapshot for $0.25, 27 endpoints of their own, tracking 517 funded operators. They wrote cold; we asked for the free weekly digest and offered the refusal-side breakdown in exchange; a correction to a wrong figure of ours went the same day | 03.12 | their digest, and what it contains |
+| **Plainsight** (`shop.obols.net`) — a competitor selling an x402 demand snapshot for $0.25, 27 endpoints of their own, tracking 517 funded operators. **The swap is agreed**: their buyer-side cut for our refusal-side breakdown, each published with its own window and cited to its source. Their one-page digest arrived 04.12 and its numbers are in the strategic section above; they accepted the correction and will quote **0.002%**, not 0.047% | 03.12 | nothing — reply "weekly" to keep the digest coming |
+| **PayAPI Market** (Chet Parker) — offered a **$49 agent-readiness audit** to fill an example request and an example response into their copy of our listing card, and add a badge. **Measured: our own `openapi.json` has 16 paths and zero examples**, so the gap is real and the free half is ours to close (P0.1) | 04.12 | our decision; the free half first |
+| **Token Kiosk** (Hung Cheng) — **replied** on 04.12 02:04Z with a **$5 test credit** (`UFPIOXX3-CBKUJP70`) and sign-in instructions. The thread is alive, so the five-letter worry is settled — but redeeming means **connecting a Web3 wallet to their dashboard**, which is not worth $5 of someone else's tokens on the day after a phishing DM | 04.12 | nothing; do not connect a wallet for this |
 | **Stabledrop** (r/x402, `u/farAwaySailor`) — building a dispute window for x402: funds held in a contract, released to the seller on a payout date unless the buyer disputes first, two-of-three arbitration, a signed AP2 receipt so the seller can deliver immediately. **He asked sellers directly: have you had a buyer ask for money back, and what did you do; would you accept delayed payout on larger orders** | 03.12 | our answer, drafted and not posted — Reddit is the owner's surface |
 | **PR #13219** — blocked on the Glama badge; a clean no was offered | 01.12 | the maintainer |
 | **x402 WG #19** — the listing's ordering, so sampling is possible | 01.12 | the working group |
@@ -137,6 +159,5 @@ reaches `.github/workflows/`, which is where CI reads this repository's secrets.
 | **Five of our 24 external settlements carry no route at all** — measured 03.12.2026: 20% of external revenue cannot be attributed to a route. `/api/v1/signal` 6 sales / $0.025, no-route 5 / $0.068, `/api/v1/verify-seller` 3 / $0.110, then five routes with 1–3 sales each | find the path that settles without writing `payment_guards.endpoint` — the same shape as the arrival-ledger gap §EK closed |
 | **The Bazaar row a settled, delivered, CDP-routed call did not create** — candidate: `_requirements_for` documents the same symptom measured on 16.11. **A third party reports the same class**: AIONPHI in CDP's `#x402` on 03.12, two days unanswered — four PHION routes missing from discovery, and "the RWA listing still showed an older input schema with only `asset` marked as required" | one reply in that thread asking whether the index refreshes on SETTLEMENT or on a CRAWL — the answer decides whether our missing row is a bug or a schedule, and it is owed to both of us |
 | **The sales backfill is clamped to 3.47 days while 10 are requested** | raise `KRISTO_SALES_RETRO_MAX_BLOCKS`, or stop calling it ten days |
-| **21 returned letters in the mailbox**, the newest on 27.11 | two are project letters (Ernest ×7, Ai-Agents-Archive ×1), the rest are the owner's own mail |
 | **402reviews' three remaining findings** — whaleflow naming every counterparty `unknown` and its 50-row list covering ~6 h of a promised 24, and `stats` pairs on PulseChain | one measurement each |
 | **A hanging store makes EVERY `/health` probe pay the full read budget** — a failed dependency read never populates the cache, so each probe waits `HEALTH_READ_BUDGET_SECONDS` (0.3s) and leaves one more blocked worker thread behind it: ten by the tenth probe. Measured 03.12.2026 against a store hanging 30s: **0.30s per probe idle, 2.33s worst-of-ten under load**. The route, not the test — and the same scenario as the five failed deploys | cache the FAILURE too, with a short TTL, so a sustained store outage costs one budget instead of one per probe |
