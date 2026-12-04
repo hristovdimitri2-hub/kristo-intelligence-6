@@ -59,6 +59,25 @@ _RPC_KEY_RE = re.compile(
     re.I,
 )
 
+#: ...AND ONE MORE SHAPE, measured 04.12.2026 by leaking it.
+#:
+#: `https://api.developer.coinbase.com/rpc/v1/base/<KEY>` puts the key AFTER the
+#: network name, so the `/v[0-9]+/` rule above matches `/v1/` and then captures
+#: `base` — the network, not the secret — and the key rides through untouched.
+#: It did exactly that in a diagnostic run whose output went into this session:
+#:
+#:     rpc: https://api.developer.coinbase.com/rpc/v1/base/YHWXBa8d5CDiNOIInvG1MMfHeS9J1jxI
+#:
+#: The rule is written against the PROVIDER'S PATH, not against the key's shape,
+#: because a key has no shape worth guessing at — and it is deliberately narrow:
+#: only the segment after `<provider>/rpc/v1/<network>/`, so a legitimate URL that
+#: merely contains `/rpc/` is not mangled into something undiagnosable.
+_PROVIDER_PATH_KEY_RE = re.compile(
+    r"(api\.developer\.coinbase\.com/rpc/v[0-9]+/[A-Za-z0-9_\-]+/)"
+    r"([A-Za-z0-9_\-]{6,})",
+    re.I,
+)
+
 #: The same argument applies to connection URLs, where the credential is the
 #: password half of `scheme://user:password@host`. A psycopg/redis exception
 #: echoes the DSN it failed to reach, so an unredacted `str(exc)` on a public
@@ -70,5 +89,6 @@ _URL_CRED_RE = re.compile(r"(://[^/\s@:]+:)([^/\s@:]+)(@)")
 
 def redact_rpc(text: Any) -> str:
     """Return `text` with any embedded RPC API key or DSN password replaced by ***."""
-    out = _RPC_KEY_RE.sub(lambda m: m.group(1) + "***", str(text))
+    out = _PROVIDER_PATH_KEY_RE.sub(lambda m: m.group(1) + "***", str(text))
+    out = _RPC_KEY_RE.sub(lambda m: m.group(1) + "***", out)
     return _URL_CRED_RE.sub(lambda m: m.group(1) + "***" + m.group(3), out)
