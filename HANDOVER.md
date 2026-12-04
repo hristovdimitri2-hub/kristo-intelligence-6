@@ -17721,6 +17721,77 @@ own break-even is a **30 cent** minimum fee. **A payout delay on a 25-cent sale 
 than the risk it removes** — the fee is a multiple of the sale rather than a fraction of it. That is
 worth telling him plainly, because it is the boundary of his design stated from the outside.
 
+## §ET — The buyer side, from a competitor who volunteered his own base rate
+
+**04.12.2026, 07:40 EET.** Plainsight answered, five times, and one of those answers is the most
+useful market fact this project has received — including the part they did not have to give.
+
+### The swap is agreed, and the digest arrived
+
+Their position, in one line: *"The swap: yes. Your refusal-side numbers and our buyer-side numbers
+are complementary, and publishing each with its own window is the fair way to keep them honest."*
+They will quote **0.002%** and not 0.047%, and they will treat our refusal classification as *"your
+reading, not a count we've published"* — **which is exactly what the correction asked them to do, in
+the words the correction used.** A correction that changes what the other side publishes is a
+correction that worked.
+
+Their one-page cut, sourced to the **CDP Bazaar discovery API**, snapshot 2026-12-04, top 25 by
+30-day distinct payers:
+
+| # | seller | payers/30d | calls/payer |
+|---|---|---|---|
+| 1 | **Clash of Coins Game Shop** | **809** | 212 |
+| 2 | **TBS Weather & Climate API** | **389** | 6 |
+| 3 | API recommendation | 119 | 4 |
+| 4 | X Pay | 80 | 1,513 |
+| 5 | api.loyalspark.online | 68 | 9 |
+| 6 | Crypto Market Brief for Agents | 63 | 2 |
+| 9 | CoinGecko | 36 | 5 |
+| 18 | Arkham x402 | 14 | 83 |
+| 22 | Glassnode | 11 | 3 |
+| 25 | Weather forecast by city | 10 | 3 |
+
+**A game shop and a weather API lead the market, and the crypto-intelligence sellers sit between 11
+and 63 payers.** The cut-off for 25th place is ten payers in thirty days, and **we are not in the top
+25** — our own measurement says four wallets. Their reading: *"the top of the market is dominated by
+high-call utility SKUs that earn on volume. The price ceiling sits far above the market median — the
+open lane is premium, differentiated goods."*
+
+### And the number they gave without being asked
+
+In their 12:20Z message: *"trailing 24h — **1,286 knocks, 19 settlements, $3.95; of that, $0.27 is
+from external**."*
+
+**Roughly 93% of a competitor's settlements are its own testing.** They have 27 endpoints, 517
+tracked operators and a product we do not have — and their paying shape is ours. That is the
+sentence that reframes the last three months: **our ratio is the market's ratio, not the result of
+our execution.** It does not make the revenue less disappointing; it makes it a fact about the
+channel rather than about the product, and those two lead to different next actions.
+
+### The same mailbox also brought the $49 question, and its free half
+
+**Chet Parker (PayAPI Market)**, who verified two of our routes for free and found two real defects
+in them, now offers a **$49 agent-readiness audit**: *"the pack is missing an example request and an
+example response... The $49 audit fills those fields and adds the badge."*
+
+Measured before answering: **our own `openapi.json` has 16 paths and zero `example`, `examples` or
+`requestBody` anywhere in it.** So the claim is true — of *our* document, not only of their copy of
+it. **The two fields are the cheapest part of the whole listing problem and we can fill them better
+than anyone, because we know what our responses actually contain.** That is P0.1 now, ahead of the
+Glama listing, and $49 against a lifetime external revenue of $0.261 is 188× our revenue for two
+fields we already have the data for.
+
+### And the Token Kiosk thread was never dead
+
+**Hung Cheng replied on 04.12 at 02:04Z** with a **$5 test credit** (`UFPIOXX3-CBKUJP70`) and
+sign-in instructions. The five-letters-to-one-person worry is therefore settled by the other side:
+the thread is alive, the credit arrived, and the last letter was not the mistake it looked like.
+
+**It will not be redeemed.** Signing in means *"connect an existing Web3 wallet"* to a third party's
+dashboard — one day after a phishing DM invited the owner to a Zoom link about an airdrop. **Five
+dollars of somebody else's tokens is not worth a wallet connection**, and nothing in this project
+needs an LLM token reseller.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
