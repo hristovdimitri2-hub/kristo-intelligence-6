@@ -17894,10 +17894,27 @@ bulk`, and a message with no `From:`).
 **Nine people-bucket letters and forty-four bulk letters, gone through one at a time.** The ones that
 carry something:
 
-* **Glama answered — on Discord, not by email.** Two messages, `#general` and `#support`, notified
-  04.12 07:28Z. The Glama listing question has been open since 01.12 and the answer has been sitting
-  in a surface nobody was watching. **This is the second time a third party's reply arrived somewhere
-  other than the inbox.**
+* **Glama did NOT answer, and this bullet said it did.** The Discord notification said two new
+  messages, `#general` and `#support`, and that was read as an answer. The screenshot of `#support`
+  shows what the second one actually is: a message from **`letoribo`**, a community member,
+  complaining about Glama's TDQS scoring of a *different* server (`mcp-graphql-enhanced`). **Our
+  question — whether a hosted connector gets a `/mcp/servers/` record, and whether "please
+  re-submit" or "do not resubmit" supersedes which — is still unanswered, and it has been since
+  01.12.** Recorded rather than quietly dropped, because *a notification is not a reply* is the same
+  class of error as the ones `AGENTS.md` §0 collects.
+
+  **And `letoribo`'s complaint is worth more to us than the reply would have been.** His server lost
+  **2 full points → 3/5** with the reason *"Two tools is thin for a GraphQL server"*, and he argues
+  the metric is backwards: what matters is `tools/list` token overhead (59,718 tokens for
+  `github-mcp-server` against 568 for his), and bloated wrapper servers should lose points, not
+  clean small ones.
+
+  **Our own record already says what that is worth here.** `HANDOVER.md:93`: Glama TDQS **A 4.4/5.0**
+  — Disambiguation 5/5, Naming Consistency 5/5, **Tool Count 4/5**, Completeness 4/5. And
+  `HANDOVER.md:6433`: *"return Tool Count to 5/5 → TDQS 4.6"*. **Our Tool Count is already costing us
+  a point**, our live server has **8** tools, and the listing has been reported as describing **3**.
+  So the stale count in a directory's record is not cosmetic: on Glama's own rubric it is **0.2 of a
+  public grade**, and it is the one dimension of five that is not already at 5/5.
 * **`x402 #4367` — "Buyer-side measurements from 25,011 paid x402 calls"** — a watched thread that
   **mentions us**, and the only third-party dataset of paid calls we have seen. The comment that
   surfaced it is a vendor pitching a paid release review at another member, so the comment is not for
