@@ -50,10 +50,22 @@ sys.path.insert(0, ROOT)
 TRANSFER_TOPIC = ("0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4"
                   "df523b3ef")
 
-#: The public Base RPC refuses wider ranges. Measured and recorded in
-#: `integrations/dashboard_store.py`; the number is repeated here rather than
-#: guessed, because a scan that silently returns nothing looks like zero demand.
-CHUNK_BLOCKS = 1000
+#: How wide a `getLogs` range this RPC will answer, and how far to shrink when it will
+#: not. Measured 04.12.2026 against the production RPC, same query, growing spans:
+#:
+#:     1,000 blocks   -> 1 log in 0.2s
+#:    10,000 blocks   -> 1 log in 0.2s
+#:    50,000 blocks   -> 1 log in 0.3s
+#:   200,000 blocks   -> refused
+#:
+#: So the ceiling is somewhere between 50,000 and 200,000, and **50,000 is fifty times
+#: the 1,000 this file started with** — which turns a 30-day scan from ~13,000 calls
+#: into ~260. The size is adaptive rather than fixed because the ceiling is a property
+#: of whichever RPC is answering, and a fixed number that is right for this provider is
+#: wrong for the next one: a refused chunk is retried at half the width, down to
+#: `MIN_CHUNK_BLOCKS`, and only then counted as a failure.
+CHUNK_BLOCKS = 50000
+MIN_CHUNK_BLOCKS = 1000
 
 #: Base produces a block every **0.2 seconds** — measured 04.12.2026 from block
 #: timestamps at four spans (1,000 / 10,000 / 50,000 / 200,000 blocks), all four
@@ -168,11 +180,19 @@ def scan_settlements(pay_to: str, from_block: int, to_block: int,
     block = from_block
     total_chunks = max(1, (to_block - from_block) // CHUNK_BLOCKS + 1)
     done = 0
+    width = CHUNK_BLOCKS
     while block <= to_block:
-        end = min(block + CHUNK_BLOCKS - 1, to_block)
         logs = None
         pause = RETRY_PAUSE_SECONDS
-        for attempt in range(MAX_RETRIES_PER_CHUNK):
+        retries = 0
+        # A `while` rather than a bounded `for`, because narrowing and retrying are
+        # two different budgets: a `for` with a retry-sized bound runs out of
+        # iterations halfway down and leaves `logs` as None WITHOUT counting a
+        # failure, which silently skips the range — the exact failure mode this file
+        # already carries a comment about. Every path here either succeeds, narrows,
+        # retries, or counts a failure, and narrowing is bounded by the floor.
+        while True:
+            end = min(block + width - 1, to_block)
             try:
                 logs = w3.eth.get_logs({
                     "fromBlock": block, "toBlock": end,
@@ -183,11 +203,20 @@ def scan_settlements(pay_to: str, from_block: int, to_block: int,
                 break
             except Exception as exc:                               # noqa: BLE001
                 status = getattr(getattr(exc, "response", None), "status_code", None)
-                if status in RETRYABLE_STATUS and attempt + 1 < MAX_RETRIES_PER_CHUNK:
+                if status in RETRYABLE_STATUS and retries < MAX_RETRIES_PER_CHUNK:
+                    retries += 1
                     print("  chunk %d..%d rate-limited (HTTP %s); waiting %.1fs"
                           % (block, end, status, pause), file=sys.stderr)
                     time.sleep(pause)
                     pause *= 2
+                    continue
+                # A range the RPC will not answer is a reason to ask for a narrower
+                # one, not to lose the range. Halve and retry the SAME start, down to
+                # the floor; only then is it a failure.
+                if width > MIN_CHUNK_BLOCKS:
+                    width = max(MIN_CHUNK_BLOCKS, width // 2)
+                    print("  chunk %d..%d refused (%s); narrowing to %d blocks"
+                          % (block, end, type(exc).__name__, width), file=sys.stderr)
                     continue
                 failures += 1
                 consecutive += 1
@@ -332,13 +361,32 @@ def main_cli(argv=None) -> int:
     rows, failures, unreadable = scan_settlements(pay_to, from_block, tip,
                                                   args.rpc)
 
-    # The window is the rows' own min/max, never the block range we asked for —
-    # the same rule the demand census follows, and for the same reason.
-    stamps = [r.get("ts") for r in rows if r.get("ts")]
+    # The window is the rows' own min/max BLOCK, turned into the timestamps those
+    # blocks actually carry — never the block range we asked for, and never a
+    # wall-clock guess. The same rule the demand census follows, and for the same
+    # reason: a window computed from the request describes a different measurement
+    # from the one the rows came out of.
+    first_ts = last_ts = None
+    if rows:
+        blocks = [r["block"] for r in rows if r.get("block")]
+        if blocks:
+            try:
+                first_ts = datetime.fromtimestamp(
+                    int(w3.eth.get_block(min(blocks))["timestamp"]),
+                    timezone.utc).isoformat()
+                last_ts = datetime.fromtimestamp(
+                    int(w3.eth.get_block(max(blocks))["timestamp"]),
+                    timezone.utc).isoformat()
+            except Exception as exc:                               # noqa: BLE001
+                print("  could not read the window's block timestamps (%s); the "
+                      "document will carry blocks only" % type(exc).__name__,
+                      file=sys.stderr)
     window = {
         "block_from": from_block, "block_to": tip,
-        "first_ts": min(stamps) if stamps else None,
-        "last_ts": max(stamps) if stamps else None,
+        "first_settlement_block": min(r["block"] for r in rows) if rows else None,
+        "last_settlement_block": max(r["block"] for r in rows) if rows else None,
+        "first_ts": first_ts,
+        "last_ts": last_ts,
         "requested_days": args.days,
     }
     document = build_document(

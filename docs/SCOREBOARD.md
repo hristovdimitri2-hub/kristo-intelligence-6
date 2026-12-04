@@ -92,6 +92,35 @@ revenue:
 
 ---
 
+## 3b. The market, measured on three other sellers — 04.12.2026
+
+Bought from Plainsight for **0.25 USDC**, paid by our own agent on Base
+(`tx 0x84032bba…`, payer `0x5f6d3F20…`), then measured with `endpoint-demand` — the
+scanner built the same day. Every figure below is settlements to the `payTo` each
+endpoint names in its own 402, read from Base, **complete coverage, nothing refused and
+nothing dropped.**
+
+| endpoint | window | settlements | distinct payers | USDC |
+|---|---|---|---|---|
+| **agent402.tools/api/image-gen** | 2026-10-26T20:01:23Z → 2026-12-04T18:04:37Z | **14,883** | **275** | **365.494483** |
+| **agent-data-tools.revmesh2074.workers.dev/weather** | 2026-11-07T14:45:59Z → 2026-12-04T18:00:25Z | **4,527** | **183** | **87.135058** |
+| **stabletravel.dev/api/google-flights/search** | 2026-10-27T04:12:35Z → 2026-12-04T16:03:04Z | **1,122** | **85** | **18.730000** |
+| **us** — all eight paid routes | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z | **15** | **4** | **0.230000** |
+
+**One image-generation endpoint earns 1,589× our thirty-day external revenue, from 69×
+the payers, on the same rail, in the same window.** Weather earns 379×; a flight search
+earns 81×. **The market is not dead and the rail is not broken. We are in the wrong
+lane**, and that is now a measurement rather than a suspicion.
+
+*And the concentration inside those numbers is worth as much as the totals.* On
+image-gen, **one wallet is 50.1% of the calls and 45.9% of the value** (7,449 settlements,
+167.643795 USDC); the rest is 197.850688 USDC from 274 payers. On weather, **one single
+payment is 32.0% of the value** (27.91 USDC). On flights, the top payer is 22.7% of calls
+and 29.2% of value. Each of those three sellers was sent its own numbers, free, on
+04.12.2026.
+
+---
+
 ## 4. What has NOT changed — and this is the part that decides the future
 
 * **No paying customer who is not an auditor.** Not one.

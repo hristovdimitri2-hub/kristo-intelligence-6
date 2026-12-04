@@ -121,7 +121,12 @@ def test_the_topic_is_the_receiver_padded_to_32_bytes(monkeypatch):
 
 
 def test_a_chunk_that_fails_is_counted_and_the_caller_can_refuse(monkeypatch):
-    """`failures` is the field the document's `coverage.complete` is built from."""
+    """`failures` is the field the document's `coverage.complete` is built from.
+
+    The chunk size is adaptive now, so a refusal first NARROWS the range — that is the
+    point, because the ceiling is a property of whichever RPC is answering. What must
+    not change is that a range nobody will answer ends up COUNTED, never skipped.
+    """
     eth = FakeEth({}, fail_ranges=(0,))
     _patch(monkeypatch, eth)
 
@@ -132,8 +137,29 @@ def test_a_chunk_that_fails_is_counted_and_the_caller_can_refuse(monkeypatch):
     assert failures >= 1, "a refused chunk must be counted, not ignored"
 
 
+def test_narrowing_never_silently_skips_a_range(monkeypatch):
+    """The failure the adaptive size could have introduced, pinned.
+
+    A `for attempt in range(MAX_RETRIES_PER_CHUNK)` loop runs out of iterations
+    halfway down the halving — and left `logs` as None WITHOUT counting a failure, so
+    the range was skipped in silence. Every path must end in success, a narrowing, a
+    retry, or a counted failure.
+    """
+    eth = FakeEth({}, fail_ranges=(0,))
+    _patch(monkeypatch, eth)
+
+    rows, failures, unreadable = build.scan_settlements(
+        RECEIVER, 0, 999, "http://x", "0x" + "22" * 20)
+
+    document = build.build_document(
+        rows, {"url": "x"}, {"first_ts": None, "last_ts": None}, "now",
+        failures, unreadable)
+    assert document["coverage"]["complete"] is False, (
+        "a range nobody would answer must not read as a complete measurement")
+
+
 def test_a_scan_that_cannot_cover_its_range_stops(monkeypatch):
-    """Three consecutive failures end the scan rather than looping to the tip."""
+    """Consecutive failures end the scan rather than looping to the tip."""
     eth = FakeEth({}, fail_ranges=(0, 1000, 2000, 3000, 4000))
     _patch(monkeypatch, eth)
 
@@ -141,7 +167,11 @@ def test_a_scan_that_cannot_cover_its_range_stops(monkeypatch):
         RECEIVER, 0, 9999, "http://x", "0x" + "22" * 20)
 
     assert failures == build.MAX_CONSECUTIVE_FAILURES, failures
-    assert len(eth.queries) == build.MAX_CONSECUTIVE_FAILURES, eth.queries
+    # It stopped early: with narrowing in play the query count is no longer the same
+    # as the failure count, so the assertion is that it did NOT walk the whole range.
+    assert len(eth.queries) < 10, eth.queries
+    assert eth.queries[-1][0] < 9999, (
+        "the scan must stop after consecutive failures, not reach the tip")
 
 
 # ── the defect that stopped the product from shipping ──────────────────────
