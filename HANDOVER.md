@@ -18009,6 +18009,61 @@ work today and all of them have engaged with us.
 four denominators, and the retraction of the unverified refusal claim. *An owner-blocked task is
 sometimes a channel problem, not a permission problem.*
 
+## §EY — Elfa has a first door and we do not
+
+**04.12.2026, 18:40 EET.** The owner sent three pieces of evidence without commentary, which is its
+own argument: a PayAI case study on **Elfa**, a public post praising **StableDomains**, and an
+**AgentLayer** demo of an agent buying a domain inside a chat. Read together they change what the
+"platform should sell anything" improvement actually is.
+
+### What the three measure
+
+| evidence | what it says |
+|---|---|
+| **PayAI on Elfa** | Elfa sells **real-time crypto market intelligence — our category**. They added x402 **next to Stripe** in March 2026 and on their developer portal in July, settled by PayAI on Solana, Base and BNB Chain. **12% of consumer-app payments now go through x402** |
+| **StableDomains** | domains for USDC/USDT across **8 chains**, REST API and an **MCP server for AI agents** — an x402-native seller outside our category |
+| **AgentLayer** | buys a domain **from inside an agent chat**, discovering and comparing prices, paying USDC on Base via an `/x402` slash command |
+
+**The inference that matters is about Elfa, and it is uncomfortable.** Their x402 works **because it
+sits beside a card checkout and an existing customer base.** By their own account in the case study,
+*"fiat customers kept their existing checkout"* — **they added a second door, not a first product.**
+
+**We have no first door.** No card checkout, no user base, no existing customers to convert. And the
+two x402-native leaders in Plainsight's list are in categories with natural repeat demand — games,
+809 payers; weather, 389 — while ours is crowded and small. **So the honest reading of the six months
+is not "the rail is bad" or "the category is dead": it is that we built a second door and never had a
+first one, and nobody arrives at a second door.**
+
+### Which makes the improvement specific instead of vague
+
+Not "add a non-DeFi tool to our catalogue". **Sell the demand measurement for ANY x402 endpoint:**
+
+> Given an endpoint URL, resolve the `payTo` in its 402, read the settlements to that address on
+> chain, and return a dated aggregate — settlements, distinct payers, per-route, with the window.
+
+**It is category-agnostic by construction**: the same code measures a game shop, a weather API and a
+DeFi signal, because it measures the *rail*, not the product. And every other argument for it is
+already in this file:
+
+* **It is the shape Hosannaith named** as the only form he would accept — *"settlements on chain to
+  the address an endpoint names in its 402... weaker than your ledger, but it can be measured the same
+  way for every endpoint"* — and he is the one buyer who has told us what he would take.
+* **It is what Plainsight sells a buyer-side version of** at $0.25, and they agreed a swap with us, so
+  the category is real and the price is known.
+* **It reuses tested machinery**: the receiver log scan behind `onchain_sales`, the 402 reader behind
+  the envelope sweep, and the census windowing.
+* **No licence problem and no upstream dependency** — the data is public chain state.
+* **Its buyer does not have to be a DeFi customer**, which is the only way out of the lane we are in.
+
+### And what is now said plainly, because he asked for an account
+
+The scoreboard's §4 already carries the column that hurts: **no paying customer who is not an
+auditor, no recurring revenue, and a cost side never accounted in one place.** This section adds the
+structural reason, which is the first one that is not a defect: **the rail is a second door, and this
+project has never had a first one.** That is not fixable by polish, and it is the reason "sell
+anything" is the right instinct — selling *measurement of the rail itself* is the only product here
+whose customer is not a DeFi buyer.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**

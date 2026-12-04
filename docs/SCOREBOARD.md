@@ -114,16 +114,42 @@ this page — here in English:** if within a few days there is no sale from this
 on it, unless we introduce or invent some improvement so that it can sell **not only DeFi signals but
 anything.**
 
-**So the next entry is one of two things, and both are measurable:**
+**And on the same day he sent three pieces of evidence that change what that improvement is.** Read
+together, they say something the Plainsight digest could not:
 
-1. **A sale from a wallet that is not ours and not an auditor's** — dated, on chain, in the
-   `external` payer class.
-2. **A non-DeFi SKU live on the rail**, with its own price and its own 402, so that "it can sell
-   anything" stops being a claim and becomes a route.
+| what he sent | what it measures |
+|---|---|
+| **PayAI's case study on Elfa** | Elfa sells real-time crypto market intelligence — **our category** — and added x402 **next to Stripe** in March 2026, then on their developer portal in July. **12% of consumer-app payments now go through x402**, settled by PayAI on Solana, Base and BNB Chain |
+| **StableDomains** (`stabledomains.net`), praised publicly on X | domains for USDC/USDT across **8 chains**, REST API and an **MCP server for AI agents** — an x402-native seller in a category that is not ours |
+| **AgentLayer** (`@agentlayer_ai`) | buys a domain **from inside an agent chat**, discovering and comparing prices, paying USDC on Base through an `/x402` slash command — **an agent that pays, demonstrated** |
 
-The smallest version of (2) that is worth doing: **sell the measurement itself** — a route that takes
-an endpoint URL, fetches its 402, checks the envelope against the x402 v2 shape, and returns a dated
-verdict naming the fields that are wrong. It needs no upstream licence, it uses machinery that
-already exists and is already tested (the envelope sweep, the discovery-vs-live-402 comparison), it
-is category-agnostic by construction, and the buyer class is proven: 402reviews, Lumière PayCheck,
-PayAPI, Agent Economy Report and Glama all do exactly this work today.
+**The inference to take from Elfa is the one that matters, and it is uncomfortable.** Their x402 works
+**because it sits next to a card checkout and an existing customer base.** They added a *second door*,
+not a first product — their own words in the case study are that fiat customers kept their existing
+checkout. **We have no first door.** No card checkout, no user base, no existing customers to convert.
+Every x402-native seller that leads Plainsight's list is in a category with natural repeat demand
+(games 809 payers, weather 389); we are in a category that is crowded and small, with no second door
+to attach to.
+
+**So the improvement is not "add a non-DeFi tool to our catalogue."** It is this:
+
+> **Sell the demand measurement for ANY x402 endpoint** — given an endpoint URL, resolve the `payTo`
+> in its 402, read the settlements to that address on chain, and return a dated aggregate: settlements,
+> distinct payers, per-route, with the window. Category-agnostic by construction: it measures a game
+> shop, a weather API and a DeFi signal with the same code.
+
+**Why this is the right one, and not a guess:**
+
+* It is the shape **Hosannaith named** as the only form of our data he would accept — *settlements on
+  chain to the address an endpoint names in its 402* — and he said it is *"weaker than your ledger, but
+  it can be measured the same way for every endpoint"*.
+* It is what **Plainsight sells a buyer-side version of** at $0.25, and they agreed a swap with us,
+  which means the category is real and the price is known.
+* It reuses machinery that already exists and is tested here: the receiver log scan behind
+  `onchain_sales`, the envelope reader behind the 402 sweep, and the census windowing.
+* **It has no licence problem and no upstream dependency** — the data is public chain state.
+* And it is the only product on this list whose buyer does not have to be a DeFi customer.
+
+**The next entry on this page is still one of two measurable things**: a sale from a wallet that is
+not ours and not an auditor's, or this route live with its own price. **Both are dated, and neither is
+a projection.**
