@@ -107,17 +107,39 @@ nothing dropped.**
 | **stabletravel.dev/api/google-flights/search** | 2026-10-27T04:12:35Z → 2026-12-04T16:03:04Z | **1,122** | **85** | **18.730000** |
 | **us** — all eight paid routes | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z | **15** | **4** | **0.230000** |
 
-**One image-generation endpoint earns 1,589× our thirty-day external revenue, from 69×
-the payers, on the same rail, in the same window.** Weather earns 379×; a flight search
-earns 81×. **The market is not dead and the rail is not broken. We are in the wrong
-lane**, and that is now a measurement rather than a suspicion.
+**One image-generation endpoint earns 860× our thirty-day external revenue, from 68× the
+payers, on the same rail, in the same window.** Weather earns 379×; a flight search earns
+81×. **The market is not dead and the rail is not broken. We are in the wrong lane**, and
+that is now a measurement rather than a suspicion.
+
+**AND THE FIRST VERSION OF THIS TABLE WAS WRONG IN THE DIRECTION THAT FLATTERS THE
+COMPARISON, which is the one direction this project is not allowed to be wrong in.** It
+compared each seller's GROSS figure against OUR EXTERNAL figure — apples to oranges, the
+same defect as a rate without its denominator:
+
+* **Agent402 told us themselves** that their largest payer — 7,449 settlements and
+  167.643795 USDC — **is their own testing**. Their external figure is therefore
+  **197.850688 USDC from 274 wallets**, and 197.85 / 0.23 = **860×**, not the 1,589× this
+  page first claimed.
+* For weather and flights, the operator's own testing is **not separable from the chain
+  alone**: a USDC transfer does not say who is behind the wallet. Those two rows are
+  **upper bounds**, and the table says so rather than letting a reader assume otherwise.
+
+**So `endpoint-demand` gained a `cannot_say` line it did not have** — *whether a payer is
+the seller's own testing.* The chain shows money moving; it does not show whose money it
+is, and a demand figure published without that caveat is a number nobody can defend. The
+gap was found by a competitor's differing count: **Plainsight reports weather at 1,389
+calls where we measured 4,527 transfers**, and the difference is exactly this — their
+figure comes from a facilitator's counters, ours from every transfer to the address.
 
 *And the concentration inside those numbers is worth as much as the totals.* On
 image-gen, **one wallet is 50.1% of the calls and 45.9% of the value** (7,449 settlements,
-167.643795 USDC); the rest is 197.850688 USDC from 274 payers. On weather, **one single
-payment is 32.0% of the value** (27.91 USDC). On flights, the top payer is 22.7% of calls
-and 29.2% of value. Each of those three sellers was sent its own numbers, free, on
-04.12.2026.
+167.643795 USDC) — and that wallet is the seller's own, which they confirmed; the rest is
+197.850688 USDC from 274 payers. On weather, **one single payment is 32.0% of the value**
+(27.91 USDC). On flights, the top payer is 22.7% of calls and 29.2% of value. Each of
+those three sellers was sent its own numbers, free, on 04.12.2026 — **and the letter to
+Agent402 named their own wallet as the likely explanation before they confirmed it**, which
+is why they answered at all.
 
 ---
 

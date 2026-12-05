@@ -307,6 +307,17 @@ def build_document(rows: list, endpoint: dict, window: dict,
             "ledger and is not derivable from public chain data.",
             "whether the payer was satisfied — a settlement is money moved, not a "
             "delivery.",
+            # ADDED 05.12.2026, AND A COMPETITOR'S DIFFERING COUNT IS WHY. Plainsight
+            # reported the same weather endpoint at 1,389 calls where this measured
+            # 4,527 transfers, and the difference is this line: their figure comes from
+            # a facilitator's counters, this one from every transfer to the address.
+            # Agent402 confirmed the gap in the same week by telling us that the largest
+            # payer on their busiest endpoint was their own test wallet — 45.9% of its
+            # value, and completely invisible from the chain.
+            "whether a payer is the SELLER'S OWN TESTING — a USDC transfer carries an "
+            "address, not an identity, so a seller who pays their own endpoint appears "
+            "here as demand. Every total in this document is an UPPER BOUND until the "
+            "operator says which wallets are theirs.",
         ],
         "source": "Base mainnet USDC Transfer logs, public RPC",
     }
