@@ -18497,6 +18497,32 @@ all five pass.**
 **Two lessons, and the second is the general one:** a fixture that cannot fail proves nothing, and
 **a test written against a defect must be run against that defect before it is believed.**
 
+## §FG — The document that sells was the one that said least
+
+**05.12.2026, 10:25 EET.** P0.2. Measured the day before: **`/openapi.json` declared 16 paths and
+zero `example`, `examples` or `requestBody` fields anywhere in it.** It is the document an agent
+reads before it pays, and it stated every price and **not one output**. PayAPI Market is charging
+**$49** to fill exactly those two fields into their copy of our listing — which is the price of not
+having done it here, and $49 against a lifetime external revenue of $0.261 is 188× our revenue for
+two fields we already had the data for.
+
+### The example was already written, in one place, and served
+
+**`main._BAZAAR_OUTPUT_EXAMPLES`** is the source of truth: every paid route already has a `/sample`
+endpoint that returns it, and `tests/test_bazaar_output_example.py` already pins each entry against
+the live handler. **So the fix is not to write examples — it is to stop keeping the only copy of them
+somewhere the buyer does not read.**
+
+`openapi_spec()` now injects the map into each paid operation's `200` content, **in a loop over the
+served paths rather than a list written in the spec**, so a paid route added later either gets its
+example automatically or fails the test that guards this. *One fact, one place, and a loop that
+cannot be forgotten — which is the shape this project keeps having to learn.*
+
+**4 tests** in `tests/test_openapi_shows_what_a_call_returns.py`: every paid operation carries an
+example; the example **is** `_BAZAAR_OUTPUT_EXAMPLES[path]` rather than a copy; every paid path is
+covered by the map (so the injection cannot quietly skip one); and the served document contains at
+least one example. **Proved: disabling the injection turns three of them red; restored byte-for-byte.**
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
