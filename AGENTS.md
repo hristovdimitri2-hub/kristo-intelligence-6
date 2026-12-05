@@ -119,15 +119,35 @@ anyone remembers them. It was committed as `8eca9a1` and pushed as "only docs". 
 | the suite size in `README.md` and `/validation` | `tests/test_visibility_seo.py` |
 | English, in every committed document | `scripts/doc_language_audit.py` |
 
-**So the rule is: push only after the gates are green ON THE COMMIT YOU ARE PUSHING**, and when a
-document changed, this subset is the cheap version of that and it takes seconds:
+**So the rule is: push only after the gates are green ON THE COMMIT YOU ARE PUSHING.** The gates are
+**all four CI jobs**, and the local form of them is:
 
 ```
 python scripts/doc_language_audit.py
 python scripts/bump_suite_count.py --check
-python -m pytest tests/test_open_tasks_file.py tests/test_index_is_not_stale.py \
-    tests/test_visibility_seo.py -q
+python -m pytest -q                          # THE FULL SUITE
+# and, for anything that touches a credential-shaped string:
+docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:latest \
+    detect --no-git --redact --verbose
 ```
+
+**AND A SUBSET IS NOT A SUBSTITUTE FOR THE SUITE — this is the fourth red-push lesson and the
+worst one.** On 04.12.2026 **nine consecutive commits went out with CI red** while the author ran
+only the three document checks above and reported them green. Both causes were invisible to the
+subset:
+
+* **`gitleaks` failed on the commit that FIXED the redactor**, because the test written for the fix
+  used the **production RPC key** as its fixture. **The credential was published in a public
+  repository**, and the only thing that caught it was the secret scan — on the commit *after*,
+  which is why nine reds went unnoticed for hours. **The remedy for a published key is rotation,
+  not deletion:** a public repository's history is public, and removing the line does not
+  un-publish it.
+* **The published suite count drifted by exactly the six tests of a new file** — CI collected 1838
+  while the four published sites said 1832. One number in four places, one of them stale, which is
+  the defect this file already describes twice.
+
+**A green subset is not a green tree.** If the full suite has not been run on the commit being
+pushed, say so in the report rather than implying it passed.
 
 **An exit code that is printed and not acted on is not a gate**, and neither is a suite that was run
 on a different commit, or on a moving tree, or on a machine too busy to schedule it. If a gate could

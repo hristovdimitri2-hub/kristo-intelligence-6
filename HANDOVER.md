@@ -18180,8 +18180,15 @@ spans — 1,000 / 10,000 / 50,000 / 200,000 blocks — all four agreeing on **0.
 printed:
 
 ```
-rpc: https://api.developer.coinbase.com/rpc/v1/base/YHWXBa8d5CDiNOIInvG1MMfHeS9J1jxI
+rpc: https://api.developer.coinbase.com/rpc/v1/base/<KEY — and the key was real>
 ```
+
+**AND THIS SECTION FIRST REPRODUCED IT.** So did the docstring of the fix and the test
+written for the fix: the credential was committed on 04.12.2026 in `84b44e8` and published
+on GitHub, and `gitleaks` in CI was the only thing that caught it — on the commit after,
+which is why nine consecutive commits went out red while the document gates I was running
+stayed green. **The remedy for a published key is rotation, not deletion**, and the literal
+does not appear anywhere in this repository any more.
 
 The existing rule keys on `/v[0-9]+/` followed by the key; this provider puts the key **after the
 network name**, so the rule matched `/v1/`, captured `base`, and left the secret in place. **A
@@ -18378,6 +18385,68 @@ three different numbers and none states its window.
 was given away. Nothing else this project owns is worth as little to keep and as much to
 hand over, and a seller who has never seen its own demand measured is the one audience for
 whom the number is new.
+
+## §FE — Nine red commits, and a production key published in a public repository
+
+**05.12.2026, 09:40 EET.** Reading the mailbox turned up eight CI failure notices from the previous
+evening. Checking them found the worst process failure of this project and a credential exposure
+that had been live on GitHub for eighteen hours.
+
+### The nine reds
+
+```
+00d5f27  failure  2026-12-04T15:01:54Z   Test suite failed
+d441227  failure  2026-12-04T15:08:25Z
+93381ac  failure  2026-12-04T16:36:53Z
+406df5d  failure  2026-12-04T16:40:13Z
+0a9fef5  failure  2026-12-04T17:03:39Z
+84b44e8  failure  2026-12-04T17:35:24Z
+2b652a7  failure  2026-12-04T17:48:01Z
+ae04f68  failure  2026-12-04T17:53:42Z
+bbca90e  failure  2026-12-04T18:16:54Z
+```
+
+**Every commit from 15:01Z to 18:16Z went out with CI red, and each one was reported as green.**
+The cause is precise and it is in `AGENTS.md` §4: the day before, a shortcut was written into that
+file — *"when a document changed, this subset is the cheap version"* — and it listed three document
+tests. **A subset is not a substitute for the suite**, and both failures were invisible to it:
+
+* **`00d5f27` failed the suite count by exactly six tests** — CI collected 1838 while all four
+  published sites said 1832. Six is the size of the test file added in that very commit, and the
+  local `bump_suite_count.py --check` reported "matches" at the time. **One number in four places,
+  one of them stale — the defect this file describes twice, committed while fixing a third instance
+  of it.**
+* **`84b44e8` failed the SECRET SCAN**, and that is the serious one.
+
+### The key
+
+**The production Base RPC key was committed to this public repository on 04.12.2026 in `84b44e8`**,
+in three places, all of them written while fixing the redactor that had failed to hide it:
+
+* `redaction.py` — the docstring quoting the diagnostic line that leaked
+* `tests/test_a_url_path_key_is_redacted.py` — **the fixture was the real key**
+* `HANDOVER.md` §FA — the same line quoted as evidence
+
+**A test about not leaking a secret is the worst possible place to keep one**, and the commit that
+fixed the redactor published the credential the redactor had failed to hide. `gitleaks` in CI caught
+it — on the *next* commit, which is why the nine reds went unnoticed for hours.
+
+**The literal is gone from the working tree** and verified absent from every tracked file. **But
+removal does not un-publish a key in a public repository's history, and the only remedy is
+rotation.** That is now the first row of the owner's list in `docs/OPEN_TASKS.md`, marked urgent,
+with the exact place to do it.
+
+### What was mechanised
+
+`AGENTS.md` §4 no longer offers a subset. It names **all four CI jobs**, gives the local form of each
+— including the `gitleaks` invocation — and states the rule in the form that would have caught this:
+**a green subset is not a green tree, and if the full suite has not been run on the commit being
+pushed, say so in the report rather than implying it passed.**
+
+**And the four jobs were then run, on this tree, before committing it:** language audit 0, suite
+count 0, full suite **1850 passed / 1 skipped / 0 failed**, and the working tree verified free of the
+key. *The fourth red-push lesson is the one that finally made the rule stick, and it is the only one
+that cost a credential rather than an hour.*
 
 ### REPORT FOR EXTERNAL REVIEWER
 
