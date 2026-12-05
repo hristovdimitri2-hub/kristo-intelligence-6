@@ -3,7 +3,14 @@
 
 WHY THIS FILE EXISTS. On 04.12.2026 a diagnostic script printed this into the session:
 
-    rpc: https://api.developer.coinbase.com/rpc/v1/base/YHWXBa8d5CDiNOIInvG1MMfHeS9J1jxI
+    rpc: https://api.developer.coinbase.com/rpc/v1/base/<KEY — and the key was real>
+
+**AND THE FIRST VERSION OF THIS FILE REPRODUCED IT.** The fixture was the production key
+itself, so the commit that fixed the redactor published the credential the redactor had
+failed to hide — in a public repository. `gitleaks` in CI caught it on the next commit,
+which is also why nine commits went out red while the document gates stayed green.
+**A test about not leaking a secret is the worst possible place to keep one**, and the
+remedy for a published key is rotation, not deletion.
 
 `redact_rpc` was called on it. It did not redact, and the reason is precise: the
 existing rule keys on `/v[0-9]+/` followed by the key, and this provider puts the key
@@ -25,15 +32,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from redaction import redact_rpc  # noqa: E402
 
-COINBASE = ("https://api.developer.coinbase.com/rpc/v1/base/"
-            "YHWXBa8d5CDiNOIInvG1MMfHeS9J1jxI")
+#: A key of the SAME SHAPE, and deliberately not the real one. The first version of this
+#: test used the production key itself as its fixture — so the commit that fixed the
+#: redactor **published the very credential the redactor had failed to hide**, in a public
+#: repository, and `gitleaks` in CI was the only thing that noticed. A test about not
+#: leaking a secret is the worst possible place to keep one.
+COINBASE_KEY = "EXAMPLEnotARealKey000000000000000000"
+COINBASE = ("https://api.developer.coinbase.com/rpc/v1/base/" + COINBASE_KEY)
 
 
 def test_the_measured_leak_is_closed():
     out = redact_rpc(COINBASE)
 
-    assert "YHWXBa8d5CDiNOIInvG1MMfHeS9J1jxI" not in out, (
-        "the key that leaked on 04.12.2026 must not survive redaction")
+    assert COINBASE_KEY not in out, "a key of this shape must not survive redaction"
     assert out.endswith("***"), out
     assert "api.developer.coinbase.com/rpc/v1/base/" in out, (
         "the host and path are kept: an error that says only *** is not diagnosable")

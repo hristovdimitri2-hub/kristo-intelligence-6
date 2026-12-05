@@ -64,9 +64,15 @@ _RPC_KEY_RE = re.compile(
 #: `https://api.developer.coinbase.com/rpc/v1/base/<KEY>` puts the key AFTER the
 #: network name, so the `/v[0-9]+/` rule above matches `/v1/` and then captures
 #: `base` — the network, not the secret — and the key rides through untouched.
-#: It did exactly that in a diagnostic run whose output went into this session:
+#: It did exactly that in a diagnostic run whose output went into this session, and
+#: the key was REAL.
 #:
-#:     rpc: https://api.developer.coinbase.com/rpc/v1/base/YHWXBa8d5CDiNOIInvG1MMfHeS9J1jxI
+#: **AND THIS COMMENT FIRST REPRODUCED IT, IN A PUBLIC REPOSITORY.** So did the test
+#: written for the fix, and the record of the fix. The credential was committed on
+#: 04.12.2026 in commit `84b44e8` and published on GitHub; `gitleaks` in CI was the
+#: only thing that caught it, on the commit after. The literal is not written here.
+#: **The remedy for a published key is rotation, not deletion** — a public repository's
+#: history is public, and removing the line does not un-publish it.
 #:
 #: The rule is written against the PROVIDER'S PATH, not against the key's shape,
 #: because a key has no shape worth guessing at — and it is deliberately narrow:
