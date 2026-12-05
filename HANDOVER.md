@@ -18448,6 +18448,55 @@ count 0, full suite **1850 passed / 1 skipped / 0 failed**, and the working tree
 key. *The fourth red-push lesson is the one that finally made the rule stick, and it is the only one
 that cost a credential rather than an hour.*
 
+## §FF — Our own client was the thing that could not pay, and the test for it was wrong twice
+
+**05.12.2026, 10:10 EET.** The owner left for the day and said to finish what was outstanding
+without asking. The first item was the defect the Plainsight purchase had exposed the night before:
+**our published client could not pay a strict seller.**
+
+### The defect, and why every test we had was green
+
+`kristo_x402_client` encoded the `PAYMENT-SIGNATURE` header as **base64url with the padding
+stripped**, and the three-line measurement from paying a real seller with real money is:
+
+```
+base64url, padding stripped   -> 400 {"error":"invalid_payload"}
+standard base64, stripped     -> 400 {"error":"invalid_payload"}
+standard base64, WITH padding -> 200, settled on chain
+```
+
+**Our own server decodes both alphabets** — `tests/test_payment_recovery.py` pins the standard and
+url-safe forms side by side, deliberately — so the defect was invisible from here and fatal on the
+first seller who reads the spec strictly. **A client that only sends the form its own server happens
+to accept is a client that fails in the field, and nothing in the exchange explains why.**
+
+Fixed in three places a third party would copy: the published package, `examples/demo_agent/`, and
+`scripts/demo_sponsored_pay.py`. The **decoder stays permissive on purpose** — a seller may send a
+header in the old form, and a client that refused to read it would break every caller written
+against the previous release.
+
+### And the test for the fix was wrong twice, which is the part worth recording
+
+**The first version passed against the defect.** It asserted "no `-` or `_`" and "padded or a
+multiple of four" — and the fixture happened to encode **identically in both alphabets** and to a
+length divisible by four, so restoring the url-safe encoder left it green. **A test that passes
+against the defect is not a test**, and the file already carried a comment warning about short
+payloads when it happened.
+
+**The second version failed against the FIXED code.** It compared the header against the url-safe
+re-encoding and asserted they differ — which is false for a payload whose two encodings coincide, so
+a correct header failed the test. *An assertion has to be about the property, not about the
+difference between two encodings that may not differ at all.*
+
+**The third version asserts exact equality** with `base64.b64encode` of the same dict, and a separate
+guard asserts the fixture is *capable* of failing — it now carries a one-character field whose only
+purpose is to push the JSON to a byte length whose base64 needs padding. **Proved: restoring the
+url-safe encoder turns `test_the_header_is_standard_base64_with_padding` red; restored byte-for-byte;
+all five pass.**
+
+**Two lessons, and the second is the general one:** a fixture that cannot fail proves nothing, and
+**a test written against a defect must be run against that defect before it is believed.**
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
