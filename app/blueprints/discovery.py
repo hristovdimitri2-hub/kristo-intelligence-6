@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1851
+SUITE_TESTS_PASSED = 1860
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -4247,6 +4247,33 @@ def openapi_spec():
             }
         },
     }
+    # ── THE EXAMPLE A BUYER READS BEFORE IT PAYS (05.12.2026) ─────────────────
+    # Measured 04.12.2026: this document declared 16 paths and **ZERO** `example`,
+    # `examples` or `requestBody` fields. So the document an agent reads before paying
+    # said what a call COSTS and never what it RETURNS — and PayAPI Market is charging
+    # **$49** to fill exactly these two fields into their copy of our listing, which is
+    # the price of not having done it here.
+    #
+    # THE EXAMPLE IS NOT WRITTEN HERE. `main._BAZAAR_OUTPUT_EXAMPLES` is the one source of
+    # truth: every `/sample` route already serves it, and
+    # `tests/test_bazaar_output_example.py` already pins each entry against the live
+    # handler. Reading it here means a route whose response shape changes cannot leave
+    # this document describing the old one — the defect this project keeps finding.
+    #
+    # The loop is over the SERVED paths rather than a list written here, so a paid route
+    # added later gets its example automatically or fails the test that guards this.
+    from main import _BAZAAR_OUTPUT_EXAMPLES
+    for _path, _operations in (spec.get("paths") or {}).items():
+        _example = _BAZAAR_OUTPUT_EXAMPLES.get(_path)
+        if _example is None:
+            continue
+        for _operation in _operations.values():
+            _content = (_operation.get("responses", {})
+                        .get("200", {})
+                        .get("content", {})
+                        .get("application/json"))
+            if _content is not None:
+                _content["example"] = _example
     return jsonify(spec)
 
 
