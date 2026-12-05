@@ -34,8 +34,16 @@ USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 
 
 def _b64url(payload: dict) -> str:
+    """STANDARD base64 with padding, despite the name.
+
+    This example used `urlsafe_b64encode(...).rstrip("=")`, which OUR OWN server accepts and
+    a strict facilitator refuses with `400 invalid_payload` — measured 04.12.2026 by paying
+    a real seller with real money. An example is the thing a third party copies, so it is
+    the worst place to ship the lenient-only form. See
+    `tests/test_the_client_sends_a_header_strict_sellers_accept.py`.
+    """
     raw = json.dumps(payload, separators=(",", ":")).encode()
-    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+    return base64.b64encode(raw).decode()
 
 
 def parse_challenge(body: dict) -> dict:

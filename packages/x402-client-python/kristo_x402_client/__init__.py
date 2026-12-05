@@ -58,12 +58,32 @@ ATOMIC_PER_USDC = 10 ** USDC_DECIMALS
 
 
 def _to_base64url(text):
-    """base64url-encode text with no padding."""
-    return base64.urlsafe_b64encode(text.encode("utf-8")).decode("ascii").rstrip("=")
+    """Encode a v2 payload for the `PAYMENT-SIGNATURE` header.
+
+    STANDARD base64, WITH padding — and the name is kept only because it is the
+    published API. **This function used to emit `base64url` with the padding stripped, and
+    that form is REFUSED by a strict facilitator.** Measured 04.12.2026 by paying a real
+    seller with our own money:
+
+        base64url, padding stripped   -> 400 {"error":"invalid_payload"}
+        standard base64, stripped     -> 400 {"error":"invalid_payload"}
+        standard base64, WITH padding -> 200, settled on chain
+
+    A lenient server — ours included, which decodes both alphabets — hides the defect
+    completely, so it was invisible from every test we had. **A client that only sends the
+    form its own server happens to accept is a client that fails on the first seller who
+    reads the spec strictly**, and nothing in the exchange explains why.
+    """
+    return base64.b64encode(text.encode("utf-8")).decode("ascii")
 
 
 def _from_base64url(value):
-    """base64url-decode text, tolerating missing padding."""
+    """Decode a v2 payload, tolerating EITHER alphabet and missing padding.
+
+    Deliberately permissive in this direction: a seller may send us a header in the form
+    this client used to emit, and refusing to read it would break every caller written
+    against the old release.
+    """
     normalised = str(value).replace("-", "+").replace("_", "/")
     padding = "=" * (-len(normalised) % 4)
     return base64.b64decode(normalised + padding).decode("utf-8")
@@ -212,7 +232,11 @@ def parse_payment_required_header(header_value):
 
 def build_payment_signature_header(signature, authorization, accepted,
                                    x402_version=2):
-    """Build the base64url ``PAYMENT-SIGNATURE`` header value for a v2 payment.
+    """Build the ``PAYMENT-SIGNATURE`` header value for a v2 payment.
+
+    **STANDARD base64 with padding, not base64url without it** — see `_to_base64url` for
+    the measurement that forced the change. The header is still accepted by this service
+    either way; it is other sellers' facilitators that do not.
 
     ``accepted`` must be the accept block from the challenge the server issued —
     the server compares it with what the signature authorises.

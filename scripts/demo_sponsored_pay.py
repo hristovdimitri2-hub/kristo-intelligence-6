@@ -352,9 +352,16 @@ def main() -> None:
                     "authorization": authorization},
     }
 
-    header_value = base64.urlsafe_b64encode(
+    # STANDARD base64 WITH padding. This emitted `urlsafe_b64encode(...).rstrip("=")`,
+    # which our own server accepts and a strict facilitator refuses with
+    # `400 invalid_payload` — measured 04.12.2026 by paying a real seller with real money:
+    #
+    #     base64url stripped -> 400   standard stripped -> 400   standard padded -> 200
+    #
+    # See `tests/test_the_client_sends_a_header_strict_sellers_accept.py`.
+    header_value = base64.b64encode(
         json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    ).decode("ascii").rstrip("=")
+    ).decode("ascii")
     log(f"      {PAYMENT_HEADER} payload built: {len(header_value)} chars "
         f"(signature + authorization; no private material)")
 
@@ -365,9 +372,9 @@ def main() -> None:
         # x402 v2 Bazaar rule: echo the 402's extensions into the payment
         # payload so the facilitator can auto-list the endpoint (PayAI).
         payload = echo_extensions(payload, body)
-        header_value = base64.urlsafe_b64encode(
+        header_value = base64.b64encode(
             json.dumps(payload, separators=(",", ":")).encode("utf-8")
-        ).decode("ascii").rstrip("=")
+        ).decode("ascii")
         # PAID RUN — only with an explicit --send flag. Retries the SAME signed
         # authorization (idempotent: the server adopts an already-settled nonce)
         # while settlement is confirming (HTTP 425 settlement_in_flight).
