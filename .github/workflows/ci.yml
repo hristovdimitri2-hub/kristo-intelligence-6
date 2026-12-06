@@ -66,7 +66,20 @@ jobs:
       - name: Run the suite
         run: |
           set -o pipefail
-          python -m pytest -q 2>&1 | tee pytest-output.log
+          # `-rs` ON EVERY RUN, ADDED 06.12.2026, AND IT COSTS NOTHING.
+          #
+          # A skipped test is a test that did not run, so the SKIP COUNT is a figure — and
+          # a figure that moves without a code change is the same defect this repository
+          # keeps finding: a number with no explanation attached. Measured over five runs
+          # on 06.12: four reported `1 skipped` and one reported `2 skipped`, and the run
+          # that reported two did not say which test it was, so the second skip could not
+          # be named. Eleven minutes of re-running did not recover it.
+          #
+          # `pytest -q` prints the count and not the reasons. `-rs` prints the reasons, so
+          # the NEXT occurrence names itself in the log that already exists instead of
+          # becoming a re-run. The line below is the only change: the count was never the
+          # problem, the silence after it was.
+          python -m pytest -q -rs 2>&1 | tee pytest-output.log
 
       - name: Annotate failed tests
         if: failure()
