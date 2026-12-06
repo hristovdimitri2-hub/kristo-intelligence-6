@@ -18685,6 +18685,95 @@ the table is ever empty (or every test below it would pass vacuously). **Proved:
 `stale_labels` turns four of the seven red; restored byte-for-byte.** A re-measurement can no longer
 break the alarm's own tests — and the alarm is the thing that makes a re-measurement happen.
 
+## §FJ — The competitor has a catalogue, and the catalogue has no payments in it
+
+**06.12.2026, 11:50 EET.** The owner sent six screenshots of **`@MPP32_dev`** — the first direct
+competitor anyone has shown us. It is worth a section because measuring it changed the picture of
+where the market's volume is, and it changed it in one direction.
+
+### What it says it is
+
+```
+MPP32 — Universal Agent Payment Proxy. Multichain and protocol payments for API and AI-agent
+providers. Also a Fair Pricing Oracle for agents.
+```
+
+1,357 followers, 609 posts since April 2026, following the x402 foundation, an npm MCP server, a
+Solana token with a DEX chart, and two posts that state **our own thesis better than we have**:
+
+> *"Agents are going to make an enormous number of API calls, and most of them will be worth less
+> than a cent. That kind of purchase needs a payment that fits inside an HTTP response. Stablecoins
+> over 402 do. That's the bet MPP32 is built on."*
+
+And a second one that names the problem we have been circling for a week:
+
+> *"The 402 code only helps if **your** agent can find the service. We index x402 services, MCP
+> registries, HuggingFace endpoints and native listings in **one search**, with state checked
+> around the clock."*
+
+### What its records show, measured
+
+`GET mpp32.org/api/catalog` — live, 200 records on a page, and **106,045 claimed in total**:
+
+| measured | value |
+|---|---|
+| `total` | **106,045** |
+| **records with a `payTo`** | **0 of 200** |
+| records with `basePrice`, `network`, `scheme` **or** `asset` | **2 of 200** |
+| by source (this page) | **huggingface 180**, curated-seed 20 |
+| by protocol (this page) | http 184, mcp 14, **x402 2** |
+| by chain (this page) | **unknown 198**, base 1, solana 1 |
+| `healthStatus: "reachable"` | 199 of 200 |
+| **`healthError: "DNS lookup failed"`** | **180 of 200** |
+| **records that are "reachable" AND carry an error** | **195 of 200** |
+| `healthCheckedAt` | 2026-12-03 / 04 — the post is dated the 5th |
+
+**The `endpointUrl` of a typical record is `api-inference.huggingface.co/models/<model>`** — a model
+card, not a paid service. **So the largest index in this market is ninety per cent HuggingFace model
+cards, and in the sample read, nothing in it has a payment address at all.**
+
+### And its own counts do not reconcile
+
+```
+?limit=1                  total=106,045
+?limit=1&protocol=x402    total=103,996     <- 98% of everything is "x402"?
+?limit=1&chain=base       total=102,286
+?limit=1&chain=solana     total=1,081
+?limit=1&source=huggingface  total=890      <- but the page is 180/200 HuggingFace
+?limit=1&source=curated-seed total=21       <- and 890 + 21 = 911, not 106,045
+```
+
+**Ninety-eight per cent of a catalogue cannot be "x402" when 198 of its first 200 records say
+`chain: unknown` and only 2 say `x402`.** I do not know what `total` counts — health rows,
+pre-deduplication rows, or a bug — and **that is the finding: it cannot be reconciled with the
+records it is attached to.** *A count that does not describe the set it names is the defect this
+repository spent the week removing from itself, found in the largest index in the market.*
+
+**The honest limit, stated because our own doctrine demands it:** this is **200 of 106,045**, sorted
+by popularity, and *a truncated list is not evidence of absence.* What is proven is the sample, not
+the catalogue.
+
+### What this changes
+
+1. **The volume is not in the indexes.** The endpoints we measured two days ago — image-gen
+   **14,883 settlements / 275 payers / 365.49 USDC**, weather **4,527 / 183 / 87.14** — are in **no
+   catalogue**. The largest index tries to list 106,045 services and, in the part read, offers
+   nothing payable. **Indexing and demand are different populations.**
+2. **Which is an argument FOR `endpoint-demand` and AGAINST building a catalogue of our own.** The
+   indexing position is taken by a party with distribution, and holding it has not produced payments.
+   **Measuring the rail is the open position**, and it is the one our scanner already occupies.
+3. **And one small thing worth keeping:** their catalogue returns **403 to `Python-urllib/3.12`**
+   and 200 to a browser string *and* to a bare `kristo-intelligence/1.0`. They block the customary
+   no-name client — **exactly the agents the catalogue exists to serve.** A catalogue an agent cannot
+   read is not a catalogue.
+
+**Why this belongs in the record at all:** the owner sent it without commentary, twice in the same
+class of artefact. **A competitor is not a signal about our lane; it is a provision of evidence
+about theirs**, and the evidence says the 402 layer has an indexing problem that someone is solving
+badly — not that the door we decided to build is wrong.
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
