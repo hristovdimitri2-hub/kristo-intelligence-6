@@ -139,6 +139,38 @@ morning — a real dated claim gone stale — and nothing had run the check loca
 did not name it. **A gate that is not in the list is not a gate**, and the list is worth something
 only if it is the whole of CI rather than the parts that were convenient.
 
+## 4b. There is a SECOND pipeline, and its status cannot be read
+
+**`.gitlab-ci.yml` is a real gate, on a different machine.** It mirrors this repository to
+`gitlab.com/kristo-group3/kristo-intelligence-6` and runs the suite in `python:3.12-slim` — a
+slimmer image than GitHub's runner, so it is the one that would catch an
+environment-specific failure. It installs `node` and `git` explicitly and **asserts both**,
+because a missing runtime makes nine tests *skip* rather than fail and "a missing NAME looks
+exactly like a missing runtime".
+
+What it runs is only `pytest -ra --junitxml=report.xml` — **no language audit, no suite-count
+check, no dated checks, no secret scan.** So the local form is already covered by the five
+commands above.
+
+**What is NOT covered is reading it.** Measured 06.12.2026:
+
+| attempt | result |
+|---|---|
+| `GET /api/v4/projects/kristo-group3%2Fkristo-intelligence-6/pipelines` | **401** with the stored token |
+| `GET /-/pipelines.atom?feed_token=…` | **403** |
+| `GET /-/commits/main.atom?feed_token=…` | 200 — so the mirror IS current |
+| the GitLab notification email | the only channel that works |
+
+**`secrets/gitlab_feed_token.txt` is a FEED token, not an API token** — good for the commits
+feed and nothing else. So the second pipeline can be *watched* through email and not *queried*,
+and **a gate whose status can only be learned from a message that fires on a transition is a
+gate that is believed rather than read.** Recorded rather than fixed: the remedy is an API
+token with `read_api`, which is the owner's to create.
+
+**Its last notification was `Fixed pipeline for main | 4125bca`, status success** — and no
+failure has been notified since, including on the commits that followed. That is evidence, not
+proof, and the difference is why this section exists.
+
 **AND A SUBSET IS NOT A SUBSTITUTE FOR THE SUITE — this is the fourth red-push lesson and the
 worst one.** On 04.12.2026 **nine consecutive commits went out with CI red** while the author ran
 only the three document checks above and reported them green. Both causes were invisible to the
