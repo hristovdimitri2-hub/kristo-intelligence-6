@@ -18034,6 +18034,38 @@ two x402-native leaders in Plainsight's list are in categories with natural repe
 is not "the rail is bad" or "the category is dead": it is that we built a second door and never had a
 first one, and nobody arrives at a second door.**
 
+### Addendum, 06.12.2026 — the source of the Elfa figure, and the mechanism behind it
+
+The owner sent the **source** of the case study two days later: an X post by `@Graham_008`, a third
+party, which is **PayAI's recruitment pitch** republished. It adds four facts §EY did not have, and
+they change what the 12% is evidence **of**.
+
+| new fact | what it changes |
+|---|---|
+| **PayAI settled 5,147 payments through Elfa** across chains | The number is PayAI's, about its own showcase merchant |
+| **Elfa was PayAI's first BNB merchant** | Elfa is a *flagship*, and the post ends *"Who is next? DM … to start building"* — **this is an advertisement for merchants, not market data** |
+| **Elfa powers over 30% of CoinGecko's token analyses**, and CoinGecko's CEO endorsed them publicly | The winners are connected to each other. CoinGecko is itself in Plainsight's seller list at 36 payers |
+| **Elfa asked PayAI to add a chain** because of demand they were seeing from it | **That is `endpoint-demand`'s exact use case, performed by a company that is succeeding at it** |
+
+**AND THE DISCIPLINE POINT, WHICH IS THE REASON FOR THIS ADDENDUM.** §EY recorded *"12% of
+consumer-app payments now go through x402"* as a figure. It is a **claim in promotional material
+published by the facilitator about its own merchant**, repeated by a third party who is recruiting
+for them. **Neither headline number is checkable by us:** Elfa's revenue mix is private, and the
+5,147 is a multi-chain total while our scanner reads Base alone — which is a `cannot_say` the
+product already states about itself. *The mailbox is shared, and a figure cannot be checked by
+remembering who wrote it*; here the remembering was not done, because the source had not been read.
+
+**The 12% is still the most useful number in this file**, and the conclusion in §EY is unchanged —
+**it is strengthened.** Elfa's x402 works beside a card checkout with real customers, and it is
+**promoted by its facilitator as a showcase**. So the 5,147 is not a property of the rail; **it is a
+property of distribution.** *Which is the same sentence as §EY's, arrived at from the other side.*
+
+**What this does not license:** the post invites merchants to DM PayAI. **We are already a
+PayAI-routed merchant — `self-broadcast → CDP → payai` — and we have 0.271 USDC of external revenue
+to show.** An invitation to a showcase is not addressed to a seller with eleven paying wallets, and
+answering it with a story we cannot support would be the same defect as a rate without its
+denominator, one layer up.
+
 ### Which makes the improvement specific instead of vague
 
 Not "add a non-DeFi tool to our catalogue". **Sell the demand measurement for ANY x402 endpoint:**
