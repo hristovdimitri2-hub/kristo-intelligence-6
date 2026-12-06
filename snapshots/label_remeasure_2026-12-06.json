@@ -1,0 +1,26 @@
+{
+  "measured_on": "2026-12-06",
+  "rpc": "https://api.developer.coinbase.com/...(79 chars)",
+  "measured": [
+    {
+      "label": "market_sampler_c59e",
+      "address": "0xc59e74ed6386b2a12d892fff2509a6965a0498dc",
+      "measured_on": "2026-12-06",
+      "window_days": 7,
+      "receivers": 0,
+      "transfers": 0,
+      "usdc": 0,
+      "classification": "inactive",
+      "scan_blocks": "3024001/3024001",
+      "seconds": 40.2,
+      "was": {
+        "measured_on": "2026-11-29",
+        "window_days": 7,
+        "window_effective_days": null,
+        "receivers": 0,
+        "transfers": 0
+      }
+    }
+  ],
+  "unmeasured": []
+}

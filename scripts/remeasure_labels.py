@@ -138,7 +138,20 @@ def main() -> int:
     if args.check:
         print("FAIL: %d behavioural label(s) are running on evidence that expired."
               % len(stale))
+        # THE REMEDY IS TWO STEPS AND THE MESSAGE USED TO NAME ONE.
+        # It said "Re-measure with: python scripts/remeasure_labels.py" — and that
+        # script MEASURES AND PRINTS. The date and the counts have to be written back
+        # into `PAYER_EVIDENCE` in `scripts/competitor_recon.py` by hand, because a
+        # label is a dated claim in the source and a script that rewrote its own
+        # evidence could silently keep a false claim alive. On 06.12.2026 this message
+        # was followed, the measurement was taken, the check still failed, and the
+        # reason was this missing second step. **A gate whose printed remedy does not
+        # clear it teaches the reader to ignore the gate.**
         print("Re-measure with: python scripts/remeasure_labels.py")
+        print("THEN write the new date and counts into PAYER_EVIDENCE in")
+        print("  scripts/competitor_recon.py — the script measures, it does not")
+        print("  rewrite its own evidence, and this check will stay red until the")
+        print("  label itself carries the new measurement.")
         return 1
     if args.dry_run:
         print("dry run: nothing measured")

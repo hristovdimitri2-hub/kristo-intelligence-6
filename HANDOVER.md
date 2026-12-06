@@ -18598,6 +18598,61 @@ size of the test file added in that commit — and the local `bump_suite_count.p
 `--collect-only`. **The current tree is consistent (1860 collected, 1860 published), and the
 discrepancy is recorded as an open question rather than blamed on a step I cannot reproduce.**
 
+## §FI — A gate that was not in the list is not a gate, and its printed remedy was half a remedy
+
+**06.12.2026, 09:30 EET.** After the secret scan went green, CI still failed — and this time on the
+job nobody had been running.
+
+### The `dated` job, red for a day, because my gate list named three checks and CI runs five
+
+`remeasure_labels.py --check` failed on **a real dated claim that had gone stale that morning**:
+
+```
+expired behavioural labels on 2026-12-06: 1
+  market_sampler_c59e  0xc59e74ed6386b2a12d892fff2509a6965a0498dc  window 7d
+  expired 2026-12-06 (0 days overdue)
+FAIL: 1 behavioural label(s) are running on evidence that expired.
+```
+
+**A behavioural label is a published claim about what a wallet does, and its window is the whole of
+what makes it true** — past the window it is not weaker, it is false. This one was measured 29.11
+with a 7-day window, so it expired exactly on the 6th.
+
+**And I had never run this check**, because `AGENTS.md` §4 listed three checks and CI runs five. *A
+gate that is not in the list is not a gate*, and the list is worth something only if it is the whole
+of CI rather than the parts that were convenient. The list now names all five, with the exact command
+for each.
+
+### The re-measurement did not clear the check, which is the more useful finding
+
+I ran the documented remedy:
+
+```
+python scripts/remeasure_labels.py --rpc <production>
+--- market_sampler_c59e  window 7d ---
+    receivers=0  transfers=0  usdc=0  inactive  in 40s
+    blocks 3024001/3024001  complete=True
+```
+
+**And `--check` still failed.** Because the script **measures and prints**, and the label table —
+`PAYER_EVIDENCE` in `scripts/competitor_recon.py` — is a hand-written dated claim that only a person
+updates. Deliberately: a script that rewrote its own evidence could silently keep a false claim alive.
+
+**So the FAIL message named half a remedy**, and a reader who follows a remedy that does not work
+learns to ignore the message. Fixed: it now names both steps.
+
+### And the alarm's own tests were a snapshot of the data
+
+Two tests in `tests/test_label_window_alarm.py` failed on the re-measurement — **not because the alarm
+was wrong, but because they hard-coded `2026-12-05`, `2026-12-06`, `2026-12-13` and `2026-12-30`,
+read off the table as it stood on 29.11.** *The temptation at that point is to edit the dates, and a
+test edited to match the data it checks stops checking anything.*
+
+Rewritten so **every date is derived from `PAYER_EVIDENCE` at run time**, with a guard that fails if
+the table is ever empty (or every test below it would pass vacuously). **Proved: silencing
+`stale_labels` turns four of the seven red; restored byte-for-byte.** A re-measurement can no longer
+break the alarm's own tests — and the alarm is the thing that makes a re-measurement happen.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**
