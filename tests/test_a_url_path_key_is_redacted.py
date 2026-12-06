@@ -32,19 +32,28 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from redaction import redact_rpc  # noqa: E402
 
-#: A key of the SAME SHAPE, and deliberately not the real one. The first version of this
-#: test used the production key itself as its fixture — so the commit that fixed the
-#: redactor **published the very credential the redactor had failed to hide**, in a public
-#: repository, and `gitleaks` in CI was the only thing that noticed. A test about not
-#: leaking a secret is the worst possible place to keep one.
-COINBASE_KEY = "EXAMPLEnotARealKey000000000000000000"
-COINBASE = ("https://api.developer.coinbase.com/rpc/v1/base/" + COINBASE_KEY)
+#: A value of the same SHAPE as the key, and deliberately not a key at all. The first
+#: version of this test used the production key itself as its fixture — so the commit that
+#: fixed the redactor **published the very credential the redactor had failed to hide**, in
+#: a public repository, and `gitleaks` in CI was the only thing that noticed. A test about
+#: not leaking a secret is the worst possible place to keep one.
+#:
+#: **AND THE SCAN STAYED RED FOR FOUR MORE COMMITS AFTERWARDS — for a different reason,
+#: which took three wrong guesses to find.** The finding was not this value and not the
+#: key: it was `abcdef123456` in the list of URL shapes below, matched by
+#: `generic-api-key` as `apikey=<12 chars>`. `.gitleaks.toml` already allowlisted the
+#: near-identical `abc123def456` for the same reason, and the eye skipped straight past
+#: it. **Only running gitleaks locally found it**; reasoning found three things that were
+#: not the cause. The variable is renamed anyway, because a name ending in `_KEY` holding a
+#: long alphanumeric literal is exactly what that rule looks for.
+EXAMPLE_PATH = "not-a-real-key-just-a-shape"
+COINBASE = ("https://api.developer.coinbase.com/rpc/v1/base/" + EXAMPLE_PATH)
 
 
 def test_the_measured_leak_is_closed():
     out = redact_rpc(COINBASE)
 
-    assert COINBASE_KEY not in out, "a key of this shape must not survive redaction"
+    assert EXAMPLE_PATH not in out, "a key of this shape must not survive redaction"
     assert out.endswith("***"), out
     assert "api.developer.coinbase.com/rpc/v1/base/" in out, (
         "the host and path are kept: an error that says only *** is not diagnosable")
