@@ -55,6 +55,18 @@ regexes = [
     '''YOUR-APP-NAME\.onrender\.com''',
     '''alch_lMA7z24yRSecretKey123''',   # the fake key redact_rpc() is tested against
     '''abc123def456''',                 # the fake token in the same test
+    # ADDED 06.12.2026, AND IT TOOK THREE WRONG GUESSES TO FIND.
+    # `tests/test_a_url_path_key_is_redacted.py` lists the URL shapes redact_rpc() must
+    # handle, and one of them is `https://x.io/rpc?apikey=abcdef123456`. **`abcdef123456`
+    # is a fixture and nothing else** — but `generic-api-key` matches `apikey=<12 chars>`
+    # at entropy 3.58, so the scan went red and stayed red for four commits while the
+    # author looked in the wrong places: first at the production RPC key (which WAS
+    # published, and is a separate and worse problem — see `docs/OPEN_TASKS.md`), then at
+    # the variable name holding it, then at a 64-hex sweep. **Only running gitleaks
+    # locally found it**, which is what `AGENTS.md` §4 now says to do before pushing.
+    # Note how close it sits to `abc123def456` above: the near-identical string that was
+    # already allowlisted for the same reason is what the eye skipped over.
+    '''abcdef123456''',
 ]
 
 # ── A signed public attestation ────────────────────────────────────────────
