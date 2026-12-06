@@ -257,11 +257,19 @@ PAYER_EVIDENCE = {
     "0xc59e74ed6386b2a12d892fff2509a6965a0498dc": {
         "label": "market_sampler_c59e",
         "basis": "behaviour",
-        "measured_on": "2026-11-29",
+        # RE-MEASURED 06.12.2026. The previous measurement was 29.11 with a 7-day
+        # window, so it expired exactly today, and the `dated` job in CI went red on it.
+        # **THE FAIL MESSAGE WAS ONLY HALF THE REMEDY.** It said "Re-measure with:
+        # python scripts/remeasure_labels.py" — and that script measures and prints; the
+        # DATE and the COUNTS have to be written back here by hand. A gate whose printed
+        # remedy does not clear it teaches the reader to ignore the gate, so the message
+        # was fixed in the same change.
+        "measured_on": "2026-12-06",
         "window_days": 7,
+        "window_effective_days": 7,
         "receivers": 0,
         "transfers": 0,
-        "note": "DORMANT. Re-measured 29.11.2026 over a FULLY READ 7 days "
+        "note": "DORMANT. Re-measured 06.12.2026 over a FULLY READ 7 days "
                 "(3,024,001/3,024,001 blocks, complete): zero outgoing USDC "
                 "transfers to zero receivers. In September the same 7-day rule "
                 "— which then covered 0.7 days — found 158 receivers and 48 "
@@ -269,7 +277,8 @@ PAYER_EVIDENCE = {
                 "label is kept for RECOGNITION, not as a live crawler claim: if "
                 "it pays us again it is still that crawler and not a human "
                 "customer. A fully read window of silence is a measurement, not "
-                "a gap, and the two must not be confused.",
+                "a gap, and the two must not be confused. Previous measurement: "
+                "29.11.2026, identical figures.",
     },
     "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986": {
         "label": "market_crawler_6777",

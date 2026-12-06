@@ -120,16 +120,24 @@ anyone remembers them. It was committed as `8eca9a1` and pushed as "only docs". 
 | English, in every committed document | `scripts/doc_language_audit.py` |
 
 **So the rule is: push only after the gates are green ON THE COMMIT YOU ARE PUSHING.** The gates are
-**all four CI jobs**, and the local form of them is:
+**every job in `.github/workflows/ci.yml`**, and the local form of all five is:
 
 ```
-python scripts/doc_language_audit.py
-python scripts/bump_suite_count.py --check
-python -m pytest -q                          # THE FULL SUITE
-# and, for anything that touches a credential-shaped string:
+python scripts/doc_language_audit.py          # Document language (English)
+python scripts/bump_suite_count.py --check    # Test suite, the count half
+python -m pytest -q                           # Test suite, THE FULL SUITE
+python scripts/remeasure_labels.py --check    # Dated claims are inside their own window
+python scripts/check_census_snapshot.py       # Dated claims, the other half
+# and always, because it scans the filesystem rather than the diff:
 docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:latest \
-    detect --no-git --redact --verbose
+    detect --no-git --redact --verbose --exit-code 1
 ```
+
+**THE `dated` JOB WAS MISSING FROM THIS LIST FOR A DAY, AND IT WAS RED FOR A DAY.** On 06.12.2026
+`remeasure_labels.py --check` failed because a behavioural label's 7-day window expired that
+morning — a real dated claim gone stale — and nothing had run the check locally because this list
+did not name it. **A gate that is not in the list is not a gate**, and the list is worth something
+only if it is the whole of CI rather than the parts that were convenient.
 
 **AND A SUBSET IS NOT A SUBSTITUTE FOR THE SUITE — this is the fourth red-push lesson and the
 worst one.** On 04.12.2026 **nine consecutive commits went out with CI red** while the author ran
