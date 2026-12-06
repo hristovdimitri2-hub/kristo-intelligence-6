@@ -149,17 +149,29 @@ jobs:
 
   # THE DATED CLAIMS, CHECKED ON EVERY PUSH.
   #
-  # `label-windows.yml` was written for this and runs on a `schedule`. It has never
-  # fired: its first opportunity was 02.12.2026 at 05:10 UTC and an hour later there
-  # was still no run, while a `workflow_dispatch` of the same file had succeeded the
-  # day before in 17 seconds. A separate probe workflow, whose only job is to fail on
-  # a schedule, missed its cron by fourteen hours. Both workflows report `state:
-  # active` and repository Actions are enabled, so the trigger itself is the thing
-  # that is not working — and a check that does not run is worse than no check,
-  # because it is believed.
+  # `label-windows.yml` was written for this and runs on a `schedule`. When this
+  # comment was first written it said the schedule "has never fired" — its first
+  # opportunity was 02.12.2026 at 05:10 UTC and an hour later there was no run, while
+  # a `workflow_dispatch` of the same file had succeeded the day before. A separate
+  # probe workflow, whose only job is to fail on a schedule, missed its cron by
+  # fourteen hours.
   #
-  # So the same two checks run HERE, where the trigger is a push and the evidence is
-  # three real failure emails already in the owner's inbox. It is offline,
+  # MEASURED 06.12.2026, AND THE STALE HALF OF THAT CLAIM IS CORRECTED HERE. The
+  # schedule DOES fire — three runs, all `event=schedule`, all successful:
+  #
+  #   2026-12-03T04:53:25Z   2026-12-04T05:53:20Z   2026-12-05T14:16:05Z
+  #
+  # **But it fires late and it does not fire every day.** The cron is `10 5 * * *`
+  # and those runs landed at 04:53, 05:53 and 14:16 — and there was no run at all on
+  # 06.12 by 07:45 UTC, the morning a label window actually expired. So the honest
+  # statement is "unreliable", not "dead", and the two call for different actions: a
+  # dead trigger would be a reason to delete the workflow, while an unreliable one is
+  # a reason to keep this push-triggered duplicate — which is what it is.
+  #
+  # A check that does not run is worse than no check, because it is believed. That
+  # still holds; only the evidence for it changed.
+  #
+  # So the same two checks run HERE, where the trigger is a push. It is offline,
   # standard-library only, and needs no secrets.
   dated:
     name: Dated claims are inside their own window
