@@ -19,11 +19,12 @@ feel it by reading a target nobody revisited.
 
 | what | number | window |
 |---|---|---|
-| **External revenue, lifetime** | **0.261 USDC** | 2026-09-06 → 2026-12-02 (88 days) |
-| External settlements, lifetime | 24, from **10 wallets** | same |
+| **External revenue, lifetime** | **0.271 USDC** | 2026-09-06 → 2026-12-06 (91 days) |
+| External settlements, lifetime | 25, from **11 wallets** | same |
 | External revenue, last 30 days | **0.230 USDC** from **4 wallets** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
-| Of the ten wallets, **two were auditors we commissioned** | 402reviews (0.09 USDC), PayAPI probe (0.07 USDC) | lifetime |
-| Own-key settlements (our own testing) | 138 sales, **2.810 USDC** | lifetime |
+| Of the eleven wallets, **two were auditors we commissioned** | 402reviews (0.09 USDC), PayAPI probe (0.07 USDC) | lifetime |
+| Own-key settlements (our own testing) | 144 sales, **2.510 USDC** | lifetime |
+| All settlements, by class | **208 · 2.938 USDC** — own_key 144 / 2.510, external 25 / 0.271, sampler 20 / 0.077, canary 19 / 0.080 | lifetime |
 | Requests served | **1,116,216** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
 | Of those, challenges (a 402 returned) | **294,039** | same |
 | Requests on paid routes | 434,202, of which **106,671 delivered** | same |
