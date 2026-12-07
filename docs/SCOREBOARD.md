@@ -19,13 +19,13 @@ feel it by reading a target nobody revisited.
 
 | what | number | window |
 |---|---|---|
-| **External revenue, lifetime** | **0.271 USDC** | 2026-09-06 → 2026-12-06 (91 days) |
-| External settlements, lifetime | 25, from **11 wallets** | same |
-| External revenue, last 30 days | **0.230 USDC** from **4 wallets** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
-| Of the eleven wallets, **THREE were auditors we commissioned** | 402reviews (0.09), PayAPI probe (0.07), **vet402 re-measurement (0.01)** | lifetime |
-| **Genuine third-party revenue — what remains after the three** | **0.101 USDC from 8 wallets** | lifetime |
+| **External revenue, lifetime** | **0.326 USDC** | 2026-09-06 → 2026-12-07 (92 days) |
+| External settlements, lifetime | 28, from **11 wallets** | same |
+| **…and most of it is NOT customers. Measured 07.12 by pointing the scanner at the PAYERS:** | **4 of the 11 pay more than 50 distinct payees** (795, 396, 213, 193) — `0.148 USDC` of it. **1 more pays 28 sellers** — `0.150 USDC`. **What is left — customer-like — is `~0.028 USDC`** | same |
+| The largest single external payer | `0x26eb3ad5…` — 10 payments / 0.15 USDC to us, **and 57 transfers to 28 distinct sellers** in 30 days. A repeat payer that is also a market-wide sampler. **Three of its payments arrived 07.12 12:18Z** | 30 days |
+| Of the eleven wallets, **THREE were auditors we commissioned** | 402reviews (0.09), PayAPI probe (0.07), **vet402 re-measurement (0.01)** — these sit in `canary`, not `external` | lifetime |
 | Own-key settlements (our own testing) | 144 sales, **2.510 USDC** | lifetime |
-| All settlements, by class | **208 · 2.938 USDC** — own_key 144 / 2.510, external 25 / 0.271, sampler 20 / 0.077, canary 19 / 0.080 | lifetime |
+| All settlements, by class | **212 · 2.999 USDC** — own_key 144 / 2.510, external 28 / 0.326, canary 20 / 0.090, sampler 20 / 0.077 | lifetime |
 | Requests served | **1,116,216** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
 | Of those, challenges (a 402 returned) | **294,039** | same |
 | Requests on paid routes | 434,202, of which **106,671 delivered** | same |
