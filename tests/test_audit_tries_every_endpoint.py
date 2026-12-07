@@ -28,7 +28,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from services import seller_audit  # noqa: E402
 
-RECEIVER = "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+#: The canonical EIP-55 form. Carried the wrong checksum (uppercase `B` at position 26) until
+#: 07.12.2026, written by hand rather than read from the one place it lives.
+RECEIVER = "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
 SCANNED = 432001
 
 

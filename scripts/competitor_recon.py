@@ -73,6 +73,17 @@ LOOP_MIN_TXS = 10
 # payment from them is a HEARTBEAT (we're in the crawl set), never a
 # launch signal.
 KNOWN_PAYERS = {
+    # 07.12.2026: vet402's RE-MEASUREMENT, and it was counted as a customer for a day.
+    #
+    # On 06.12 at 06:00:56Z this wallet paid 0.01 USDC for /api/v1/signal, and the dashboard
+    # classified it `external` because a chain transfer cannot say who is behind a wallet.
+    # It was reported to the owner as "a new external client, the eleventh distinct wallet".
+    # **It is the third auditor we commissioned**, and Takeshi said so himself: *"vet402
+    # bought /api/v1/signal once under the re-measure on December 6 at 06:00 UTC."*
+    #
+    # Identity, not behaviour: we know whose it is because the buyer told us, so the label
+    # never expires. Class `canary` — a verification we asked for, never a launch signal.
+    "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670": "vet402_remeasurement",
     "0x7e6b6556322c4e26c567a867964ac793f5ee2b1c": "chet_payapi_verification",
     "0xc59e74ed6386b2a12d892fff2509a6965a0498dc": "market_sampler_c59e",
     "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986": "market_crawler_6777",
@@ -246,6 +257,21 @@ KNOWN_PAYERS = {
 # label can no longer be defended by the measurement that produced it, and has to
 # be re-measured before it is quoted.
 PAYER_EVIDENCE = {
+    "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670": {
+        "label": "vet402_remeasurement",
+        "basis": "identity",
+        # IDENTITY, NOT BEHAVIOUR, so it never expires — we know whose wallet this is because
+        # the buyer said so in writing, not because we fingerprinted a fan-out.
+        "measured_on": "2026-12-06",
+        "note": "vet402's commissioned re-measurement of /api/v1/signal, 0.01 USDC at "
+                "2026-12-06T06:00:56Z, tx 0x7c79a4b8…, block 66,732,398. Takeshi: \"vet402 "
+                "bought /api/v1/signal once under the re-measure on December 6 at 06:00 "
+                "UTC.\" It arrived classified `external` and was reported to the owner as a "
+                "NEW CUSTOMER — the eleventh distinct external wallet — before the buyer "
+                "told us whose it was. **A chain transfer carries an address, not an "
+                "identity, and a commissioned verification is not demand.** This is the "
+                "third auditor in the external count, after 402reviews and the PayAPI probe.",
+    },
     "0x7e6b6556322c4e26c567a867964ac793f5ee2b1c": {
         "label": "chet_payapi_verification",
         "basis": "identity",

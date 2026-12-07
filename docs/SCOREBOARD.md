@@ -22,7 +22,8 @@ feel it by reading a target nobody revisited.
 | **External revenue, lifetime** | **0.271 USDC** | 2026-09-06 → 2026-12-06 (91 days) |
 | External settlements, lifetime | 25, from **11 wallets** | same |
 | External revenue, last 30 days | **0.230 USDC** from **4 wallets** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
-| Of the eleven wallets, **two were auditors we commissioned** | 402reviews (0.09 USDC), PayAPI probe (0.07 USDC) | lifetime |
+| Of the eleven wallets, **THREE were auditors we commissioned** | 402reviews (0.09), PayAPI probe (0.07), **vet402 re-measurement (0.01)** | lifetime |
+| **Genuine third-party revenue — what remains after the three** | **0.101 USDC from 8 wallets** | lifetime |
 | Own-key settlements (our own testing) | 144 sales, **2.510 USDC** | lifetime |
 | All settlements, by class | **208 · 2.938 USDC** — own_key 144 / 2.510, external 25 / 0.271, sampler 20 / 0.077, canary 19 / 0.080 | lifetime |
 | Requests served | **1,116,216** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
