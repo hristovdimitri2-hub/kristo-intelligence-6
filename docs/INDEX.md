@@ -168,14 +168,14 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 
 | file | lines | what it is |
 |---|---|---|
-| `main.py` | ~11550 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
-| `config.py` | ~250 | Single source for prices, recipient, network. Normalizes EIP-55 |
+| `main.py` | ~11350 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
+| `config.py` | ~200 | Single source for prices, recipient, network. Normalizes EIP-55 |
 | `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
-| `integrations/dashboard_store.py` | ~5150 | Postgres: ledger, gate events, sales |
+| `integrations/dashboard_store.py` | ~5100 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~4900 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 1904 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 1890 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the
