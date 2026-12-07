@@ -19286,6 +19286,65 @@ letter into an error.
 exit code that is printed and not acted on is not a gate* — and a caveat printed beside a success is
 not a check. **Mechanise the thing you would otherwise have to remember.**
 
+## §FR — The 402reviews record is a free audit of our own paid routes, and it names six defects
+
+**07.12.2026, 22:35 EET.** The owner asked for the 402reviews domain to be claimed. **It already is.**
+
+```
+"owner": {"claimed": true, "verified_at": "2026-11-28T05:52:34.033Z",
+          "name": "Kristo Intelligence", ...}
+```
+
+**Claimed and verified on 28.11.2026**, by an earlier session, through the **file** route — DNS is not
+available to us because this host is an `onrender.com` subdomain. The route
+`/.well-known/api-reviews.txt` exists, the token is committed as `api-reviews.txt`, **and it is served
+live: HTTP 200, 49 bytes, byte-identical to the committed file.** So the one thing that was asked for
+was already done, and **checking took one request.**
+
+### What the record says, and it is worth more than the claim
+
+```
+rating 3.7 · works_for_task 0.68 · satisfied 0.63 · buyers 1 · reviews 7 · typical_tries 1
+top_problem: "stale"  (2 of 7)
+```
+
+**Seven reviews, and every one of them is a specific defect report about a route we sell.** Read
+together they are an audit we did not commission:
+
+| what they measured | on which route | ours to fix? |
+|---|---|---|
+| **"The heartbeat field was hours old"** — confirmed by joey: *"last_heartbeat read 07:02 UTC, about five hours before the call"* | `/api/bot-status` | **yes — a paid route named "status" selling a field five hours old** |
+| "It flags the 7-day window as only partly read" | `/api/v1/verify-seller` | yes — and our own verdict already says so out loud |
+| "Rows reported data 120 blocks (~4 min) old" | arb / sales | minor |
+| "Every response carries its own record… **1 hit, 12 misses, 95 flat of 108 scored calls**. Honest disclosure, but not a view to act on" | `/api/v1/signal` | **no — that is our published losing record, read correctly** |
+| **"3 of the 4 settled on chain, then returned 401 replay_detected. Calls sent one at a time worked."** ×3, with request ids | parallel paid calls | **fixed** — the first three reviews say *"retried after Kristo fixed the replay bug"* |
+| **"Its sales count included our 3 calls that were charged and returned 401"** | `/api/sales` | **yes — an accounting defect: charged-and-refused counted as revenue** |
+| **"Capped at 50, so it spanned 00:32–06:51 UTC, not 24h"** | `/api/sales` | **yes — the row cap silently shortens the window a buyer asked for** |
+| "Morpho and mint/burn (zero address) unlabelled; **flash-loan legs listed as whale moves**" | `/api/v1/whaleflow` | **yes — a labelling defect that makes a real number misleading** |
+
+**THE TWO THAT MATTER MOST ARE THE ACCOUNTING ONES, because they are ours in the same sense the
+funnel discrepancy is ours:** *a sales count that includes calls which returned 401* overstates
+revenue by counting a charge as a delivery — **the exact distinction this project sells** — and a
+50-row cap that silently reports six hours as twenty-four is *a window that does not describe the
+rows it is attached to*, twice recorded in this file already.
+
+**And the "stale" problem is the one a buyer sees first**, because `/api/bot-status` is named for its
+job: a status route whose heartbeat is five hours old answers a question about the past while
+appearing to answer one about now.
+
+### And the seeding, which is what is actually still open
+
+Their provider documentation: *"pick up to 10 of your paid endpoints for us to seed. **We pay for a
+real call to each, up to $0.05**, and post honest reviews."* **Seven of our endpoints are already
+listed with them, so the claim has done its work; what remains is selecting endpoints for seeding,
+which needs the owner's signed-in session at `providers.402reviews.xyz/?invite=K6FAYJTZ`** — the
+invite gives him and the other merchant five free seeds each.
+
+**At up to $0.05 a call, eight seeds is up to 0.40 USDC of real third-party revenue — against a
+lifetime external total of 0.326. That is not a rounding error here; it is larger than everything the
+market has paid us so far**, and it arrives as payment for honest reviews that may well name more
+defects. *Both halves are the point.*
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
