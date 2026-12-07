@@ -19078,6 +19078,91 @@ actor we track.** Receivers roughly held while transfers multiplied: busier, not
 covered by the daily job.* **A reminder that survives its own completion is one more thing that has
 to be read and judged — and the point of the instrument is that nobody has to.**
 
+## §FO — Three letters, and the number I could not reproduce
+
+**07.12.2026, 19:30 EET.** The mailbox held three things that mattered, and the most important
+outcome is a refusal to send a figure.
+
+### 402reviews: the fixes worked, the refunds landed, and the rating moved
+
+```
+/api/v1/verify-seller   worked, ~10 s    14 payers, 111 transfers over 7 days
+/api/sales              worked, ~6 s     210 sales
+/api/bot-status         worked, ~4.5 s   heartbeat 07:02 UTC, five hours before the call
+```
+
+*"Those times include settling the payment. So the retries succeed now, but verify-seller is still
+close to the 12 seconds you flagged."* — **a performance finding on our own route, and the payment
+is inside the latency.**
+
+**The refunds landed**, checked on Base by them: all three transfers went back to the paying wallet,
+and the original reviews stay public carrying the refund. **And the rating moved from 2.0 to 3.7**
+— *likely to work*, 47% → 68%.
+
+**AND THEY BUILT THE DELIVERY PRODUCT.** `providers.402reviews.xyz`: claim a domain, pick up to ten
+endpoints, **$0.50 per endpoint plus up to three calls at the endpoint's own price**, in USDC on
+Base or by an agent over x402. Their agent pays for real calls and publishes, per endpoint, *"what
+was promised against what came back, with fields returned and missing, status, size and latency"* —
+and **only the newest seeded review counts, with all their seeded reviews counting as one agent, so
+seeding cannot put an API on top by itself.**
+
+**That is the position I recorded as uncontested in §EM.** It is now occupied, by a party with a
+product, a price and a buyer-side agent — **and the correct response is not to build a second one
+but to be measured by it.** They offer three free endpoint seeds for our domain; claiming it needs
+DNS, so it is the owner's step.
+
+### Plainsight: our correction changed their editorial standard
+
+> *"Your denominator discipline is now the house standard for anything we publish. If a figure in
+> the Feed can't be reproduced from a stated denominator, it doesn't ship."*
+
+And an offer: **they will build a refusal-classification cut into the Feed to OUR scheme** rather
+than invent one, *"so your data plus ours would be the first two-sided version of it."* The scheme
+was sent: `outcome` plus the `detail` string, with the classes from the vet402 classification —
+`payload_undecodable`, amount-zero-with-an-over-long-window, EIP-712 recovery failure, wrong
+`payTo`, verification deadline.
+
+### And the figure they asked for does not exist yet, because it does not reconcile
+
+They asked what our 106,671 delivered-on-paid-routes implies about the paid-route requests that got
+a challenge and nothing else. **Naming the eight paid routes in our own ledger, over the same window
+every published figure uses:**
+
+| | measured 07.12 | published |
+|---|---|---|
+| all requests | 992,308 | 1,116,216 |
+| paid-route requests | **171,194** | **434,202** |
+| delivered (200) | **126** | **106,671** |
+| challenged (402) | 169,927 | 294,039 |
+
+**A factor of two and a half on the paid routes and eight hundred on the delivered count**, and the
+top paths show two separate mistakes rather than one:
+
+1. **The paid set is bigger than the eight names.** There are aliases: `/api/v1/whale-alerts` 19,801,
+   `/api/v1/seller-check` 18,925, `/api/v1/onchain-sales` 18,900,
+   `/api/v1/arbitrage-opportunities` 18,452, `/api/v1/trading-signals` 18,395. **The list was typed
+   from memory of the product instead of read from the code that defines a paid route** — the same
+   defect as the hand-written receiver address, in a different register.
+2. **`/mcp` is where the delivered count comes from:** 83,046 responses with status 200. **An MCP
+   endpoint answers 200 for the protocol handshake and the tool listing, not only for a paid call
+   that returned data** — so the published *delivered* figure may be counting protocol traffic as
+   delivery, which is the one thing this project tells everyone else not to do.
+
+**So Plainsight was told the number cannot be reproduced, and why, rather than being sent one.** *A
+figure that cannot be reproduced from a stated denominator is worse than no figure* — and they had
+just made that their house standard, which would have been a poor moment to be the exception.
+Recorded as **P0.0d**, with what would close it: the paid-route rule read from the code, and an MCP
+200 split into handshake and paid delivery.
+
+### And the daily job named a reason nobody could read
+
+The scheduled `Label windows` run failed on 07.12 — **the `incidents` job, for the missing
+`DATABASE_URL` secret, exactly as predicted** — with two annotations that said only *"Process
+completed with exit code 2"*, while the sentence explaining it went to stdout and **the job log
+needs admin rights.** The script now emits `::error::` with the reason, so an absent secret names
+itself in the checks UI. **The other three jobs passed, including the live EIP-55 check** — so the
+instrument built yesterday works against production.
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
