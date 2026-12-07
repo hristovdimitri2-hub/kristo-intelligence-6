@@ -19230,6 +19230,62 @@ own rule arriving from outside.**
   stands unchanged: Base's 2027 roadmap and the missing signature-scheme field are the two things in
   that theme that touch us, and both are already recorded.**
 
+## §FQ — "When you say sent, check the mailbox" — the owner had to tell me, because my instrument was looking at the wrong field
+
+**07.12.2026, 21:45 EET.** The owner sent a screenshot of his Gmail: a **delivery failure** for the letter
+I had reported as sent ninety minutes earlier.
+
+```
+El mensaje no se ha podido enviar a support@obols.net porque el servidor
+remoto está mal configurado.
+554 5.7.1 <support@obols.net>: Relay access denied
+```
+
+**And his instruction, which is now standing: when you say a letter is sent, check the mailbox to
+see whether anything actually went out.** *His words are in the report that delivered this section,
+in Bulgarian, where they belong; this file is English.*
+
+### What actually happened
+
+**The reply to Plainsight went to `support@obols.net`, which refuses relay.** Plainsight writes from
+**`studio@netlobo.com`** — a different domain, `netlobo.com`, and **that is the address in their own
+`Return-Path`**. The letter was resent there and **did not bounce**; checked in the mailbox, not
+assumed.
+
+### And the more serious half: the digest said ZERO
+
+**`inbox_digest` reported `BOUNCES — a letter we sent did not arrive: 0` while the bounce sat in the
+inbox.** `classify` reads the **thread's** sender and the **thread's** subject — and **Gmail files a
+delivery failure into the thread of the message that failed, keeping our own subject on it.** So the
+classifier saw our own address and our own words, returned `person`, and filed the one machine message
+that always matters as ordinary mail.
+
+**The two header rules that already existed — `mailer-daemon`, `postmaster`, and the subject markers —
+were all correct and all unmatched, because they were pointed at the wrong field.**
+
+**Fixed:** `classify` now also reads the **message's own `From`**, which is where the signal always
+was. Re-run over seven days it finds exactly **one** bounce — this one — **so every earlier letter did
+arrive**, including the Plainsight correction their own reply quotes.
+
+**Five tests pin it**, and one of them is the negative control that makes the point: **the same thread
+without the message is still classified `person`**, which is precisely the defect.
+
+### And the tool was right, which makes the tool's design wrong
+
+`send_letter.py` printed *"sent. the copy is in [Gmail]/Enviados; **check it back before believing it
+arrived**"* and returned 0. **I ignored the line.** The tool was correct and I was wrong — **and that
+means the tool was not strong enough: a warning a human has to act on, printed by a tool that could
+have acted itself, is a warning that will be skipped.**
+
+**So it now checks.** After sending it polls the mailbox for a delivery failure naming that recipient
+and exits **3** with the reason, rather than a success code and a caveat. It **fails open** on an
+unreadable mailbox — the letter is already sent, and a check that cannot run must not turn a sent
+letter into an error.
+
+**The lesson is the same one this file records about gates, arriving from a different direction:** *an
+exit code that is printed and not acted on is not a gate* — and a caveat printed beside a success is
+not a check. **Mechanise the thing you would otherwise have to remember.**
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 

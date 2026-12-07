@@ -298,6 +298,27 @@ def classify(sender, subject, message=None):
         return "bounce"
     if address.startswith("mailer-daemon") or address.startswith("postmaster"):
         return "bounce"
+    # ── A BOUNCE INSIDE A THREAD WE STARTED, ADDED 07.12.2026 ─────────────
+    #
+    # Every check above reads the THREAD's sender and the THREAD's subject — and that is
+    # exactly what a bounce hides behind. Gmail files the failure into the thread of the
+    # letter that failed and **keeps our own subject on it**, so `classify` saw our own
+    # address, our own words, and returned `person`. The digest then printed
+    # **"BOUNCES — a letter we sent did not arrive: 0"** while the letter had never arrived.
+    #
+    # Measured: the reply to Plainsight sent to `support@obols.net` came back
+    # `554 5.7.1 : Relay access denied`, landed in the `Re: the split you asked for` thread,
+    # and the report said zero. **The owner found it in his own inbox and had to tell me.**
+    #
+    # The message's OWN `From` is the signal, so it is read from the message rather than
+    # from the thread — and `message` is already in hand for `is_watched_repo`.
+    if message is not None:
+        try:
+            own_sender = address_of(str(message.get("From") or ""))
+        except Exception:                                          # noqa: BLE001
+            own_sender = ""
+        if own_sender.startswith(("mailer-daemon", "postmaster")):
+            return "bounce"
     if domain in WATCHED_DOMAINS:
         return "watched"
     # Checked before the bulk test: a thread we are in is bulk by every header it
