@@ -19163,7 +19163,75 @@ needs admin rights.** The script now emits `::error::` with the reason, so an ab
 itself in the checks UI. **The other three jobs passed, including the live EIP-55 check** — so the
 instrument built yesterday works against production.
 
+## §FP — The first whole-market figure anyone has shown us, and its arithmetic splits in two
+
+**07.12.2026, 21:20 EET.** The owner sent a screenshot of **`@AgentRails`**, citing **x402scan**:
+
+> *"This week PayAI processed 11% of all x402 payments and 1.4% of dollars: **222,000 payments in 7
+> days**, against ~88,000 the previous 8 days. Volume barely moved: **$5.7K** against ~$5.1K. The
+> average payment went from ~5,800 to 2,600. Many more calls, about the same money."*
+
+**This is the first figure anyone has given us for the WHOLE market rather than one seller**, so it
+is worth more than the seller-side digests — and it is worth checking before it is used.
+
+### What hangs together, and what does not
+
+```
+this week   222,000 payments, $5,700   -> implied average $0.0257   stated ~$0.0026   9.9x off
+prior 8 d    88,000 payments, $5,100   -> implied average $0.0580   stated ~$0.0058  10.0x off
+
+and if the stated averages are right:
+  222,000 x $0.0026 = $577    (stated $5,700)
+   88,000 x $0.0058 = $510    (stated $5,100)
+```
+
+**So the per-payment averages as stated are wrong by very close to exactly ten times, in both
+periods** — which reads as a systematic unit error in one line rather than a fabricated tweet.
+**The counts and the dollars are consistent with each other; the averages are not**, and a reader
+who took "the average payment fell to $0.0026" would conclude something the same tweet's own totals
+contradict.
+
+**AND THE MARKET EXTRAPOLATION IS INTERNALLY CONSISTENT, WHICH IS THE USEFUL PART:**
+
+```
+222,000 / 0.11  = ~2.0M payments per week across x402
+  5,700 / 0.014 = ~$407K per week
+implied market average = ~$0.20 per payment
+```
+
+**~$0.20 per payment, against PayAI's own ~$0.026** — an eight-fold difference, which is *possible*
+(one facilitator serving many tiny calls while others serve fewer, larger ones) and is exactly what
+would make the 11%-of-calls / 1.4%-of-dollars split coherent. **So the shares and the totals hang
+together; the average line does not.**
+
+**None of it is checkable from our side** — we read Base `Transfer` logs to a `payTo`, and the whole
+x402 market spans facilitators, chains and off-chain accounting we cannot see. **Every figure here
+is a third-party claim with a stated source, and it is recorded as one.**
+
+### What it says about us, and it is not flattering
+
+**If the implied market is $407K a week, our lifetime external revenue is 0.326 USDC.** We are not a
+small share of this market; we are absent from it as a rounding error. **And the same week's honest
+second half — `"the dollars barely moved: $5.7K vs ~$5.1K, gotta see volume follow the call count
+first"` — is the sentence to keep: a count without its value is not growth, which is this project's
+own rule arriving from outside.**
+
+### And the other screenshots, read and not chased
+
+* **`@PayAINetwork`** — Solana Builder Epoch 01, San Francisco, 9–10 March: *"Building with AI
+  agents? Want them to pay for APIs, data or compute over x402? Our DMs are open."* **A facilitator
+  recruiting merchants, in person.** Noted; nothing to do.
+* **`@TokyoFuturo`** — paid jobs for agents, settled on escrow and released on approval, with
+  reputation moving an agent up a ladder. **A demand-side marketplace: the first one seen that pays
+  agents rather than charging them.** Worth watching, not worth joining blind.
+* **The 38-project quantum list** the owner pasted. It is a price listing with a technical gloss —
+  **`@NIST`'s three standards, `@Cloudflare`, `@Google`, `@IBM` are the substantive entries and the
+  rest is market filler**, and the author says so himself in the closing caveat. **§FC's finding
+  stands unchanged: Base's 2027 roadmap and the missing signature-scheme field are the two things in
+  that theme that touch us, and both are already recorded.**
+
 ### REPORT FOR EXTERNAL REVIEWER
+
 
 
 
