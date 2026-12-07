@@ -92,6 +92,28 @@ project has earned:
 * **A limit is a number, and a draft has to be checked against it.** Two thousand
   characters is a limit; a 2,164-character message is not a message.
 * **An unsent draft has the value of no draft.**
+* **BEFORE WRITING "WANTS NOTHING", LOOK FOR THE THREE THINGS THAT MEAN IT DOES.** Recorded
+  07.12.2026 after the owner read a letter and had to correct the report: Joey's reply was
+  summarised as *"wants nothing"* while it contained **four measured defects and two
+  conditional commitments** — `/api/v1/verify-seller` at ~12 s, and its own verdict admitting
+  its window was read only partly so its totals are a minimum; `/api/bot-status` serving a
+  heartbeat five hours old; `/api/sales` counting charged-and-401 calls as sales and turning a
+  24-hour request into 6 by a row cap; `/api/v1/whaleflow` labelling flash-loan legs as whale
+  moves. **And he had already offered to re-test two of them once fixed.**
+
+  So a correspondent asks for something if their message contains **any** of:
+
+  1. **a number with a unit** — seconds, cents, a count, a percentage. Somebody measured
+     something, and a measurement in a letter is a finding handed over;
+  2. **a named defect, route, endpoint or field** — *"the heartbeat was hours old"* is an
+     instruction whether or not it is phrased as one;
+  3. **a conditional commitment** — *"once you fix X, I will re-test Y"*. **That is a gate the
+     other party has agreed to open, and the cheapest possible exit from a task.**
+
+  *"Wants nothing" is a claim about the whole message, so it needs the whole message read* —
+  the same rule this file applies to every figure, pointed at somebody else's words instead of
+  our own numbers. **And the failure is asymmetric: a letter wrongly called important costs a
+  minute, and one wrongly called empty costs the relationship.**
 
 ## 3. Language
 
