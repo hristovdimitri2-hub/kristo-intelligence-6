@@ -91,12 +91,28 @@ def is_valid_eip55(address: str) -> bool:
 
 
 def test_the_checker_can_say_no():
-    """Calibrated against a value known to be wrong, or the checks below are vacuous."""
-    wrong = "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"       # uppercase B at index 26
-    right = "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
-    assert not is_valid_eip55(wrong), "the checker cannot detect the mistake it exists for"
+    """Calibrated against a value known to be wrong, or the checks below are vacuous.
+
+    **The wrong value is BUILT, not written.** The first version of this test typed the bad
+    address as a literal — and the tree check below flagged this very file for containing it.
+    A guard that cannot hold its own calibration fixture without failing is a guard that
+    teaches its reader to allowlist things. Flipping one character's case produces exactly
+    the defect — a mixed-case address whose checksum does not match — with no literal to
+    flag.
+    """
+    right = _canonical(_receiver())
     assert is_valid_eip55(right)
     assert is_valid_eip55(right.lower()), "all-lowercase is valid under EIP-55"
+
+    # Uppercase a letter at position 26 — the position the earlier mistake was made at. The
+    # canonical form has a lowercase letter there, and a mixed-case address must match the
+    # hash, so flipping it is invalid by construction.
+    assert right[26].islower(), (
+        "position 26 of the canonical receiver is not a lowercase letter, so this "
+        "calibration no longer builds a wrong checksum — pick another position")
+    wrong = right[:26] + right[26].upper() + right[27:]
+    assert not is_valid_eip55(wrong), "the checker cannot detect the mistake it exists for"
+
     assert not is_valid_eip55("0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f"), (
         "the retired receiver that cost the September sale must still read as invalid")
 
@@ -117,6 +133,25 @@ def _canonical(address: str) -> str:
     return to_checksum_address(address.lower())
 
 
+#: THE LIVE CHECKS DO NOT RUN PER COMMIT, AND THE FIRST VERSION OF THIS FILE HAD THEM DO
+#: EXACTLY THAT. Eight routes plus six documents, on every push, from CI — against the
+#: production service, which records every request in its own ledger. **A test suite that
+#: writes to the data it is testing is not a test suite**, and the burst is indistinguishable
+#: from a small crawler in the numbers we publish. It also made the suite depend on the
+#: network, which is how a checksum guard comes to fail for a reason that has nothing to do
+#: with a checksum.
+#:
+#: So the live surface is checked **once a day**, by the scheduled job that already exists for
+#: dated claims, with `KRISTO_LIVE_ADDRESS_CHECK=1`. The tree check below is offline and runs
+#: on every commit, because that is where the mistake actually reappeared.
+LIVE = os.getenv("KRISTO_LIVE_ADDRESS_CHECK") == "1"
+
+requires_live = pytest.mark.skipif(
+    not LIVE,
+    reason="the live address check runs in the daily job (KRISTO_LIVE_ADDRESS_CHECK=1), not "
+           "on every commit — it must not write to the production ledger 14 times a push")
+
+
 def _fetch(path):
     request = urllib.request.Request(BASE + path)
     request.add_header("User-Agent", UA)
@@ -125,6 +160,7 @@ def _fetch(path):
         return response.read().decode("utf-8", "replace")
 
 
+@requires_live
 @pytest.mark.parametrize("path", [
     "/api/v1/signal", "/api/v1/whaleflow", "/api/arb/opportunities", "/api/bot-status",
     "/api/sales", "/api/stats", "/api/v1/verify-seller", "/api/v1/demand-census",
@@ -147,6 +183,7 @@ def test_the_live_402_serves_a_valid_checksum(path):
             "%s serves %s=%r with an invalid EIP-55 checksum" % (path, field, value))
 
 
+@requires_live
 @pytest.mark.parametrize("path", [
     "/openapi.json", "/.well-known/x402", "/.well-known/x402.json",
     "/.well-known/agent-card.json", "/api/mcp/manifest", "/llms.txt",
