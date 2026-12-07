@@ -147,11 +147,19 @@ def main() -> int:
     try:
         census._db({"probe": "SELECT count(*) AS n FROM payment_attempts"})
     except Exception as exc:                                       # noqa: BLE001
-        print("CANNOT CHECK: the production ledger is not reachable (%s)."
-              % type(exc).__name__)
-        print("  Every incident window would be reported as unmeasured, which is not the same")
-        print("  as clear. The scheduled job needs DATABASE_URL as a repository secret; by hand,")
-        print("  run this from the project root where .env provides it.")
+        # THE REASON GOES INTO AN ANNOTATION, NOT ONLY INTO THE LOG. The scheduled job ran this
+        # on 07.12.2026 and failed with two annotations that said only "Process completed with
+        # exit code 2" — while the sentence explaining it went to stdout, **and the job log needs
+        # admin rights on the repository.** So the failure was unreadable by exactly the reader
+        # most likely to fix it: the same defect as "read the job log" in `ci.yml`, one job over.
+        # `::error::` in stdout is how a message reaches the checks UI.
+        message = ("CANNOT CHECK: the production ledger is not reachable (%s). Every incident "
+                   "window would be reported as unmeasured, which is not the same as clear. "
+                   "The scheduled job needs DATABASE_URL as a repository secret; by hand, run "
+                   "this from the project root where .env provides it."
+                   % type(exc).__name__)
+        print(message)
+        print("::error::" + message)
         return 2
 
     incidents = fetch_incidents().get("incidents") or []
