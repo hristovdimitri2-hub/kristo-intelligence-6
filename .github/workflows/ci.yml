@@ -94,6 +94,27 @@ jobs:
             tail -n 40 pytest-output.log
           fi
 
+      # THE TAIL AS ANNOTATIONS, ADDED 07.12.2026, AND IT IS THE SAME LESSON AS THE `dated`
+      # JOB'S PRINTED REMEDY. On that date the suite exited 1 with a 1,551-byte log, no
+      # FAILED line, and the message above — which says "read the job log", and **the job log
+      # needs admin rights on the repository.** So a public-API reader, or an agent working on
+      # the repo, is told to look at something it cannot open, and the failure is unreadable
+      # by exactly the people most likely to be fixing it. **A gate whose evidence cannot be
+      # reached is a gate that is believed rather than read.**
+      #
+      # These lines put the last of the output where annotations live, so the next failure of
+      # this shape names itself. `::error::` on each line keeps them in the checks UI.
+      - name: Surface the tail when nothing named itself
+        if: failure()
+        run: |
+          if ! grep -qE '^(FAILED|ERROR) ' pytest-output.log 2>/dev/null; then
+            echo "::error::--- last 40 lines of the suite output, as annotations ---"
+            tail -n 40 pytest-output.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::${line}"
+            done
+            echo "::error::--- end of tail; log size: $(wc -c < pytest-output.log) bytes ---"
+          fi
+
       # Kept even when the suite passes: a green run whose log nobody can read
       # is one bad day away from being an unreadable red run.
       - name: Upload the suite output

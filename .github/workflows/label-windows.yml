@@ -42,6 +42,33 @@ jobs:
       - name: Is this month's demand-census snapshot taken?
         run: python scripts/check_census_snapshot.py
 
+  addresses:
+    # THE LIVE SURFACE, CHECKED ONCE A DAY, ADDED 07.12.2026.
+    #
+    # `tests/test_every_published_address_is_checksummed.py` has two halves. The tree half is
+    # offline and runs on every push, because that is where the wrong checksum reappeared.
+    # **The live half does not**, and the first version of that file ran it on every commit:
+    # eight paid routes plus six documents, from CI, against the production service, which
+    # records every request in the ledger we publish numbers from. A test suite that writes to
+    # the data it is testing is not a test suite — and the burst is indistinguishable from a
+    # small crawler in the arrival table.
+    #
+    # It is a separate job for the same reason `retention` is: it needs the network, and the
+    # `windows` job above promises that it does not.
+    name: Every address we serve is a valid EIP-55 address
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: ".python-version"
+      - name: Install the runtime the check imports
+        run: pip install -r requirements-dev.txt
+      - name: The live 402 and every discovery document
+        env:
+          KRISTO_LIVE_ADDRESS_CHECK: "1"
+        run: python -m pytest tests/test_every_published_address_is_checksummed.py -q -rs
+
   retention:
     # A THIRD dated claim, added 03.12.2026, and it is a different kind of check
     # from the two above: those are OFFLINE and read files, this one asks the
