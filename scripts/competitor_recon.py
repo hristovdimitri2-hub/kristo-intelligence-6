@@ -309,12 +309,30 @@ PAYER_EVIDENCE = {
     "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986": {
         "label": "market_crawler_6777",
         "basis": "behaviour",
-        "measured_on": "2026-09-04",
-        "window_days": None,          # the source states the count, not the range
-        "receivers": 386,
-        "transfers": 25,
-        "note": "RECON_FINDINGS wave 1: 386 distinct receivers. The 60-day "
-                "reading that day found 1,673 txs, continuous 08-14 → 09-04.",
+        # RE-MEASURED 07.12.2026, over a FULLY READ 60 days (25,920,001/25,920,001 blocks,
+        # complete) — and the difference is the whole point of this section.
+        #
+        # The label said **25 transfers**. The real figure is **1,758**, with **450** distinct
+        # receivers and **1,757.79 USDC** moved in sixty days. **A seventy-fold understatement
+        # in a published claim**, because the earlier reading's window was a fraction of what it
+        # named — the same defect the note beside `a19f` records for September ("a scan that
+        # asked for 30 days on a 2.0 s block time read three").
+        #
+        # And it had been running **34 days past its expiry** without the alarm noticing, because
+        # `window_days` was `None` and `stale_labels` skips a label with no window. The window
+        # was stated in this very note all along: "The 60-day reading that day found 1,673 txs".
+        "measured_on": "2026-12-07",
+        "window_days": 60,
+        "receivers": 450,
+        "transfers": 1758,
+        "usdc": 1757.791186,
+        "note": "Re-measured 07.12.2026 over a REAL 60 days (25,920,001/25,920,001 blocks, "
+                "complete): 450 distinct receivers, 1,758 transfers, 1,757.79 USDC. Still a "
+                "crawler on receivers — 450 is 52 a week, above our CRAWLER_MIN_RECEIVERS=50 "
+                "band — and by money it is the largest actor we track. The 04.09 reading "
+                "recorded 386 receivers and 25 transfers over a window that was a fraction of "
+                "the 60 days it named; receivers roughly held (386 -> 450) while transfers "
+                "multiplied, which is a machine that got busier rather than wider.",
     },
     "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0": {
         "label": "market_crawler_54e1",

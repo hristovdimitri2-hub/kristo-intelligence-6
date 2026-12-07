@@ -522,14 +522,28 @@ def test_a_behavioural_claim_states_the_window_it_was_measured_over():
     """`market_crawler_a19f` means "5,228 transfers to 327 distinct receivers in
     30 days". Without the 30 days it is not a measurement, it is a mood.
 
-    Exactly one label is missing its window today, and it is named rather than
-    tolerated: a claim with a date but no window cannot expire at all, which is
-    worse than stale because the rule can never retire it.
+    **AND THIS TEST USED TO REQUIRE THE DEFECT.** Until 07.12.2026 it read
+    `assert gaps == {"market_crawler_6777": ["window"]}` — it asserted that exactly one
+    label was missing its window, and named it. The docstring beside it explained that
+    such a claim "cannot expire at all, which is worse than stale because the rule can
+    never retire it". **So the hole was named here, named in `incomplete_evidence`'s
+    docstring, published on `/api/dashboard/data`, and the alarm never failed on it — and
+    this test made sure nobody could fix it without going red.**
+
+    *A test that fixes a defect as the expected state prevents the defect from being
+    fixed.* `market_crawler_6777` now HAS its window: 60 days, which its own `note` had
+    stated all along — "The 60-day reading that day found 1,673 txs". With it, the label
+    was found to have been running **34 days past its expiry**, invisible because
+    `stale_labels` skips a label with no window.
+
+    So the requirement is now what it always should have been: **none.**
     """
     gaps = {entry["label"]: entry["missing"]
             for entry in recon.incomplete_evidence()}
 
-    assert gaps == {"market_crawler_6777": ["window"]}
+    assert gaps == {}, (
+        "a behavioural claim with no window cannot expire, so no rule can retire it. "
+        "These have no window: %s" % gaps)
     assert all(record.get("measured_on")
                for record in recon.PAYER_EVIDENCE.values()
                if record["basis"] == "behaviour")

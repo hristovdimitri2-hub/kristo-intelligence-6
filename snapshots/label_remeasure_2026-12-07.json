@@ -1,0 +1,26 @@
+{
+  "measured_on": "2026-12-07",
+  "rpc": "https://api.developer.coinbase.com/...(79 chars)",
+  "measured": [
+    {
+      "label": "market_crawler_6777",
+      "address": "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986",
+      "measured_on": "2026-12-07",
+      "window_days": 60,
+      "receivers": 450,
+      "transfers": 1758,
+      "usdc": 1757.791186,
+      "classification": "crawler",
+      "scan_blocks": "25920001/25920001",
+      "seconds": 1238.0,
+      "was": {
+        "measured_on": "2026-09-04",
+        "window_days": 60,
+        "window_effective_days": null,
+        "receivers": 386,
+        "transfers": 25
+      }
+    }
+  ],
+  "unmeasured": []
+}

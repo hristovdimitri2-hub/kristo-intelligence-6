@@ -19011,7 +19011,76 @@ most recent at 14:00:29Z. *Two of our own documents disagreeing about the same n
 this project keeps finding; here the difference was real traffic, and the only way to know that was
 to look.*
 
+## §FN — The label the alarm could not see, and the test that kept it that way
+
+**07.12.2026, 19:05 EET.** The scheduled reminder for the 06.12 re-measurement fired again, and its
+own text said the only useful action left was *"confirm `remeasure_labels.py --check` exits 0 and
+that no label was silently kept alive."* The first half took one command. **The second half found a
+hole that had been documented, displayed and guarded — everywhere except in the alarm.**
+
+### A behavioural claim from 4 September that could never expire
+
+```
+market_crawler_6777   0x6777e11fb0a7917b8110b7dab9188aa3f6d23986
+  basis: behaviour   measured_on: 2026-09-04   window_days: None
+  note: "RECON_FINDINGS wave 1: 386 distinct receivers. The 60-day reading that day
+         found 1,673 txs, continuous 08-14 → 09-04."
+```
+
+**`stale_labels` skips a label with no window** — `if not window: continue` — so a claim measured
+three months earlier was **exempt from the alarm by construction**. And the window was stated in
+**the note on the very next line**: *"The 60-day reading that day found 1,673 txs."*
+
+### Everything about it was known, and nothing failed
+
+* **`incomplete_evidence()` exists**, and its docstring names this exact label: *"a claim with a
+  date but no window cannot expire at all, which is worse than stale, because the rule can never
+  retire it. `market_crawler_6777` is the one."*
+* **It is published** — `main.py` exposes `"incomplete_evidence": incomplete_evidence()` on
+  `/api/dashboard/data`.
+* **A test pinned it** — `assert gaps == {"market_crawler_6777": ["window"]}`.
+
+**And the alarm never called it.** `remeasure_labels.py --check` called `stale_labels` and nothing
+else. **So the hole was named in a docstring, rendered on a dashboard, and locked in place by a test
+that asserted the gap was PRESENT — and the one mechanism that could have closed it was silence.**
+
+***A test that fixes a defect as the expected state prevents the defect from being fixed*** — the
+next person to fill in the window would have gone red, and the cheap way out is to widen the
+allowlist.
+
+### With the window filled in, the claim was 34 days overdue and wrong by seventy times
+
+Setting `window_days: 60` — from the note — made the alarm fire immediately: **expired 2026-11-03,
+34 days overdue.** Then the re-measurement, over a fully read 60 days (25,920,001/25,920,001 blocks,
+complete):
+
+| | 04.09 reading | 07.12 measurement |
+|---|---|---|
+| distinct receivers | 386 | **450** |
+| transfers | **25** | **1,758** |
+| USDC moved | — | **1,757.79** |
+
+**Seventy times the published transfer count**, because the earlier window was a fraction of the
+sixty days it named — the same defect the September labels carry. **By money it is now the largest
+actor we track.** Receivers roughly held while transfers multiplied: busier, not wider.
+
+### What changed
+
+1. **`window_days: 60`,** from its own note.
+2. **The alarm fails on an incomplete claim exactly as it fails on an expired one** — a claim with
+   no window cannot be retired, so it is not "fresh", it is *unexpirable*, which is worse.
+3. **The test now requires `incomplete_evidence() == {}`** — the requirement it should always have
+   carried.
+4. **The label carries the real numbers**, and `--check` exits 0 with all six behavioural labels
+   inside their windows.
+
+*The reminder was then deleted: it had fired, its premise was false, and its remaining action is
+covered by the daily job.* **A reminder that survives its own completion is one more thing that has
+to be read and judged — and the point of the instrument is that nobody has to.**
+
 ### REPORT FOR EXTERNAL REVIEWER
+
+
 
 
 

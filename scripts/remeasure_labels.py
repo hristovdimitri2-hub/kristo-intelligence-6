@@ -54,6 +54,7 @@ from scripts.competitor_recon import (  # noqa: E402
     DEFAULT_RPC,
     PAYER_EVIDENCE,
     fingerprint_payer,
+    incomplete_evidence,
     stale_labels,
 )
 
@@ -120,8 +121,41 @@ def main() -> int:
 
     today = args.today or datetime.now(timezone.utc).date().isoformat()
     stale = stale_labels(today)
-    if not stale:
+
+    # AND THE CLAIMS THAT CAN NEVER EXPIRE, ADDED 07.12.2026.
+    #
+    # `incomplete_evidence()` was written before this — its docstring names the exact label and
+    # explains that a claim with a date but no window "cannot expire at all, which is worse than
+    # stale, because the rule can never retire it". It was **published on `/api/dashboard/data`
+    # and pinned by a test that asserted the gap was PRESENT** — `assert gaps ==
+    # {"market_crawler_6777": ["window"]}` — and **this alarm never called it.** So the hole was
+    # named in a docstring, displayed on a dashboard and guarded by a test, and the one thing
+    # that could have closed it was silence.
+    #
+    # **A test that fixes a defect as the expected state prevents the defect from being fixed.**
+    # The alarm now fails on an incomplete claim exactly as it fails on an expired one, and the
+    # test requires none.
+    incomplete = incomplete_evidence()
+
+    if not stale and not incomplete:
         print("no expired behavioural labels on %s — nothing to re-measure" % today)
+        return 0
+
+    if incomplete:
+        print("behavioural labels that CANNOT expire, because they never had a window: %d"
+              % len(incomplete))
+        for entry in incomplete:
+            print("  %-22s %s  missing: %s"
+                  % (entry["label"], entry["address"], ", ".join(entry["missing"])))
+        print()
+
+    if not stale:
+        if args.check:
+            print("FAIL: %d behavioural label(s) have no window, so no rule can retire them."
+                  % len(incomplete))
+            print("Write the window the measurement was taken over into PAYER_EVIDENCE in")
+            print("  scripts/competitor_recon.py — the note beside the label usually states it.")
+            return 1
         return 0
 
     print("expired behavioural labels on %s: %d" % (today, len(stale)))
