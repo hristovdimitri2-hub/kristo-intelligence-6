@@ -69,6 +69,32 @@ jobs:
           KRISTO_LIVE_ADDRESS_CHECK: "1"
         run: python -m pytest tests/test_every_published_address_is_checksummed.py -q -rs
 
+  incidents:
+    # CDP'S OWN OUTAGE WINDOWS, MEASURED AGAINST OUR LEDGER, ADDED 07.12.2026.
+    #
+    # `Delayed Sends - Ethereum and Base Networks`, 05.12 01:25-02:51 UTC, is an outage on the
+    # chain every one of our settlements happens on — and it was never measured, because the
+    # window that WAS measured (the announced maintenance, 15:00-19:00Z the same day) was a
+    # different window, and this one arrived as a Discord mention.
+    #
+    # `status.coinbase.com/api/v2/incidents.json` is machine-readable, so the windows no longer
+    # have to come from a chat client. The check fails only when an incident window contains a
+    # REFUSED settlement — an outage that actually cost us a sale. A window with no payment
+    # attempt is printed as UNEXERCISED, because a quiet window is not a passing one.
+    name: Every CDP incident window, measured against our ledger
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: ".python-version"
+      - name: Install the runtime the check imports
+        run: pip install -r requirements-dev.txt
+      - name: Did any incident window cost us a settlement?
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/cdp_incident_windows.py --days 14 --check
+
   retention:
     # A THIRD dated claim, added 03.12.2026, and it is a different kind of check
     # from the two above: those are OFFLINE and read files, this one asks the

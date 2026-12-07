@@ -18867,7 +18867,79 @@ written as a script must assert the size of what it is about to write, before it
 *the same discipline as reading a figure from the source instead of remembering it, applied to a
 file instead of a number.*
 
+## §FL — The outage that was never measured, and the instrument that now measures all of them
+
+**07.12.2026, 16:45 EET.** The owner sent CDP's `⚠｜outages` Discord channel. **Three incidents were
+in it, and one of them was on our settlement chain — and nobody had looked at it.**
+
+### The window that was measured and the window that happened were different windows
+
+```
+#1  Dec 4 17:25-18:51 PST = 05.12 01:25-02:51 UTC
+    "Delayed Sends - Ethereum and Base Networks"      <- Base. All our settlements.
+#2  Dec 5 09:34 PST       = 05.12 17:34 UTC
+    "Degraded Performance - EFT Deposits"             <- fiat banking, not the chain
+#3  Dec 6 02:41-05:57 PST = 06.12 10:41-13:57 UTC
+    "Bank Payment Unavailable - Interac (Canada)"     <- fiat
+```
+
+**On 05.12 I measured the window CDP announced in advance — 15:00–19:00 UTC — and reported it
+quiet. This incident is at 01:25 UTC the same day, arrived only as a Discord mention, and was
+never checked.** *A rail is only known to be resilient over the outages somebody looked at*, and
+the previous CDP failure was found *afterwards* for exactly this reason.
+
+### The measurement, with a matched control
+
+| incident | window | 402s | control | attempts | settled | refused | 5xx |
+|---|---|---|---|---|---|---|---|
+| **Delayed Sends — Ethereum and Base** | 86 min | **946** | 927 | **0** | 0 | 0 | 0 |
+| Interac (Canada) | 273 min | 2,650 | 2,758 | **0** | 0 | 0 | 0 |
+| EFT Deposits (**still open**) | 2,720 min | 27,787 | 27,339 | **5** | **5** | 0 | 1 |
+
+**Traffic was normal throughout** — the incident windows are slightly *busier* than the same clock
+hours a day earlier — **and in the Base window not one of 946 challenges became a payment attempt.**
+The EFT incident ran 45 hours and every one of its five attempts settled, which is the correct
+expectation for a *fiat* incident and is now measured rather than assumed.
+
+**And the verdict is not "we passed".** 946 challenges and zero attempts is an **UNEXERCISED** rail:
+the outage cost us nothing because nobody tried to pay, which is the same sentence as the earlier
+maintenance window and the same sentence as the scoreboard. **A quiet window is not a passing one,
+and the instrument prints that word.**
+
+### So it is an instrument now, not three manual checks
+
+`scripts/cdp_incident_windows.py` reads **`status.coinbase.com/api/v2/incidents.json`** — which is
+machine-readable and returns the incidents with their start and resolution times **with a `-08:00`
+offset that must be normalised, or every measurement is taken over the wrong eight hours**. For
+every incident in the lookback it measures our ledger over that exact window, prints the same clock
+window one day earlier as a control, and marks the ones naming Base or Ethereum as `CHAIN`.
+
+`--check` exits 1 **only when an incident window contains a refused settlement** — an outage that
+actually cost us a sale — and it was run over 14 days: **no incident window contains a refused
+settlement, and every window with traffic is unexercised.** Six tests, offline, pinning the
+selection, the UTC normalisation, an open incident ending at the clock, and the word `UNEXERCISED`
+itself — *because a rewrite that lost that word would turn this into a machine for reporting zeros
+as passes.*
+
+**And three defects of my own, all found by building it:** a control that spanned 24 hours against
+an 86-minute incident (13,804 challenges against 941 — *a control of a different length is not a
+control*); named SQL parameters, which `build_demand_census._db` double-formats, raising
+`KeyError: 'attempts'`; and a test whose fixture pre-applied the `-08:00` conversion it then
+asserted.
+
+### One thing the instrument needs and does not have
+
+**The scheduled job passes `DATABASE_URL` from a repository secret, and nothing in the record says
+that secret exists** — this is the first workflow that needs one, and `ci.yml` says of itself "needs
+no secrets". The script now probes the ledger and exits **2** with one readable line rather than a
+traceback, but **the probe is not decisive locally**: `build_demand_census` loads `.env` on its way
+in, so a bogus `DATABASE_URL` in the environment is overridden and the probe still succeeds. **So
+the job may be red for this reason until the secret exists, and that is the correct behaviour for a
+check that cannot run** — recorded in `docs/OPEN_TASKS.md` rather than left to be discovered.
+
 ### REPORT FOR EXTERNAL REVIEWER
+
+
 
 **DONE:**
 * **P2.5** — `main.py`: `SIGNAL_CLOCK_KEY`/`SIGNAL_ROWS_KEY`, `_persisted_signal_snapshot()`,

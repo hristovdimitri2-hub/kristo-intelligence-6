@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-07T14:58:11.072839+00:00",
+  "lookback_days": 5,
+  "incidents": [
+    {
+      "name": "Bank Payment Unavailable - Interac (Canada)",
+      "touches_our_chain": false,
+      "from": "2026-12-06T09:24:21.263000+00:00",
+      "to": "2026-12-06T13:57:22.466000+00:00",
+      "minutes": 273,
+      "ours": {
+        "attempts": 0,
+        "settled": 0,
+        "refused": 0,
+        "sales": 0,
+        "challenges": 2650,
+        "server_errors": 0
+      },
+      "control": {
+        "attempts": 0,
+        "settled": 0,
+        "refused": 0,
+        "sales": 0,
+        "challenges": 2758,
+        "server_errors": 1
+      }
+    },
+    {
+      "name": "Degraded Performance - EFT Deposits",
+      "touches_our_chain": false,
+      "from": "2026-12-05T17:34:08.323000+00:00",
+      "to": "2026-12-07T14:54:13.663499+00:00",
+      "minutes": 2720,
+      "ours": {
+        "attempts": 5,
+        "settled": 5,
+        "refused": 0,
+        "sales": 5,
+        "challenges": 27787,
+        "server_errors": 1
+      },
+      "control": {
+        "attempts": 1,
+        "settled": 1,
+        "refused": 0,
+        "sales": 1,
+        "challenges": 27339,
+        "server_errors": 3
+      }
+    },
+    {
+      "name": "Delayed Sends - Ethereum and Base Networks",
+      "touches_our_chain": true,
+      "from": "2026-12-05T01:25:01.155000+00:00",
+      "to": "2026-12-05T02:51:53.347000+00:00",
+      "minutes": 86,
+      "ours": {
+        "attempts": 0,
+        "settled": 0,
+        "refused": 0,
+        "sales": 0,
+        "challenges": 946,
+        "server_errors": 0
+      },
+      "control": {
+        "attempts": 0,
+        "settled": 0,
+        "refused": 0,
+        "sales": 0,
+        "challenges": 927,
+        "server_errors": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+# -*- coding: utf-8 -*-
+"""Every CDP incident window, measured against our own ledger.
+
+WHY THIS EXISTS. Two CDP outages have now been looked at by hand, and both times the window
+was found the same way — the owner saw it in a Discord channel:
+
+  * 05.12, the announced maintenance window 15:00-19:00Z. Measured; quiet.
+  * **the incident that was NOT measured**: `Delayed Sends - Ethereum and Base Networks`,
+    2026-12-04 17:25-18:51 PST = 05.12 01:25-02:51 UTC. Base is where every one of our
+    settlements happens, and it arrived only as a Discord mention, so **the window that was
+    checked and the window that happened were different windows.**
+
+That is a gap in the instrument, not in the rail. `status.coinbase.com/api/v2/incidents.json`
+is machine-readable and returns the incidents with their start and resolution times, so the
+windows no longer have to come from a chat client.
+
+WHAT IT ASKS, for every incident in the lookback: **during that window, did anybody try to
+pay, and did any attempt fail?** Each window is measured against the same clock window one
+day earlier, because traffic has a daily shape and a quiet window proves nothing on its own.
+
+WHAT IT REFUSES TO SAY. A window with zero attempts is not a pass. It is an unexercised rail,
+and this prints it that way — the same distinction the CDP maintenance window needed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "scripts"))
+
+INCIDENTS_URL = "https://status.coinbase.com/api/v2/incidents.json"
+UA = "Mozilla/5.0 (compatible; kristo-intelligence/1.0; +https://kristo-intelligence-api.onrender.com)"
+
+#: Incident titles that touch a chain we settle on. **Base is the only one we settle on, but
+#: Ethereum is included because USDC liquidity and our own funding move through it, and a
+#: `Delayed Sends` on Ethereum is a settlement risk for a Base-only seller too.
+CHAIN_HINTS = ("base", "ethereum", "eth ", "erc-20", "erc20", "usdc", "sends", "receives")
+
+#: SIX subqueries, each taking the same two boundaries — so the placeholders are POSITIONAL.
+#: The first version used `%(f)s` named parameters and raised `KeyError: 'attempts'`, because
+#: `build_demand_census._db` applies its own `%` formatting on the way in: **a helper that
+#: formats a string cannot be handed a string that formats itself.** The same trap as the
+#: `--days` block divisor earlier in this project — a layer doing something the caller assumed
+#: it did not.
+SQL_TEMPLATE = """
+    SELECT
+      (SELECT count(*) FROM payment_attempts
+        WHERE ts::timestamptz >= '%s'::timestamptz
+          AND ts::timestamptz <  '%s'::timestamptz)                  AS attempts,
+      (SELECT count(*) FROM payment_attempts
+        WHERE ts::timestamptz >= '%s'::timestamptz
+          AND ts::timestamptz <  '%s'::timestamptz
+          AND outcome = 'settled')                                    AS settled,
+      (SELECT count(*) FROM payment_attempts
+        WHERE ts::timestamptz >= '%s'::timestamptz
+          AND ts::timestamptz <  '%s'::timestamptz
+          AND outcome <> 'settled')                                   AS refused,
+      (SELECT count(*) FROM onchain_sales
+        WHERE ts::timestamptz >= '%s'::timestamptz
+          AND ts::timestamptz <  '%s'::timestamptz)                  AS sales,
+      (SELECT count(*) FROM request_log
+        WHERE ts::timestamptz >= '%s'::timestamptz
+          AND ts::timestamptz <  '%s'::timestamptz
+          AND status_code = 402)                                      AS challenges,
+      (SELECT count(*) FROM request_log
+        WHERE ts::timestamptz >= '%s'::timestamptz
+          AND ts::timestamptz <  '%s'::timestamptz
+          AND status_code >= 500)                                     AS server_errors
+"""
+
+
+def fetch_incidents():
+    request = urllib.request.Request(INCIDENTS_URL)
+    request.add_header("User-Agent", UA)
+    request.add_header("Accept", "application/json")
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.loads(response.read().decode("utf-8", "replace"))
+
+
+def _when(value):
+    """Coinbase's timestamps carry a -08:00 offset. Normalise to UTC, or return None."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value).astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def windows(incidents, lookback_days, now=None):
+    """(name, from, to, touches_our_chain) for every incident inside the lookback."""
+    now = now or datetime.now(timezone.utc)
+    floor = now - timedelta(days=lookback_days)
+    out = []
+    for incident in incidents:
+        started = _when(incident.get("created_at"))
+        if started is None or started < floor:
+            continue
+        ended = _when(incident.get("resolved_at")) or now
+        if ended < started:
+            ended = started
+        name = (incident.get("name") or "").strip()
+        lowered = name.lower()
+        touches = any(hint in lowered for hint in CHAIN_HINTS)
+        out.append((name, started, ended, touches))
+    return sorted(out, key=lambda row: row[1], reverse=True)
+
+
+def measure(census, frm, to):
+    args = (frm.isoformat(), to.isoformat()) * 6
+    return (census._db({"w": SQL_TEMPLATE % args}).get("w") or [{}])[0]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--days", type=int, default=14,
+                        help="how far back to look for incidents")
+    parser.add_argument("--check", action="store_true",
+                        help="exit 1 if any incident window contains a REFUSED settlement — "
+                             "i.e. an incident that actually cost us a sale")
+    parser.add_argument("--json-out", default="", help="write the report here")
+    args = parser.parse_args()
+
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    import build_demand_census as census
+
+    # A CHECK THAT CANNOT RUN MUST SAY SO, AND MUST NOT PASS.
+    #
+    # This reads the production ledger. The scheduled job passes `DATABASE_URL` from a
+    # repository secret — and **nothing in the record says that secret exists**, because this is
+    # the first workflow that needs one (`ci.yml` says of itself "needs no secrets").
+    #
+    # THE CHECK TESTS THE CAPABILITY, NOT A PROXY. The first version read `os.getenv`, which is
+    # **unset at this point even locally**, because `build_demand_census` loads `.env` on its
+    # way in. So it reported CANNOT CHECK on a machine where the ledger was perfectly readable —
+    # a guard that fires on the wrong condition is worse than none, because the next reader
+    # believes it. This asks the ledger a question small enough to fail fast and real enough to
+    # mean something.
+    try:
+        census._db({"probe": "SELECT count(*) AS n FROM payment_attempts"})
+    except Exception as exc:                                       # noqa: BLE001
+        print("CANNOT CHECK: the production ledger is not reachable (%s)."
+              % type(exc).__name__)
+        print("  Every incident window would be reported as unmeasured, which is not the same")
+        print("  as clear. The scheduled job needs DATABASE_URL as a repository secret; by hand,")
+        print("  run this from the project root where .env provides it.")
+        return 2
+
+    incidents = fetch_incidents().get("incidents") or []
+    rows = windows(incidents, args.days)
+    print("CDP incidents in the last %d days: %d" % (args.days, len(rows)))
+    print()
+
+    report, costly = [], []
+    for name, started, ended, touches in rows:
+        row = measure(census, started, ended)
+        control = measure(census, started - timedelta(days=1), ended - timedelta(days=1))
+        minutes = int((ended - started).total_seconds() // 60)
+        flag = "CHAIN" if touches else "     "
+        print("%s  %s" % (flag, name))
+        print("        window  %s -> %s  (%d min)"
+              % (started.isoformat(timespec="minutes"), ended.isoformat(timespec="minutes"),
+                 minutes))
+        print("        ours    attempts %(attempts)s  settled %(settled)s  refused %(refused)s  "
+              "sales %(sales)s  402s %(challenges)s  5xx %(server_errors)s" % row)
+        print("        control attempts %(attempts)s  settled %(settled)s  refused %(refused)s  "
+              "sales %(sales)s  402s %(challenges)s  5xx %(server_errors)s" % control)
+        if row.get("refused"):
+            print("        ** REFUSED SETTLEMENTS DURING THIS WINDOW — an incident that cost "
+                  "us a sale **")
+            costly.append(name)
+        elif not row.get("attempts"):
+            print("        (no payment attempt was made, so this window is UNEXERCISED — "
+                  "it is not a pass)")
+        report.append({"name": name, "touches_our_chain": touches,
+                       "from": started.isoformat(), "to": ended.isoformat(),
+                       "minutes": minutes, "ours": row, "control": control})
+
+    if args.json_out:
+        with open(args.json_out, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump({"generated_at": datetime.now(timezone.utc).isoformat(),
+                       "lookback_days": args.days, "incidents": report}, handle, indent=2)
+            handle.write("\n")
+        print("\nwrote %s" % args.json_out)
+
+    if args.check:
+        if costly:
+            print("\nFAIL: %d incident window(s) contain a refused settlement: %s"
+                  % (len(costly), costly))
+            return 1
+        print("\nno incident window contains a refused settlement")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
