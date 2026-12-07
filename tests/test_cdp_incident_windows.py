@@ -1,0 +1,115 @@
+# -*- coding: utf-8 -*-
+"""The CDP incident instrument: which windows it picks, and what it refuses to call a pass.
+
+WHY THIS EXISTS. Two CDP outages have been looked at by hand, and the second one was found
+only because the owner happened to see it in a Discord channel. `Delayed Sends - Ethereum and
+Base Networks`, 05.12 01:25-02:51 UTC, is an outage **on our settlement chain** that nobody
+measured — while the window that *was* measured, the announced maintenance, was a different
+window on the same day.
+
+`status.coinbase.com/api/v2/incidents.json` makes the windows machine-readable. These tests
+pin the two things that make the output trustworthy:
+
+  * **which incidents it selects** — a lookback that drops an old one, and a chain hint that
+    marks the ones touching Base or Ethereum;
+  * **what it says about a window with no traffic.** A window where nobody tried to pay is
+    **UNEXERCISED**, and the script prints that word. It is not a pass: a rail that was never
+    asked to settle is a rail whose state is unknown, and the whole reason this file exists is
+    that the previous failure was discovered *afterwards* because nothing had looked during it.
+
+No network and no database: `windows()` is pure, and the measurement half is exercised against
+the live service only when a human runs the script.
+"""
+from __future__ import annotations
+
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from scripts import cdp_incident_windows as cdp  # noqa: E402
+
+NOW = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
+
+
+def _incident(name, started, resolved=None):
+    return {"name": name,
+            "created_at": started.isoformat(),
+            "resolved_at": resolved.isoformat() if resolved else None}
+
+
+def test_the_real_incident_that_was_never_measured_is_selected():
+    """The one that motivated the file, in the exact form the API returns it.
+
+    **The timestamps are the raw API strings including the `-08:00` offset.** The first version
+    of this test built them with `tzinfo=timezone.utc` and then asserted the conversion to UTC
+    — so it asserted something its own fixture had already done, and failed on code that was
+    right. A fixture that pre-applies the transformation under test cannot test it.
+    """
+    incidents = [{
+        "name": "Delayed Sends - Ethereum and Base Networks",
+        "created_at": "2026-12-04T17:25:01.155-08:00",     # 05.12 01:25:01 UTC
+        "resolved_at": "2026-12-04T18:51:00.000-08:00",    # 05.12 02:51:00 UTC
+    }]
+    rows = cdp.windows(incidents, lookback_days=14, now=NOW)
+
+    assert len(rows) == 1
+    name, started, ended, touches = rows[0]
+    assert "Base" in name
+    assert touches is True, "an incident naming Base must be flagged as touching our chain"
+    # The API's offsets are -08:00; the window must be normalised to UTC or every measurement
+    # is taken over the wrong hours — eight of them. The API carries milliseconds, so the
+    # comparison is at second resolution rather than pretending they are not there.
+    assert started.replace(microsecond=0) == datetime(
+        2026, 12, 5, 1, 25, 1, tzinfo=timezone.utc), started
+    assert ended.replace(microsecond=0) == datetime(
+        2026, 12, 5, 2, 51, 0, tzinfo=timezone.utc), ended
+
+
+def test_a_fiat_incident_is_not_marked_as_ours():
+    incidents = [_incident("Bank Payment Unavailable - Interac (Canada)",
+                           datetime(2026, 12, 6, 10, 24, tzinfo=timezone.utc))]
+    _name, _s, _e, touches = cdp.windows(incidents, lookback_days=14, now=NOW)[0]
+    assert touches is False, (
+        "a bank-transfer incident is not a chain incident, and marking it as one would put "
+        "it in front of a reader who then has to work out that it cannot matter")
+
+
+def test_an_open_incident_runs_to_now():
+    """`resolved_at` is null while an incident is live, and a null window cannot be measured."""
+    incidents = [_incident("Degraded Performance - EFT Deposits",
+                           datetime(2026, 12, 5, 17, 34, tzinfo=timezone.utc))]
+    _name, started, ended, _touches = cdp.windows(incidents, lookback_days=14, now=NOW)[0]
+    assert ended == NOW, "an unresolved incident must end at the clock, not at None"
+    assert ended > started
+
+
+def test_the_lookback_drops_what_is_outside_it():
+    incidents = [
+        _incident("Old", datetime(2026, 11, 1, tzinfo=timezone.utc),
+                  datetime(2026, 11, 1, 1, tzinfo=timezone.utc)),
+        _incident("Recent", datetime(2026, 12, 6, tzinfo=timezone.utc),
+                  datetime(2026, 12, 6, 1, tzinfo=timezone.utc)),
+    ]
+    names = [row[0] for row in cdp.windows(incidents, lookback_days=7, now=NOW)]
+    assert names == ["Recent"], names
+
+
+def test_the_script_prints_unexercised_rather_than_pass():
+    """THE RULE THE WHOLE FILE TURNS ON, pinned in the source so a rewrite cannot lose it."""
+    source = open(cdp.__file__, encoding="utf-8").read()
+    assert "UNEXERCISED" in source, (
+        "the word that distinguishes a quiet window from a passing one is gone")
+    assert "it is not a pass" in source, (
+        "the sentence that stops a zero being read as a result is gone")
+
+
+def test_the_window_boundaries_are_utc():
+    """A `-08:00` timestamp compared against a UTC ledger measures the wrong hours."""
+    incident = _incident("Delayed Sends - Ethereum and Base Networks",
+                         datetime(2026, 12, 4, 17, 25, tzinfo=timezone.utc))
+    incident["created_at"] = "2026-12-04T17:25:01.155-08:00"
+    _n, started, _e, _t = cdp.windows([incident], lookback_days=14, now=NOW)[0]
+    assert started.tzinfo is not None
+    assert started.utcoffset() == timedelta(0), started
