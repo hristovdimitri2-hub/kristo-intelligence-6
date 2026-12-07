@@ -18774,6 +18774,99 @@ badly — not that the door we decided to build is wrong.
 
 
 
+## §FK — I reported a production defect that did not exist, and the mistake was already in the record
+
+**07.12.2026, 08:20 EET.** Reading the mailbox found Takeshi's answer, and it produced two
+corrections — one about our numbers and one about me.
+
+### What he told us, and it is real
+
+The September sale died of a **wrong EIP-55 checksum** in the `payTo` we advertised then:
+
+> *"The payTo in your 402 then was `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f`. It mixes upper
+> and lower case, so it reads as an EIP-55 checksummed address, but the checksum does not match.
+> vet402's payer rejects an address in that state before signing, so all three September attempts
+> stopped at 'no eligible accept'. The same accept with the address in all lowercase passes."*
+
+**That is why the retired wallet was retired**, and it is the first account of that failure from
+the buyer's side. He also confirmed the current address passes, and that **vet402 bought
+`/api/v1/signal` on 06.12 at 06:00 UTC under the re-measurement.**
+
+### And then I checked our live address and told the owner it was broken. It is not.
+
+I compared the live `payTo` against a string I had **written by hand**, found the string invalid,
+and reported *"our live `payTo` has a wrong checksum — one character, needs your word"*. Then,
+before touching anything, I checked the source:
+
+```
+LIVE payTo  : 0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844   canonical, valid
+what I typed: 0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844   invalid
+```
+
+**`config.py` has it right. The Render environment has it right. `config.BOUND_BASE_FEE_RECEIVER`
+is even passed through a `_checksum()` helper, with the comment: *"EIP-55 canonical form: every
+consumer (402 header, body mirrors, manifests, tests) inherits ONE spelling from here."* There was
+never a defect. There was a wrong string in my own head, and I checked it instead of the source.**
+
+**And the record already contained this exact lesson.** An earlier section of this file says, of a
+previous session:
+
+> *"our own `HANDOVER.md` had the receiver spelled with an uppercase `B` at position 26, in two
+> places, while 25 other files in the same repository had it right... **Both are fixed, and the
+> whole repository now holds zero occurrences of the wrong spelling** — verified by walking every
+> text file rather than by trusting the two edits... I wrote the address by hand in two sections
+> instead of reading it from the one place it lives."*
+
+**It came back.** On 07.12.2026 the wrong form was in **two test fixtures** — `test_audit_tries_every_endpoint.py` and `test_endpoint_demand_scanner.py` — because new writing reintroduced what a
+snapshot had verified. **A verification of a tree does not survive the next file.**
+
+### So the fix is a guard, not another verification
+
+`tests/test_every_published_address_is_checksummed.py`, 18 tests, two different jobs:
+
+* **the buyer-facing surface** — the live 402 on all eight paid routes and every discovery
+  document. A wrong checksum here makes a strict wallet refuse to sign, silently. **That is
+  money**, and it is what September died of.
+* **the written record** — every tracked file, because a wrong checksum there is a trap for the
+  next reader who copies the value, which is how it spread. Two files are allowlisted as
+  **documented quotations of the mistake** (the earlier section and its `NEXT_ACTIONS` row), each
+  with a written reason, in the shape `.gitleaks.toml` established — and a test asserts those
+  allowlist entries have not gone stale.
+
+**The receiver is read from `config`, never typed in the test** — because a test that hand-writes
+the address is a third place to get it wrong.
+
+**And the guard caught the first version of its own explanatory comment**, which reproduced the
+wrong spelling while describing it. *Proved: restoring the wrong case in a fixture turns the tree
+test red; restored byte-for-byte.*
+
+### The second correction: the customer who was not one
+
+The 0.01 USDC on 06.12 at 06:00:56Z was **vet402's commissioned re-measurement**, not a new
+client. I reported it to the owner as *"the eleventh distinct external wallet, the first new one
+since 01.12"*, and put it in the scoreboard as external revenue. **The dashboard classified it
+`external` because a chain transfer carries an address and not an identity** — the same limitation
+`endpoint-demand` states about itself in `cannot_say`.
+
+**Fixed at the source, not in the report:** the wallet is now in `KNOWN_PAYERS` and
+`PAYER_EVIDENCE` as `vet402_remeasurement`, class **`canary`**, basis **identity** so it never
+expires. The scoreboard now separates the three commissioned auditors from the eight genuine
+third-party wallets: **0.271 total, 0.101 genuine.** *A commissioned verification is not demand,
+and the classifier can only know that if it is told who is who.*
+
+### And a third thing, which is a warning about the tools I use
+
+**While reordering this file I emptied it.** A Python slice written as `rest[:-0]` — which is
+`rest[:0]`, an empty list — was written straight over `HANDOVER.md`, and a 1,152,835-byte record
+became a zero-byte file. It was restored from git in one command, and the only loss was this
+section, which had not been committed.
+
+**The rule this project already has is "before any delete or move, verify that the resolved
+absolute target path is the intended one". I verified the path and not the payload.** A move
+written as a script must assert the size of what it is about to write, before it writes it —
+*the same discipline as reading a figure from the source instead of remembering it, applied to a
+file instead of a number.*
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **DONE:**

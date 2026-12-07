@@ -40,7 +40,14 @@ class _HexBytes(bytes):
     def __int__(self):
         raise TypeError("int() can't convert non-string with explicit base")
 
-RECEIVER = "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+#: THE CANONICAL EIP-55 FORM, read from `config.BOUND_BASE_FEE_RECEIVER` in the test that
+#: guards it. This line used to carry the wrong checksum — an uppercase `B` at position 26 —
+#: written by hand instead of read from the one place it lives. **The same mistake had been
+#: found and fixed once before, in `HANDOVER.md`, and it came back here.** The wrong spelling
+#: is deliberately NOT reproduced in this comment, because
+#: `tests/test_every_published_address_is_checksummed.py` scans the tree for it and caught
+#: the first version of this very comment.
+RECEIVER = "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
 
 
 class FakeEth:

@@ -229,6 +229,11 @@ REQUEST_SNAPSHOT_KEYS = (
 
 # ── Payer taxonomy: KNOWN_PAYERS label → dashboard class ──────────────────
 PAYER_CLASSES = {
+    # 07.12.2026: vet402's commissioned re-measurement. It arrived as `external` because the
+    # chain cannot say who is behind a wallet, and it was reported as a new customer before
+    # the buyer told us whose it was. `canary` = a verification we asked for, never a launch
+    # signal — the same class as Chet's PayAPI check, for the same reason.
+    "vet402_remeasurement": "canary",
     "chet_payapi_verification": "canary",
     "market_sampler_c59e": "sampler",
     "market_crawler_6777": "sampler",
