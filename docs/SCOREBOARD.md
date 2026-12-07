@@ -145,6 +145,31 @@ is why they answered at all.
 
 ---
 
+## 3c. The whole x402 market, as one third party measured it — 07.12.2026
+
+**The first figure anyone has given us for the market rather than for one seller**, from
+**`@AgentRails` citing x402scan**, and recorded as a claim rather than a measurement:
+
+| claimed | value |
+|---|---|
+| PayAI's share of all x402 payments | **11%** |
+| PayAI's share of all x402 dollars | **1.4%** |
+| PayAI's payments, this week | 222,000 (vs ~88,000 the prior 8 days) |
+| PayAI's volume, this week | $5.7K (vs ~$5.1K) |
+| **implied whole market** | **~2.0M payments and ~$407K per week** |
+
+**AND ITS ARITHMETIC SPLITS IN TWO, which is why it is recorded this way.** The counts and the
+dollars are consistent with each other; **the stated per-payment averages are wrong by almost
+exactly ten times in both periods** — 222,000 × $0.0026 = $577, not $5,700, and 88,000 × $0.0058 =
+$510, not $5,100. **So the counts and the split can be used and the average line cannot**, and the
+implied market average is **~$0.20 per payment** against PayAI's own ~$0.026.
+
+**Against that, our lifetime external revenue is 0.326 USDC.** We are not a small share of this
+market; we are absent from it as a rounding error. *And the tweet's own honest second half is the
+sentence to keep: "the dollars barely moved — gotta see volume follow the call count first."*
+
+---
+
 ## 4. What has NOT changed — and this is the part that decides the future
 
 * **No paying customer who is not an auditor.** Not one.
