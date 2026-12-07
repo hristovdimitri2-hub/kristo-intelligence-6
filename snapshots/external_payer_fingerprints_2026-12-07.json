@@ -1,0 +1,100 @@
+{
+  "days": 30,
+  "threshold": 50,
+  "wallets": [
+    {
+      "wallet": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+      "distinct_payees": null
+    },
+    {
+      "wallet": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "to_us_payments": 6,
+      "to_us_usdc": 0.125,
+      "transfers": 4259,
+      "distinct_payees": 396,
+      "paid_out_usdc": 89.419227,
+      "verdict": "sampler"
+    },
+    {
+      "wallet": "0x6a0b784cf4e3f79e0bca889e35a1b3aa1dc24518",
+      "to_us_payments": 3,
+      "to_us_usdc": 0.011,
+      "transfers": 0,
+      "distinct_payees": 0,
+      "paid_out_usdc": 0.0,
+      "verdict": "customer"
+    },
+    {
+      "wallet": "0x7722dfae6bbed2fd02dc07455c2f5bf14be25e4a",
+      "to_us_payments": 2,
+      "to_us_usdc": 0.008,
+      "transfers": 887,
+      "distinct_payees": 795,
+      "paid_out_usdc": 8.763524,
+      "verdict": "sampler"
+    },
+    {
+      "wallet": "0x20bba3132e2c2c756cf8d19da1d38376688fba1e",
+      "to_us_payments": 1,
+      "to_us_usdc": 0.005,
+      "transfers": 217,
+      "distinct_payees": 213,
+      "paid_out_usdc": 0.753696,
+      "verdict": "sampler"
+    },
+    {
+      "wallet": "0x902dcf34e53695bdea2ffb354b1a2e58bd598256",
+      "to_us_payments": 1,
+      "to_us_usdc": 0.005,
+      "transfers": 4260,
+      "distinct_payees": 4,
+      "paid_out_usdc": 91.13113,
+      "verdict": "customer"
+    },
+    {
+      "wallet": "0xce4fbd6ea0d2e73a8d8959b4c8e28ec39bd3c236",
+      "to_us_payments": 1,
+      "to_us_usdc": 0.003,
+      "transfers": 0,
+      "distinct_payees": 0,
+      "paid_out_usdc": 0.0,
+      "verdict": "customer"
+    },
+    {
+      "wallet": "0x0bbd2fec713482d888b6d7d7ea7ec8c632297aa8",
+      "to_us_payments": 1,
+      "to_us_usdc": 0.003,
+      "transfers": 657,
+      "distinct_payees": 24,
+      "paid_out_usdc": 27.446055,
+      "verdict": "customer"
+    },
+    {
+      "wallet": "0x6c57df777d63df392dd8c5f49441d5085ed940f3",
+      "to_us_payments": 1,
+      "to_us_usdc": 0.01,
+      "transfers": 384,
+      "distinct_payees": 193,
+      "paid_out_usdc": 26.218515,
+      "verdict": "sampler"
+    },
+    {
+      "wallet": "0x9a1066feec0822996875a28a3d4e058175af6c92",
+      "to_us_payments": 1,
+      "to_us_usdc": 0.003,
+      "transfers": 236,
+      "distinct_payees": 25,
+      "paid_out_usdc": 1.12892,
+      "verdict": "customer"
+    },
+    {
+      "wallet": "0x4db7aafbe797a39cd6cc4e7aa64d970f7f6e02b7",
+      "to_us_payments": 1,
+      "to_us_usdc": 0.003,
+      "transfers": 0,
+      "distinct_payees": 0,
+      "paid_out_usdc": 0.0,
+      "verdict": "customer"
+    }
+  ]
+}

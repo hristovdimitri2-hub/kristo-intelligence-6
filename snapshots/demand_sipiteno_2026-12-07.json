@@ -1,0 +1,320 @@
+{
+  "measured_at": "2026-12-07T15:59:11+00:00",
+  "endpoint": {
+    "url": null,
+    "payTo": "0xe30f9cf88d8Aa89b7265685318a7ab085D8e4b85",
+    "scanned_payTo": "0xe30f9cf88d8Aa89b7265685318a7ab085D8e4b85",
+    "scanned_network": "eip155:8453"
+  },
+  "window": {
+    "block_from": 54383347,
+    "block_to": 67343347,
+    "first_settlement_block": 64191761,
+    "last_settlement_block": 66762188,
+    "first_ts": "2026-11-30T08:52:07+00:00",
+    "last_ts": "2026-12-06T07:40:13+00:00",
+    "requested_days": 30.0
+  },
+  "totals": {
+    "settlements": 41,
+    "distinct_payers": 5,
+    "usdc": 0.548
+  },
+  "payers": [
+    {
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "settlements": 16,
+      "usdc": 0.258,
+      "first": null,
+      "last": null
+    },
+    {
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "settlements": 22,
+      "usdc": 0.188,
+      "first": null,
+      "last": null
+    },
+    {
+      "payer": "0xa1d1c0cf717402ff3651aa4873ccf96410b01978",
+      "settlements": 1,
+      "usdc": 0.05,
+      "first": null,
+      "last": null
+    },
+    {
+      "payer": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
+      "settlements": 1,
+      "usdc": 0.05,
+      "first": null,
+      "last": null
+    },
+    {
+      "payer": "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670",
+      "settlements": 1,
+      "usdc": 0.002,
+      "first": null,
+      "last": null
+    }
+  ],
+  "settlements": [
+    {
+      "tx": "a75b6d3c34ee20ca7c04ba580ad08d9c5f2bf3dfcc3fe23bc72c4b389c0e5eba",
+      "block": 64191761,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.05
+    },
+    {
+      "tx": "192de74a78d3f92f47f60e120e7b6e8838af76ee38a5bdb4dcc6bc03e24d6638",
+      "block": 65342164,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.05
+    },
+    {
+      "tx": "c5d64eb4095f459f0e494f7432899174e913ec1bb9a18189c1dd5e3c7ac949b3",
+      "block": 65457445,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.05
+    },
+    {
+      "tx": "1bafc9d2081e627a7581300866f78f0efda37e02ec81f3c70857dad25da67bf6",
+      "block": 65563511,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.05
+    },
+    {
+      "tx": "3a61cb9600cca927e2dcbb82c8a915496cb7037e4c67d01cf33bb860298105b9",
+      "block": 65567711,
+      "payer": "0xa1d1c0cf717402ff3651aa4873ccf96410b01978",
+      "amount": 0.05
+    },
+    {
+      "tx": "ca69cd63fc0f08ff0f02bf11e45b9bfbd6e526279cb3b178b48f6c85dae2c9d8",
+      "block": 65781279,
+      "payer": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
+      "amount": 0.05
+    },
+    {
+      "tx": "9280f14f20d1b3e783eb03c61ca61e33d8359d0303ab7c318043cd25b353c6b1",
+      "block": 65902453,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.005
+    },
+    {
+      "tx": "e9a35a7f892227e9bf40b0c5be12e88f03bf9e22e774d83d28011919b818d68c",
+      "block": 65902465,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.005
+    },
+    {
+      "tx": "4c6d3c12c13a30ed89e48d6734432e030e518a80c18076c47cacbfa406e11d59",
+      "block": 65902479,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.02
+    },
+    {
+      "tx": "5954221f19d2ff0f885f69d97f8458ab1a1c4d6b1dabdea8390a844ccca885f5",
+      "block": 65906163,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.005
+    },
+    {
+      "tx": "005d2071f57b455fec47816ae18375659e9e932d6ca722d74dd2ed2fae226c9c",
+      "block": 65906196,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.005
+    },
+    {
+      "tx": "780bdfb742e6a112a69a3d718b2851538d7cf1ee0547ad6064d5bd91646e61c5",
+      "block": 65906228,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.02
+    },
+    {
+      "tx": "ffcdf7d9476e4d6dc82bc4c893cf3352a67e014dc6c374efebf440d7ef2c396f",
+      "block": 65925266,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.002
+    },
+    {
+      "tx": "f0901179ccaca84c94167316d7ae5b16e86c8bcf853ad6ecfdd15716287146a7",
+      "block": 65925277,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.003
+    },
+    {
+      "tx": "157c115d40dbdcca9ca1ee10be15f9b1e2a5848507f9af71ea4f8d92f96744e8",
+      "block": 65925288,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.003
+    },
+    {
+      "tx": "65ad78704cbaba18ae84dc52cabbf490b4d95616f617ed5eae15b4f7d1d13948",
+      "block": 65925336,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.01
+    },
+    {
+      "tx": "0cf66ec810407c7aea711dc2d119608de2ae528dbb8344af196650b1830a085e",
+      "block": 65925348,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.01
+    },
+    {
+      "tx": "a00d134fbee9917fe23d3fd790d6650233090294bd2f302339fc35d7a7d808e9",
+      "block": 65925360,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.01
+    },
+    {
+      "tx": "a0508383685f3fdad7e05537fe91c042071df988df8e95e83545e7aa10474a3e",
+      "block": 65925376,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.02
+    },
+    {
+      "tx": "1e9499800a44c468b1b6a2b6db00b8912e8c0036c8e1583841ebc8d9cc9c735f",
+      "block": 65933582,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.02
+    },
+    {
+      "tx": "87c220502da88d9aaf6adef12ff23c34948eb7291f02c79102d1f3d9997f8f49",
+      "block": 65933613,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.003
+    },
+    {
+      "tx": "11fe5a85dd179ae95f904435a22a850bfe1bfb8fd9d55f4502e23229e257c19a",
+      "block": 65933643,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.01
+    },
+    {
+      "tx": "784dfbbfc25d2cca793e9d8cb8a982f0175b71fe6e8d7c15a7f402f6c3db7048",
+      "block": 65933673,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.01
+    },
+    {
+      "tx": "b80c5ce9724ea48a16b105b0ffedf3358a112b0e42d27d50efde7bb9fc34e16d",
+      "block": 65933703,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.003
+    },
+    {
+      "tx": "d3c758ad05031fde5ed92040f1d398e7563a9b4c3d5b7b5e725d6e429a46d935",
+      "block": 65933792,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.01
+    },
+    {
+      "tx": "73726430ee50144c89e3511dcafb8f7e474a1198cb1efb238fa0fd148727ba6a",
+      "block": 65933823,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.002
+    },
+    {
+      "tx": "0724a2e527a83742b2d950cc33b900572e7b5e4e574c3a149541358116fece33",
+      "block": 65940770,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.005
+    },
+    {
+      "tx": "a4c0169df644abc6677bb5dd9e2b9d5051f7ba33bff2e99ffc2a4e75550579de",
+      "block": 65940782,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.005
+    },
+    {
+      "tx": "77822a4cf4cc25e6c12d878109e21b7a5c111f6a5510c0e9d0fb0f05e5886305",
+      "block": 65940797,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.005
+    },
+    {
+      "tx": "7dda5554b9b43e9a3ad590b7cf166dcec1a717125df31e2771ba94850e3c89d5",
+      "block": 65940810,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.005
+    },
+    {
+      "tx": "e3c8cd5be3dbe67ae099ccb0be1e500c86a2dc2097b6cfb3c4619839a4214929",
+      "block": 65940877,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.005
+    },
+    {
+      "tx": "d28e417f48049fb851a3b4288c77f8bc578a51d708f09667b9a1eaf0063db429",
+      "block": 65946605,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.005
+    },
+    {
+      "tx": "ff364b8de4b51cd0e141d715d942b864f63245c214ced8310e8086656db22f20",
+      "block": 66084739,
+      "payer": "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670",
+      "amount": 0.002
+    },
+    {
+      "tx": "96ca5eacbfb18e86bcfdd40dde9ecc7ab65fa513246a0a7ad9845c9ff95fc033",
+      "block": 66556258,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.01
+    },
+    {
+      "tx": "ee867f12293fd137edf73690b13a9ddf223d8d42162e7d8584216fd753bad2e1",
+      "block": 66556324,
+      "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+      "amount": 0.005
+    },
+    {
+      "tx": "0a74cd9e90788010ea97c062112d0653b13ffc791d435f4da3c4b9b65563154c",
+      "block": 66575451,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.01
+    },
+    {
+      "tx": "db35c948d31a528ce1465e8cd975b6136ef9a8bb56c651ca28c88137a07c98d2",
+      "block": 66575495,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.003
+    },
+    {
+      "tx": "0dfaffd6e544fed7f9e58c8bc8e2a9d592a8ff9d8cc836dc4408485480c77d5b",
+      "block": 66745746,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.003
+    },
+    {
+      "tx": "bfec40fb0232f3c5a78f77af8226d194bf64f100691c5b4a6a73652eb30037bf",
+      "block": 66745805,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.003
+    },
+    {
+      "tx": "3a17926369b82b405ded636eb47e6005ec6ce8b86f526c441f4ef89e19051497",
+      "block": 66745839,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.003
+    },
+    {
+      "tx": "88ec3154a5461f8600ecfb4f8e606985da11dcb3f389ca5b5f96cfcd80403035",
+      "block": 66762188,
+      "payer": "0x8f0ea8f5a041ffd6a394c95a708c72ee98e77aa8",
+      "amount": 0.003
+    }
+  ],
+  "coverage": {
+    "chunk_blocks": 50000,
+    "failed_chunks": 0,
+    "unreadable_rows": 0,
+    "complete": true
+  },
+  "cannot_say": [
+    "which ROUTE was called — a chain transfer carries the payer and the amount, not the path. Per-route attribution needs the seller's own ledger and is not derivable from public chain data.",
+    "whether the payer was satisfied — a settlement is money moved, not a delivery.",
+    "whether a payer is the SELLER'S OWN TESTING — a USDC transfer carries an address, not an identity, so a seller who pays their own endpoint appears here as demand. Every total in this document is an UPPER BOUND until the operator says which wallets are theirs."
+  ],
+  "source": "Base mainnet USDC Transfer logs, public RPC"
+}

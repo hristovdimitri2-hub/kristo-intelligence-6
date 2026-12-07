@@ -18937,6 +18937,80 @@ in, so a bogus `DATABASE_URL` in the environment is overridden and the probe sti
 the job may be red for this reason until the secret exists, and that is the correct behaviour for a
 check that cannot run** — recorded in `docs/OPEN_TASKS.md` rather than left to be discovered.
 
+## §FM — Every wallet we call a customer, seen from the payer's side
+
+**07.12.2026, 18:15 EET.** The owner sent a Reddit post from `u/Worth_Wealth_6811`, who runs
+**Sipiteno** and states his own position with unusual honesty: *"outside paying customers so far = 0.
+The calls I can see come from my own test wallet and directory verifiers."* He was asking two
+questions — which pre-action check an agent would buy at $0.01, and **what produced your first
+outside payer** — so the scanner was pointed at **his** `payTo` to give him an independent count.
+
+**It returned 41 settlements from 5 payers, and one of those five is a wallet our own ledger counts
+as a genuine external customer of ours.**
+
+```
+0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca   16 settlements   0.258 USDC  ->  Sipiteno
+0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca    6 settlements   0.125 USDC  ->  us
+```
+
+**It pays Sipiteno more than twice as often as it pays us.** Which means `external` — our
+dashboard's word for a real customer — **does not mean customer. It means "a wallet we could not
+explain."**
+
+### So every external payer was fingerprinted as a PAYER, not a payee
+
+`scripts/what_a_payer_pays.py` filters a USDC transfer on the **sender** (`topics[1]`) instead of
+the recipient, and reports how many distinct payees the wallet paid. `CRAWLER_MIN_RECEIVERS = 50`
+is our own threshold, recorded in `competitor_recon` since 17.09 with the reason written beside it.
+
+| wallet | to us | out: transfers | **distinct payees** | paid out | verdict |
+|---|---|---|---|---|---|
+| `0x26eb3ad5…` | 10 / 0.150 | 57 | **28** | 0.7415 | repeat payer **and** multi-seller sampler |
+| `0x171d8021…` | 6 / 0.125 | 4,259 | **396** | 89.42 | **sampler** |
+| `0x6a0b784c…` | 3 / 0.011 | 0 | 0 | 0 | customer-like |
+| `0x7722dfae…` | 2 / 0.008 | 887 | **795** | 8.76 | **sampler** |
+| `0x20bba313…` | 1 / 0.005 | 217 | **213** | 0.75 | **sampler** |
+| `0x902dcf34…` | 1 / 0.005 | 4,260 | **4** | 91.13 | a real high-volume payer — **and Agent402's test wallet** |
+| `0xce4fbd6e…` | 1 / 0.003 | 0 | 0 | 0 | customer-like |
+| `0x0bbd2fec…` | 1 / 0.003 | 657 | 24 | 27.45 | customer-like by the rule |
+| `0x6c57df77…` | 1 / 0.010 | 384 | **193** | 26.22 | **sampler** |
+| `0x9a1066fe…` | 1 / 0.003 | 236 | 25 | 1.13 | customer-like by the rule |
+| `0x4db7aafb…` | 1 / 0.003 | 0 | 0 | 0 | customer-like |
+
+**Four wallets pay more than fifty sellers and account for 0.148 USDC of the 0.326.** One more pays
+twenty-eight sellers and accounts for 0.150. **What is left — customer-like — is about 0.028 USDC.**
+
+### And the threshold is the wrong shape, which is the finding rather than the table
+
+`0x26eb3ad5…` is **our second-most-frequent payer**: ten payments, three of them arriving today at
+12:18Z. It is also **a wallet that paid twenty-eight different sellers in thirty days.** Our own rule
+calls that "consistent with a customer" because 28 < 50, and **that is the binary failing**: the two
+classes we have (`external` and `sampler`) cannot express *"pays us repeatedly and also sweeps the
+market"*, which is what agent traffic actually looks like. **A buyer agent sampling a market is not
+a customer and is not a crawler, and the number we publish cannot currently say so.**
+
+**So the honest headline changed, and it changed in the direction that is worse:** of 28 external
+settlements and 0.326 USDC, **roughly 0.028 is customer-like**, four wallets are proven market
+samplers, and the largest single payer is a repeat-sampling agent. **None of this is visible from
+the selling side** — the seller sees a wallet that paid and has no way to know it paid 396 others.
+
+### What was built, and what is deliberately not done yet
+
+`scripts/what_a_payer_pays.py` (one wallet, both directions documented, `cannot_say` included) and
+`scripts/fingerprint_our_external_payers.py` (all eleven, printing a verdict and **not reclassifying
+anything** — a published number is not changed by a scanner as a side effect).
+
+**The reclassification itself is not done**, and it is the next deliberate change: the four proven
+samplers and Agent402's test wallet (an identity fact we have held since their letter) should move
+out of `external`, and the threshold should be replaced by the distribution. **That changes a
+published number, so it gets its own pass with its own proof — not a side effect of a measurement.**
+
+**And the discrepancy this flushed out:** the ledger now stores `external` at **28 / 0.326** while
+the scoreboard published **25 / 0.271** — not an error but **three new settlements on 07.12**, the
+most recent at 14:00:29Z. *Two of our own documents disagreeing about the same number is the defect
+this project keeps finding; here the difference was real traffic, and the only way to know that was
+to look.*
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
