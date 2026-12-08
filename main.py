@@ -642,6 +642,14 @@ X402_FREE_ENDPOINTS = {
     # from `_BAZAAR_OUTPUT_EXAMPLES`, so it is the same document the 402 declares and cannot
     # drift from it.
     "/api/v1/endpoint-demand/sample",
+    # The refusal census, 08.12.2026 — and it is free ON PURPOSE, not by omission.
+    #
+    # **P1.1: the first deliverable of path B, which is "sell the measurement to the trust layer".**
+    # A trust layer that has to buy a wallet before it can verify our number will not verify it, and
+    # two third parties asked for this shape before it existed — Plainsight wants the refusal cut
+    # and took it as "our reading, not a published number", and KG-NINJA is building a pre-payment
+    # gate that needs the same thing. It is a public good here and a credential there.
+    "/api/v1/refusal-census",
 }
 
 # ── Logging ────────────────────────────────────────────────────────────────
@@ -8577,6 +8585,57 @@ def api_endpoint_demand():
         resp.headers["Retry-After"] = "3600"
         return resp
     return _safe_jsonify(document)
+
+
+# ── The refusal census (GET /api/v1/refusal-census, FREE) ────────────────────
+# **P1.1: the first deliverable of path B, and it is deliberately free.** Trust layers read
+# endpoints, not emails — and a trust layer that has to buy a wallet before it can verify our
+# number will not verify it. `services/refusal_census.py` owns the classification; this is only
+# the HTTP shape.
+#
+# **AND IT IS THE ONE THING TWO THIRD PARTIES ASKED FOR BEFORE IT EXISTED.** Plainsight wants the
+# refusal cut and took it as *"our reading, not a published number"*; KG-NINJA is building a
+# pre-payment gate that needs the same shape. The reviewer who read this project on 08.12.2026
+# observed that the chosen path had named its first step in prose and never defined it as a task —
+# this is that step, as a URL.
+@app.route("/api/v1/refusal-census")
+def api_refusal_census():
+    """What was refused at the paywall, classified, over a stated window. Free, and never a 500.
+
+    THE WINDOW IS AN ARGUMENT, NOT A CONSTANT. `?days=` is clamped to 1..90 so a caller cannot ask
+    for a year and pull a full-table scan through a public route, and the window that was ACTUALLY
+    covered is published beside the one asked for.
+    """
+    _record_request("api_refusal_census", True)
+    from services import refusal_census
+
+    try:
+        days = int(request.args.get("days") or 30)
+    except (TypeError, ValueError):
+        days = 30
+    days = max(1, min(90, days))
+
+    since, until = refusal_census.default_window(days)
+    try:
+        # `dashboard_db` is THIS module's singleton (see `DASHBOARD_DB_FILE` above), not a symbol
+        # in `integrations.dashboard_store` — the first version imported it from there and the route
+        # answered `readable: false` for a store that was perfectly healthy. **The refusal was
+        # correct and the import was wrong, which is the whole reason `readable` exists as its own
+        # field rather than being inferred from a zero.**
+        rows = dashboard_db.payment_attempt_rows(since.isoformat(), until.isoformat())
+        recorded_since = dashboard_db.payment_attempts_since() or ""
+    except Exception as exc:                                    # noqa: BLE001
+        # An unreadable store is NOT a zero. `build` is handed None and publishes `readable: false`
+        # with no counts at all — the distinction this repository keeps insisting on.
+        log.warning("refusal census could not reach the ledger: %s", exc)
+        rows, recorded_since = None, ""
+
+    document = refusal_census.build(since, until, rows, recorded_since)
+    # Cached for a minute: this is a free route over a table that only grows, and the classification
+    # does not change faster than a trust layer can read it.
+    response = _safe_jsonify(document)
+    response.headers["Cache-Control"] = "public, max-age=60"
+    return response
 
 
 # ── Telegram Webhook (for bot messages & inline button callbacks) ─────────
