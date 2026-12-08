@@ -19951,6 +19951,59 @@ more than once.** The next edit of that file should anchor on the route's own `"
 
 
 
+## §GD — The retired receiver question, half answered, and the same false alarm for the fourth time
+
+**08.12.2026, 15:30 EET.** Two things were asked: whether the retired receiver is still being paid,
+and whether the x402scan figure reconciles. **The first is half answered and the second is not, and
+on the way I made a mistake this project has already recorded three times.**
+
+### What the chain says
+
+```
+RETIRED  0xd4cda900…6fd08f   USDC balance: 1.033000
+CURRENT  0xb4fcf8ef…7fc844   USDC balance: 2.470000
+```
+
+**And `getLogs` was refused with `429 Too Many Requests`** — so **"is it still RECEIVING" is not
+answered**, only "what does it hold". Recorded as unanswered rather than inferred from a balance
+that could be old.
+
+**And one infrastructure fact fell out of it:** `config.BASE_RPC_URL` resolves to
+**`https://mainnet.base.org/`** in this environment — the public endpoint — which is why the earlier
+60-day scan for Solana Preflight hit rate limits and lost three chunks. **The provider key lives in
+Render's environment, not in the local `.env`.** *A measurement is only as good as the RPC behind it,
+and this is the second time this week that the public endpoint has bounded a scan that a paid one
+would not have.*
+
+### And the fourth false alarm on the same address
+
+`Web3.to_checksum_address` **refuses** `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f`. **I read that
+as a mistyped address in our own record and started to correct twenty files.**
+
+**It is not a mistake. It is pinned, deliberately, by a test:**
+
+```python
+assert not is_valid_eip55("0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f"), (
+    "the retired receiver that cost the September sale must still read as invalid")
+```
+
+**The invalid EIP-55 spelling is EVIDENCE — of the sale that failed — and the test exists to keep it
+invalid.** `eth_utils.is_address` on the same address in lowercase returns **True**, so the address
+itself was never in question.
+
+**This is the fourth time this address has produced this exact false alarm in this project**, and the
+record already carries the earlier three: *"I reported a production defect that did not exist: claimed
+the live `payTo` had a wrong EIP-55 checksum, based on a string I had typed by hand… The same mistake
+was already in the record from an earlier session and had come back in two test fixtures."*
+
+**The rule that would have stopped it is already written and I did not apply it: a library refusing a
+mixed-case string means THE SPELLING is not valid EIP-55. It never means the address is wrong** —
+and in this repository an invalid spelling can be a deliberate, test-pinned artefact. **Before
+"fixing" a checksum, read the test that pins it.**
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
