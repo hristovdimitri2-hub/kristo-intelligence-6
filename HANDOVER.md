@@ -20089,6 +20089,75 @@ quietly overwritten.
 
 
 
+## §GG — 92% of it is Solana, the average ticket is collapsing, and one claim needs a denominator
+
+**08.12.2026, 19:10 EET.** Four more screenshots, three of them market-structure data. **Two confirm
+things this file recorded the same morning, and one is a claim that cannot be reconciled with the
+others.**
+
+### 1. `@PayAINetwork`'s own numbers, and they confirm §FV from the facilitator's side
+
+> *"152.9 thousand payments settled through PayAI Facilitator across July. **Average payment size:
+> ~$0.25.** This is not e-commerce. These are machines buying from machines."*
+
+**And the split, which is the part that matters most:**
+
+| chain | share | payments |
+|---|---|---|
+| **Solana** | **92%** | ~142,000 |
+| **Base** | **6.7%** | ~10,000 |
+| **Polygon** | **0.4%** | 664 |
+
+**`§FV` said, from a competitor's shape, that our Base-only instrument measures a shrinking share of
+a market that is spreading. The facilitator's own numbers say it is not spreading — it is ALREADY
+92% somewhere else.** *`endpoint-demand` reads Base `Transfer` logs. On this evidence it reads 6.7%
+of the rail.* **That is not a coverage gap to note; it is the difference between an instrument that
+measures the market and one that measures a corner of it.**
+
+### 2. And the average ticket is collapsing — three readings, five months, one direction
+
+| date | source | average payment |
+|---|---|---|
+| **July 2026** | **`@PayAINetwork`** | **~$0.25** |
+| 07.12.2026 | `@AgentRails` citing x402scan | ~$0.058 (prior period) |
+| 07.12.2026 | `@AgentRails` citing x402scan | ~$0.026 (this period) |
+
+**A tenfold fall in five months, on the same facilitator** — and the December figure is the one whose
+own arithmetic `§FP` showed does not close. **Our routes run $0.005 to $0.25, so we are priced at the
+TOP of a market whose average ticket has fallen by an order of magnitude beneath us.** That is a
+pricing fact, not a commentary, and it is the second time this week the same conclusion has arrived
+from a different direction: *the sellers over $1,000 charged about the same per call as everyone
+else — price is not the differentiator.*
+
+### 3. The $50 million claim, filed exactly as every other market figure is filed
+
+**`@NickPrince`:** *"Agents have already paid $50 MILLION for services via x402, without API keys,
+no billing management table. No OAuth."* — with a dashboard reading **`$50,002,156.28` total payment
+volume.**
+
+**It cannot be reconciled with the other readings, and the arithmetic says why:** at `§FP`'s implied
+**~$407K per week**, $50M is **~123 weeks — about 2.4 years.** x402 is roughly **eighteen months
+old.** So either the recent rate is well above that weekly figure, or the dashboard counts something
+other than settled payments, **or one of the two is simply wrong.**
+
+**It is filed as UNRECONCILED, beside `P0.0d` and the 674-payment figure from `§GA`**, because the
+rule is the same in every case: *a market figure with no denominator is a claim, and the arithmetic
+is the only part of it a reader can check.*
+
+### 4. And `@seraprotocol`, which is a different market altogether
+
+**Multi-currency settlement: 40+ stablecoins across 20 currencies, settling on x402 and reachable
+through an MCP.** *"Most agentic payment infrastructure today is single-currency. The world isn't."*
+
+**Worth keeping for one reason: it is the first product in this file whose subject is a currency
+rather than a chain.** Every other seller we have measured — including us — settles USDC and argues
+about which network it lands on. **A rail that settles 20 currencies makes "which chain" a smaller
+question than "which currency", and if agents are going to book flights and rent apartments — the
+one prediction `§FY` quoted — the currency is the part that has to work.**
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
