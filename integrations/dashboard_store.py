@@ -362,6 +362,12 @@ FUNNEL_ROUTES = [
     # missing here is invisible, and the first question about a brand-new $0.25
     # route is whether anyone reached the paywall for it.
     "/api/v1/demand-census",
+    # The demand measurement for ANY x402 endpoint (07.12.2026). Same position as the census:
+    # priced and paywalled, not in the vitrine yet because it has not been through the
+    # paid-canary promotion. In the funnel for the same reason — a paid route missing here is
+    # invisible, and the first question about a brand-new $0.25 route is whether anyone reached
+    # the paywall for it.
+    "/api/v1/endpoint-demand",
     # GET /mcp (25.11.2026). It belongs here for the reason above: it is now a
     # paid route — the index probes it with a bare GET and requires 402 — so the
     # first question about it is whether anyone reached the paywall for it. Its

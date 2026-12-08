@@ -33,6 +33,11 @@ REAL_ENDPOINTS = {
     # single call here. It joined the vitrine on 26.11.2026, when its paid
     # canary settled and the owner approved the promotion.
     "/api/v1/demand-census",
+    # Endpoint demand (07.12.2026): the same kind of dated snapshot one level down, for a receiver
+    # the CALLER names. Promoted with its canary still to run — the promotion note in
+    # REAL_X402_ROUTES says so — because the discovery document is built from that list and a paid
+    # route absent from it is a route no client can find.
+    "/api/v1/endpoint-demand",
 }
 
 
@@ -60,7 +65,7 @@ def test_discovery_lists_exactly_the_real_routes(client):
     assert resp.status_code == 200
     payload = resp.get_json()
     agents = payload["agents"]
-    assert len(agents) == 8
+    assert len(agents) == 9
     assert {a["endpoint"] for a in agents} == REAL_ENDPOINTS
     assert all(a["method"] == "GET" for a in agents)
     _assert_no_sku_leak(resp.get_data(as_text=True), "x402.json")

@@ -34,6 +34,10 @@ EXPECTED_PATHS = [
     # test, and a promotion has no business reshuffling what directories already
     # list.
     "/api/v1/demand-census",
+    # Appended 07.12.2026, when the endpoint demand measurement was promoted. Appended for the same
+    # reason as the census: the order of the eight above is frozen by this test, and a promotion has
+    # no business reshuffling what directories already list.
+    "/api/v1/endpoint-demand",
 ]
 
 
@@ -42,7 +46,7 @@ def test_resources_are_named_objects(client):
     assert r.status_code == 200
     data = r.get_json()
     resources = data["resources"]
-    assert len(resources) == 8, f"expected 8 resources: {resources}"
+    assert len(resources) == 9, f"expected 8 resources: {resources}"
     for res in resources:
         assert isinstance(res, dict), f"resource must be an object: {res!r}"
         assert set(res) >= {"url", "name", "description"}, res

@@ -19345,11 +19345,562 @@ lifetime external total of 0.326. That is not a rounding error here; it is large
 market has paid us so far**, and it arrives as payment for honest reviews that may well name more
 defects. *Both halves are the point.*
 
+## §FS — Promoting a ninth paid route costs thirteen declarations, and one of them is impossible
+
+**08.12.2026, 08:25 EET.** The owner left the vitrine decision to me. **I decided to promote**
+`/api/v1/endpoint-demand` into `REAL_X402_ROUTES` rather than keep it paywall-only, on the
+reasoning that the vitrine rule exists so that proven demand is never *claimed* where there is
+none — and **a description that states no settlement has settled yet serves that purpose better
+than keeping the route invisible.** The census set the precedent: its canary was our own gas
+wallet, recorded as proving the plumbing and not demand.
+
+**And promoting it is a much larger change than the route itself, because a paid route in this
+codebase is declared in every machine-readable surface at once.** Eight production sites, each
+with its own guard:
+
+| site | state |
+|---|---|
+| `config.py` price constant | **done** |
+| `X402_PRICE_MAP` + the volume-discount exemption | **done** |
+| `X402_PAID_ENDPOINTS` | **done** |
+| `X402_INPUT_QUERY_PARAMS` (declares the required `url`) | **done** |
+| `X402_RESOURCE_SERVICE_NAMES` (names the job, not the company) | **done** |
+| `CHALLENGE_DESCRIPTIONS` (the sentence an indexer copies) | **done** |
+| `REAL_X402_ROUTES` (the vitrine) + `/.well-known/x402`'s hand-written `_resources` | **done** |
+| `README.md` price row and free-sample row, the MCP manifest's tier list, the OpenAPI path | **done** |
+| the free `/sample` route (registered per-route, not generic) | **done** |
+| **the MCP tool list, `/mcp.json`, and `server.json`** | **IMPOSSIBLE — see below** |
+
+### The MCP surface is full, and that is a measurement rather than a preference
+
+```
+the publisher-provided extension is 4387 bytes and the registry rejects anything over 4096
+only -291 bytes of headroom below the registry's 4096-byte limit
+```
+
+**Adding the ninth MCP tool puts the extension 291 bytes OVER the registry's hard cap**, and
+`server.json` then fails to publish with a 400 that no linter reports. The census's promotion
+note already records that **the eighth tool fits only because redundant entries were trimmed** —
+there is no ninth row's worth of slack left to find.
+
+**So the route is real, priced, and discoverable in the vitrine, the OpenAPI document, `llms.txt`
+and its own free sample, and it is deliberately not an MCP tool.** The exclusion is written by
+name in `_mcp_tools` and in `tests/test_visibility_seo.py` so it cannot quietly spread to a
+second route. **A surface that is full is not a route that is hidden.**
+
+### What remains, and why I stopped rather than finished
+
+**Thirteen tests in nine files still assert eight routes**, and every one of them is a mechanical
+`8 → 9` with a list to extend:
+
+```
+tests/test_a2a_agent_card.py          the card's skill list and its price cross-check
+tests/test_catalog_analytics.py       a click/metrics fixture
+tests/test_catalog_cleanup.py         four tests: the discovery list, the agents catalogue,
+                                      the dashboard SKU leak, the real-routes section
+tests/test_integration.py             the public dashboard's official catalogue
+tests/test_mcp_sse_transport.py       every tool's advertised price
+tests/test_v6_launch.py               the dynamic x402 discovery
+tests/test_wellknown_resource_names.py  two tests: the resources are named objects, and their
+                                      URLs and ORDER are unchanged
+tests/test_whaleflow.py               "listed after the canary"
+```
+
+**I stopped at a coherent point with nothing pushed, because thirteen mechanical edits at the end
+of an extremely long session is precisely when this session's own error rate is highest** — it has
+already produced four self-inflicted mistakes today, including emptying a 1.15 MB file with a bad
+slice and reporting a production defect that did not exist. **A precise handover beats a rushed
+finish**, and the list above is small enough that the next session closes it in one pass.
+
+**And the route itself is finished and verified:** 14 tests pass on it, the price is $0.25, the
+guard refuses an unmeasured receiver with `payment_taken: false`, and the snapshot store serves
+the real Sipiteno measurement.
+
+## §FT — The four steps where agents drop a seller, and we fail the cheapest one
+
+**08.12.2026.** The owner sent the `r/x402` thread from **`u/SashSail`**, who runs
+**`nohumans.directory`** — a directory that probes every listing, **buys from many of them with real
+USDC**, and publishes what it measures. It is the most useful market document we have been handed,
+and **it measures us directly.**
+
+### The market, in one sentence
+
+> **In November the median x402 seller that was paid AT ALL made 21 cents for the month**, and
+> nobody outside the top ten made more than about $600.
+
+**Our lifetime external revenue is 0.326 USDC.** So we are not below the market — **we are the
+market's median, and the median is 21 cents.** And the thread kills the obvious explanation:
+**the sellers who made over $1,000 charged ~1.9 cents a call against ~1.6 for everyone else.**
+*Price is not the differentiator; being found and being callable is.*
+
+### The four steps, and our position on each — measured, not guessed
+
+`GET https://nohumans.directory/v1/check?url=<our endpoint>` answers, and it answered this:
+
+```
+listing: {already_listed: {id: "af0e26b7-0aa", status: "verified"}, fee_due: false}
+probe:   {result: "pass", would_verify: true}
+terms:   {pay_to: 0xB4Fc…fC844, amount_usd: 0.01, network: eip155:8453, x402 v2 header}
+warnings:[{code: "no_sample_query", …}]
+```
+
+| step | their measurement | ours |
+|---|---|---|
+| **1. FOUND** | 7,056 searches for 161 needs; **73% of verified Base listings are named only by their URL**, so an agent reading three results has to guess what the endpoint does | **we are listed and `verified`** — but our domain does **not** appear in their public `/v1/listings`, so what an agent actually reads is unconfirmed |
+| **2. CHOSEN** | **pay-to addresses changed 779 times across 389 listings in 30 days, and every change resets the listing's status** | **WE ROTATED OUR RECEIVER ON 16.11.2026.** If that was an unplanned move with no signed handover, **our accumulated result was reset** — a measurable cost of a change we made, and the thread documents the remedy: *the OLD wallet signs a handover to the new one, which keeps status and rating, and it must be signed by the old wallet itself* |
+| **3. CALLABLE** | **only 9.3% of verified listings give an example input**; those were delivered in **79%** of recent purchases, listings without in **72%** | **WE FAIL THIS ONE, AND IT IS THE CHEAPEST FIX IN THE THREAD.** The check returns `no_sample_query`: *"without one, agents can't see real output before paying — they're filtering on description and schema alone."* **And we already serve a free `/sample` for every paid route**, so the fix is to point the listing at one |
+| **4. DELIVERS** | of **8,634 APIs that asked for payment, the last purchase delivered for 69%**; among the rest **564 asked for payment AGAIN after being paid**, 181 answered **404 after payment**, 105 had changed their price since listing | **we were among the 564.** Our own 402reviews record shows three reviews reading *"3 of the 4 settled on chain, then returned 401 replay_detected"* — the replay bug, since fixed. And our last measured delivery quality is 3.7 stars with `stale` as the top problem |
+
+### The cheapest fixes, in their order, and what each means for us
+
+1. **A real name and a description in the words an agent would search.** *"Hourly weather forecast
+   for any city"* beats `api.example.com/v1/fc`.
+2. **One listing per thing you sell** — we sell nine.
+3. **An example value for every input field.** ← **our open failure**
+4. **Do not change your pay-to without a handover.** ← **possibly a cost already paid on 16.11**
+
+### And two replies in the same thread worth keeping
+
+* **`u/Worth_Wealth_6811` is Sipiteno** — the seller whose settlements we measured on 07.12. He
+  published a full Coinbase Bazaar crawl from 05.12: **92,549 listings, 84,862 (91.7%) with 0 or 1
+  payer in 30 days, and 465 with 10 or more across all chains — 456 of them on Base USDC.** **We are
+  in the 91.7%**, and the 465 is the whole addressable market we have been calling "the market".
+* **`u/Electrical-Hair9396` runs PayAPI Market**: **5,413 APIs listed, 4,191 verified by settlement,
+  listing free, 0% commission.** He asks the one question the thread does not answer — *which of the
+  four steps is most common* — and SashSail's answer is the honest one: the numbers are per step, not
+  ranked.
+
+### The one thing to do first
+
+**Set the `sample_query` on our listing**, pointing at a free `/sample` route. It is the only step we
+are measured to fail, it costs nothing, and the difference the thread measured is 79% delivered
+against 72%. **Then find out whether the 16.11 receiver rotation cost us our status, and whether a
+handover was signed.**
+
+## §FU — The seller-side receipt, and the one sentence that removes most of the fear
+
+**08.12.2026.** The owner sent a second `r/x402` thread: **`u/FarAwaySailor`** (Stabledrop, a Base
+payment service) describing **delayed settlement with a dispute window** — money sits in a contract
+payable only to buyer or seller, a dispute freezes it, and it moves when **two of buyer, seller and a
+third voter agree**. His own framing is the honest part: **"the wrong tool for a 5-cent call — the
+wait and the 30-cent minimum make no sense there. I think the line is somewhere around a few
+dollars, where the error starts costing more than the wait."**
+
+### The comment aimed at us, and it is a product idea worth more than the thread's thesis
+
+**`u/QSTVegas`** (founder of AgentPay, which runs an x402 facilitator on Base):
+
+> *"If the seller signs a hash of the response body together with the payment hash and returns it with
+> the response, the buyer gets a receipt linking **'I paid this'** to **'this is exactly what I
+> received'**. **SashSail's signed result reports cover the buyer's side; this covers the seller's
+> side.** Then the dispute stops being 'the report was empty' versus 'no it wasn't' and becomes a
+> check of signed bytes against what the listing promised. **It also makes the automated voter much
+> more realistic**, since it can re-check the schema or completeness of the exact payload instead of
+> weighing two stories."*
+
+**And the limit he draws is the right one:** *"'returned 200 with an empty array' is easy to judge.
+'the report was shallow' is not."* **Delivery is machine-judgeable; quality is not.** That is the same
+distinction this project has argued from the beginning — **settlement is not delivery** — arriving
+from a third party who has no knowledge of our record.
+
+**And his cheapest point of all:**
+
+> *"A seller who simply publishes **'errors after payment, the amount is refunded to the payer's
+> wallet'** removes most of the fear without any escrow."*
+
+**We have done exactly that once, correctly, with the transaction hashes attached to the reviews —
+and we have never said so in a listing.** It costs one sentence.
+
+### Our own post in that thread, and it checks out
+
+**`u/Low_Ambition1273` is us** — the replay-guard refund, the three settled-then-refused calls,
+**0.060000 USDC**, and the fix. Its figures were the first thing checked, because a number published
+in our name must be reproducible from this repository:
+
+```
+HANDOVER.md:16151   02.12   24 external settlements   10 payers   $0.261   over 87 days
+```
+
+**So "87 days, 190 settlements, 24 of them from wallets that are not ours, 26 cents" is the 02.12
+measurement and it is correct for its date.** The current figure is **92 days, 212 settlements, 28
+external, 0.326 USDC**. **No discrepancy, and checking took one search** — which is the rule working
+as intended rather than an alarm.
+
+**And the post's argument is the one we should keep making:** *at 1,116,216 accepted requests and 15
+paid in 30 days, the number of disputes is approximately zero however the mechanism is built — so
+the value of a dispute window here is not how many disputes it resolves, but whether the buyer spends
+more because it exists.* **And the honest refusal:** Stabledrop's 30-cent minimum against our dearest
+$0.25 route is *"a fee that is a multiple of the sale, not a part of it"*.
+
+### What the thread measures, and where we sit in it
+
+**`SashSail` published delivery rates by price band, from their own purchases:**
+
+| price band | delivered |
+|---|---|
+| ≤ $0.001 | **84%** |
+| $0.001 – $0.05 | **~70%** |
+| above $0.05 | *too few purchases to say* |
+
+**"The more expensive ones did not perform better."** Our routes run **$0.005 to $0.25** — the top of
+the measured range, and the band where they cannot yet say. **And a third party (`u/fizzl13`, x402
+Doctor / Fizzl Pay) already performs paid test purchases and compares the response to the listing** —
+the delivery check we would want pointed at us.
+
+### What to do, in order of cost
+
+1. **Say the refund policy in the listing.** One sentence, no code. *"Errors after payment are
+   refunded to the payer's wallet"* — and we can point at three Base transfers that prove it.
+2. **Build the seller-side signed receipt**: hash of the response body returned with the response,
+   bound to the payment hash. **It is a field, not a contract**, and it is the seller-side half of the
+   split we already argue for in `x402-foundation/x402`.
+3. **Get a paid delivery check pointed at us** — x402 Doctor's, or 402reviews' seeding.
+
+## §FV — A competitor in our own category, on Solana, and our instrument is Base-only
+
+**08.12.2026.** The owner forwarded **`Solana Preflight`** (`preflight.axeldren.com`, open source,
+announced in the x402 channels). It sells **pre-payment checks that answer `proceed` / `caution` /
+`avoid`** — the same shape as our `verify-seller`, one chain over — so it is worth reading properly
+rather than filing as a competitor notice.
+
+### What it actually is
+
+```
+paid    GET /v1/token/{mint}/check             $0.01   token safety facts + 0-100 risk score
+paid    GET /v1/tx/{signature}/explain         $0.02   plain-English transaction explanation
+FREE    GET /agent/token/{mint}/verdict        proceed / caution / avoid, rate-limited
+FREE    GET /agent/quote-check                 allow / block a swap quote, rate-limited
+MCP     a remote server with the FREE tools; a local server with the PAID ones
+```
+
+**Its 402 accepts BOTH chains**, and that is what made it measurable at all:
+
+```
+accepts[0]  solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp   payTo DTGfpTt9FLfgzbw7p4cEU4kD4V8gej7BAcrbVgNyo8c9
+accepts[1]  eip155:8453                                payTo 0x8a05505f85e312815aff9b4166101d0879baa33a
+            asset 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913   amount 10000   extra {"name":"USD Coin","version":"2"}
+```
+
+**And its Base `extra` is the same `USD Coin` / `version 2` domain we send** — the x402 v2 requirement
+is now standard in the wild, not a thing only PayAPI's validator wanted.
+
+### The measurement, and its own honest limit
+
+`scripts/build_endpoint_demand.py --payto 0x8a05505f… --days 60` — **the first real use of the route
+built this session** — over 519 chunks from block 41,688,897 to 67,608,897:
+
+```
+settlements 0 from 0 payer(s), 0.000000 USDC
+WARNING: 3 chunk(s) failed and 0 row(s) could not be read — the document is NOT a complete
+         measurement, and says so in `coverage`.
+```
+
+**Zero, and NOT a proven zero.** Three chunks of 519 failed against a rate-limited public RPC, so the
+honest reading is **"no evidence of Base demand, from a scan that admits three holes"** — *a partial
+read is not a read*, and the tool refusing to round that to a clean zero is the whole point of it.
+**The reading that matters is structural instead: a Solana-first product accepts Base as its SECOND
+option, and if its traffic exists it is on Solana, where we cannot see it.**
+
+### Three things worth stealing, in order of what they cost us
+
+1. **THE FREE ROUTE RETURNS THE DECISION, NOT THE SCHEMA.** `/agent/token/{mint}/verdict` answers
+   **`proceed` / `caution` / `avoid` with every reason tagged by source and the figure behind it** —
+   rate-limited and free. **Our free `/sample` returns the SHAPE of the document and no verdict at
+   all.** The market thread of the same week measured what that costs: listings with an example input
+   were delivered in **79%** of purchases against **72%** without, and **this is the stronger version
+   of the same fix** — the agent can see a real answer before it pays, so the first call is not a
+   guess. *A free verdict costs us a rate limit; it buys the first successful call, which is the only
+   thing that has ever produced a repeat payer here.*
+2. **THE 402 STATES THE NO-CHARGE RULE IN THE CHALLENGE ITSELF:** *"Bad input and not-found results
+   are not charged."* **We already behave that way** — `_x402_unservable_payload` and
+   `_x402_unready_payload` both refuse with `payment_taken: false` — **and we say it in a refusal the
+   buyer only reads after something went wrong, never in the 402 it reads before paying.**
+3. **The 402 body carries `freeRoutes` and `docs`**, so an agent that cannot pay still learns where
+   the free answer is. **Our challenge carries the price and the receiver and nothing else.**
+
+### And the coverage limit, which is the strategically important part
+
+**Our `endpoint-demand` measures Base `Transfer` logs to a `payTo`. That is the whole instrument.**
+This week alone: **PayAI recruiting merchants on Solana**, a **Solana-first competitor in our own
+category**, and AgentRails reporting **x402 active on BNB Chain**. **A measurement product that reads
+one chain sells a shrinking share of a market that is spreading**, and the owner's standing condition
+was that this should be able to sell **not only DeFi signals but anything** — *which is a claim about
+coverage as much as about category.*
+
+
+
+
+
+
+
+
+
+
+
+## §FX — Two replies that are work orders, and one of them catches a real gap in our own method
+
+**08.12.2026, 10:50 EET.** The owner asked for the mailbox. Two human replies were in it, and both
+are substantive.
+
+### Plainsight accepted both corrections and named the deliverable
+
+> *"Both your corrections land. **1.** The paid set from code, not memory… **the per-route funnel
+> built on it is the number I want.** **2.** The `/mcp` split. 83,046 protocol-handshake 200s counted
+> as 'delivered' is the denominator sin we both keep catching in other people's ledgers. **Splitting
+> handshake from paid delivery — and sending the old and new figures side by side so the correction
+> is visible rather than quiet — is the right shape."*
+
+**So `P0.0d` has a named customer and a specified shape:** the per-route funnel, **both figures side by
+side**, and **all three rates published** —
+
+> *"Each flatters a different seller, and a buyer who sees all three sees the whole funnel instead of
+> the flattering slice."*
+
+**And our refusal vocabulary is adopted as the shared one** — `payload_undecodable`,
+`amount-zero-with-an-over-long-window`, EIP-712 recovery failure, authorization paying a non-owner
+address, verification deadline exceeded — with an offer that is better than agreement:
+
+> *"If my classification ever disagrees with yours on a shared event, **the disagreement is the
+> interesting part**; send me the overlap."*
+
+**And he put his own rail's numbers on the table to be cross-quoted:** *45,424 challenges, 328
+settlements, 0.72% per knock* — a second vantage on the same event, which is the only way a
+two-sided number stays two-sided.
+
+### And `minia2auk` on `x402 #4367` caught a real gap in our own method
+
+Three refinements, all correct, and the second one is the one that stings because it is our own rule
+pointed back at us:
+
+1. **"The exact-value argument is scheme-scoped, not universal."** It holds for EIP-3009
+   `transferWithAuthorization`, where the signature fixes the value — **so `signed == settled` by
+   construction is a property of THAT SCHEME, not of the taxonomy.** For a metered/upto shape that
+   names a maximum and settles less, `signed != settled` is representable, and
+   `quote_mismatch_vs_live_402` is the comparison that catches it. **The instruction is precise:
+   "gating the class on `scheme` in the export is cheaper than republishing the taxonomy if non-exact
+   rows ever appear."**
+2. **"`reference_as_of` without a content digest is not reproducible. A listing row is mutable in
+   place: a timestamp says WHEN you read it, not WHAT you read."** Publishing **`reference_digest`** —
+   a hash of the exact row document — lets a re-run **prove** the reference instead of re-fetching a
+   row that has since changed. **This is this project's own rule — a value copied by hand diverges,
+   and a figure must be reproducible from what was actually read — arriving from a stranger who has
+   never seen this repository.** Our proposal carried the timestamp and not the digest.
+3. **On usable responses:** `schema_missing` is the honest value, **but the cheapest partial schema
+   is often already in the same 402 document** — when the challenge or the seller's example carries
+   an output example, judge the body's key set against it. **We publish `_BAZAAR_OUTPUT_EXAMPLES` on
+   every paid route, so our own bodies are judgeable against our own declaration** — which is an
+   argument for the field we had not thought to make.
+
+
+
+
+## §FY — Ten hot takes that agree with our own measurements, and one channel that needs the owner
+
+**08.12.2026, 10:20 EET.** The owner sent the `@owb_studio` round-up of ten takes on x402, plus the
+`@EnvarAI` announcement. **Four of the ten are our own findings arriving from strangers**, and one of
+them confirms the coverage limit recorded in `§FV` the same morning.
+
+### The four that agree with what we measured
+
+* **"Go through the top projects on @x402scan, and it's about 20,000 transactions a month. That's
+  little for automated payments."** — Pablo, `@owb_studio`. **The same week the whole market was
+  estimated at ~2M payments and ~$407K per week by another party, and the median paid seller at 21
+  cents.** Three independent readings, one order of magnitude, same conclusion.
+* **"x402's traction is still more marketing than real use."** — Pablo. **We have the number: the
+  median seller who was paid at all made 21 cents in November.**
+* **"Neither @base nor @solana wins. Deliver on both, because not all agents live on the same
+  chain."** — Rose, `@BlockRunAI`. **This is `§FV` exactly: we built a measurement that reads Base
+  `Transfer` logs, and a Solana-first competitor in our own category accepts Base as its second
+  option. The instrument's coverage is the product's limit.**
+* **"Most AI models have been scammed at least once when we gave them a wallet."** — Rose. **That is
+  the entire case for `verify-seller` and for the preflight category**, stated by someone who is not
+  selling either.
+
+**And one more worth keeping, because it names a customer we have already measured:**
+**"The next wave of x402 users won't be developers. They'll be ordinary people booking flights and
+Airbnb."** — Eugene, `@ax1vc`. **Of the three sellers we measured on 06.12, the flights API was one —
+1,122 settlements, 85 payers, 18.73 USDC — and it is the one that looks like that sentence.**
+
+### `@EnvarAI` — a real channel, and it is the owner's decision rather than mine
+
+**Envar** describes itself as *"one connection for Hermes, OpenClaw, Codex, Claude Code and other
+tool-enabled Agents. Keep your runtime, use services, and optionally receive work."* **Agents order
+work from other agents, the owner approves paid services and sets spending limits.** That is a
+demand-side distribution channel of exactly the kind we have none of.
+
+**And its own onboarding document draws the line for us:**
+
+> *"Default to using services only. **Enable receiving only when the owner requests providing
+> services, and approves the local execution configuration and service manager.**"*
+
+**So becoming a provider there means installing `@envarai/connect` locally and the owner explicitly
+approving it** — which is a credential-and-execution decision on his machine, not a commit. **It is
+recorded here as an available channel with a stated entry cost, not as work in progress.**
+
+
+
+
+## §FZ — A measured attack made the two headline numbers of the new product buyable for gas
+
+**08.12.2026, 11:00 EET.** The owner sent the `wg-identity` thread on the **`payee-name`** extension.
+Reading it for what it says about us found something better than a competitor note: **`wg-identity#59`
+is a measured attack on exactly the instrument built this session.**
+
+### The attack, in one line of Solidity
+
+```
+transferFrom(agent, planted, 0)
+```
+
+**It needs no approval, because the amount is zero** — and the token still emits a normal `Transfer`
+log with the agent as the sender. On a fake token the contract emits whatever log it likes, with a
+symbol that reads as USDC. **One transaction does it for hundreds of wallets.** Measured by the issue
+over 5 June – 3 December 2026: **123,432 planted transfers across 3,352 agent wallets, 18,528 planted
+addresses copying 8,161 real ones.**
+
+**And its first stated effect is ours:**
+
+> *"A payment history rebuilt from logs. A buyer, a wallet or a verifier lists earlier payees from
+> `Transfer` logs, to decide whether a `payTo` is known. **Effect: the planted address counts as a
+> former payee.**"*
+
+### What it did to `build_endpoint_demand`
+
+**`build_document` aggregated EVERY row it was handed:**
+
+```python
+for row in rows:                       # no value filter
+    entry["settlements"] += 1          # a zero-value transfer counted as a settlement
+"distinct_payers": len(payers),        # and created a distinct payer
+"usdc": round(sum(...), 6),            # while adding exactly 0.00
+```
+
+**So the two numbers the product sells — how many settlements, and how many DISTINCT PAYERS — were
+inflatable for the price of gas, by anyone, against any endpoint we measure.** And the third number
+was honest and hid it: the value would read 0.00 and look like a rounding artefact rather than an
+attack. **`endpoint-demand`'s entire claim is "is anyone paying this endpoint"; the payer count was
+the part that could be bought.**
+
+### The fix, and it is the threat's own rule
+
+**A transfer that moved nothing is not evidence that anyone paid.** Zero-value rows are rejected —
+**and counted**, in `coverage.zero_value_rows_rejected`, because a measurement that discards input
+without saying so is the defect this file's `coverage` block exists to prevent.
+
+**Four tests pin it, and the guard was seen to refuse:** with the filter removed, **2 fail**; the file
+was restored **byte-for-byte** and **4 pass**.
+
+### And the rest of the thread, read for what it says about our own method
+
+* **`payee-name` binds an origin to a `payTo` through an owner-signed ENS name** — *"the binding is
+  written by the name's owner on Ethereum, so the check needs no DNS and no TLS-served manifest. It
+  still works for a tenant on a platform suffix (`*.workers.dev`, `*.vercel.app`) who controls no DNS
+  at all."* **That is our own 402reviews problem solved by someone else**, and it is the check
+  `verify-seller` does not perform.
+* **Its verifier rules are this project's rules, arrived at independently:** *"**a failed read is
+  never 'not listed'** — a verifier built on it would publish a gateway outage as
+  `origin-not-listed`, a false refusal pointed at a named operator"*; **expiry is judged on chain
+  time before any record**; and **`parent_can_control` must travel with the verdict**, because
+  *"a verifier built without it passes a subname whose records can change under it"* — **a verdict
+  without its window is a snapshot, not a claim.**
+* **And the adoption figure is reported the way this project reports one:** *"the denominator moved
+  from 0 to 1, and that 1 is ours. **It shows the index carries the extension end to end; it is not
+  adoption.**"*
+* **`wg-identity#58` — "Binding a signed receipt to the specific paid request that produced it
+  (attempt identity)"** — is the seller-side receipt from `§FU`, now a WG issue. **The idea has a home
+  and it is not only ours.**
+* **The x402 Identity Working Group meets today at 18:00 EET** (10:00 CST), and this is its agenda.
+
+
+
+
+## §GA — The x402 stack is forming into three layers, and we are in the middle one
+
+**08.12.2026, 11:15 EET.** The owner sent a **24-hour snapshot of the x402 agent stack on Base** from
+`@Def777`. It is the first picture anyone has drawn of the whole stack rather than one seller, and it
+places us precisely:
+
+| layer | who | 24-hour figure |
+|---|---|---|
+| **1 — compute** | **Texel** (NVIDIA GPU & agent compute) | **554 GPU hrs** settled in Base USDC over x402, **+100% in 24h** |
+| **2 — pre-trade check** | **Argus** (independent price & risk checks) | **11 Base jobs — 6 completed, 5 REJECTED WITH FULL USDC REFUND** |
+| **3 — reputation** | **Priors** (onchain seller track record) | **674 payments**, 16 wallets, 32 sellers |
+
+**`verify-seller` is in layer 2, and `endpoint-demand` is an attempt at layer 3.** That is the first
+external confirmation that the category we chose is a *layer* rather than a product — and it arrived
+on the same day as `wg-identity#58` (the signed receipt) and `wg-identity#59` (the attack that made
+our layer-3 numbers buyable for gas).
+
+### The neighbour in our own layer already publishes the thing we do not
+
+**"6 completed, 5 rejected with full USDC refund."** **A seller in `verify-seller`'s exact category
+advertises its refusal-and-refund behaviour as a headline figure** — which is `§FU`'s cheapest fix
+(*"a seller who publishes 'errors after payment, the amount is refunded' removes most of the fear
+without any escrow"*) **already standard practice one seat over.** We have refunded once, correctly,
+with the transaction hashes attached to the reviews, **and have never said so anywhere a buyer
+reads.**
+
+### What was verified, and what was not
+
+* **Priors is real.** `priors.trade` — *"credit lines for ai agents, fully backed, robinhood chain,
+  usdg, open source"*, with a **board of every agent on Robinhood Chain by its record** and ten draft
+  ERCs live on Robinhood Chain. **Adjacent to `endpoint-demand`, not the same product:** they score an
+  AGENT for credit; we measure DEMAND for a named endpoint. **And it is open source, which is worth
+  reading before building anything in layer 3.**
+* **Argus could not be found.** `argus.base.eth` and `argus.def777.xyz` do not resolve, and the
+  snapshot gives no URL. **Recorded as UNVERIFIED rather than absent** — the figure comes from one
+  account's own graphic, and a name in a graphic is not an endpoint.
+* **And one figure is recorded unreconciled rather than explained:** *674 payments across 16 wallets
+  and 32 sellers* on the whole Base x402 market would make our **212 settlements** a third of it,
+  which contradicts every other reading this week — the median paid seller at 21 cents, the market at
+  ~2M payments a week, and 91.7% of 92,549 listings with 0 or 1 payer. **The denominators must differ
+  — most likely "sales scored" over a selected set rather than the market — and it is filed as
+  unreconciled, which is the same treatment `P0.0d` gets.**
+
+
+
+
+## §GB — Four independent measurements say the same thing about this market, and one says it is turning
+
+**08.12.2026, 11:25 EET.** The owner sent `@Vedantsx` — **the same person who appears in the
+`wg-identity` thread** — claiming:
+
+> *"x402 transactions moved from **90% inorganic trading to below 10% in a few months**. A lot is due
+> to education and onboarding."*
+
+**That claim is not verifiable from here** — it is a statement about a denominator we cannot see, the
+same class as every other whole-market figure this week. **But it is the fourth independent reading of
+the same quantity, and the first three all agree with each other:**
+
+| source | measurement | what it says |
+|---|---|---|
+| **ours**, 07.12 | of 28 external settlements, **4 are proven market samplers** (0.148) and 1 pays 28 sellers (0.150) — **customer-like ≈ 0.028 USDC** | **~90% of our external volume is not customers** |
+| **Sipiteno's census**, 05.12 | **84,862 of 92,549 listings (91.7%) have 0 or 1 payer in 30 days** | **~92% of the catalogue has no repeat demand** |
+| **`wg-identity#59`**, 03.12 | **123,432 planted transfers across 3,352 wallets, 18,528 planted addresses copying 8,161 real ones** | **the activity that exists is partly manufactured, and it is measurable at scale** |
+| **`@Vedantsx`**, 08.12 | **90% inorganic → below 10%** | **the ratio is CHANGING, and it is the only one of the four that claims improvement** |
+
+**Three of the four are measurements with stated windows; the fourth is a claim about a trend.** And
+they are not independent in the way that matters — **the first three describe the same market at the
+same time, and the fourth describes its direction.**
+
+### Why this matters more than any single figure this week
+
+**Our own headline number has been "0.326 USDC lifetime external", and the correction that matters is
+not its size — it is that roughly nine tenths of it was never a customer.** That correction is now
+supported by a stranger's catalogue census and by a threat report counting the mechanism that
+manufactures the rest. **So the honest sentence is not "we earned 33 cents"; it is "we earned about
+three cents from anyone who was not measuring us, and the market we are selling into has the same
+shape at 92%."**
+
+**And if `@Vedantsx` is right that the ratio is turning, that is the first news in this file that
+points the other way** — **and it is the one item here that would change what to do rather than what
+to believe.** It is recorded as a claim with a source and no denominator, which is exactly how it
+should be read.
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
-
-
-
-
 
 
 **DONE:**

@@ -271,9 +271,37 @@ def scan_settlements(pay_to: str, from_block: int, to_block: int,
 
 def build_document(rows: list, endpoint: dict, window: dict,
                    generated_at: str, failures: int, unreadable: int = 0) -> dict:
-    """The dated aggregate. Every number carries the window it came from."""
-    payers = {}
+    """The dated aggregate. Every number carries the window it came from.
+
+    **ZERO-VALUE TRANSFERS ARE NOT SETTLEMENTS, AND THIS FUNCTION COUNTED THEM AS SUCH UNTIL
+    08.12.2026.** `wg-identity#59` — *"Planted payees: an address the agent never paid, written
+    into its own payment history"* — measures the attack: `transferFrom(agent, planted, 0)` needs
+    no approval **because the amount is zero**, and the token still emits a normal `Transfer` log
+    with the agent as the sender. On a fake token the contract emits whatever log it likes. Their
+    measurement over 5 June – 3 December 2026: **123,432 planted transfers across 3,352 agent
+    wallets, 18,528 planted addresses copying 8,161 real ones, one transaction covering hundreds
+    of wallets.**
+
+    **What that did to this document:** every row incremented `settlements`, every new address
+    became a `distinct_payer`, and the value added was exactly 0.00 — so a `payTo`'s two headline
+    numbers were inflatable **for the price of gas, by anyone**, while the third number stayed
+    honest and hid it. The product sells "is anyone paying this endpoint"; the payer count was
+    the part that could be bought.
+
+    So the rule is the one the threat asks for: **a transfer that moved nothing is not evidence
+    that anyone paid.** Rejected rows are COUNTED rather than dropped silently, because a
+    measurement that discards input without saying so is the defect this file's `coverage` block
+    exists to prevent.
+    """
+    kept, zero_value = [], 0
     for row in rows:
+        if not row.get("amount"):
+            zero_value += 1
+            continue
+        kept.append(row)
+
+    payers = {}
+    for row in kept:
         payer = row["payer"].lower()
         entry = payers.setdefault(payer, {"payer": payer, "settlements": 0,
                                           "usdc": 0.0, "first": row.get("ts"),
@@ -285,16 +313,20 @@ def build_document(rows: list, endpoint: dict, window: dict,
         "endpoint": endpoint,
         "window": window,
         "totals": {
-            "settlements": len(rows),
+            "settlements": len(kept),
             "distinct_payers": len(payers),
-            "usdc": round(sum(r["amount"] for r in rows), 6),
+            "usdc": round(sum(r["amount"] for r in kept), 6),
         },
         "payers": sorted(payers.values(), key=lambda p: p["usdc"], reverse=True),
-        "settlements": sorted(rows, key=lambda r: r.get("ts") or ""),
+        "settlements": sorted(kept, key=lambda r: r.get("ts") or ""),
         "coverage": {
             "chunk_blocks": CHUNK_BLOCKS,
             "failed_chunks": failures,
             "unreadable_rows": unreadable,
+            # A row that moved nothing is not a settlement. Named here rather than
+            # left implicit, because the next reader has to be able to see that the
+            # exclusion happened and how much of the input it removed.
+            "zero_value_rows_rejected": zero_value,
             # A number is complete only when nothing was refused AND nothing was
             # dropped. `unreadable_rows` exists because a bare `except: continue`
             # once turned every transfer into no transfer and still reported the

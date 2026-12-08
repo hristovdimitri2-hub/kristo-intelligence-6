@@ -80,12 +80,15 @@ def test_the_price_comes_from_the_single_source():
     assert route[0]["price_usdc"] == KRISTO_VERIFY_SELLER_PRICE
 
 
-#: The one route priced above the seller audit, and the reason it does not
-#: disturb the invariant below: it is a snapshot document built offline from our
-#: own ledger, not a per-call chain read, so the two are not alternatives a
-#: buyer weighs. Named here rather than excluded silently, so a third route
-#: above the audit cannot appear without this test being read.
-ABOVE_THE_AUDIT = "/api/v1/demand-census"
+#: THE ROUTES PRICED ABOVE THE SELLER AUDIT, NAMED RATHER THAN TOLERATED, and the reason
+#: neither disturbs the invariant below: **both serve a SNAPSHOT document built offline** — the
+#: demand census from our own ledger, and since 07.12.2026 the per-endpoint demand measurement
+#: from a chain scan run as a job — so neither does per-call chain work and the two are not
+#: alternatives a buyer weighs. Named here rather than excluded silently, so a THIRD route above
+#: the audit cannot appear without this test being read. The first version of this constant was
+#: a bare string, and adding the second route is what turned it into the tuple the assertion
+#: below compares against.
+ABOVE_THE_AUDIT = ("/api/v1/demand-census", "/api/v1/endpoint-demand")
 
 
 def test_it_is_the_dearest_route_that_reads_the_chain_per_call():
@@ -109,18 +112,22 @@ def test_it_is_the_dearest_route_that_reads_the_chain_per_call():
     """
     mine = main.X402_PRICE_MAP["/api/v1/verify-seller"]
     others = [p for endpoint, p in main.X402_PRICE_MAP.items()
-              if endpoint not in ("/api/v1/verify-seller", ABOVE_THE_AUDIT)]
+              if endpoint not in ("/api/v1/verify-seller", *ABOVE_THE_AUDIT)]
     assert others, "the comparison is meaningless with no other route"
     assert mine > max(others), (
         "verify-seller at $%.4f is no longer the dearest per-call route; the "
         "dearest other route is $%.4f" % (mine, max(others)))
     # And still far above a cent, so a 1000-address sweep costs real money.
     assert mine >= 0.05
-    # The exception is asserted by name, so it cannot quietly become two.
+    # The exceptions are asserted by name, so one cannot quietly become three.
+    # `sorted(ABOVE_THE_AUDIT)` rather than `[ABOVE_THE_AUDIT]`: the constant became a tuple
+    # when the second snapshot route was added, and a comparison against a nested tuple would
+    # have matched nothing — a guard that passes because its fixture is the wrong shape.
     dearer = sorted(endpoint for endpoint, price in main.X402_PRICE_MAP.items()
                     if price > mine)
-    assert dearer == [ABOVE_THE_AUDIT], (
-        "routes dearer than the seller audit changed: %s" % dearer)
+    assert dearer == sorted(ABOVE_THE_AUDIT), (
+        "routes dearer than the seller audit changed: %s (expected %s)"
+        % (dearer, sorted(ABOVE_THE_AUDIT)))
 
 
 def test_the_route_is_paid_and_its_sample_is_not():

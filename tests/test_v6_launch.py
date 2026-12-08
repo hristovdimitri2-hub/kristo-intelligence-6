@@ -41,12 +41,14 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
     # Flow, promoted after its paid canary (tx 0xc30268e3…4cce03), the
     # seller-verification route added 07.11, and the $0.25 demand census,
     # promoted 26.11 after its own canary settled (tx 0x4293b30c…0ac97).
-    assert len(payload["agents"]) == 8
+    assert len(payload["agents"]) == 9
     assert all("/playground" not in str(agent["endpoint"]) for agent in payload["agents"])
     assert {agent["endpoint"] for agent in payload["agents"]} == {
         "/api/v1/signal", "/api/stats", "/api/arb/opportunities",
         "/api/bot-status", "/api/sales", "/api/v1/whaleflow",
         "/api/v1/verify-seller", "/api/v1/demand-census",
+        # 07.12.2026: the endpoint demand measurement, promoted with its canary still to run.
+        "/api/v1/endpoint-demand",
     }
 
     first = client.post(
@@ -160,6 +162,9 @@ def test_admin_overview_exposes_transparent_agent_revenue_table_data(v6_client):
         for product in payload["agent_catalog"]["products"]
         if product["id"] == "whaleflow-radar"
     )
+    # The ADMIN overview's `agent_catalog` is the catalog store, not the vitrine — the lookup above
+    # is for `whaleflow-radar`, a fictional seed id. Eight, and it moves when P0.0b replaces the
+    # seed, not when a real route is added.
     assert len(payload["agent_catalog"]["products"]) == 8
     assert whale["hits_24h"] == 1
     assert whale["sales_24h"] == 1

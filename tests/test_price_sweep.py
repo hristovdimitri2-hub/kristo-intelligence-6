@@ -151,7 +151,11 @@ def test_every_paid_route_appears_with_its_exact_price(client):
     _test_client, main = client
     expected = {r["endpoint"]: round(float(r["price_usdc"]), 6)
                 for r in main.REAL_X402_ROUTES}
-    assert len(expected) == 8, "the live set is eight routes"
+    # NINE, NOT EIGHT, SINCE 07.12.2026. `/api/v1/endpoint-demand` joined the vitrine at $0.25,
+    # the same band as the census and for the same reason: a dated snapshot built offline and
+    # read once to decide whether to build or list. The literal is what makes an accidental
+    # addition visible, so it moves deliberately and names the route that moved it.
+    assert len(expected) == 9, "the live set is nine routes: %s" % sorted(expected)
 
     served = _fetched(_test_client)
     llms = served["/llms.txt"]

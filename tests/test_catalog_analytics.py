@@ -9,6 +9,11 @@ def test_catalog_store_seeds_eight_agents_and_calculates_24h_metrics(tmp_path):
     store = CatalogStore(tmp_path / "catalog.db")
     products = store.get_catalog()
 
+    # EIGHT, AND IT STAYS EIGHT. This is the CATALOG STORE's seed — the fictional products
+    # (`whaleflow-radar`, `gas-route-optimizer`, …) that `P0.0b` exists to replace with the real
+    # routes — and NOT the vitrine. **A blanket `8 -> 9` across the suite changed this one too, and
+    # the assertion below is what caught it:** it names eight fictional ids, so a ninth product
+    # cannot be right here however many routes we sell.
     assert len(products) == 8
     assert {
         "whaleflow-radar",
@@ -111,7 +116,7 @@ def test_click_endpoint_and_admin_catalog_metrics(catalog_client):
     catalog = client.get("/api/v1/agents")
     assert catalog.status_code == 200
     agents = catalog.get_json()["agents"]
-    assert len(agents) == 8
+    assert len(agents) == 9
     assert all("/playground" not in str(a["endpoint"]) for a in agents)
     assert all(a["id"] not in ("whaleflow-radar", "gas-route-optimizer",
                                "ai-sentiment-narrative-pulse") for a in agents)
@@ -122,6 +127,8 @@ def test_click_endpoint_and_admin_catalog_metrics(catalog_client):
     )
     assert metrics.status_code == 200
     payload = metrics.get_json()
+    # The ADMIN metrics view is the catalog store, not the vitrine — the next line looks for
+    # `whaleflow-radar`, which is a fictional seed id. Eight.
     assert len(payload["products"]) == 8
     whale = next(product for product in payload["products"] if product["id"] == "whaleflow-radar")
     assert whale["clicks_24h"] == 1
