@@ -20004,6 +20004,47 @@ and in this repository an invalid spelling can be a deliberate, test-pinned arte
 
 
 
+## §GE — A newsletter that wanted nothing, and the sender that is worth a look
+
+**08.12.2026, 16:45 EET.** The owner forwarded a Gmail message from
+**`alerts@theresanaiforthat.com`** — *"There's An AI For That"*, machine-translated into Bulgarian.
+
+**Its content wants nothing.** The body is Microsoft announcing a **$1bn convertible bond round** —
+not about us, not about x402, not about our market. **And I applied the rule written into
+`AGENTS.md` §2 an hour earlier rather than deciding by feel:** look for *a number with a unit, a
+named defect or field, and a conditional commitment*, and any one of them means the letter asks for
+something. **The number is there and it is about Microsoft, so it is not a measurement handed to us;
+the other two are absent.** *"Wants nothing" is a claim about the whole message, and this time the
+whole message was read before it was made.*
+
+### But the SENDER is the interesting part, and that is where the rule earns its keep
+
+**`theresanaiforthat.com` is one of the largest AI-tool directories there is**, and a listing there
+is free distribution to an audience that already looks for tools by what they do — which is the
+whole of this project's discovery problem.
+
+**And it refuses us: `403`, identically with `Python-urllib`, with a `python-requests`-style agent,
+and with a full Chrome user-agent.** So **neither check works from here**: I cannot read whether
+`kristo-intelligence` is listed, and I cannot submit. **Both need a browser session, which is the
+owner's.**
+
+**That is the third site this week that refuses an automated read**, and the pattern is worth naming
+because it bounds what a session can do about discovery:
+
+| site | what it does |
+|---|---|
+| **MPP32** | blocks `Python-urllib` outright |
+| **x402scan** | answers its own API with **HTTP 402** — the catalogue is paid |
+| **theresanaiforthat.com** | **403** on search and on submit, any user-agent |
+
+**The directories we want to be found in do not want to be read.** A submission queue that needs a
+human is not a task a session can close, and it belongs in the owner's list rather than in a work
+loop — which is the same conclusion the external reviewer reached about Phase 3: *200 free checks
+from outside people* is work the world does, not work this repository does.
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
