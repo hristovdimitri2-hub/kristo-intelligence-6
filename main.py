@@ -11460,8 +11460,20 @@ def api_whaleflow():
         "window_hours": data["window_hours"],
         "threshold_usdc": data["threshold_usdc"],
         "scanned_until_block": data["scanned_until_block"],
+        # ── ONE TRANSACTION IS NOT ALWAYS ONE MOVE, AND THE FEED NOW SAYS SO ─────────────────────
+        #
+        # `joey` at 402reviews reported *"flash-loan legs listed as whale moves"*. A flash loan is
+        # atomic, so a large borrow, its use and its repayment sit inside ONE transaction: each leg
+        # is a real transfer above the threshold and the net position change is nothing. Counted
+        # separately, one operation reads as several whale moves. **This cannot tell a flash loan
+        # from a genuine multi-leg transaction and does not pretend to** — it publishes the legs and
+        # lets the reader decide, which is the difference between an honest number and a confident
+        # wrong one.
+        "many_legs_in_one_transaction": data.get("many_legs_in_one_transaction") or [],
+        "legs_note": data.get("legs_note", ""),
         "source": "onchain_eth_getlogs",
-        "note": "Honest labels only — unknown counterparties are labeled 'unknown'.",
+        "note": ("Honest labels only — unknown counterparties are labeled 'unknown'. The zero "
+                 "address reads `mint/burn (zero address)` because it is known and is not a party."),
     })
 
 

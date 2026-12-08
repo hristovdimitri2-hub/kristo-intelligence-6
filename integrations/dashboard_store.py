@@ -483,10 +483,49 @@ def whale_threshold() -> float:
         return WHALE_THRESHOLD_DEFAULT
 
 
+#: The zero address, which is NOT a counterparty: a `Transfer` from it is a MINT and a transfer to
+#: it is a BURN. Labelling it `unknown` is not caution, it is a wrong answer — the address is
+#: perfectly well known and it is not a party to anything.
+ZERO_ADDRESS = "0x" + "0" * 40
+
+#: WELL-KNOWN BASE CONTRACTS, AND ONLY ONES WE HAVE A SOURCE FOR. **Added 08.12.2026 because
+#: `joey` at 402reviews measured our whale feed and found `Morpho` and the zero address both
+#: labelled `unknown`** — which reads as "we have no idea who this is" about two things we can name.
+#:
+#: **`unknown` IS THE HONEST DEFAULT AND THIS MAP MUST NOT ERODE IT.** Every entry needs a source
+#: that can be checked, and an address that is merely *probably* a protocol is not added: the whole
+#: value of the label is that an `unknown` beside it means something.
+KNOWN_CONTRACTS = {
+    "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb": "Morpho Blue (lending)",
+    "0x78d9cec993cbb19d90dbe799b7c0f48eae5e9d8b": "Morpho (Base deployment)",
+    "0xa238dd80c259a72e81d7e4664a9801593f98d1c5": "Aave v3 Pool (Base)",
+    "0x2626664c2603336e57b271c5c0b26f421741e481": "Uniswap v3 SwapRouter02 (Base)",
+    "0x4200000000000000000000000000000000000006": "Wrapped Ether on Base (WETH)",
+    "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "USD Coin on Base (USDC)",
+    "0x000000000022d473030f116ddee9f6b43ac78ba3": "Permit2",
+}
+
+
 def _label_address(addr: str) -> str:
     """Honest label: known market infra / watchlisted operator by name,
-    everything else literally 'unknown'. ZERO invention (SKU-cleanup rule)."""
+    everything else literally 'unknown'. ZERO invention (SKU-cleanup rule).
+
+    **THREE ANSWERS, AND THEY ARE THREE DIFFERENT FACTS** — added 08.12.2026 after 402reviews
+    reported that `Morpho` and the zero address both read `unknown`:
+
+    * **the zero address is `mint/burn (zero address)`, because it is KNOWN and it is not a party.**
+      A `Transfer` from it is a mint and to it is a burn; calling that "unknown" is a wrong answer
+      dressed as caution.
+    * **a contract in `KNOWN_CONTRACTS` gets its name**, from a map with a source per entry.
+    * **everything else stays `unknown`**, and that word has to keep meaning what it says.
+    """
     a = (addr or "").lower()
+    if not a:
+        return "unknown"
+    if a == ZERO_ADDRESS:
+        return "mint/burn (zero address)"
+    if a in KNOWN_CONTRACTS:
+        return KNOWN_CONTRACTS[a]
     try:
         from scripts.competitor_recon import KNOWN_PAYERS, WATCHLIST
     except Exception:
@@ -2588,8 +2627,40 @@ class HistoryStore:
                 "tx_hash": r["tx_hash"],
                 "block": r["block_number"],
             })
+
+        # ── ONE TRANSACTION IS NOT ALWAYS ONE MOVE ──────────────────────────────────────────────
+        #
+        # `joey` at 402reviews measured this feed and reported *"flash-loan legs listed as whale
+        # moves"*, and he is right about the shape of the error. **A flash loan is atomic**: a large
+        # borrow, a use and a repayment happen inside ONE transaction, so a $10M leg is real and the
+        # net position change is nothing. Counted as separate rows, one operation appears as several
+        # whale moves and the count overstates what happened.
+        #
+        # **This does not distinguish a flash loan from a genuine multi-leg transaction**, and it
+        # does not try to: `many_legs_in_one_transaction` is a FACT about the rows, and
+        # `atomic_legs` marks the ones that share a transaction with another row. A reader who knows
+        # a transaction had many legs can decide for themselves; a reader told "unknown" cannot.
+        legs: Dict[str, int] = {}
+        for w in whales:
+            key = str(w.get("tx_hash") or "")
+            if key:
+                legs[key] = legs.get(key, 0) + 1
+        for w in whales:
+            key = str(w.get("tx_hash") or "")
+            w["legs_in_this_transaction"] = legs.get(key, 1)
+            w["atomic_legs"] = legs.get(key, 1) > 1
+
         return {
             "whales": whales,
+            "many_legs_in_one_transaction": sorted(
+                [{"tx_hash": k, "legs": v} for k, v in legs.items() if v > 1],
+                key=lambda e: -e["legs"]),
+            "legs_note": (
+                "`legs_in_this_transaction` counts rows above the threshold that share one "
+                "transaction hash. A flash loan or any atomic multi-leg operation appears as "
+                "SEVERAL whale-sized transfers whose net effect is zero, and this feed cannot tell "
+                "that apart from a genuine multi-leg move — it reports the legs and the count so a "
+                "reader can."),
             "all_time_count": all_time["n"] if all_time else 0,
             "last_event_at": all_time["last_ts"] if all_time else None,
             "last_event_block": (int(all_time["last_block"])
@@ -5082,6 +5153,15 @@ HYBRID since 14.09:
             "window_hours": window_hours,
             "threshold_usdc": threshold,
             "scanned_until_block": int(scanned_until or 0) or None,
+            # ── PASSED THROUGH, NOT REBUILT ─────────────────────────────────────────────────────
+            #
+            # **`whale_rows` computes these and this function used to DROP them**, which is how a
+            # fix in one layer reaches the route as an empty field: the test that called
+            # `/api/v1/whaleflow` read `legs_note: ""` against a store that had it. A summary that
+            # rebuilds a dict key by key silently loses every key added below it, so the ones that
+            # matter are named here rather than left to be discovered.
+            "many_legs_in_one_transaction": h.get("many_legs_in_one_transaction") or [],
+            "legs_note": h.get("legs_note", ""),
             "all_time_count": h["all_time_count"],
             "last_event_at": h["last_event_at"],
             "last_event_block": h["last_event_block"],
