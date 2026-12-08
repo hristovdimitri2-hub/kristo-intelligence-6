@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1938
+SUITE_TESTS_PASSED = 1947
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -4291,6 +4291,47 @@ def openapi_spec():
                 "LLM-friendly API description (free)",
                 "Plain-text API description for LLMs.",
             )},
+            # P1.1, documented here because the readiness criterion says so and because an OpenAPI
+            # document that omits the one route a trust layer is meant to read is a document that
+            # describes a different service.
+            "/api/v1/refusal-census": {"get": {
+                "summary": "Refusal census — what was refused at the paywall, classified (free)",
+                "description": (
+                    "Every credential presented to this paywall becomes one row in the production "
+                    "ledger. This route returns the classification over a stated window: how many "
+                    "attempts, how many per outcome, how many per recorded cause, the window "
+                    "covered, and a digest of the exact rows counted. Free, no payment, no "
+                    "signup — a trust layer that has to buy a wallet before it can verify a "
+                    "number will not verify it. `reference_digest` is sha256 over the canonical "
+                    "JSON of the rows, so a re-run can prove it is describing the same rows "
+                    "rather than a listing that has since changed."),
+                "parameters": [{
+                    "name": "days", "in": "query", "required": False,
+                    "schema": {"type": "integer", "minimum": 1, "maximum": 90, "default": 30},
+                    "description": "Window length in days, clamped to 1..90.",
+                }],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The classification, its window and its limits",
+                        "content": {"application/json": {"schema": {"type": "object"},
+                                                          "example": {
+                            "window": {"since": "2026-11-08T14:23:50+00:00",
+                                       "until": "2026-12-08T14:23:50+00:00",
+                                       "days": 30.0, "recorded_since":
+                                           "2026-12-01T08:25:21+00:00"},
+                            "readable": True,
+                            "totals": {"attempts": 5, "distinct_payers": 0,
+                                       "settled": 1, "refused": 4},
+                            "by_outcome": {"authorised": 0, "rejected": 3,
+                                           "settle_failed": 1, "settled": 1},
+                            "by_detail": {"payload_undecodable": 3},
+                            "sum_check": {"sum_of_classes": 5, "attempts": 5, "agrees": True},
+                            "reference_digest": "sha256:c55fa3c3df42ba5486e92322fbc9497a…",
+                        }}},
+                    },
+                },
+            }},
             "/health": {"get": _free_op(
                 "Health check (free)",
                 "Service health status.",
@@ -4770,6 +4811,22 @@ def llms_txt():
         for endpoint, name, _price, _description in paid
     )
 
+    # P1.1 — the refusal census, and it is FREE, so it is NOT in the paid list above and would be
+    # published nowhere if it were not named here. **That is the failure mode this document already
+    # has a note about: a free route advertised nowhere is a route no trust layer can find, and this
+    # one exists precisely so a trust layer can read it without buying anything.**
+    refusal_census_block = f"""## Refusal census — FREE, no payment (P1.1)
+
+- GET {base_url}/api/v1/refusal-census — what was refused at this paywall, classified, over a
+  stated window. Optional `?days=` (1..90, default 30).
+- Returns: the window it covered, a count per outcome and per recorded cause, a digest of the rows
+  it counted, and the limits of the measurement.
+- **The digest is what makes it checkable rather than merely readable**: `reference_digest` is
+  sha256 over the canonical JSON of the exact rows counted, so a re-run can prove it is describing
+  the same rows rather than a listing that has since changed.
+- Free on purpose. A trust layer that has to buy a wallet before it can verify our number will not
+  verify it."""
+
     content = f"""# Kristo Intelligence API
 
 > AI-powered DeFi trading signals and crypto market intelligence.
@@ -4892,6 +4949,8 @@ Each one returns the real response shape with example data, and costs nothing.
 Use them to build and test a client before spending anything.
 
 {sample_lines}
+
+{refusal_census_block}
 
 #### Free: an honest on-chain audit of our own receiver
 
