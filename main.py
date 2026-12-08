@@ -3851,6 +3851,17 @@ REAL_X402_ROUTES: List[dict] = [
         # The census's promotion note set the precedent on 26.11: its canary was **our own gas
         # wallet**, recorded as proving the plumbing and not demand. This entry starts one step
         # earlier — no canary at all — and will carry the transaction once it exists.
+        # THE CANARY SETTLED ON 08.12.2026, and it is recorded with what it proves and what it
+        # does not. **Paid by OUR OWN gas wallet, so it proves the plumbing and not demand** — the
+        # same sentence the census's promotion carries, for the same reason.
+        #
+        # It also earned its keep before it settled: the first attempt answered **HTTP 500 with
+        # `paid=False`**, because `resolve_pay_to` read an unbound name on the one status it exists
+        # for. Every test passed, because the route tests mock the resolver — *the resolver was
+        # mocked by the tests written to exercise the thing that calls it.* Fixed in `42ab237` and
+        # pinned by five tests that drive the real function against a fake 402.
+        "canary": "0xc2f59d1892b8884e68201cb66c15e6ea46224f49394e6c104dfd75a77fcc7b39 "
+                  "(success: true, 0.25 USDC, paid by our own gas wallet — plumbing, not demand)",
         "id": "endpoint-demand",
         "name": "x402 Endpoint Demand Measurement",
         "description": (
@@ -3864,11 +3875,23 @@ REAL_X402_ROUTES: List[dict] = [
         "endpoint": "/api/v1/endpoint-demand",
         "method": "GET",
         "price_usdc": KRISTO_ENDPOINT_DEMAND_PRICE,
-        # NOT A FIELD THE VITRINE PUBLISHES — it is read by nothing, and it is here so that the
-        # next author sees the state without opening HANDOVER: **this route has never been
-        # paid.** Delete it in the commit that records the canary settlement.
-        "promotion": "no canary settled yet — promoted so the discovery document can list it, "
-                     "and this note is replaced by the transaction when one exists",
+        # NOT A FIELD THE VITRINE PUBLISHES — it is read by nothing, and it is here so the next
+        # author sees the state without opening HANDOVER.
+        #
+        # THE CANARY SETTLED ON 08.12.2026, and it is recorded with what it proves and what it does
+        # not: **paid by OUR OWN gas wallet, so it proves the plumbing and not demand** — the same
+        # sentence the census's promotion carries, for the same reason.
+        #
+        # It also earned its keep before it settled. The first attempt answered **HTTP 500 with
+        # `paid=False`**, because `resolve_pay_to` read an unbound name on the one status it exists
+        # for — 402 is an error status, so `urlopen` raises and `response` is never bound. **Every
+        # test passed, because the route tests mock the resolver: the resolver was mocked by the
+        # tests written to exercise the thing that calls it.** Fixed in `42ab237`, and pinned by
+        # five tests that drive the real function against a fake 402.
+        #
+        # The `canary` field is at the TOP of this entry; it was written here twice by an edit that
+        # anchored on the census's closing brace, the same mistake that put the whole row into the
+        # vitrine twice earlier today.
     },
     {
         "id": "signal",
