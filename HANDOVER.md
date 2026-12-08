@@ -20045,6 +20045,50 @@ from outside people* is work the world does, not work this repository does.
 
 
 
+## §GF — A builder whose checklist is our build order, and the one item it costs the owner
+
+**08.12.2026, 19:00 EET.** The owner sent two X screenshots: **`@convictionprtcl`** quoting
+**`@notorious_d_e_v`** — *"If there are no transactions, there is no market! Give your sovereign agent
+a wallet and a signed mandate, and let AI pay AI."*
+
+**And the checklist he publishes for what an agent deal must encode — discovery, delivery, security,
+trust, sovereignty, data protection, RECORDS, INVOICING, REFUNDS, insurance, agent banking — is,
+item for item, the build order of the last four days.** Checked against the live service rather than
+against memory:
+
+| his item | what we serve |
+|---|---|
+| **records** | `/api/v1/refusal-census` — free, with a `sha256` digest of the exact rows counted |
+| **invoicing** | `/api/sales` — gross, refunded and net **published separately**, with the window its rows cover |
+| **refunds** | **`refund_policy` in every 402** — what qualifies, how, the precedent with its amount, and what does not |
+| discovery, delivery, security, trust, sovereignty | the vitrine, the discovery documents, `openapi.json`, `llms.txt`, `/sample` on every route, and `verify-seller` |
+
+**WHY THAT MATTERS MORE THAN THE POST.** A builder with **5,414 followers and a 3,800-member
+community**, who **builds `@PayAINetwork`** — the facilitator we are already listed with — and is an
+active contributor to **`@402.org`**, has independently written down the same list we spent four days
+implementing. **And he is asking for it in public, which is the cheapest possible moment to answer.**
+
+**The reply is drafted and ready at `docs/DRAFTS_for_owner/note_to_notorious_dev.md`** — a 270-character
+X reply, a longer post, and **a "what NOT to claim" section** that matters more than either: *do not
+claim demand (0.326 USDC lifetime external, ~90% of it not customers), do not quote the funnel
+(`P0.0d` is unreconciled), and do not say "nine MCP tools" — it is nine paid routes and eight tools.*
+
+**POSTING NEEDS THE OWNER'S X SESSION AND IS THE ONLY THING STANDING IN THE WAY.** It is added to
+the owner's list as a distribution item rather than a task, because a session cannot post and should
+not pretend a draft is a message — *an unsent draft has the value of no draft*, which is this file's
+own rule.
+
+### And one small correction, because the rule caught me
+
+**The first version of that draft file said "300 characters. TOO LONG."** Measured, it is **270 and
+fits.** `AGENTS.md` §2 says *a limit is a number, and a draft has to be checked against it* — **and I
+guessed instead of running two lines of Python, which is the same defect as every hand-typed figure
+in this record.** Corrected in place, with the wrong number kept beside the right one rather than
+quietly overwritten.
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
