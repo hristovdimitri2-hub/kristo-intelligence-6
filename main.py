@@ -8460,7 +8460,19 @@ def api_stats():
 
 @app.route("/api/bot-status")
 def api_bot_status():
-    """Return Telegram bot integration status."""
+    """Telegram bot integration status, with the one field that misled two buyers explained.
+
+    **`last_heartbeat` IS NOT A LIVENESS SIGNAL, AND TWO BUYERS READ IT AS ONE.** It is written by
+    `_record_telegram_activity`, which runs **when a Telegram update is handled** — so it advances
+    only while somebody is messaging the bot, and it sits at the process start otherwise. joey at
+    402reviews measured it five hours old and reported it as the top problem in our public record;
+    it is also the `stale` entry in that record.
+
+    **So the field is now accompanied by what it means, whether the bot is configured at all, and a
+    real liveness value.** Renaming it would break callers; leaving it bare would keep the same
+    misleading reading. *A timestamp whose meaning is not published is a number a buyer will read as
+    the thing they were looking for.*
+    """
     _record_request("api_bot_status", True)
     with _lock:
         status = dict(_bot_status)
@@ -8468,6 +8480,19 @@ def api_bot_status():
     status["last_heartbeat"] = status.get("last_heartbeat", "")
     status["uptime_started"] = status.get("uptime_started", "")
     status["wallet"] = wallet_info
+
+    # The honest companions, added 08.12.2026 after two independent buyer reports.
+    configured = bool((os.getenv("TELEGRAM_BOT_TOKEN") or "").strip())
+    status["telegram_bot_configured"] = configured
+    status["last_heartbeat_means"] = (
+        "The time a Telegram update was last HANDLED. It advances only while somebody messages the "
+        "bot, so it is not a liveness signal for this service — see `service_time` and "
+        "`uptime_started` for that.")
+    if not configured:
+        status["last_heartbeat_note"] = (
+            "No Telegram bot token is configured in this deployment, so no update is ever handled "
+            "and this timestamp cannot advance. It is the process start, not a failure.")
+    status["service_time"] = datetime.now(timezone.utc).isoformat()
     return _safe_jsonify(status)
 
 
