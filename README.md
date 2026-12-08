@@ -97,11 +97,20 @@ from the amounts the 402 challenges actually demand:
 | `GET /api/arb/opportunities` | 0.005 |
 | `GET /api/v1/verify-seller` | 0.05 |
 | `GET /api/v1/demand-census` | 0.25 |
+| `GET /api/v1/endpoint-demand` | 0.25 |
 
 `/api/v1/verify-seller` is the one route that takes input: pass
 `?receiver=0x…` to audit any Base address's incoming USDC before you pay it.
 It is priced above the rest because it reads a live window of chain logs per
 call rather than serving a cached snapshot.
+
+`/api/v1/endpoint-demand` also takes input — `?url=<endpoint>` — and it is the
+only route here whose subject is somebody else's service: it reads that
+endpoint's unpaid 402, takes the `payTo` it names, and serves the dated
+aggregate of settlements to that address on Base. It is a snapshot from a job
+rather than a live scan, because `eth_getLogs` is chunk-capped, and an endpoint
+nobody has measured yet is refused with `payment_taken: false` rather than sold
+an empty aggregate.
 
 `/api/v1/demand-census` is the dearest call here and the only one that sells a
 **measurement rather than data**: the per-agent demand table behind this
@@ -199,6 +208,7 @@ anything:
 | `GET /api/arb/opportunities/sample` | `/api/arb/opportunities` |
 | `GET /api/v1/verify-seller/sample` | `/api/v1/verify-seller` |
 | `GET /api/v1/demand-census/sample` | `/api/v1/demand-census` |
+| `GET /api/v1/endpoint-demand/sample` | `/api/v1/endpoint-demand` |
 
 ## Repository layout
 
@@ -210,7 +220,7 @@ blockchain/wallet.py     # Base wallet, USDC transfers, on-chain verification
 scripts/                 # On-chain recon tools, demo agent, E2E helpers
 examples/demo_agent/     # Public reference x402 client
 docs/                    # Audit reports, recon findings, outreach docs
-tests/                   # Test suite (1895 tests)
+tests/                   # Test suite (1916 tests)
 ```
 
 ## Verification
@@ -224,7 +234,7 @@ tests/                   # Test suite (1895 tests)
   canonical v2 challenges (CAIP-2 `eip155:8453`, atomic units, bazaar schema)
 - **23/23 adversarial audit** (mystery-agent simulation, 2026-08-29 — a dated
   snapshot; see the banner in `docs/MYSTERY_AGENT_REPORT.md`)
-- **1895 automated tests** in this repository
+- **1916 automated tests** in this repository
 
 ## Docs
 

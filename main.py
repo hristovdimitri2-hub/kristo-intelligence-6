@@ -58,6 +58,7 @@ from config import (
     KRISTO_WHALEFLOW_PRICE,
     KRISTO_VERIFY_SELLER_PRICE,
     KRISTO_DEMAND_CENSUS_PRICE,
+    KRISTO_ENDPOINT_DEMAND_PRICE,
 )
 
 # ── Real-time market data integration ─────────────────────────────────────
@@ -193,6 +194,13 @@ X402_PRICE_MAP = {
     # `isError: true` and the PaymentRequired payload, NOT with an HTTP 402. See
     # the carve-out in `_x402_paywall`.
     "/mcp": KRISTO_STATS_PRICE,
+    # The demand measurement for ANY x402 endpoint (07.12.2026, owner-approved build).
+    # Read the named endpoint's own 402, take the `payTo` it names, and serve the dated
+    # aggregate of settlements to that address on Base. Category-agnostic by construction:
+    # the same code measures a game shop, a weather API and a DeFi signal, because it
+    # measures the RAIL and not the product. See the reasoning at
+    # KRISTO_ENDPOINT_DEMAND_PRICE in config.py.
+    "/api/v1/endpoint-demand": KRISTO_ENDPOINT_DEMAND_PRICE,
 }
 
 # ── Buyer-worded URL aliases (10.11.2026) ───────────────────────────────────
@@ -337,6 +345,11 @@ X402_RESOURCE_SERVICE_NAMES = {
     # The MCP surface's GET (25.11.2026), named after its job like every other
     # paid route: what the caller gets is the tool catalogue and its terms.
     "/mcp": "Kristo MCP tool catalogue",
+    # AND THE FIRST ONE WHOSE JOB IS ABOUT SOMEBODY ELSE'S ENDPOINT (07.12.2026). The name has
+    # to say what is measured, because "Kristo endpoint demand" would leave a buyer guessing
+    # whether it returns our demand or theirs — and the whole product is that it returns
+    # THEIRS, read from the chain rather than self-reported.
+    "/api/v1/endpoint-demand": "Kristo x402 endpoint demand",
 }
 X402_DEFAULT_SERVICE_NAME = "Kristo Intelligence"
 
@@ -456,6 +469,18 @@ CHALLENGE_DESCRIPTIONS = {
         "the summary document for the surface. The same manifest is free at "
         "/mcp.json."
     ),
+    # THE FIRST DESCRIPTION FOR A ROUTE THAT IS PRICED BUT NOT IN THE VITRINE, and the reason
+    # it needs one here rather than in REAL_X402_ROUTES: the documented rule is that a route is
+    # promoted into the public vitrine only after a paid canary settles on-chain, and this one
+    # has never been sold. The `when-to-use` requirement applies to every PAID route regardless,
+    # so the sentence lives here until the canary exists and the row moves.
+    "/api/v1/endpoint-demand": (
+        "The demand for ANY x402 endpoint, measured rather than self-reported: its unpaid "
+        "402 is read, the `payTo` it names is taken, and settlements to that address on Base "
+        "are served as a dated aggregate — window, distinct payers, value, coverage, and what "
+        "the measurement cannot say. Useful when a seller is deciding what to list and needs "
+        "to know whether anyone pays for that kind of endpoint, not whether it is reachable."
+    ),
 }
 
 # ── NEXUS Discovery Engine URL ──────────────────────────────────────────────
@@ -488,7 +513,15 @@ X402_PAID_ENDPOINTS = {"/api/sales", "/api/stats", "/api/bot-status",
                        # URL. `_x402_paywall` returns None for every non-GET method
                        # here, because the MCP transport must keep answering an
                        # unpaid tool call with a tool result, not with a 402.
-                       "/mcp"}
+                       "/mcp",
+                       # The demand measurement for ANY x402 endpoint (07.12.2026,
+                       # owner-approved). Paywalled and priced like the routes above and —
+                       # like the census before its canary settled — NOT in
+                       # REAL_X402_ROUTES yet: the documented rule is that a route enters the
+                       # public vitrine only after a paid canary settles on-chain, and this
+                       # one has never been sold. It is in the price map, so it can be paid;
+                       # it is not in the vitrine, so it is not advertised as proven.
+                       "/api/v1/endpoint-demand"}
 
 # An alias is a paid route in every sense — it must be paywalled, priced,
 # funnelled and described exactly like the canonical path, or it becomes a free
@@ -603,6 +636,12 @@ X402_FREE_ENDPOINTS = {
     # paying first. The sample is hand-written and contains no real agent, so it
     # discloses the schema and nothing about who calls us.
     "/api/v1/demand-census/sample",
+    # And the endpoint-demand sample, 07.12.2026, for the same reason one step further out: the
+    # buyer of this route is deciding whether to MEASURE a market, and the shape of the answer —
+    # the window, the coverage, the `cannot_say` block — is what the decision turns on. Served
+    # from `_BAZAAR_OUTPUT_EXAMPLES`, so it is the same document the 402 declares and cannot
+    # drift from it.
+    "/api/v1/endpoint-demand/sample",
 }
 
 # ── Logging ────────────────────────────────────────────────────────────────
@@ -2427,7 +2466,10 @@ def _get_dynamic_price(ip: str, endpoint: str = "") -> float:
     # That is the same failure the verify-seller line above was written for, and
     # it is worth being blunt about: the first route dear enough to trigger it
     # is exactly the route a discount must not undercut.
-    if canonical in ("/api/v1/verify-seller", "/api/v1/demand-census"):
+    # `/api/v1/endpoint-demand` joins them at $0.25: the 11th paid call would otherwise buy a
+    # $0.25 measurement for $0.01, which is the same 96% cut the census line above refuses.
+    if canonical in ("/api/v1/verify-seller", "/api/v1/demand-census",
+                     "/api/v1/endpoint-demand"):
         return base
     with _lock:
         paid_count = _paid_calls_usage.get(ip, 0)
@@ -2467,6 +2509,58 @@ def _safe_jsonify(obj):
 # whaleflow → {state, whales[], threshold_usdc, scanned_until_block, source};
 # signal    → {generated_at, signals[] with scan_info}; stats → counters.
 _BAZAAR_OUTPUT_EXAMPLES = {
+    # The demand measurement for any x402 endpoint (07.12.2026). **The example is the document
+    # `scripts/build_endpoint_demand.py` writes**, with illustrative numbers — because a schema
+    # shown to a buyer that nests differently from the document it describes is a wrong answer
+    # however right the numbers in it are (the lesson recorded beside the census example).
+    #
+    # Every field a buyer needs in order to judge the measurement is here: the window, the
+    # coverage INCLUDING whether anything was refused, and `cannot_say`, which is not a
+    # disclaimer but part of the product.
+    "/api/v1/endpoint-demand": {
+        "endpoint_demand_version": 1,
+        "served_by": "/api/v1/endpoint-demand",
+        "measured_by": "scripts/build_endpoint_demand.py",
+        "generated_at": "2026-12-07T18:00:00+00:00",
+        "endpoint": {
+            "url": "https://example.test/api/paid",
+            "scanned_payTo": "0x00000000000000000000000000000000000000a1",
+        },
+        "window": {
+            "block_from": 54384804,
+            "block_to": 67344804,
+            "first_settlement_block": 64800211,
+            "last_settlement_block": 67205194,
+            "first_ts": "2026-11-30T08:52:07+00:00",
+            "last_ts": "2026-12-06T07:40:13+00:00",
+            "requested_days": 30,
+        },
+        "totals": {
+            "settlements": 41,
+            "distinct_payers": 5,
+            "usdc": 0.548,
+        },
+        "payers": [
+            {"payer": "0x00000000000000000000000000000000000000b1",
+             "settlements": 22, "usdc": 0.188, "first": None, "last": None},
+            {"payer": "0x00000000000000000000000000000000000000b2",
+             "settlements": 16, "usdc": 0.258, "first": None, "last": None},
+        ],
+        "coverage": {
+            "chunk_blocks": 50000,
+            "failed_chunks": 0,
+            "unreadable_rows": 0,
+            "complete": True,
+        },
+        "source": "Base mainnet USDC Transfer logs, public RPC",
+        "cannot_say": [
+            "which ROUTE was called - a chain transfer carries the payer and the amount, "
+            "not the path",
+            "whether the payer was satisfied - a settlement is money moved, not a delivery",
+            "whether a payer is the SELLER'S OWN TESTING - a USDC transfer carries an "
+            "address, not an identity, so every total is an upper bound",
+        ],
+    },
     "/api/v1/whaleflow": {
         "state": "ok",
         "threshold_usdc": 5_000_000,
@@ -2876,6 +2970,38 @@ X402_INPUT_QUERY_PARAMS = {
             "Both parameters are optional. `limit` is the honest lever: the "
             "default 50 rows is ~4.2k tokens, and an agent that only needs a "
             "few whales can ask for 5 and pay for a fraction of the tokens."
+        ),
+    },
+    # ── The demand measurement for any endpoint (07.12.2026) ──────────────
+    # THE FIRST ROUTE WHOSE INPUT IS A URL WE DO NOT CONTROL. `url` is required, and it is
+    # the only thing that decides what the answer is about: read that endpoint's unpaid 402,
+    # take the `payTo` it names, and serve the dated aggregate of settlements to it.
+    #
+    # The required parameter is declared HERE, in the one place the 402 challenge and the
+    # "nothing was taken" guard both read — `_x402_unservable_payload` is driven by this
+    # declaration, so a request without `url` is refused with `payment_taken: false` instead
+    # of being charged for an answer that cannot exist.
+    "/api/v1/endpoint-demand": {
+        "properties": {
+            "url": {
+                "type": "string",
+                "description": (
+                    "The x402 endpoint to measure, as a full https URL. Its unpaid 402 is "
+                    "read to find the `payTo` it names; settlements to THAT address on Base "
+                    "are what the answer reports. Required."
+                ),
+            },
+        },
+        "required": ["url"],
+        # An illustrative endpoint, NOT ours — the same rule the verify-seller example
+        # learned the hard way: an example that names our own address invites a buyer to
+        # measure the wrong thing.
+        "example": {"url": "https://example.test/api/paid"},
+        "note": (
+            "The measurement is a DATED SNAPSHOT, not a live scan: `eth_getLogs` is capped, "
+            "so a window is read by a job and the snapshot carries the window it was read "
+            "over. An endpoint nobody has measured yet is refused with `payment_taken: "
+            "false` rather than sold an empty aggregate."
         ),
     },
 }
@@ -3716,6 +3842,35 @@ def _run_catalog_agent_demo(product: dict, user_input: str) -> dict:
 # return as real products only when real execution exists behind them.
 REAL_X402_ROUTES: List[dict] = [
     {
+        # THE FIRST ROUTE IN THE VITRINE WHOSE SUBJECT IS SOMEBODY ELSE'S ENDPOINT, and the
+        # first promoted with its canary still to run. **The description says so out loud**,
+        # which is what the vitrine rule is for: the rule exists so that proven demand is never
+        # claimed where there is none, and a sentence stating that nothing has settled yet
+        # serves that purpose better than keeping the route invisible.
+        #
+        # The census's promotion note set the precedent on 26.11: its canary was **our own gas
+        # wallet**, recorded as proving the plumbing and not demand. This entry starts one step
+        # earlier — no canary at all — and will carry the transaction once it exists.
+        "id": "endpoint-demand",
+        "name": "x402 Endpoint Demand Measurement",
+        "description": (
+            "The demand for ANY x402 endpoint, measured not self-reported: its unpaid 402 is "
+            "read, the `payTo` it names is taken, and settlements to that address on Base are "
+            "served as a dated aggregate — window, distinct payers, value, coverage and what "
+            "the measurement cannot say. Useful when a seller is deciding what to list and "
+            "needs to know whether anyone pays for that kind of endpoint. A snapshot from a "
+            "job, not a live scan."),
+        "category": "market",
+        "endpoint": "/api/v1/endpoint-demand",
+        "method": "GET",
+        "price_usdc": KRISTO_ENDPOINT_DEMAND_PRICE,
+        # NOT A FIELD THE VITRINE PUBLISHES — it is read by nothing, and it is here so that the
+        # next author sees the state without opening HANDOVER: **this route has never been
+        # paid.** Delete it in the commit that records the canary settlement.
+        "promotion": "no canary settled yet — promoted so the discovery document can list it, "
+                     "and this note is replaced by the transaction when one exists",
+    },
+    {
         "id": "signal",
         "name": "Trading-Agent Signals",
         "description": "Action, confidence, price_usd and one-line reasoning for Ethereum (ETH)/ONDO/KAITO/DEGEN — refreshed every 5 minutes from live market data. Useful when an agent has to act on a market view and needs a stated action and its reason rather than raw prices. Its own measured record is published free at /public/signals/history and travels with every paid response: as scored to date it is a losing record, because the average miss is larger than the average hit. Read the record before acting on a signal.",
@@ -3840,6 +3995,19 @@ REAL_X402_ROUTES: List[dict] = [
         "price_usdc": KRISTO_DEMAND_CENSUS_PRICE,
     },
 ]
+
+
+#: THE AGENTS CATALOGUE, AND IT IS NOT THE VITRINE. `/api/v1/agents` used to answer with
+#: `_real_routes_payload()`, which is `REAL_X402_ROUTES` — so anything added to the vitrine appeared
+#: here automatically and nothing was ever added here by hand. **The endpoint-demand entry was
+#: written into the VITRINE twice on 07.12.2026 by an edit that anchored on the census's closing
+#: brace**, and the symptom was a catalogue of ten products where nine exist: one product, two
+#: cards, which is the defect this file warns about in three other places. Caught by
+#: `test_a2a_agent_card.py` counting the card against `REAL_X402_ROUTES`.
+_AGENTS_CATALOGUE_NOTE = (
+    "The catalogue is the vitrine. There is no second list to keep in step — which is why a "
+    "duplicate in REAL_X402_ROUTES showed up as a tenth product everywhere at once."
+)
 
 
 def _real_routes_payload() -> List[dict]:
@@ -6464,6 +6632,13 @@ _X402_UNREADY_PRODUCERS = {
                                "no_opportunities_to_deliver"),
     "/api/v1/demand-census": ("the demand census snapshot",
                               "no_census_to_deliver"),
+    # AND THE FIRST ONE WHOSE "HAS IT RUN" DEPENDS ON THE REQUEST. Every producer above either
+    # has a product in hand or does not; this route's product is per-endpoint, so the guard asks
+    # a narrower question — "do we hold a snapshot for the `payTo` this caller named" — and
+    # refuses when we do not. **An unmeasured endpoint is not an empty aggregate**, and selling
+    # one would be the failure the community treats as the worst.
+    "/api/v1/endpoint-demand": ("the demand snapshot for that receiver",
+                                "no_measurement_for_that_receiver"),
 }
 
 #: What the generic "has not run yet" sentence cannot say about a route whose
@@ -6473,6 +6648,12 @@ _UNREADY_PRODUCER_NOTES = {
         "The census is generated offline, from the production ledger, by "
         "scripts/build_demand_census.py; this deployment has not been given a "
         "snapshot yet."),
+    "/api/v1/endpoint-demand": (
+        "Each endpoint's demand is measured offline by scripts/build_endpoint_demand.py, "
+        "because `eth_getLogs` is chunk-capped and a 30-day window is about 13 million blocks. "
+        "A receiver nobody has measured has no snapshot to serve — and an endpoint that "
+        "did not answer, or that answered without a readable `payTo`, is refused for the same "
+        "reason: there was nothing to measure."),
 }
 
 #: Producers the unready guard has already tried to start in THIS process.
@@ -6576,6 +6757,24 @@ def _x402_unready_payload(endpoint: str):
         # evidence and there is no partial state to read.
         produced = _demand_census_ready()
         evidence = {"demand_census_snapshot": _DEMAND_CENSUS_SNAPSHOT_PATH}
+    elif canonical == "/api/v1/endpoint-demand":
+        # AND THE FIRST BRANCH WHOSE ANSWER DEPENDS ON THE REQUEST. Every producer above has a
+        # product or does not; this one's product is per-RECEIVER, so "has the producer run" is
+        # the narrower question "do we hold a snapshot for the `payTo` this caller named".
+        #
+        # A receiver nobody measured is NOT an empty aggregate — it is the absence of a
+        # measurement, and selling one would be the failure this guard exists to prevent. The
+        # resolution is cached (see `services.endpoint_demand`), so the outside call a buyer
+        # triggers here is bounded and does not repeat on a retry.
+        from services import endpoint_demand as _ed
+        _url = (request.args.get("url") or "").strip()
+        _pay_to, _problem = _ed.resolve_pay_to(_url)
+        if _problem:
+            produced = False
+            evidence = {"endpoint_demand_url": _url, "endpoint_demand_reason": _problem}
+        else:
+            produced = _ed.load_snapshot(_pay_to) is not None
+            evidence = {"endpoint_demand_url": _url, "endpoint_demand_pay_to": _pay_to}
     else:  # /api/arb/opportunities
         from services.arb_radar import get_scan_info
         try:
@@ -8235,6 +8434,46 @@ def api_demand_census():
             "retryable": True,
             "request_id": getattr(g, "request_id", ""),
         })
+        resp.status_code = 503
+        resp.headers["Retry-After"] = "3600"
+        return resp
+    return _safe_jsonify(document)
+
+
+# ── The demand measurement for ANY x402 endpoint (07.12.2026, owner-approved) ──
+# THE FIRST ROUTE WHOSE SUBJECT IS ANOTHER SELLER'S ENDPOINT. It reads the named endpoint's
+# unpaid 402, takes the `payTo` it names, and serves the dated snapshot of settlements to that
+# address on Base. `services/endpoint_demand.py` owns the resolution and the document; this is
+# only the HTTP shape, and it follows `api_demand_census` exactly, for the same reason: **a paid
+# route that answers an empty aggregate because its snapshot is missing has taken money for a
+# non-answer**, and the buyer's agent only ever sees that the money is gone.
+#
+# The paywall's unready guard has already refused an unmeasured endpoint BEFORE settlement (see
+# `_X402_UNREADY_PRODUCERS`). This branch is the belt to that braces, for the moment between the
+# guard and the handler.
+#
+# IT IS NOT A LIVE SCAN, AND THAT IS A PRICE DECISION RATHER THAN AN ENGINEERING ONE: a route
+# that scanned on request would hold a worker for minutes and would report a different window
+# every time it was asked — which is the defect this project spent a week removing from its own
+# documents. The window is the one the snapshot carries, and the document says so.
+@app.route("/api/v1/endpoint-demand")
+def api_endpoint_demand():
+    _record_request("api_endpoint_demand", True)
+    from services import endpoint_demand
+
+    url = (request.args.get("url") or "").strip()
+    pay_to, problem = endpoint_demand.resolve_pay_to(url)
+    if problem:
+        resp = jsonify(endpoint_demand.unmeasured_body(
+            url, pay_to, problem, KRISTO_ENDPOINT_DEMAND_PRICE))
+        resp.status_code = 503
+        resp.headers["Retry-After"] = "3600"
+        return resp
+
+    document = endpoint_demand.load_snapshot(pay_to)
+    if document is None:
+        resp = jsonify(endpoint_demand.unmeasured_body(
+            url, pay_to, "not_measured", KRISTO_ENDPOINT_DEMAND_PRICE))
         resp.status_code = 503
         resp.headers["Retry-After"] = "3600"
         return resp

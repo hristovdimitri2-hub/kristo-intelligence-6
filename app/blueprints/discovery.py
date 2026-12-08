@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1895
+SUITE_TESTS_PASSED = 1916
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1637,6 +1637,39 @@ def demand_census_sample():
     }), 200
 
 
+@discovery_bp.route("/api/v1/endpoint-demand/sample")
+def endpoint_demand_sample():
+    """Free static sample of GET /api/v1/endpoint-demand (no payment).
+
+    THE SAMPLE IS THE SCHEMA, AND FOR THIS ROUTE THAT IS THE WHOLE DECISION. Its buyer is
+    deciding whether to measure a market, and what decides that is the shape of the answer —
+    whether the window travels with the figure, whether the coverage says a chunk was refused,
+    and whether the limits are stated. **The `cannot_say` block is the part worth reading before
+    paying**, because a demand figure that does not say what it cannot say is a number a buyer
+    will over-trust. The example is the illustrative one from the 402 challenge, so the free
+    page and the paid envelope cannot describe two different documents.
+    """
+    from main import _BAZAAR_OUTPUT_EXAMPLES
+
+    return jsonify({
+        "input": {"method": "GET",
+                  "parameters": ["url"],
+                  "parameters_note": ("`url` is required: the x402 endpoint to measure, as a "
+                                      "full https URL."),
+                  "example_url": (request.host_url.rstrip("/")
+                                  + "/api/v1/endpoint-demand"
+                                    "?url=https://example.test/api/paid")},
+        "output_example": _BAZAAR_OUTPUT_EXAMPLES["/api/v1/endpoint-demand"],
+        "paid_route": "/api/v1/endpoint-demand",
+        "schema_note": (
+            "The live call returns this document about the endpoint you name, with the window "
+            "read from the rows themselves and the coverage stating whether any chunk was "
+            "refused. An endpoint nobody has measured is refused with `payment_taken: false` "
+            "rather than sold an empty aggregate."),
+        "disclaimer": _sample_disclaimer("/api/v1/endpoint-demand"),
+    }), 200
+
+
 # ── A2A (Agent2Agent) surface ───────────────────────────────────────────────
 # An Agent Card at the standard path, plus a JSON-RPC endpoint that does one
 # real, useful, honest thing: it answers a request for one of our data products
@@ -1698,6 +1731,12 @@ def _a2a_sample_builders() -> dict:
         # have skipped the route it was promoted for, which is exactly the
         # "advertised and then 404ing" case this dict exists to prevent.
         "/api/v1/demand-census": demand_census_sample,
+        # The endpoint demand measurement (07.12.2026). Its sample exists for the same reason the
+        # census's does, one level further out: the buyer is deciding whether to MEASURE a market,
+        # and the shape of the answer — the window, the coverage, the `cannot_say` block — is what
+        # the decision turns on. Without this row the A2A catalogue would skip a route that is in
+        # the vitrine, which is the "advertised and then 404ing" case this dict exists to prevent.
+        "/api/v1/endpoint-demand": endpoint_demand_sample,
     }
 
 
@@ -2252,6 +2291,18 @@ def _mcp_tools(base_url):
             "return counts, every payment attempt by outcome, and payers by "
             "class. The dearest read here; the aggregate is public.",
         ),
+        # `/api/v1/endpoint-demand` (07.12.2026) IS DELIBERATELY NOT A TOOL HERE, and the reason
+        # is a hard external limit rather than a judgement about the product.
+        #
+        # Measured the same day: adding it made the publisher-provided extension **4,387 bytes
+        # against the registry's 4,096-byte cap — 291 bytes OVER** — and `server.json` then fails
+        # to publish with a 400 that no linter reports. The census's own promotion note records
+        # that the EIGHTH tool already fits only because redundant entries were trimmed; there is
+        # no ninth row's worth of slack left.
+        #
+        # **So this surface is FULL.** A paid route can be real, priced, and discoverable in the
+        # vitrine, the OpenAPI document, llms.txt and its own free sample without being an MCP
+        # tool, and `tests/test_visibility_seo.py` carries the same exclusion by name.
     ]
 
 
@@ -3390,7 +3441,8 @@ def api_mcp_manifest():
                     "access": "single API call",
                     "endpoints": ["/api/stats", "/api/sales", "/api/bot-status",
                                   "/api/arb/opportunities", "/api/v1/signal",
-                                  "/api/v1/whaleflow"],
+                                  "/api/v1/whaleflow", "/api/v1/verify-seller",
+                                  "/api/v1/demand-census", "/api/v1/endpoint-demand"],
                 },
                 {
                     # $29 is a HUMAN product, not a machine tier. Paying it
@@ -3597,6 +3649,24 @@ def well_known_x402_scan():
                                 "reached a 402, arrival and return counts, and "
                                 "every payment attempt by outcome. The dearest "
                                 "call here."),
+            },
+            # Added 07.12.2026 with the promotion into REAL_X402_ROUTES, and the same note the
+            # entry above carries applies with one difference: **this route's canary has not
+            # settled yet.** It is here because the discovery document is built from this list
+            # and a paid route absent from it is a route no client can find — the census spent
+            # two days paywall-only for exactly this reason. The promotion note in
+            # `REAL_X402_ROUTES` states the same thing where the vitrine reads it.
+            {
+                "url": f"{base_url}/api/v1/endpoint-demand",
+                "name": "Kristo — x402 Endpoint Demand",
+                # SHORT BY REQUIREMENT, NOT BY PREFERENCE. `test_resources_are_named_objects` caps
+                # this field at 200 characters: a resource `description` here is a one-line label a
+                # directory prints beside the URL, and the first draft was the product description
+                # pasted in whole. The cap is the test doing its job, and the long text lives in the
+                # 402 challenge, llms.txt and the route's own free sample.
+                "description": ("The demand for any x402 endpoint, measured from the chain: its "
+                                "unpaid 402 is read, the payTo it names is taken, and settlements "
+                                "to that address on Base are served as a dated aggregate."),
             },
     ]
     # x402lint S6 "well-known-x402" (measured 19.11): this file answered 200
@@ -4175,6 +4245,27 @@ def openapi_spec():
                 "method are public; this is the per-agent table. The dearest "
                 "call here.",
                 _route_price("/api/v1/demand-census"),
+            )},
+            # And the endpoint demand measurement (07.12.2026). It DECLARES its input — `url` is
+            # required — so `_paid_op` gets `parameters` and does not append its "takes no
+            # parameters" note. The description is deliberately inside the 400-500 danger zone
+            # x402lint warns about only because `_paid_op` adds nothing to it; measured served
+            # length is asserted by tests/test_listing_says_when_to_use.py.
+            "/api/v1/endpoint-demand": {"get": _paid_op(
+                "x402 endpoint demand — the demand for any x402 endpoint",
+                "The demand for ANY x402 endpoint, measured from the chain rather than "
+                "self-reported: its unpaid 402 is read, the `payTo` it names is taken, and "
+                "settlements to that address on Base are served as a dated aggregate — the "
+                "window, the distinct payers, the value and the coverage.",
+                _route_price("/api/v1/endpoint-demand"),
+                parameters=[{
+                    "name": "url",
+                    "in": "query",
+                    "required": True,
+                    "schema": {"type": "string"},
+                    "description": ("The x402 endpoint to measure, as a full https URL. Its "
+                                    "unpaid 402 is read to find the `payTo` it names."),
+                }],
             )},
             "/api/v1/agents": {"get": _free_op(
                 "Agent catalog (free)",

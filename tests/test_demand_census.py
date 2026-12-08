@@ -100,8 +100,18 @@ def test_the_price_is_the_new_constant_and_is_not_hardcoded():
     # The owner-approved default, pinned because it is a business decision and
     # not an implementation detail: $0.25, above every existing route.
     assert float(KRISTO_DEMAND_CENSUS_PRICE) == 0.25
-    assert float(KRISTO_DEMAND_CENSUS_PRICE) > max(
+    # AT OR ABOVE EVERY OTHER ROUTE, NOT STRICTLY ABOVE. This read `>` until 07.12.2026, when
+    # `/api/v1/endpoint-demand` was added at the same $0.25 — it is the same kind of product one
+    # level down (a dated snapshot built offline, read once to decide whether to build or list),
+    # so pricing it differently would have been a distinction without a reason. The invariant
+    # that matters is that nothing CHEAPER sits in this band; the old wording also carried an
+    # accidental claim that the census is uniquely dearest, which was never the point.
+    assert float(KRISTO_DEMAND_CENSUS_PRICE) >= max(
         price for route, price in main.X402_PRICE_MAP.items() if route != ROUTE)
+    # And the routes sharing the top band are NAMED, so a third cannot appear unread.
+    assert sorted(route for route, price in main.X402_PRICE_MAP.items()
+                  if price >= float(KRISTO_DEMAND_CENSUS_PRICE)) == [
+        "/api/v1/demand-census", "/api/v1/endpoint-demand"]
 
 
 def test_nothing_else_in_the_price_map_moved():

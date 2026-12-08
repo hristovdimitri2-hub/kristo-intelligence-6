@@ -211,6 +211,26 @@ KRISTO_VERIFY_SELLER_PRICE = float(
 KRISTO_DEMAND_CENSUS_PRICE = float(
     os.getenv("KRISTO_DEMAND_CENSUS_PRICE", "0.25"))     # /api/v1/demand-census
 
+# ── The demand measurement for ANY x402 endpoint (07.12.2026, owner-approved) ──
+# `/api/v1/endpoint-demand?url=…` reads the named endpoint's own 402, takes the `payTo` it
+# names, and serves the DATED aggregate of settlements to that address on Base — the window,
+# the distinct payers, the coverage, and what the measurement cannot say.
+#
+# WHY IT IS PRICED WITH THE CENSUS AND NOT WITH THE PER-CALL DATA. The census answers "does
+# demand exist in this market"; this answers "does demand exist for THIS endpoint", which is
+# the same decision one endpoint down and is read once to decide whether to build or list. It
+# is the only product here whose buyer does not have to be a DeFi customer — the same code
+# measures a game shop, a weather API and a signal — and that is exactly the property the
+# owner's condition asked for: something that can sell anything rather than only signals.
+#
+# IT IS ALSO THE FIRST ROUTE WHOSE INPUT IS A URL WE DO NOT CONTROL, so it is the first that
+# can be asked about an endpoint we have never measured. The answer to that is a refusal that
+# moves no money, not an empty product — see `_x402_unready_payload`.
+#
+# Overridable like every other price, and it does not touch one.
+KRISTO_ENDPOINT_DEMAND_PRICE = float(
+    os.getenv("KRISTO_ENDPOINT_DEMAND_PRICE", "0.25"))    # /api/v1/endpoint-demand
+
 # ── Human products (NOT x402 routes) ──────────────────────────────────────
 # The Telegram VIP-analysis unlock is paid in USDC like a route but is a HUMAN
 # product, so it is deliberately NOT in X402_PRICE_MAP. It lives here anyway so
