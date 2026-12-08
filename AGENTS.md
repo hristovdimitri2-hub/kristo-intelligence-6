@@ -114,6 +114,24 @@ project has earned:
   the same rule this file applies to every figure, pointed at somebody else's words instead of
   our own numbers. **And the failure is asymmetric: a letter wrongly called important costs a
   minute, and one wrongly called empty costs the relationship.**
+* **WHEN YOU SAY A LETTER IS SENT, READ THE MAILBOX AND CHECK IT ARRIVED — AND LET THE SENDER
+  DO THE CHECKING.** The owner's standing instruction, recorded 07.12.2026 after he found a
+  bounce in his own inbox that the session had reported as delivered: *a reply went to
+  `support@obols.net`, the server answered `554 5.7.1 Relay access denied`, and the report said
+  "sent".* **The tool printed "check it back before believing it arrived" and the line was
+  ignored — which means the tool was not strong enough, and it now polls for a delivery failure
+  naming the recipient and exits 3.** *A warning a human has to act on, printed by a tool that
+  could have acted itself, is a warning that will be skipped.* Two corollaries worth keeping:
+
+  1. **A bounce hides inside the thread of the letter that failed, wearing our own subject.**
+     `inbox_digest` classified by thread sender and thread subject, so it reported
+     **`BOUNCES: 0`** while the failure sat in the inbox. It reads the message's own `From` now.
+  2. **Check the ADDRESS against the one the correspondent writes from**, not the one in their
+     signature block — `studio@netlobo.com` worked where `support@obols.net` refused relay.
+
+  **This rule lives here rather than in `HANDOVER.md` because an external reviewer looked for it
+  on 08.12.2026 and could not find it: a standing instruction that costs a bounced letter must
+  have a home a session actually reads.**
 
 ## 3. Language
 
