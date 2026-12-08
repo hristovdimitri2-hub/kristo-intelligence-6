@@ -102,13 +102,28 @@ def resolve_pay_to(url: str):
     request.add_header("Accept", "application/json")
     request.add_header("User-Agent",
                        "kristo-intelligence/1.0 (+https://kristo-intelligence-api.onrender.com)")
-    status, body = None, ""
+    status, body, headers = None, "", {}
+
+    # ── 402 IS AN ERROR STATUS, SO `urlopen` RAISES AND `response` IS NEVER BOUND ──────────────
+    #
+    # This function read `response.headers` AFTER the try block, which works for a 200 and raises
+    # `NameError: name 'response' is not defined` for **every 402** — and a 402 is the only status
+    # this function has any use for. **Measured in production on 08.12.2026, on the canary that was
+    # supposed to prove the route works: HTTP 500 with `paid=False`, so no money moved, and the
+    # route could not serve a single caller.**
+    #
+    # It survived every test because the route tests replace `resolve_pay_to` with a stub — **the
+    # resolver was mocked by the tests written to exercise the thing that calls it**, so the one
+    # path that only exists against a live endpoint was never executed. `test_endpoint_demand_route`
+    # now drives the REAL resolver against a fake opener that returns 402.
     try:
         with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
             status, body = response.status, response.read(65536).decode("utf-8", "replace")
+            headers = dict(getattr(response, "headers", {}) or {})
     except urllib.error.HTTPError as exc:
         status = exc.code
         body = exc.read(65536).decode("utf-8", "replace")
+        headers = dict(getattr(exc, "headers", {}) or {})
     except Exception:                                              # noqa: BLE001
         return _remember(url, (None, "unreachable"))
 
@@ -118,7 +133,7 @@ def resolve_pay_to(url: str):
 
     # The challenge may ride in the header, in the body, or both. The header is canonical.
     raw = ""
-    for name, value in (getattr(response, "headers", {}) or {}).items():
+    for name, value in headers.items():
         if str(name).lower() == "payment-required":
             raw = value
             break
