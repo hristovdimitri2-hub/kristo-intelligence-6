@@ -19900,6 +19900,57 @@ should be read.
 
 
 
+## §GC — The canary settled, and it earned its keep by failing first
+
+**08.12.2026, 10:02 EET.** `/api/v1/endpoint-demand` was promoted into the vitrine with its canary
+still to run, deployed, and **the canary settled**:
+
+```
+paid=True  status=200  price=250000
+receipt: {"success": true,
+          "transaction": "0xc2f59d1892b8884e68201cb66c15e6ea46224f49394e6c104dfd75a77fcc7b39",
+          "network": "base"}
+```
+
+**Paid by OUR OWN gas wallet, so it proves the plumbing and not demand** — the sentence the census's
+promotion carries, and the `canary` field in `REAL_X402_ROUTES` says exactly that.
+
+### And the first attempt was HTTP 500, which is what a canary is for
+
+```
+paid=False  status=500  price=250000
+{"error": "internal_error", "request_id": "8ec161b8db12484e"}
+```
+
+**`resolve_pay_to` read `response.headers` AFTER its `try` block.** 402 is an error status, so
+`urlopen` raises `HTTPError`, the handler sets `status = exc.code`, and **`response` is never bound
+— for every 402, which is the only status that function has any use for.** `NameError`, caught by
+the global handler, returned as a 500. **The route could not serve a single caller, and no money
+moved because `paid=False`.**
+
+**And every test passed.** The route tests replace `resolve_pay_to` with a stub — **the resolver was
+mocked by the tests written to exercise the thing that calls it**, so the one path that exists only
+against a live endpoint never ran. `tests/test_the_resolver_survives_a_402.py` now drives the REAL
+function against a fake opener returning 402, in the header and in the body. **Five tests, and the
+guard was seen to refuse: with the bug restored 3 fail, the file was restored byte-for-byte, and 5
+pass.**
+
+**This is the second defect today found by DOING the thing rather than testing it** — the first was
+the zero-value hole, found by a threat report rather than by the suite. **Both were in code written
+the same session, both passed the tests written for them, and both were found by something outside
+the tests: a stranger's threat report and a real payment.**
+
+### And the same anchor mistake, twice in one day
+
+**The `canary` field was written into the vitrine entry twice**, by an edit that anchored on the
+census's closing brace — **the same mistake that put the whole row into `REAL_X402_ROUTES` twice
+earlier today**, caught then by `test_a2a_agent_card.py` counting the card against the vitrine.
+**Two duplicate-key bugs in one afternoon from one habit: anchoring on a closing brace that appears
+more than once.** The next edit of that file should anchor on the route's own `"id"` line.
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
