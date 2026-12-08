@@ -3849,19 +3849,15 @@ REAL_X402_ROUTES: List[dict] = [
         # serves that purpose better than keeping the route invisible.
         #
         # The census's promotion note set the precedent on 26.11: its canary was **our own gas
-        # wallet**, recorded as proving the plumbing and not demand. This entry starts one step
-        # earlier — no canary at all — and will carry the transaction once it exists.
-        # THE CANARY SETTLED ON 08.12.2026, and it is recorded with what it proves and what it
-        # does not. **Paid by OUR OWN gas wallet, so it proves the plumbing and not demand** — the
-        # same sentence the census's promotion carries, for the same reason.
+        # wallet**, recorded as proving the plumbing and not demand.
         #
-        # It also earned its keep before it settled: the first attempt answered **HTTP 500 with
-        # `paid=False`**, because `resolve_pay_to` read an unbound name on the one status it exists
-        # for. Every test passed, because the route tests mock the resolver — *the resolver was
-        # mocked by the tests written to exercise the thing that calls it.* Fixed in `42ab237` and
-        # pinned by five tests that drive the real function against a fake 402.
-        "canary": "0xc2f59d1892b8884e68201cb66c15e6ea46224f49394e6c104dfd75a77fcc7b39 "
-                  "(success: true, 0.25 USDC, paid by our own gas wallet — plumbing, not demand)",
+        # THE CANARY SETTLED ON 08.12.2026, and it earned its keep before it settled: the first
+        # attempt answered **HTTP 500 with `paid=False`**, because `resolve_pay_to` read an unbound
+        # name on the one status it exists for. Every test passed, because the route tests mock the
+        # resolver — *the resolver was mocked by the tests written to exercise the thing that calls
+        # it.* Fixed in `42ab237` and pinned by five tests that drive the real function against a
+        # fake 402. **The transaction is in `ROUTE_CANARIES` below, NOT in this dict** — see there
+        # for why, and it is a defect this session shipped and then caught.
         "id": "endpoint-demand",
         "name": "x402 Endpoint Demand Measurement",
         "description": (
@@ -4031,6 +4027,25 @@ _AGENTS_CATALOGUE_NOTE = (
     "The catalogue is the vitrine. There is no second list to keep in step — which is why a "
     "duplicate in REAL_X402_ROUTES showed up as a tenth product everywhere at once."
 )
+
+#: ROUTE -> the transaction that first proved it could take money, kept OUT of REAL_X402_ROUTES.
+#:
+#: **`_real_routes_payload()` returns `{**route, …}`, so any key in a vitrine entry is PUBLISHED**
+#: on `/api/v1/agents`, in the discovery document and in the 402's `resource`. The canary was first
+#: written into the vitrine entry as a `"canary"` key — **an internal note that rode into every
+#: public payload**, and `test_dashboard_v2.py` caught it by walking the live dashboard payload for
+#: exactly this class of leak:
+#:
+#:     AssertionError: ['0xc2f59d1892b8884e68201cb66c15e6ea46224f49394e6c104dfd75a77fcc7b39']
+#:
+#: **A note-to-self in a published dict is a publication.** It lives here instead, read by nothing
+#: and served by nothing, and the value it carries is the one the census's promotion states: paid by
+#: our OWN gas wallet, so it proves the plumbing and not demand.
+ROUTE_CANARIES = {
+    "/api/v1/endpoint-demand":
+        "0xc2f59d1892b8884e68201cb66c15e6ea46224f49394e6c104dfd75a77fcc7b39"
+        " (success: true, 0.25 USDC, 08.12.2026, paid by our own gas wallet — plumbing, not demand)",
+}
 
 
 def _real_routes_payload() -> List[dict]:
