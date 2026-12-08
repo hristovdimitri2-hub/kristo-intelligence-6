@@ -37,9 +37,50 @@ it honest.
 | **P0.5** | **`sales_scan_block` reads 0 while the sales scan demonstrably runs — DECIDED 08.12, and the decision is that it is a WATERMARK and not a dead field.** `sales_scan_ok_at` is fresh (07:18:22Z on 08.12), so the scan works; `sales_scan_block` reads `dashboard_db.get_meta("last_scanned_block")`, and `main.py:1526` uses that same value as the dashboard scan's watermark. **The deployment is SPLIT — web is HTTP-only and the worker is background-only, sharing Postgres** (`main.py:942-955`, recorded 07.11 when `/health` reported `blockchain.ready: false` for fifteen hours while the worker was demonstrably scanning). **So `/health` runs in the WEB process and reads a value the WORKER owns.** The narrow, checkable question that remains: **is the watermark lagging behind the worker, or never written?** *An external reviewer flagged this as "nobody has decided what it means", four days running, and he was right that it needed a decision rather than another look* | if the watermark is never written, the dashboard scan has no lower bound and re-reads from zero — a cost, not an alarm. Read `last_scanned_block` from the store directly and compare it with `last_block_checked` | us |
 | **P0.4** | **The skip count moves 2 → 1 with no code change, and the run that showed 2 did not name the test.** Measured 06.12: four full runs reported `1 skipped`, one reported `2 skipped`; the one skip is deliberate (`test_settlement_export.py:219`, "the local ledger has no claims to shape-check"). Three candidate sites for a second skip — `pytest.importorskip("cryptography")` twice in `test_connectors.py`, and the Pillow/icon pair in `test_listing_says_when_to_use.py:213-220` — **and no way to choose between them from one observation.** GitHub CI now runs `pytest -q -rs`, so the next occurrence names itself in a log that already exists instead of becoming an eleven-minute re-run | run `pytest -rs` on a commit where the count is 2, or find the ambient state. The instrument is in place as of 06.12 | us |
 | **P1.3** | **Keep `docs/SCOREBOARD.md` current** — one page, dated, every number with its window, and the cost side filled in from the receipts | the owner said he could not account for six months of progress. That is a missing instrument, not a missing achievement | us |
-| **P1.4** | **The signature-scheme question for the x402 spec** — measured 04.12: the envelope names the transfer method (`EIP-3009`/`Permit2`) and the EIP-712 domain, and **`ECDSA` and `secp256k1` appear zero times in the EVM `exact` scheme spec**. So when a chain adds a signature type — **Base's 2027 quantum roadmap, Everest** — a client reading a 402 has no field in which to learn that it must sign differently. Belongs in the x402 repository, where the answer is authoritative | a question with a checkable answer; **the text is drafted for the owner to post** because this session holds no GitHub token | owner |
-| **P2** | **The owner's small items** — Discord, four X posts, Render, Explee, CopilotKit, and the $5 credit | each is minutes | owner |
+| **P1.4** | **The signature-scheme question for the x402 spec** — measured 04.12: the envelope names the transfer method (`EIP-3009`/`Permit2`) and the EIP-712 domain, and **`ECDSA` and `secp256k1` appear zero times in the EVM `exact` scheme spec**. So when a chain adds a signature type — **Base's 2027 quantum roadmap, Everest** — a client reading a 402 has no field in which to learn that it must sign differently. Belongs in the x402 repository, where the answer is authoritative **See the OWNER section below: the text is drafted and unposted** | a question with a checkable answer, and it is **the one item this project has that belongs to somebody else's document** | owner |
 | **P3** | **Waiting and dated** | nothing to do but watch, and two dates that cost real money if missed | — |
+
+---
+
+## THE OWNER'S LIST — every task that needs his hands, and nowhere else
+
+**Assembled 08.12.2026 on his instruction** — *go back through the sessions and collect the tasks that are his, so they can be finished.* **They were scattered across four sections of this file and `HANDOVER.md`, and one of them — the URGENT one — had been announced as "the first row of the owner's list" and was not in the list at all.** A task that lives in a record nobody opens is a task that does not exist, which is the same finding an external reviewer made about P1.1 on the same day.
+
+**These are BULLETS rather than table rows on purpose.** The table above is capped at sixty rows by `tests/test_open_tasks_file.py` so it can be read in a minute, and the owner's items are not work-in-progress — they are a handover, and they belong in their own section rather than competing for row budget.
+
+### 1. URGENT — a credential is public, and only rotation fixes it
+
+* **Rotate the production Base RPC key**, at the provider's dashboard. The key itself is quoted in `HANDOVER.md` §FA. **It was committed to this PUBLIC repository on 04.12.2026 in `84b44e8`, in three places** — `redaction.py`'s docstring, the fixture of `tests/test_a_url_path_key_is_redacted.py`, and §FA itself. *A test about not leaking a secret is the worst possible place to keep one.* The literal is gone from the working tree and verified absent from every tracked file, **but removal does not un-publish a key in a public repository's history.** Four days old.
+
+### 2. Needed so the sessions can SEE — three credentials
+
+* **A GitLab personal access token** — `glpat-…`, scope **`read_api`**, minted by an account that is a member of **`kristo-group3`**. **`AGENTS.md` §4b: the second pipeline's status cannot be read at all.** A feed token will never do it and a token from the wrong group will 404; this was investigated to the point of proving there is no GitLab credential anywhere on the machine.
+* **`DATABASE_URL` as a GitHub repository secret** — the same value Render already has. Without it the `Label windows` / CDP-incidents job **fails on every run**, and *"Every CDP incident window, measured against our ledger failed"* is in every CI notification.
+* **Reconnect the Composio GitHub link** — through Composio's own flow. **Without it the session stops seeing CI at all**, which is how a green report and a red commit can both be true.
+
+### 3. Money and distribution — both need his browser session, and neither is a decision
+
+* **402reviews seeding — worth up to ~0.40 USDC of real third-party revenue.** They pay up to $0.05 a call; the first 3 seeds are free and the invite adds 5 more. **Against a lifetime external total of 0.326 USDC, that is more than everything the market has paid us.**
+  * The domain is **already claimed and verified** — 28.11.2026, through the file route, and checked live on 08.12: HTTP 200, byte-identical to the committed token. Selecting endpoints needs a signed-in session, nothing else.
+  * **It is also the re-test he has already offered**, after three of his five findings were fixed on 08.12.
+* **`theresanaiforthat.com`** — one of the largest AI-tool directories, and a listing is free distribution to an audience that already searches by what a tool DOES. **It answers `403` on both search and submit** — with `Python-urllib`, with a `requests`-style agent, and with a full Chrome user-agent. Neither reading nor submitting works from here.
+
+### 4. Correspondence in his voice
+
+* **Token Kiosk — waited 4 days.** Hung answered on 04.12 with a $5 credit and an OpenAI-SDK drop-in, **and did not answer the question**, which was whether an agent that tops itself up can then spend. The options are one short reply saying *"what you sent is not what I asked"*, or silence. It costs nothing either way.
+* **The §P1.4 signature-scheme question — drafted and unposted**, because this session holds no GitHub token. It belongs in the x402 repository, and `wg-identity#58` — the signed receipt bound to the request — is the same argument one thread over.
+
+### 5. Small items, each minutes — carried from the old `P2` row
+
+**Discord · four X posts · Render · Explee · CopilotKit · the $5 credit.**
+
+* **Explee specifically:** the key is issued at `explee.com/app-auto-gtm/api-keys`; the signup is email+password or Google — **a new credential in his name** — and `secrets/` is on the do-not-touch list. Everything after the key exists is a script. **This is where "do not ask, just do it" stops, and it stops for a stated reason:** the owner delegated decisions and separately named the things that are not the session's, and creating an account is the second kind.
+
+### 6. Dated, so a note becomes an alarm
+
+**The x402 Identity Working Group met 08.12 at 18:00 EET (10:00 CST), and the reminder was in the mailbox.** The question this project has formulated for it — *`ECDSA` and `secp256k1` appear zero times in the EVM `exact` scheme spec* — is the same one in §P1.4 above.
+
+
 
 **The owner's condition, 04.12.2026** (verbatim Bulgarian is in the report that delivered this list;
 in English here): if within a few days there is no sale from this platform, he stops work on it,
