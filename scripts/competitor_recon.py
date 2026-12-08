@@ -599,6 +599,7 @@ def _get_logs_adaptive(
     pause_seconds: float = 0.15,
     progress: bool = False,
     max_seconds: Optional[float] = None,
+    max_in_flight: int = 4,
 ) -> tuple:
     """Run a get_logs query over its whole range, halving refused chunks.
 
@@ -641,33 +642,78 @@ def _get_logs_adaptive(
         begin = max(from_block, end - chunk_size + 1)
         queue.append((begin, end))
         end = begin - 1
-    while queue:
-        if max_seconds is not None and time.monotonic() - started > max_seconds:
-            stopped_early = True
-            failed.extend([[a, b] for a, b in queue])
-            break
-        start, end = queue.pop(0)
-        try:
-            logs.extend(w3.eth.get_logs(dict(query, fromBlock=start, toBlock=end)))
-        except Exception as exc:
-            width = end - start + 1
-            if width > min_chunk:
-                mid = start + width // 2 - 1
-                queue.insert(0, (start, mid))       # older half queued second
-                queue.insert(0, (mid + 1, end))     # newer half retried first
-                retries += 1
+    # ── BOUNDED CONCURRENCY, AND THE ORDER IS STILL NEWEST FIRST ────────────────────────────────
+    #
+    # MEASURED 08.12.2026, and this is the whole of `verify-seller`'s ~10 s: `pause_seconds` is
+    # 0.15 and the old loop slept it after EVERY chunk. A 7-day window on Base is 3,024,000 blocks
+    # at 0.2 s per block, which is 61 chunks at the 50,000-block size — **so 61 x 0.15 = 9.15
+    # seconds of pure sleep before any RPC latency at all.** joey at 402reviews measured the route
+    # at ~10 s and called it too slow; he was measuring a `time.sleep`.
+    #
+    # The pause exists to be rate-friendly, and the honest replacement is a WIDTH: `max_in_flight`
+    # chunks read at once IS the rate control, and it costs wall clock proportional to the count
+    # divided by the width instead of the count times a constant.
+    #
+    # A LOCK GUARDS THE SHARED STATE rather than a queue library, because the refusal path MUTATES
+    # the queue — a refused chunk is replaced by its two halves at the FRONT, so the newer half is
+    # retried first — and that decision has to stay in one place. Workers take a chunk under the
+    # lock, do the RPC outside it, and put the result back under it.
+    import threading
+
+    lock = threading.Lock()
+    exhausted = False
+
+    def _take():
+        """The next chunk, or None when there is nothing left or the budget is spent."""
+        nonlocal stopped_early, exhausted
+        with lock:
+            if not queue:
+                return None
+            if max_seconds is not None and time.monotonic() - started > max_seconds:
+                stopped_early = True
+                failed.extend([[a, b] for a, b in queue])
+                queue.clear()
+                exhausted = True
+                return None
+            return queue.pop(0)
+
+    def _worker():
+        nonlocal scanned, chunks, retries
+        while True:
+            item = _take()
+            if item is None:
+                return
+            start, end = item
+            try:
+                rows = w3.eth.get_logs(dict(query, fromBlock=start, toBlock=end))
+            except Exception as exc:                                # noqa: BLE001
+                width = end - start + 1
+                with lock:
+                    if width > min_chunk:
+                        mid = start + width // 2 - 1
+                        queue.insert(0, (start, mid))       # older half queued second
+                        queue.insert(0, (mid + 1, end))     # newer half retried first
+                        retries += 1
+                    else:
+                        print(f"[warn] get_logs {start}-{end} failed: {exc}")
+                        failed.append([start, end])
                 continue
-            print(f"[warn] get_logs {start}-{end} failed: {exc}")
-            failed.append([start, end])
-            continue
-        scanned += end - start + 1
-        chunks += 1
-        if progress and chunks % 100 == 0:
-            total = to_block - from_block + 1
-            print(f"[..] scanned {100.0 * scanned / total:.0f}% (block {end}, "
-                  f"{chunks} chunks, {len(logs)} txs)")
-        if queue:
-            time.sleep(pause_seconds)
+            with lock:
+                logs.extend(rows)
+                scanned += end - start + 1
+                chunks += 1
+                if progress and chunks % 100 == 0:
+                    total = to_block - from_block + 1
+                    print(f"[..] scanned {100.0 * scanned / total:.0f}% (block {end}, "
+                          f"{chunks} chunks, {len(logs)} txs)")
+
+    width = max(1, int(max_in_flight))
+    workers = [threading.Thread(target=_worker, daemon=True) for _ in range(width)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    del exhausted  # read only by the closure above; named here so a linter sees it used
     requested = to_block - from_block + 1
     # The scan runs newest-first so a short read is a USEFUL one; the result is
     # handed back oldest-first, so no existing caller sees a new ordering.
@@ -694,6 +740,7 @@ def fetch_incoming_transfers(
     stats: Optional[dict] = None,
     days: int = 7,
     max_seconds: Optional[float] = None,
+    max_in_flight: int = 4,
 ) -> List[dict]:
     """Fetch incoming USDC transfers to `receiver` via eth_getLogs.
 
@@ -752,7 +799,7 @@ def fetch_incoming_transfers(
             "topics": [TRANSFER_TOPIC, None, padded],
         },
         chunk_size, pause_seconds=pause_seconds, progress=stats is not None,
-        max_seconds=max_seconds,
+        max_seconds=max_seconds, max_in_flight=max_in_flight,
     )
     transfers: List[dict] = []
     for lg in logs:
