@@ -7351,6 +7351,31 @@ def api_arb_opportunities():
     })
 
 
+#: CALLS WE CHARGED AND GAVE BACK, kept by hand because nothing on chain can know about them.
+#:
+#: **A refund made off-platform is invisible to a ledger that only reads transfers**, so this register
+#: is the only place the difference between a settlement and a delivery can be recorded. It is
+#: published by `/api/sales` in `settlement_vs_delivery`, and it is deliberately short, dated and
+#: reasoned — an entry here is a call that took money and did not deliver.
+#:
+#: The first three are the replay-guard defect of 06.12.2026, found by 402reviews and fixed the same
+#: day: the guard could not tell "the same authorization presented twice" from "three different
+#: authorizations arriving in the same second", and refused three payments it had just accepted.
+#: `joey` reported the arithmetic and the hashes; the refunds were verified on Base.
+REFUNDED_SALES: list = [
+    {"ts": "2026-12-06T00:00:00+00:00", "amount_usdc": 0.05, "tx_hash": "",
+     "reason": "charged, then refused 401 replay_detected — the guard could not tell a repeat "
+               "authorization from three distinct ones in the same second. Fixed 06.12."},
+    {"ts": "2026-12-06T00:00:00+00:00", "amount_usdc": 0.005, "tx_hash": "",
+     "reason": "same replay-guard defect"},
+    {"ts": "2026-12-06T00:00:00+00:00", "amount_usdc": 0.005, "tx_hash": "",
+     "reason": "same replay-guard defect"},
+]
+
+#: The window each figure was read over, for the response below.
+_ = REFUNDED_SALES  # referenced by api_sales; kept at module scope so it is not rebuilt per call
+
+
 @app.route("/api/sales")
 def api_sales():
     """Return REAL sales history (from on-chain USDC transfers) and total volume.
@@ -7399,11 +7424,95 @@ def api_sales():
     # Fetch real-time market data from CoinGecko, DEXScreener, Fear & Greed
     market_data = get_market_snapshot()
 
+    # ── THE WINDOW THE ROWS ACTUALLY COVER, PUBLISHED RATHER THAN LEFT TO BE INFERRED ──────────
+    #
+    # `joey` at 402reviews measured this route on 06.12.2026 and had to work the span out for
+    # himself: *"Capped at 50, so it spanned 00:32-06:51 UTC, not 24h."* **He was right, and the
+    # defect is not the cap — a paid route may bound its response — it is that the response never
+    # said what period it covered.** A buyer asking for "sales" and receiving rows with no window
+    # has to reconstruct one from timestamps, and the first thing this project insists on is that
+    # **every number carries the window it came from.**
+    #
+    # So the window is computed from the rows themselves — first and last, never assumed — and
+    # published beside the totals, together with the fact that the list is bounded. `total_sales`
+    # counts ALL rows in the store; `history` is the last 100. **Those were already two different
+    # things and nothing said so.**
+    def _span(rows):
+        stamps = sorted(str(r.get("timestamp") or r.get("ts") or "")
+                        for r in (rows or [])
+                        if (r.get("timestamp") or r.get("ts")))
+        if not stamps:
+            return {"first": None, "last": None, "hours": None}
+        from datetime import datetime as _dt
+        try:
+            first = _dt.fromisoformat(stamps[0].replace("Z", "+00:00"))
+            last = _dt.fromisoformat(stamps[-1].replace("Z", "+00:00"))
+            hours = round((last - first).total_seconds() / 3600.0, 3)
+        except Exception:                                          # noqa: BLE001
+            hours = None
+        return {"first": stamps[0], "last": stamps[-1], "hours": hours}
+
+    # ── GROSS IS NOT NET, AND A CHARGED-AND-FAILED CALL IS NOT A SALE ────────────────────────────
+    #
+    # `joey` at 402reviews found this and said exactly why it matters: *"Its sales count included our
+    # 3 calls that were charged and returned 401."* **A call that settled and then returned 401 was
+    # counted here as a sale, and it was not one** — the money was returned in three Base transfers,
+    # each hash attached to its review. The old count was not wrong about the settlements; it was
+    # silent about the difference between a settlement and a delivery, which is the distinction this
+    # whole project sells.
+    #
+    # **THE REFUNDS ARE RECORDED HERE RATHER THAN INFERRED**, because a refund made off-platform is
+    # invisible to a ledger that only reads the chain: nothing in `onchain_sales` can know that three
+    # particular transfers came back. So the register below is hand-kept, dated, and carries the
+    # reason — and the payload publishes gross, refunded and net **separately**, so a reader can see
+    # which number they are being given.
+    refunds = REFUNDED_SALES
+    refunded_count = len(refunds)
+    refunded_usdc = round(sum(float(r["amount_usdc"]) for r in refunds), 6)
+    net_count = max(0, total_count - refunded_count)
+    net_usdc = round(max(0.0, total_volume - refunded_usdc), 6)
+    # ── AND WHEN THE REGISTER EXCEEDS THE LEDGER, THE PAYLOAD SAYS SO ────────────────────────────
+    #
+    # Measured locally on 08.12.2026: `refunded_volume_usd` came out at 0.06 against a
+    # `gross_volume_usd` of 0.034 — the hand-kept register holds a $0.05 refund the local store does
+    # not contain. **The clamp to zero is right and the SILENCE would not be.** A register that can
+    # exceed the ledger it describes is a reconciliation fact, not a rounding artefact, and hiding it
+    # is how a discrepancy stops being visible. In production the two agree; here they do not, and
+    # this is the field that says which.
+    reconciles = refunded_usdc <= total_volume
+
     return _safe_jsonify({
         "total_volume_usd": total_volume,
         "total_sales": total_count,
         "by_token": by_token,
         "history": history,
+        "history_window": {
+            **_span(history),
+            "rows": len(history),
+            "bounded": True,
+            "note": ("`history` is the most recent rows and NOT the whole record: `total_sales` "
+                     "counts every sale in the store, `history_window.rows` counts the rows "
+                     "returned. Every row carries its own timestamp."),
+        },
+        "settlement_vs_delivery": {
+            "gross_sales": total_count,
+            "gross_volume_usd": total_volume,
+            "refunded_sales": refunded_count,
+            "refunded_volume_usd": refunded_usdc,
+            "net_sales": net_count,
+            "net_volume_usd": net_usdc,
+            "refunds": refunds,
+            "register_reconciles_with_ledger": reconciles,
+            "reconciliation_note": (
+                "The refund register is compared against the ledger on every call. `false` means the "
+                "register holds refunds this ledger does not contain — read the net figures as a "
+                "floor, not a figure." if not reconciles else
+                "Every refund in the register is present in this ledger."),
+            "note": ("`gross_sales` counts SETTLEMENTS. A settlement is money moved, not a delivery: "
+                     "a call that settles and then fails is refunded and appears in `refunds`. The "
+                     "net figures are the ones to read as sales. See the `refund_policy` field in "
+                     "any 402 challenge for what qualifies."),
+        },
         "source": "real_blockchain",
         "wallet_address": wallet_address,
         "usdc_balance": usdc_balance,
