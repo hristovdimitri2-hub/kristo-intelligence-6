@@ -3476,6 +3476,42 @@ def _x402_payment_required_response(endpoint: str, price_usdc: Optional[float] =
                 "endpoint with the X-Payment-Proof header to gain access."
             ),
         },
+        # ── THE REFUND POLICY, STATED BEFORE THE BUYER PAYS RATHER THAN AFTER SOMETHING BREAKS ──
+        #
+        # A seller in `verify-seller`'s own layer (Argus, in the 08.12 stack snapshot) advertises
+        # **"6 completed, 5 rejected with full USDC refund"** as a headline figure, and a
+        # `wg-identity` commenter named the same thing as the cheapest fix there is: *"a seller who
+        # simply publishes 'errors after payment, the amount is refunded to the payer's wallet'
+        # removes most of the fear without any escrow."*
+        #
+        # **We have done it — once, correctly, with the transaction hashes attached to the reviews —
+        # and never said so anywhere a buyer reads before paying.** So it is here, in the challenge,
+        # as a machine-readable statement with the two facts that make it checkable rather than
+        # reassuring: what qualifies, and where the evidence is.
+        #
+        # It is deliberately NOT in `resource.description`: that field has a 500-character cap the
+        # facilitator enforces, and a policy sentence there would push the product description out.
+        "refund_policy": {
+            "applies_to": (
+                "Any call that SETTLES and then fails to deliver — a 5xx, an empty or "
+                "unparseable body, or a response that contradicts this resource's own declared "
+                "output example. Bad input, a 404, and a route that refuses before settlement "
+                "(HTTP 503 with `payment_taken: false`) are never charged in the first place."
+            ),
+            "how": (
+                "A plain USDC transfer back to the paying wallet, on Base, with the transaction "
+                "hash published against the review of that call."
+            ),
+            "precedent": (
+                "Three calls settled and returned 401 on 06.12.2026; 0.060000 USDC was returned "
+                "in three transfers, each hash attached to its review."
+            ),
+            "does_not_apply_to": (
+                "The QUALITY of a correct delivery. 'Returned 200 with the right shape' is "
+                "verifiable; 'the analysis was shallow' is not, and no policy here pretends "
+                "otherwise."
+            ),
+        },
         "instructions": (
             f"Send exactly {amount} USDC (Base network) to "
             f"{X402_RECEIVER_ADDRESS}. After payment is confirmed on-chain, "
