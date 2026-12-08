@@ -15,6 +15,59 @@ cost more time on 03.12.2026 than any defect that day.
 
 Last rebuilt: **2026-12-08.**
 
+---
+
+## READ THIS FIRST — the order of work, and why it is in this order
+
+**Ordered 08.12.2026.** The table below is the full list; this is the ORDER, because a list without
+an order is how four days of correct measurement produced no buyer. An external reviewer named the
+failure exactly: *"the exit — sell something — is the only task that does not appear in the list."*
+**So selling is tier 1 and measurement is tier 4, and the tiers are not a preference.**
+
+### TIER 1 — the owner's hands. Nothing moves until these move.
+
+1. **Rotate the production Base RPC key.** A credential is public in this repository's history and
+   rotation is the only remedy. **Four days.**
+2. **402reviews seeding.** *The only path to revenue that exists today*, it needs nothing but a
+   signed-in session, the domain is already claimed, and **it pays more than everything the market
+   has paid us in total.** Three of the five findings he handed us are fixed, so it is also the
+   re-test he already offered.
+3. **The three credentials that let a session SEE** — the GitLab `read_api` token, `DATABASE_URL` as
+   a GitHub secret, and the Composio GitHub link. *Every CI notification this week has carried a
+   failure nobody can read.*
+
+### TIER 2 — the last defect with a promised exit
+
+4. **`verify-seller`'s ~12 s.** Diagnosed: 61 chunks for a 7-day window, so the fix is bounded
+   concurrency. **A third party has offered to re-test it, and their seeding pays per call** — so
+   this is revenue as well as a verdict.
+
+### TIER 3 — the product, and it is the only number nobody else has published
+
+5. **`x402check` as the free door** — 15 tests in its own repository, and it measured that **24.5% of
+   400 endpoints in Coinbase's catalogue cannot be paid as listed.** *It needs nothing from this
+   repository and the two do not touch.*
+6. **The 30-day criteria, written down BEFORE the thirty days:** 200 free checks from outside
+   people, 3 paid, and one paying a second month. **If they are not met, the direction changes** —
+   which is the owner's own condition, made checkable.
+
+### TIER 4 — coverage, and this is a fact rather than a plan
+
+7. **Solana.** `@PayAINetwork`'s own numbers, published 08.12: **92% of its 152,900 July payments
+   settled on Solana, 6.7% on Base.** `endpoint-demand` reads Base `Transfer` logs. **It therefore
+   reads 6.7% of the rail**, and no amount of polishing it changes that. *Not urgent, and not
+   ignorable: it is the difference between an instrument that measures the market and one that
+   measures a corner of it.*
+
+### TIER 5 — everything else, and it can wait without costing anything
+
+8. The remaining `P0` rows, the Glama description, the 291 bytes for the ninth MCP tool, and the
+   dated items. **Each is real; none of them is on the path to a first paying stranger.**
+
+**AND ONE THING THAT IS NOT A TASK AT ALL.** The mailing list says **the x402 Identity Working Group
+meeting of 22.12 is CANCELLED** (today's was not), so the §P1.4 signature-scheme question has one
+fewer venue. It is still drafted and still unposted.
+
 **AND THE LINE ABOVE USED TO SAY 03.12 WHILE THE FILE ALREADY CARRIED 05.12, 06.12 AND 07.12 WORK.**
 Found on 08.12.2026 by an external reader, in a review whose first finding was that this file lies
 about its own freshness. **A state file with a stale date is worse than no date: it is the one
