@@ -20682,6 +20682,50 @@ free, live, with `reference_digest` and `sum_check` — and today's 7-day read i
 settled / 14 refused / `sum_check.agrees: true`**. Giving them the scheme rather than a description of it
 is how a two-sided number gets built, and it costs nothing but the letter.
 
+### 12. SealKeeper is holding the MCP SEAL because the tools moved and the version did not — for the second time
+
+**The owner forwarded the mail that arrived at 15:04, two hours before he sent it:**
+
+> **`[SEAL] Confirm the MCP tool change on kristo-intelligence-api-onrender-838051`**
+> *"Its MCP tool definitions changed, and its SEAL is on hold until you confirm the change."*
+> *Why: A held change to its definitions withholds the SEAL until you confirm it or the server lists the
+> accepted definitions again.*
+
+**Measured, and it is exactly the state the record has been carrying without a cause.** This morning's
+live read of the same record said **Silver SEAL, no valid checks in seven days, against 52 of 52 on
+26.11**, and it was logged as *"a change worth watching rather than a task"*. **This mail is the cause.**
+
+```
+live  serverInfo.version   6.3.2
+      SERVICE_VERSION      6.3.2      app/blueprints/discovery.py:186
+      server.json version  6.3.2
+```
+
+**All three agree, and that is the defect: the tool definitions changed today** — the arbitrage
+description gained the upper-bound clause and the signal description gained the reasoning basis, both in
+`_mcp_tools()` — **and the version did not.** SealKeeper's own classification of that event is *"A
+definition changed … and the server's version stayed the same"*, which is what a SILENT change is.
+
+**THIS IS THE SECOND TIME, AND THE FIRST TIME NAMED THE FIX AND WAS NOT TAKEN.** On 26.11 the census
+promotion added an eighth tool under an unchanged `6.3.1`, the record went **SEAL Suspended**, and the
+entry in this file ended: *"Two fixes, and they are not equivalent: confirming in the signed-in dashboard
+clears the hold without touching code; bumping `SERVICE_VERSION` when the tool surface changes is the
+durable fix, because it announces the change instead of leaving it silent — but it makes the published
+MCP-registry row stale until republished. **Recorded as a decision, not taken.**"*
+
+**So the decision is still open, and today it has a price attached that it did not have on 26.11:** the
+MCP record's SEAL stays held, and a directory reader sees a service whose checks are not valid — for a
+reason that is our own release discipline and nothing about the product. **The two options, unchanged:**
+**confirm in the dashboard** (two minutes, clears the hold, and it will return at the next tool change) or
+**bump the version and republish** (announces the change, but the registry row goes stale until it is
+republished, which needs the publisher account). *The first is the owner's click; the second is a decision
+about our own release rule, and it is the one the record already recommended.*
+
+**And a third version field disagrees, which is the same class of drift found while checking:**
+`GET /api/mcp/manifest` answers **`version: 1.0`** where the server declares **`6.3.2`**. *If that field
+is the server's version, it is a third place that disagrees; if it is the manifest format's version, it is
+mislabelled. Not concluded here — recorded because the next reader should not have to find it.*
+
 
 
 

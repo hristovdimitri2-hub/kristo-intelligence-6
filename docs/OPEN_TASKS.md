@@ -36,6 +36,13 @@ failure exactly: *"the exit — sell something — is the only task that does no
 3. **The three credentials that let a session SEE** — the GitLab `read_api` token, `DATABASE_URL` as
    a GitHub secret, and the Composio GitHub link. *Every CI notification this week has carried a
    failure nobody can read.*
+4. **SealKeeper: confirm the MCP tool-definition change** (2 minutes). The mail of 09.12 15:04 says the
+   record `kristo-intelligence-api-onrender-838051` has **its SEAL on hold until the change is
+   confirmed**, and the reason is ours: the tools changed today and `SERVICE_VERSION` stayed `6.3.2`.
+   **This is the cause of the "Silver SEAL, no valid checks" that this project has been watching since
+   11.11** — not a fault in the service. The click clears it; it returns at the next tool change unless
+   we also adopt the durable half (bump the version and republish, which needs the publisher account).
+   *Same event as 26.11, where the fix was named and recorded as a decision not taken.*
 
 ### TIER 2 — closed 09.12.2026, and what is left of it is not ours
 
