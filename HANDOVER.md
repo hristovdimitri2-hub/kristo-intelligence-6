@@ -20826,6 +20826,72 @@ about the past.* **The reason for the downgrade is not visible from outside** �
 explained by anything in this repository: no deploy of ours failed today, the uptime reads 100%, and
 the A2A record — the same host — kept its Bronze at the same time.
 
+### 15. The x402 record's lost SEAL is an UNCONFIRMED WALLET CHANGE from 16–17 November, and the public page never shows the address
+
+**The owner confirmed one of the two MCP changes and kept opening the record. Three more screenshots,
+and the missing half of §GJ is in them.**
+
+**THE x402 RECORD, expanded:**
+
+```
+No SEAL yet · Needs you: SEAL down a level · Trust 200 · uptime 100% · 326 ms p95
+Payment tests   24 of 24 valid challenges in 7 days, 100%
+Price match     5 of 5 priced endpoints match
+Endpoints       5 declared, 5 priced
+Wallet          Change waiting for you          <-- THE ITEM
+Bronze          Next · 2 of 3 met
+                  ✗ 25 valid tests in 7 days · 24 of 25
+                  ✓ 80% valid · 100% valid
+                  ✓ Ask no more than you declare · Nothing above declared
+```
+
+**And under "Wallet", five banners of the same event, unconfirmed since mid-November:**
+
+```
+payTo 0xd4cd…d08f  ->  0xb4fc…c844      seen 17 Nov   (×3)
+payTo 0xd4cd…d08f  ->  0xb4fc…c844      seen 16 Nov   (×2)
+                                        [Confirm wallet]   [This is not mine]
+```
+
+**That is OUR move and nobody told them.** `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f` is the **retired
+receiver** — deliberately invalid EIP-55, pinned by
+`test_every_published_address_is_checksummed.py:116`, so four false alarms have already been spent on
+"fixing" it — and `0xB4FcF8ef…C844` is the bound one. **SealKeeper watched the change on chain on 16 and
+17 November, asked for a confirmation, and the confirmation was never given.** *So the record's verdict
+is not a verdict about our service; it is a directory asking a question we have not answered.*
+
+**AND THE PUBLIC PAGE DOES NOT PUBLISH THE ADDRESS AT ALL — measured, because that was the fear worth
+checking.** `sealkeeper.run/services?q=kristo` contains **zero** occurrences of `payTo`, `d4cd` or
+`b4fc`:
+
+```
+kristo-intelligence-api-onrender-com     Paid · x402   SEAL at level none   23 checks
+                                       Valid x402 checks in 7 days: 23 (by day 4,3,3,4,4,3,2)
+kristo-intelligence-api-onrender-838051  MCP           SEAL at level none   No valid checks
+```
+
+**So no reader is being pointed at the retired wallet** — it is visible only in the owner view. The listing
+shows a level and a count, not an address, and the address a buyer pays still comes from our own 402,
+which serves the bound receiver.
+
+**THE MCP RECORD AFTER ONE CONFIRMATION, and it is no longer withheld:**
+
+```
+No SEAL yet · Needs you: Confirm change +1 · Trust 0 · 8 tools · 373 ms p95
+Bronze  Next · 4 of 5 met
+          ✓ Reads answer without asking for sign-in
+          ✗ 25 reads in 7 days · 24 of 25
+          ✓ 80% OK · 100% OK
+          ✓ No hidden text · None found
+          ✓ No definition change on hold · None waiting
+Silver  4 of 4 met
+```
+
+**"No definition change on hold · None waiting" is the fix landing:** the withhold went with the click, and
+**both records are now ONE CHECK SHORT of Bronze — 24 of 25**, which their own probe schedule fills.
+*The level was not lost to a defect; it was lost to a threshold missed by one, and to a question never
+answered.*
+
 
 
 
