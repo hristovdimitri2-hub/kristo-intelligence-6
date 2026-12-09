@@ -21115,6 +21115,25 @@ the bottleneck is not discovery, and it is not the protocol — it is that the o
 USDC wallet on Base, and the card door a normal buyer would use is wired to products that do not
 exist.* **That makes P0.0b the highest-value item on the list, and it is ours to do.**
 
+### 22. There is now an x402 events calendar, and we have nothing to put in it
+
+**09.12.2026. `@x402` asked projects to submit their events to the community calendar at
+`https://x402.org/events/`.** *The channel is new and worth knowing about; the honest answer is that
+this project has no event, and submitting a meetup we do not have would be the same defect this file
+spends its time removing, in a public calendar.*
+
+**What would make it a real entry, written down so it is not decided by mood:** a **date**, a
+**format**, a **reason for a stranger to attend**, and **someone to run it**. We have exactly one of
+the four — a reason: **the client side, measured** (28 credentials presented / 14 settled / 14 refused
+in 7 days, with a digest, and the sentence nobody else in this market says out loud: *90.7% of the
+dollars that have ever settled here are not customers*). **We do not have an audience, and an audience
+cannot be manufactured by submitting a form.**
+
+**So: no submission.** If it ever happens it is a free, online, 30-minute session whose only ask is
+*"bring your ledger and we will compare"* — **and the condition for doing it is that the card door
+works first**, because an invitation from a seller whose own checkout is broken invites exactly the
+audit this project would deserve.
+
 
 
 
