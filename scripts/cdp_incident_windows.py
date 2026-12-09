@@ -117,6 +117,25 @@ def measure(census, frm, to):
     return (census._db({"w": SQL_TEMPLATE % args}).get("w") or [{}])[0]
 
 
+def is_costly(row, touches_our_chain):
+    """Did this incident window cost us a settlement?
+
+    A REFUSAL INSIDE AN INCIDENT ON **OUR** CHAIN, and nothing else. The first version
+    failed on any window containing a refusal, and on 09.12.2026 that made it wrong in
+    the direction that matters: the run failed on **"Degraded Performance - EFT
+    Deposits"** — a fiat bank-transfer outage, which cannot cause a Base settlement to
+    be refused — because it contained 7 refusals. Our own refusal rate is about 2 a day
+    (14 refused over 7 days), so 7 in a 3.3-day window is the ordinary rate, not an
+    effect; the control window simply happened to be quiet.
+
+    *A guard that fails for a reason its name does not describe is the wolf-crying
+    failure this alarm was built to avoid, one layer down.* A refusal in a window that
+    does not name Base or Ethereum is printed as context and is **not** evidence about
+    that incident.
+    """
+    return bool(touches_our_chain and row.get("refused"))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=14,
@@ -190,10 +209,14 @@ def main() -> int:
               "sales %(sales)s  402s %(challenges)s  5xx %(server_errors)s" % row)
         print("        control attempts %(attempts)s  settled %(settled)s  refused %(refused)s  "
               "sales %(sales)s  402s %(challenges)s  5xx %(server_errors)s" % control)
-        if row.get("refused"):
-            print("        ** REFUSED SETTLEMENTS DURING THIS WINDOW — an incident that cost "
-                  "us a sale **")
+        if is_costly(row, touches):
+            print("        ** REFUSED SETTLEMENTS DURING A CHAIN INCIDENT — this incident "
+                  "cost us a sale **")
             costly.append(name)
+        elif row.get("refused"):
+            print("        (refusals in this window are OUR ordinary rate, not this "
+                  "incident: it does not name Base or Ethereum, so it cannot explain a "
+                  "refusal on our rail — context, not a failure)")
         elif not row.get("attempts"):
             print("        (no payment attempt was made, so this window is UNEXERCISED — "
                   "it is not a pass)")
@@ -210,10 +233,10 @@ def main() -> int:
 
     if args.check:
         if costly:
-            print("\nFAIL: %d incident window(s) contain a refused settlement: %s"
+            print("\nFAIL: %d incident window(s) ON OUR CHAIN contain a refused settlement: %s"
                   % (len(costly), costly))
             return 1
-        print("\nno incident window contains a refused settlement")
+        print("\nno incident on our chain contains a refused settlement")
     return 0
 
 

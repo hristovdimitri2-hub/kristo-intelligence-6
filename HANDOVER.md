@@ -20960,6 +20960,46 @@ secret added`, `RENDER_API_KEY`, *updated now*), so the daily alarm finally has 
 and the earlier finding is confirmed — **this repository had ZERO secrets before tonight**, so
 `DATABASE_URL` never existed to be "the missing secret". *The wrong-name diagnosis is now twice proved.*
 
+### 18. The alarm's first real run was a FALSE POSITIVE, and the measurement says why
+
+**The owner re-ran `label-windows.yml` manually at 20:33 (run #8). The credential preflight PASSED — the
+secret works — and the measurement step then failed.** That is the alarm doing its job for the first
+time, so the finding was read rather than reported:
+
+**All eight incident windows of the last 14 days, measured in ONE Render job** (the script's own shape
+creates two jobs per window, which is why it takes minutes):
+
+```
+CHAIN  Delayed Sends - Ethereum and Base Networks   05.12 01:25→02:51   0 attempts   UNEXERCISED
+CHAIN  Paused Sends/Receives - Cosmos (ATOM)        01.12 00:39→19:51   7 attempts / 7 settled / 0 refused
+CHAIN  Delayed Sends/Receives - Axelar (AXL)        30.11 14:37→15:49   0 attempts   UNEXERCISED
+CHAIN  Delayed Sends/Receives - Akash (AKT)         30.11 14:27→15:27   0 attempts   UNEXERCISED
+       Bank Payment Unavailable - Interac (Canada)  06.12 09:24→13:57   0 attempts   UNEXERCISED
+       CDP Degraded Performance                     30.11 08:09→13:16   0 attempts   UNEXERCISED
+  >>   Degraded Performance - EFT Deposits          05.12 17:34→09.12 00:05
+                                             ours 14 attempts / 7 settled / 7 REFUSED
+                                          control  5 attempts / 5 settled / 0 refused
+```
+
+**THE FAILING WINDOW IS A FIAT BANK-TRANSFER OUTAGE.** "EFT Deposits" is a payment rail we do not use —
+it cannot cause a Base USDC settlement to be refused — and the seven refusals inside it are **our own
+ordinary rate**: the refusal census read **28 attempts / 14 settled / 14 refused over the 7 days** ending
+today, which is about **two a day**, so **3.3 days should contain about 6.6 and contained 7.** *The
+control window happened to have none, and that difference is what made a normal day look like an
+incident.*
+
+**So the alarm was failing for a reason its own name does not describe** — *"an incident that actually
+cost us a sale"* — **which is the wolf-crying failure it was built to avoid, one layer down.** The
+failure condition was `if row.get("refused")`: any refusal, in any window, on any rail.
+
+**FIXED: `is_costly(row, touches_our_chain)` = a refusal inside an incident that names Base or
+Ethereum, and nothing else.** Refusals in a window that does not touch our rail are printed as context
+with a sentence saying they are our ordinary rate, and the final line now reads *"no incident **on our
+chain** contains a refused settlement"*. **Three tests, all red on the old condition and green on the
+new**; and the seven windows that are not this one behaved exactly as intended — five UNEXERCISED, one
+chain incident with seven settlements and zero refusals, which is what a quiet window looks like when
+it is genuinely quiet.
+
 
 
 
