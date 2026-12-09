@@ -179,3 +179,30 @@ def test_a_chain_window_with_no_refusal_is_not_costly():
     from scripts import cdp_incident_windows as cdp
 
     assert cdp.is_costly({"attempts": 0, "refused": 0}, touches_our_chain=True) is False
+
+def test_every_window_and_its_control_is_one_query_not_a_job():
+    """THE 15-MINUTE ALARM.
+
+    `measure()` opens a Render one-off job and polls it for up to five minutes, and the
+    loop called it twice per incident — so eight incidents meant sixteen jobs and a
+    scheduled run of 15m35s (measured 09.12). `window_queries` puts them all in one dict,
+    which `_db` runs in one job. This pins the shape: two entries per window, and every
+    statement is a SELECT.
+    """
+    from datetime import datetime, timezone
+
+    from scripts import cdp_incident_windows as cdp
+
+    rows = [("A", datetime(2026, 12, 5, 1, 25, tzinfo=timezone.utc),
+             datetime(2026, 12, 5, 2, 51, tzinfo=timezone.utc), True),
+            ("B", datetime(2026, 12, 6, 9, 24, tzinfo=timezone.utc),
+             datetime(2026, 12, 6, 13, 57, tzinfo=timezone.utc), False)]
+
+    queries, order = cdp.window_queries(rows)
+
+    assert sorted(queries) == ["c0", "c1", "w0", "w1"], sorted(queries)
+    assert order == [0, 1]
+    for label, statement in queries.items():
+        assert statement.lstrip().upper().startswith("SELECT"), label
+    # the control window sits exactly one day before its own window
+    assert "2026-12-04" in queries["c0"] and "2026-12-05" in queries["w0"]
