@@ -181,6 +181,22 @@ only if it is the whole of CI rather than the parts that were convenient.
 
 ## 4b. There is a SECOND pipeline, and its status cannot be read
 
+**AND IT NOW RUNS ON A SCHEDULE, BECAUSE ITS MINUTES ARE A MEASURED COST.** Measured 09.12.2026:
+the namespace `kristo-group` — the parent of the `kristo-group3` subgroup this project mirrors into —
+had **99 of 400 compute minutes left (25%)**, and GitLab's own notice says that when they are gone
+*"no new jobs or pipelines will run in that namespace"*. **The job is where they went:** apt installs
+`nodejs` and `git`, then `requirements-dev.txt`, then the whole suite — **8 to 13 minutes a run, on
+every push, because the job had no `rules:`.** Twenty-nine commits landed in the two days before the
+warning. **The minutes are the owner's, and the spend was not visible to the session that caused it.**
+
+**Two things made the per-push run indefensible rather than merely expensive.** Its status **cannot be
+read** (above), so it produced no signal anybody could act on; and it **duplicates GitHub's suite**,
+because the `nodejs` install exists only so that nine tests do not skip — and GitHub's runner already
+has node. **So the job now carries `rules:` for `schedule`, `web` and `merge_request_event` only.**
+The value of a second pipeline is that a *different environment* runs the same suite, and a nightly
+run captures that value as well as a per-push run does, at roughly one tenth of the minutes. **The
+push-time gate is GitHub CI, whose result can actually be read.**
+
 **`.gitlab-ci.yml` is a real gate, on a different machine.** It mirrors this repository to
 `gitlab.com/kristo-group3/kristo-intelligence-6` and runs the suite in `python:3.12-slim` — a
 slimmer image than GitHub's runner, so it is the one that would catch an

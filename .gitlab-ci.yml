@@ -4,6 +4,28 @@ stages:
 run_tests:
   stage: test
   image: python:3.12-slim
+  # ── NO LONGER ON EVERY PUSH, AND THE REASON IS A MEASURED COST ───────────────────────────────
+  #
+  # Measured 09.12.2026: the namespace `kristo-group` had **99 of 400 compute minutes left (25%)**,
+  # and GitLab's own notice says that when they are gone *"no new jobs or pipelines will run in
+  # that namespace"*. **This job is where they went.** It installs `nodejs` and `git` with apt,
+  # installs `requirements-dev.txt`, and runs the whole suite — call it 8 to 13 minutes — **and with
+  # no `rules:` it ran on EVERY push. Twenty-nine commits landed in the two days before the
+  # warning.**
+  #
+  # **AND ITS STATUS CANNOT BE READ** (`AGENTS.md` §4b: the API answers 401 with the feed token we
+  # hold, and `/-/pipelines.atom` answers 403), so it was spending minutes without producing a
+  # signal anybody could act on. **And it DUPLICATES GitHub's suite:** the `nodejs` install exists so
+  # that nine tests do not skip, and GitHub's runner already has node, so the same nine run there.
+  #
+  # **So it becomes a SCHEDULED pipeline with manual and merge-request triggers.** The value of a
+  # second pipeline is that a DIFFERENT environment runs the same suite, and a nightly run captures
+  # that value as well as a per-push run does — at roughly one tenth of the minutes. **The push-time
+  # gate is GitHub CI, which is the one whose result can actually be read.**
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   before_script:
     # NODE IS NOT IN python:3.12-slim, AND NINE TESTS NEED IT.
     #
