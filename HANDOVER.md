@@ -20422,6 +20422,35 @@ already recorded as *"a change worth watching rather than a task"*: the **MCP** 
 Silver SEAL and **no valid checks in seven days**, against 52 of 52 on 26.11. *Nothing here asks the
 owner for anything.*
 
+### 6. The skip count moved again, and `P0.4`'s explanation of it is refuted
+
+**Two consecutive full runs of the same tree, on this machine, on 09.12.2026:**
+
+```
+12:03   1969 passed   16 skipped   0 failed
+12:14   1970 passed   15 skipped   0 failed
+```
+
+**Nothing between them touched a test** — one added a HANDOVER subsection and refreshed `INDEX.md`.
+This is the phenomenon `P0.4` has carried since 06.12, and *the run that could name it was finally
+made*: `pytest -q -rs` on the 15-skip tree attributed **every** skip deliberately —
+
+```
+SKIPPED [8]  test_every_published_address_is_checksummed.py:163  the live address check runs in the
+                                                                 daily job (KRISTO_LIVE_ADDRESS_CHECK=1)
+SKIPPED [6]  test_every_published_address_is_checksummed.py:186  same gate
+SKIPPED [1]  test_settlement_export.py:219            the local ledger has no claims to shape-check
+```
+
+— **so the sixteenth is not one of the deliberate ones, and the two candidates `P0.4` named are
+refuted rather than merely unlikely.** `cryptography` and `PIL` both import here, and the two files
+that would skip on them (`test_connectors.py`, `test_listing_says_when_to_use.py`) run with **zero**
+skips. **Both of the row's candidate sites are therefore wrong, and the row now names the four
+ambient skips that actually exist** — of which `test_market_evaluator_markdown.py:121` is the only
+**network**-dependent one and therefore the only one that can differ between this machine, GitHub and
+GitLab. **A suite that goes green with one fewer test actually run is the worst kind of green this
+project knows about**, which is why this is recorded rather than shrugged at.
+
 
 
 
