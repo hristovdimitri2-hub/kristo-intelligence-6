@@ -21038,6 +21038,40 @@ sell endpoints** in the sentence that introduces the link. *The thread is the on
 where a number we already publish is the answer to the question asked, which is why it is worth one
 reply and not more.*
 
+### 20. PayAI's week doubled, and the arithmetic says who it doubled for
+
+**09.12.2026. The owner pasted `@M4Cero`'s post on `$PAYAI`.** Its figures are the poster's, not ours,
+and they are quoted as claims: **190,000+ x402 settlements for 29 November – 5 December**, against
+**92,779** the week before, Elfa integrating with **5,147 settled payments**, settlement success on
+Base at **99.98%**, Solana median latency **583 ms → 532 ms**, and multi-chain support across Solana,
+Base and BNB Chain.
+
+**What those numbers look like against our own ledger, which is the only comparison we can make
+honestly:**
+
+| | |
+|---|---|
+| PayAI, one week | **190,000+ settlements** |
+| us, lifetime to 09.12 | **215 settlements, $3.513** |
+| ratio | **≈ 884× our entire history in seven days** |
+| at PayAI's July average ticket of ~$0.25 | ≈ **$47,500** across every seller on their rail that week |
+| Sipiteno's census of 92,549 listings | **91.7% have 0 or 1 payer**; the median paid seller makes **21 cents a month** |
+
+**So the volume doubled and the median seller's month did not.** *That is the same shape the refusal
+census shows from the other side: the rail is improving — 99.98% settlement success on Base is a real
+engineering result — while the distribution of buyers stays a power law with almost everybody at the
+bottom.* **A doubling of settlement count is not evidence that more agents are buying; it is evidence
+that the same crawlers and the same operators are making more calls.** Nothing in the post contradicts
+that, and its own closing paragraph says the honest part: *"settlement activity does not automatically
+become token demand, and adoption is still developing."*
+
+**The one operational consequence, and it is not a reply:** PayAI's growth is **multi-chain and
+Solana-dominant**, and our instrument reads **Base only** — 6.7% of that rail. *Tier 4 in
+`docs/OPEN_TASKS.md` is not a nice-to-have; it is the difference between measuring the market and
+measuring a corner of it, and the market just doubled in the corner we do not read.* **No post was
+drafted for this one: a public reply to a token thesis would be a seller arguing with a narrative, and
+the numbers here are the poster's.**
+
 
 
 
