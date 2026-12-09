@@ -20564,6 +20564,124 @@ restore). `docs/OPEN_TASKS.md` now records **all five** of the paid-probe defect
 as closed: **what is left of that item is not work, it is the re-test 402reviews has already
 offered.**
 
+### 9. Glama: the tool list refreshes and the description does not, and their API cannot be written to
+
+**`P0.3` said *"fix the description at the source (`llms.txt` / the registry artifact), then ask for
+the re-score"*, and the measurement says the source was never the problem.** Their API's own record
+for our connector, read 09.12.2026:
+
+```
+toolCount      8            and the tools list is CURRENT — all eight carry today's text,
+                            including the arbitrage bound written this morning
+qualityScore   4.5
+description    331 chars, updatedAt 2026-11-03T13:16:53Z
+               "...Live MCP tools: get_bot_status …, get_market_stats …, get_onchain_sales …
+                verifiable onchain data — whale flow, signals, and sales evidence at $0.005/call."
+```
+
+**So Glama holds two things separately and refreshes one of them.** The tool list moved to eight; the
+**description has not moved since 3 November**, names the three original tools, and quotes
+*"$0.005/call"* — while the catalogue is nine paid routes from $0.005 to $0.25. *The row called it
+"three tools out of eight"; the count in the description is three, and the count of tools beside it is
+eight, and both statements are true of different fields.*
+
+**AND IT CANNOT BE FIXED FROM HERE — measured, not assumed.** `GET https://glama.ai/api/mcp/openapi.json`
+publishes **nine paths: eight GETs and one POST to `/v1/telemetry/usage`**. There is no endpoint that
+edits a connector, so no script of ours can correct the text.
+
+**And our own source is already right, which is the part that matters for the row's instruction.**
+Live `/llms.txt` (15,597 bytes) says *"the same 9 paid routes"* and carries both $0.005 and $0.25;
+`/api/mcp/manifest` has named nine routes since 26.11; `glama.json` in this repository holds only the
+maintainer claim, which is correct. **The defect is one field on somebody else's page, and the fix is
+one paste** — drafted with its URL in `docs/DRAFTS_for_owner/OWNER_STEPS.md`, Step 6, together with the
+option of asking for a re-score in their Discord, where our earlier question is still unanswered.
+**The row is reassigned from `us` to the owner: there is no work left on our side of it.**
+
+### 10. The published funnel: the rule was wrong, and 99.85% of "delivered" was a handshake
+
+**`P0.0d` carried the most serious number on the scoreboard and said so itself: *"OUR PUBLISHED FUNNEL
+CANNOT BE REPRODUCED"*.** Naming the eight canonical paid routes gave 171,194 requests and 126
+deliveries against a published **434,202 / 106,671**, and until it reconciled, **no figure from that
+funnel went to a third party** — Plainsight asked for the split on 07.12 and was told exactly that.
+
+**It is reconciled now, and it took two read-only passes over the production ledger.** Both facts
+below are measurements, obtained through the project's own instrument
+(`build_demand_census._db`, which refuses any statement that is not a SELECT):
+
+```
+request_log total          1,221,084 rows
+oldest row left            2026-11-09T15:47:24Z      <- the published window starts 2026-11-03
+inside the published window  975,343 rows, 273,974 of them 402
+```
+
+**FACT 1 — THE PAID-ROUTE SET WAS WRONG, AND IT IS THE WHOLE OF THE "106,671".** Under the rule the
+published figures used — **eight canonical paths + five aliases + `/mcp`** — the surviving rows give:
+
+| | requests | 200s | 402s |
+|---|---|---|---|
+| 8 canonical | 166,139 | 116 | 164,899 |
+| + 5 aliases | 260,613 | **125** | 241,144 |
+| + `/mcp` | 402,170 | **80,921** | 273,974 |
+
+**`/mcp` alone took 141,557 requests: 80,796 answered 200, 32,830 answered 402, 13,663 answered
+202, 13,550 answered 400.** A `/mcp` 200 is the JSON-RPC handshake, the capability list or an
+initialize — **a protocol answer, not a delivery** — and it is therefore **80,796 of the 80,921
+"delivered", i.e. 99.85% of a figure that was published as delivery.** The route the paywall can
+actually charge for is the eight canonical paths plus the five aliases: **260,613 requests, 125
+deliveries.**
+
+**FACT 2 — THE WINDOW CANNOT BE WALKED ANY MORE, AND THAT IS WHY THE TOTALS WILL NOT REPRODUCE
+EXACTLY.** `request_log` now begins at **2026-11-09T15:47:24Z**; the published window begins
+**2026-11-03**. The retention pass of 03.12 — the same one recorded as *"8,786 rows deleted"* — took the
+difference with it. **So the old totals are not miscalculated so much as unreproducible, and a figure
+nobody can reproduce is not a measurement: it is a memory of one.**
+
+**REPUBLISHED, with both denominators, in `docs/SCOREBOARD.md`:**
+
+```
+requests in the table            975,343      (of a 1,221,084-row ledger that starts 09.11)
+challenges (402)                 273,974
+requests on paid routes          260,613      <- 8 canonical + 5 aliases, the set the paywall charges for
+delivered (200) there                125
+external settlements                  15
+conversion                      0.0015% of all · 0.0058% of paid-route · 0.0055% of challenges
+```
+
+**THE RULE FOR THE NEXT MEASUREMENT, written down so it is not re-derived from a wrong memory:** a
+delivery is a **200 on a route the paywall charges for**, and **an MCP 200 is a protocol answer** —
+MCP deliveries are counted from `payment_guards.delivered_at`, never from `request_log.status_code`.
+**The old pair stays beside the new one in the scoreboard**, because the next reader needs to see what
+was published and why it changed, not a document that quietly fixed itself.
+**And the figure Plainsight asked for can now be answered with its denominator — the exact thing they
+were owed on 07.12 and did not get.**
+
+### 11. The letter Plainsight is owed, drafted and not sent — and why it is not sent
+
+**Plainsight's last letter (07.12) ends with an offer and a question:** *"When your reconciled funnel
+lands I'll cross-quote it against my own chain-walk numbers for the same window… What would help me most:
+what your 106,671 delivered-on-paid-routes implies about the 187,366 paid-route requests that got a
+challenge and nothing else."* **Both halves are now answerable, and the letter is written:
+`docs/DRAFTS_for_owner/reply_to_plainsight.md`** — the withdrawn pair, the reason, the republished
+figures with their window, the split they asked for, and our refusal scheme with the two fields that are
+their `#4127` open items.
+
+**WHY IT IS DRAFTED AND NOT SENT, precisely.** `AGENTS.md` gives standing permission for project
+correspondence in the owner's name, and this is a reply to a letter that asks us something — so the
+permission is not the obstacle. **The obstacle is that this repository has no sender.** `scripts/inbox_digest.py`
+is read-only by rule and opens the mailbox with `readonly=True`; there is no `smtplib` call anywhere in
+the tree, no recorded sign-off, and no trace in this record of a letter ever being sent from this
+machine. **A letter sent through an instrument that has never sent one, with a sign-off nobody has
+confirmed, is the expensive kind of error this file keeps recording** — the kind that costs a
+counterparty's trust rather than an hour. So the draft is complete, the recipient and subject are on its
+first line, and it is one paste from going.
+
+**AND ONE THING IN IT IS NOT ABOUT THE FUNNEL, which is why it is worth sending at all:** their point 1
+in the same letter asks *"which classification scheme your ledger uses for refusals"*, offering to build
+their refusal cut to ours rather than inventing one. **We have that instrument** — `/api/v1/refusal-census`,
+free, live, with `reference_digest` and `sum_check` — and today's 7-day read is **28 attempts / 14
+settled / 14 refused / `sum_check.agrees: true`**. Giving them the scheme rather than a description of it
+is how a two-sided number gets built, and it costs nothing but the letter.
+
 
 
 

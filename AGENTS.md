@@ -53,6 +53,12 @@ Two corollaries follow, and they are absolute:
   one audience that checks arithmetic. A correction was sent unprompted the same day.
   **The mailbox is shared**, so a figure cannot be checked by remembering who wrote it: check
   it. And if a claim was a reading rather than a count, say so in the sentence that makes it.
+  **AND THAT 434,202 HAS SINCE BEEN RE-DERIVED, WHICH IS THE SAME LESSON AGAIN (09.12.2026):**
+  the "paid routes" in it included **`/mcp`**, whose status-200 responses are JSON-RPC handshakes —
+  so **99.85% of the "delivered" figure built on it was protocol answers, not deliveries**. The
+  chargeable set is the eight canonical paths plus the five aliases: **260,613 requests, 125
+  deliveries**. See `HANDOVER.md` §GJ and `docs/SCOREBOARD.md`; the numbers quoted above are kept
+  because they are what was argued at the time, not because they are still the denominators.
 
 ## 1. `docs/OPEN_TASKS.md` is the list, and every report ends with it
 

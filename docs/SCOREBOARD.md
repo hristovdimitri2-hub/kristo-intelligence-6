@@ -26,10 +26,26 @@ feel it by reading a target nobody revisited.
 | Of the eleven wallets, **THREE were auditors we commissioned** | 402reviews (0.09), PayAPI probe (0.07), **vet402 re-measurement (0.01)** — these sit in `canary`, not `external` | lifetime |
 | Own-key settlements (our own testing) | 144 sales, **2.510 USDC** | lifetime |
 | All settlements, by class | **212 · 2.999 USDC** — own_key 144 / 2.510, external 28 / 0.326, canary 20 / 0.090, sampler 20 / 0.077 | lifetime |
-| Requests served | **1,116,216** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
-| Of those, challenges (a 402 returned) | **294,039** | same |
-| Requests on paid routes | 434,202, of which **106,671 delivered** | same |
-| **Conversion, with its denominator** | **0.0013%** of all requests · **0.0035%** of paid-route requests · **0.0051%** of challenges | same |
+| Requests served | **1,116,216** was published; **the table now holds 1,221,084 in total and 975,343 inside that same window**, because retention has deleted everything older than **2026-11-09T15:47:24Z** | 2026-11-03T17:20:15Z → 2026-12-03T17:19:44Z |
+| Of those, challenges (a 402 returned) | **273,974** still in the table (294,039 was published) | same |
+| Requests on paid routes | **260,613** — the eight canonical paths **plus the five aliases**, which is the set the paywall actually charges for | same |
+| …of which a 200 ("delivered") | **125** | same |
+| **`/mcp` is NOT a paid route** | its **80,796** status-200 responses are JSON-RPC protocol answers — handshakes, `tools/list`, initialize — not deliveries. Adding them is what produced the published *"434,202 of which 106,671 delivered"*, and **99.85% of that "delivered" figure was MCP handshakes** | same |
+| **Conversion, with its denominator** | **0.0015%** of the 975,343 requests in the table · **0.0058%** of the 260,613 paid-route requests · **0.0055%** of the 273,974 challenges — **15 external settlements** over each denominator. *(The published version said 0.0013% / 0.0035% / 0.0051%, on denominators that included `/mcp` and six days of rows that no longer exist.)* | same |
+
+**THE FUNNEL ROW WAS RE-DERIVED ON 09.12.2026 AND THE RULE BEHIND IT IS NOW KNOWN, and the old pair
+"434,202 / 106,671" is kept above rather than deleted because it is what was published.** Two things
+were wrong with it and only one of them was arithmetic:
+
+1. **The paid-route set included `/mcp`.** 141,557 of the window's requests went to `/mcp`, of which
+   **80,796 answered 200** — and a `/mcp` 200 is the JSON-RPC handshake, the capability list, or an
+   initialize. **A protocol answer is not a delivery.** The eight canonical paths plus the five
+   aliases give **260,613 requests and 125 deliveries**, which is the honest pair.
+2. **The window can no longer be walked.** `request_log` starts at **2026-11-09T15:47:24Z**; the
+   published window starts **2026-11-03**, and the retention pass of 03.12 deleted the difference.
+   **So the old totals are not wrong so much as unreproducible — and a figure nobody can reproduce is
+   not a measurement.** Exact counts from here on are quoted over windows the table can still serve,
+   and the date the window starts is stated with them.
 
 **The four largest clients are catalog crawlers that have never paid**: Agent402 112,424 requests,
 x402station 96,348, CarbonMonitor 43,148, x402-list-monitor 24,649 — **276,569 requests**, one
