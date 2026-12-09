@@ -20264,7 +20264,9 @@ individually, the five are:
 
 **THREE OF THE FIVE ARE ALREADY FIXED** — the whaleflow cap now publishes its window, the labels name
 Morpho and the zero address, and the heartbeat explains itself. **Two are description problems and
-belong in the text, not the code.**
+belong in the text, not the code — CLOSED the same day, see §GJ: for `/api/arb/opportunities` the
+honest half turned out to be the arithmetic, and the reasoning on `/api/v1/signal` now leads with the
+measured 24-hour price move instead of the token's static narrative.**
 
 **AND ONE IS A LIVE DATA BUG THAT NOTHING HAS TOUCHED: `/api/stats` lists PulseChain pairs under
 `dex_pairs_base`.** A route whose field name says Base is serving rows from another chain, and **a
@@ -20287,6 +20289,119 @@ complaints          no delivery 3/10 · partial 2/10 · stale data 2/10 · incom
 **"Trusted" needs reviews from THREE DIFFERENT AGENTS, and we have one.** *So the next real gain is
 not a fix at all — it is a second and third paying stranger, which is the same conclusion the external
 reviewer reached and the same one the market data keeps pointing at.*
+
+
+
+
+## §GJ — The last two "does not match the listing" defects, and the honest half was the arithmetic
+
+**09.12.2026, 11:20 EET.** §GI left two of 402reviews' five complaints open, both **description**
+defects, and noted that they *"belong in the text, not the code"*. **That framing was half right and
+the half it got wrong is the interesting half: for one of the two the fix is the arithmetic, and for
+the other the text was describing something the code did not do.**
+
+### 1. `/api/arb/opportunities` — a field named "profit" that deducts gas and nothing else
+
+The listing promised *"cross-DEX spreads with **net profit estimates**"*. The reviewer paid, read the
+payload, and reported:
+
+> *"profit is net of $0.10 gas ONLY, with no swap fees or price impact, so treat it as an upper bound"*
+
+**He is right, and the arithmetic was not wrong — the sentence was.** `arb_radar` computes
+`est_trade_usd × spread_pct ÷ 100 − gas_cost_usdc`, which is exactly what `est_profit_usd` says it is.
+What the listing added was the one word that made it false. **And the direction of the error is known
+even though its size is not: a DEX charges a swap fee on each leg, and a trade of `est_trade_usd`
+against the pools named in the row moves the price against itself — both only ever REDUCE the number.**
+That is why *"upper bound"* is a stronger claim than *"estimate"* rather than a weaker one.
+
+**What changed, and on which surface:**
+
+* `services/arb_radar.py` now carries `ESTIMATE_BASIS`, beside the formula and the constants it
+  quotes: what is deducted (gas), what is not (swap fees on each leg, price impact, slippage, the cost
+  of moving funds to the venue and back, a reverting leg), the notional basis (`est_trade_usd` is 2%
+  of the shallower pool, so the figure is reproducible from the row's own liquidity fields), and
+  `direction_of_error`.
+* `main.py`'s route publishes it as `estimate_basis`, **adds `est_profit_usd_bound: "upper"` to every
+  row at SERVE time rather than at scan time** — see the note below — and its `disclaimer` opens
+  `est_profit_usd is an UPPER BOUND`.
+* **The bound is now in the sentence a buyer reads BEFORE paying**, which is the defect: the 402
+  description, the vitrine, `openapi.json`, `/api/mcp/manifest`, the MCP tool description, `README.md`
+  and the listing draft. `/api/arb/opportunities` had no `CHALLENGE_DESCRIPTIONS` entry, so its 402
+  description falls through to the vitrine — one edit moved both.
+
+**THE ROW MARKER IS APPLIED AT SERVE TIME, AND THAT IS THE WHOLE POINT.** The scanner's rows are
+**persisted and replayed**, so a snapshot written before this field existed would be served without it —
+*the caveat would be missing from exactly the rows a deploy answers with.* `test_an_estimate_says_what_it_leaves_out.py`
+builds a row by hand, without the field, and requires the ROUTE to add it.
+
+### 2. `/api/v1/signal` — `reasoning` was a description of the token, not a reason
+
+The listing promised *"action, confidence and one-line reasoning"*. The reviewer: *"the reasons are
+generic token descriptions"*. **Also right, and this one was not a wording problem at all.** The field
+carried the token's static narrative — *"Core L1 / gas asset on Base; staking yield + L2 adoption"* —
+so `reasoning` was **byte-identical on every request regardless of what the market did**. *A field that
+never changes cannot be a reason for a call made now.*
+
+**The fix had to give the engine a live driver, and it already had exactly one.** `CoinGeckoClient`
+makes one batch request per evaluation; `include_24hr_change` is one query parameter on that same
+request, so the 24-hour price move now arrives with the price at no extra cost. The reasoning leads
+with it, says whether it **supports or runs against** the call, and names the baseline thesis after it:
+
+```
+24h +2.40% supports the bullish baseline at 78% confidence; thesis: Core L1 / gas asset on Base
+bullish baseline, no live 24-hour change available at 78% confidence; thesis: …
+24h -3.15% runs against the bullish baseline at 78% confidence; thesis: …
+```
+
+**THREE RULES THE IMPLEMENTATION KEEPS, each of which the fix could have got wrong:**
+
+* **An absent change is not a zero.** CoinGecko omits `usd_24h_change` when it has no history, and
+  `0.0` would read as *"the price was flat"* — a measurement — where the truth is that nobody
+  measured. Absent is stored absent, the reasoning says *"no live 24-hour change available"*, and a
+  **genuine** 0.0 says *"24h 0.00% is flat"*. Two tests, one for each direction.
+* **The measurement survives the cache.** `get_prices` short-circuits on its 15-minute TTL, so the
+  changes would be `{}` on every call after the first and the reasoning would fall back to the static
+  thesis **on a timer**. `_cached_changes` reads the entry the price cache already wrote, and a test
+  proves the second call makes **one** HTTP request and still reasons from the measurement.
+* **The confidence is still a stated baseline, and the sentence says so.** It is the one number in the
+  payload that is not a measurement, and the reasoning now reads *"supports the bullish **baseline**
+  at 78% confidence"* rather than presenting a hand-set value as a model output.
+
+### 3. What it cost, and the prove-it record
+
+**15 new tests across two files; 14 of the 15 fail with the fix reverted** (the fifteenth asserts the
+reasoning is one line, which is a property that holds either way — a guard, not a fix). Proved by
+`git stash push` of the six changed source files, one run, and `git stash pop`:
+
+```
+14 failed, 1 passed          <- fix reverted
+75 passed                    <- fix restored, with test_signal_route.py and the registry tests
+```
+
+**One constraint was measured before the text was written, and it changed the text.** `server.json`'s
+`publisher-provided` block has a **hard 4096-byte registry limit** with a 200-byte headroom floor, and
+it sat at **269 bytes of headroom**. The first version of the MCP tool description took it to **151 —
+a failing test, not a warning.** *The sentence was shortened twice and now lands at 203*, and the full
+statement lives in the payload, the manifest and the 402 description, **none of which have the cap.**
+The first `AGENTS.md` attempt at the weekly-cadence wording had already failed once today on an inline-
+Python quoting error; this time the constraint was measured first.
+
+**Two existing tests encoded the old shape and were updated rather than worked around:**
+`test_signal_route.py` asserted the reasoning *started* with the token narrative — the defect, written
+down as an expectation — and now supplies a 24-hour change and asserts the measured driver comes first.
+`test_server_json_registry_limits.py` was left untouched and is what caught the byte overflow.
+
+### 4. What the owner still has to do, and it is only the copy on THEIR page
+
+**Our served surfaces are fixed; the text on 402reviews' page is not ours to edit.** Their listing was
+submitted from our copy, so the two lines they display have to be replaced by hand, in the provider
+dashboard he already has open. The exact replacement lines are in `docs/DRAFTS_for_owner/OWNER_STEPS.md`
+(Bulgarian, as that file is), and they now match the sentences the 402 serves — so the listing, the
+challenge and the payload say one thing.
+
+**AND ONE CORRECTION TO §GI CARRIES INTO THIS ROW.** §GI recorded that their seeding pays *"up to
+$0.05 a call"* from a month-old letter; **their live page says up to $1.00**, and it is the page that
+is authoritative. `docs/OPEN_TASKS.md` repeated the $0.05 and has been corrected in place.
 
 
 

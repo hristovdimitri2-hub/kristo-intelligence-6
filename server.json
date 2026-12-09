@@ -73,7 +73,7 @@
         },
         {
           "name": "get_arbitrage_opportunities",
-          "description": "Read-only; no parameters. Returns live cross-DEX arbitrage spreads on Base, refreshed every 60 seconds. Use it for executable price gaps between venues; use get_market_stats for aggregate prices or get_trading_signal for directional calls. ",
+          "description": "Read-only; no parameters. Returns live cross-DEX arbitrage spreads on Base, refreshed every 60 seconds; profit is an upper bound (gas deducted; fees and impact are not). Use it for executable price gaps between venues; use get_market_stats for aggregate prices or get_trading_signal for directional calls. ",
           "endpoint": "/api/arb/opportunities",
           "price_usd": 0.005
         },

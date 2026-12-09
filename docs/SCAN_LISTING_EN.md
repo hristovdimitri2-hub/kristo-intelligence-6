@@ -14,9 +14,13 @@ Body:
 
 **What it does:** Kristo Intelligence sells machine-readable crypto
 intelligence to AI agents on demand: live DeFi trading signals (action,
-confidence, one-line reasoning for ETH/ONDO/KAITO/DEGEN), whale tracking
+confidence, one-line reasoning for ETH/ONDO/KAITO/DEGEN — the reasoning names
+the measured 24-hour price move and the baseline thesis behind the call), whale
+tracking
 (USDC transfers ≥ $5M on Base with labeled payers), cross-DEX arbitrage
-opportunities and rug checks. No accounts, no API keys, no KYC — pay per
+opportunities (the profit figure is an upper bound: gas is deducted, swap fees
+and price impact are not) and rug checks. No accounts, no API keys, no KYC — pay
+per
 call in USDC on Base.
 
 **Routes and prices:**

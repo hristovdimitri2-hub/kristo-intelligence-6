@@ -57,6 +57,19 @@ class CoinGeckoClient:
         self.timeout = timeout or max(1, int(os.getenv("COINGECKO_TIMEOUT_SECONDS", "5")))
         self._session = requests.Session()
         self.last_price_status: dict = {"state": "unavailable", "age_seconds": None}
+        #: 24-hour percentage change per symbol, read in the SAME batch request as the price.
+        #:
+        #: Why it is here at all: the one live input the signal engine had was a spot price, and the
+        #: `reasoning` it published was a static blurb about the token — which a paying reviewer
+        #: reported as *"the reasons are generic token descriptions"*. A reason for a call has to
+        #: move when the data moves, and the cheapest honest driver available in the request the
+        #: client already makes is the 24-hour change. `include_24hr_change` costs one query
+        #: parameter, not a request.
+        #:
+        #: A symbol with no value is ABSENT rather than zero: CoinGecko omits the field when it has
+        #: no 24h history, and `0.0` would read as "the price was flat" — a measurement — when the
+        #: truth is "no measurement". The reasoning built from this distinguishes the two.
+        self.last_price_changes: Dict[str, float | None] = {}
         # If the Base44 proxy fails once, skip it for the rest of the session.
         self._base44_available = bool(api_key)
 
@@ -72,14 +85,36 @@ class CoinGeckoClient:
         return None
 
     @classmethod
-    def _set_cached_prices(cls, cache_key: tuple[str, ...], data: Dict[str, float | None]) -> None:
+    def _set_cached_prices(cls, cache_key: tuple[str, ...], data: Dict[str, float | None],
+                           changes: Dict[str, float | None] | None = None) -> None:
         with cls._cache_lock:
             # The agent has a small fixed token set; keeping this bounded also
             # protects long-running workers from arbitrary input growth.
             if cache_key not in cls._price_cache and len(cls._price_cache) >= 32:
                 oldest_key = min(cls._price_cache, key=lambda item: cls._price_cache[item]["stored_at"])
                 cls._price_cache.pop(oldest_key, None)
-            cls._price_cache[cache_key] = {"data": dict(data), "stored_at": time.monotonic()}
+            cls._price_cache[cache_key] = {
+                "data": dict(data),
+                "changes": dict(changes or {}),
+                "stored_at": time.monotonic(),
+            }
+
+    @classmethod
+    def _cached_changes(cls, cache_key: tuple[str, ...]) -> Dict[str, float | None]:
+        """The 24-hour changes stored beside the cached prices.
+
+        A SEPARATE READER ON PURPOSE. `_cached_prices` returns `(data, age)` and two tests
+        monkeypatch it with exactly that shape, so widening its tuple to carry a third value would
+        have broken the tests that pin the cache's behaviour — and a cache read is not the place to
+        change an interface other things depend on. This reads the same entry and returns `{}` when
+        the entry has none, which is also what an older cache entry written before this field
+        existed looks like.
+        """
+        with cls._cache_lock:
+            entry = cls._price_cache.get(cache_key)
+            if not entry:
+                return {}
+            return dict(entry.get("changes") or {})
     
     @classmethod
     def _clear_cache_on_source_change(cls):
@@ -181,6 +216,7 @@ class CoinGeckoClient:
         if cached is not None:
             data, age = cached
             self.last_price_status = {"state": "cached", "age_seconds": age}
+            self.last_price_changes = self._cached_changes(cache_key)
             return data
 
         ids = []
@@ -192,12 +228,16 @@ class CoinGeckoClient:
                 symbol_to_id[sym.lower()] = cid
 
         if not ids:
+            self.last_price_changes = {}
             return {sym: None for sym in tokens}
 
         try:
             data = self._get(
                 "/simple/price",
-                params={"ids": ",".join(ids), "vs_currencies": "usd"},
+                params={"ids": ",".join(ids), "vs_currencies": "usd",
+                        # The 24h change rides along in the request the client already makes, so the
+                        # reasoning the signal engine publishes has a live driver at no extra cost.
+                        "include_24hr_change": "true"},
             )
         except Exception as exc:
             log.error("CoinGecko request failed: %s", exc)
@@ -214,19 +254,28 @@ class CoinGeckoClient:
                     self.last_price_status = {"state": "cached", "age_seconds": age}
                 else:
                     self.last_price_status = {"state": "stale", "age_seconds": age}
+                self.last_price_changes = self._cached_changes(cache_key)
                 return data
             self.last_price_status = {"state": "unavailable", "age_seconds": None}
+            self.last_price_changes = {}
             return {sym: None for sym in tokens}
 
         result: Dict[str, float | None] = {}
+        changes: Dict[str, float | None] = {}
         for sym in tokens:
             cid = symbol_to_id.get(sym.lower())
             if cid and cid in data:
                 result[sym] = data[cid].get("usd")
+                change = data[cid].get("usd_24h_change")
+                # Absent means NO measurement, and it is left absent — a 0.0 here would be read as
+                # "the price was flat", which is a different and untrue statement.
+                if isinstance(change, (int, float)):
+                    changes[sym] = float(change)
             else:
                 result[sym] = None
-        self._set_cached_prices(cache_key, result)
+        self._set_cached_prices(cache_key, result, changes)
         self.last_price_status = {"state": "live", "age_seconds": 0}
+        self.last_price_changes = changes
         return result
 
     def get_price(self, token: str) -> float | None:

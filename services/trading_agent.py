@@ -67,6 +67,7 @@ class TradingAgent:
         total_estimated_exposure = 0.0
         prices: Dict[str, float | None] = {}
         price_status = {"state": "unavailable", "age_seconds": None}
+        changes: Dict[str, float | None] = {}
 
         # One CoinGecko batch request per evaluation avoids a per-token burst
         # against the public API. The client may return explicitly marked stale
@@ -75,6 +76,11 @@ class TradingAgent:
             try:
                 prices = self.cg.get_prices(list(self.signals))
                 price_status = getattr(self.cg, "last_price_status", price_status)
+                # The same batch response carries the 24-hour change, which is the only LIVE
+                # driver this engine has. Read through `getattr` so a client double — there are
+                # several in the tests, and one on the free sample path — does not have to grow a
+                # field to keep working.
+                changes = getattr(self.cg, "last_price_changes", None) or {}
             except Exception as exc:
                 log.debug("Batch price fetch failed: %s", exc)
 
@@ -159,12 +165,42 @@ class TradingAgent:
                 final_action = f"recommend_{final_action}"
 
             # ── One-line buyer-facing reason (PayAPI reviewer feedback) ──
-            # Names the MAIN driver behind the action instead of repeating
-            # the price.  The narrative is the primary driver; live-data
-            # state and the first risk flag are appended when they change
-            # the call.  Kept to one line for easy agent consumption.
+            # NAMES THE LIVE DRIVER FIRST. The first version of this line led with the token's
+            # static narrative, and a paying reviewer read exactly that and reported it: *"the
+            # reasons are generic token descriptions"*. He was right — the field was called
+            # `reasoning` and it described the token rather than the call, so it read the same on
+            # every request no matter what the market did.
+            #
+            # So the reason now leads with the one measured, moving input this engine has — the
+            # 24-hour price change from the same CoinGecko batch that produced the price — states
+            # whether it supports or runs against the action's bias, and then names the baseline
+            # thesis it is built on. **The distinction the sentence keeps:** the bias and the
+            # confidence are a STATED BASELINE, not a model output, and the reasoning says so
+            # rather than presenting a hand-set number as a measurement. A buyer who knows which
+            # part is measured can price the call honestly, and that is the only thing that makes
+            # a $0.01 signal worth buying.
+            #
+            # Kept to one line, and it never repeats the price: `price_usd` is a numeric field and
+            # `test_signal_route.py` asserts the string does not carry "price=".
             narrative = (signal.get("narrative") or "").strip()
-            reasoning = narrative or f"{bias.lower()} bias at {conf:.0%} confidence"
+            change = changes.get(token) if isinstance(changes, dict) else None
+            if change is None:
+                # NO MEASUREMENT IS NOT A ZERO. A missing 24h change is said out loud; a 0.0 read
+                # as "flat" would be a claim the data did not make.
+                driver = (f"{bias.lower()} baseline, no live 24-hour change available "
+                          f"at {conf:.0%} confidence")
+            elif change > 0:
+                driver = (f"24h {change:+.2f}% supports the {bias.lower()} baseline "
+                          f"at {conf:.0%} confidence")
+            elif change < 0:
+                driver = (f"24h {change:+.2f}% runs against the {bias.lower()} baseline "
+                          f"at {conf:.0%} confidence")
+            else:
+                driver = (f"24h 0.00% is flat against the {bias.lower()} baseline "
+                          f"at {conf:.0%} confidence")
+            reasoning = driver
+            if narrative:
+                reasoning += "; thesis: " + narrative
             if price is None:
                 reasoning += "; live price unavailable — confidence reduced"
             elif is_stale:
