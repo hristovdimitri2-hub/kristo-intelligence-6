@@ -20934,6 +20934,32 @@ discover it after a bump.
 the 17:01 one is the history of the drop, and the 28 November one is the good news. **The actionable
 item on the dashboard is still the x402 wallet change, which is a different record.**
 
+### 17. The Render API key was photographed in a form field, and it is now a GitHub secret as well
+
+**09.12.2026, 20:30. The owner added `RENDER_API_KEY` and sent three screenshots of the process — the
+empty secrets page, the filled form, and the confirmation.** The middle one shows the **value in plain
+text inside the `Secret` field, before it was submitted.** *It is a Render API key: it can create and
+delete services, read this service's environment variables — including `DATABASE_URL` and
+`BASE_RPC_URL` — and deploy. It is the highest-privilege credential this project holds.*
+
+**Nothing here can undo that.** The image is in the session's attachment store, which this session
+cannot delete, and the value is now known to anything that can read this conversation's files. **The
+only remedy is rotation**, and it has a second step that is easy to forget: **the GitHub secret must be
+set to the NEW value afterwards, or the alarm goes straight back to CANNOT CHECK.**
+
+**This is the second credential of the week to be seen where it does not belong** — the Base RPC key was
+committed on 04.12 (`84b44e8`) and this one was photographed on 09.12 — *and the two lessons are not the
+same lesson, which is why both are recorded.* The first was a value written into a repository by a
+script; **this one is a value written into a form by a person, in a screenshot sent to an assistant.**
+The rule that covers both is the one that was already written down and that neither event followed:
+**a secret never goes into a document, a form field that will be photographed, or a message.** The
+screenshot is the same surface as a commit — it just looks less like one.
+
+**And what the screenshots DO establish, which is the good half:** the secret was added (`Repository
+secret added`, `RENDER_API_KEY`, *updated now*), so the daily alarm finally has the credential it reads,
+and the earlier finding is confirmed — **this repository had ZERO secrets before tonight**, so
+`DATABASE_URL` never existed to be "the missing secret". *The wrong-name diagnosis is now twice proved.*
+
 
 
 

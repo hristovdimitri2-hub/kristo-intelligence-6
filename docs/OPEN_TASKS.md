@@ -26,6 +26,13 @@ failure exactly: *"the exit — sell something — is the only task that does no
 
 ### TIER 1 — the owner's hands. Nothing moves until these move.
 
+0. **ROTATE THE RENDER API KEY — it was photographed on 09.12 at 20:30**, in the `Secret` field of
+   GitHub's *New secret* form, and sent as a screenshot. **It is the highest-privilege credential here**
+   (services, environment variables, deploys), and the photograph is not revocable. Render →
+   Account Settings → API Keys → create a new key → delete the old one → **then update the GitHub
+   secret `RENDER_API_KEY` with the new value**, or the daily alarm returns to CANNOT CHECK. *Second
+   credential this week seen where it does not belong; the first was committed on 04.12.*
+
 1. **Rotate the production Base RPC key.** A credential is public in this repository's history and
    rotation is the only remedy. **Four days.**
 2. **402reviews seeding.** *The only path to revenue that exists today*, it needs nothing but a
