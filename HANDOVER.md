@@ -20782,6 +20782,50 @@ was split into `_file_key()` and the test stubs it, which is environment-indepen
 **This is the same failure as the alarm being tested: a guard whose condition is "this machine has a
 file" reports the machine, not the code.**
 
+### 14. The owner's dashboard names the change, and it also corrects me on the x402 record
+
+**09.12.2026, 18:34–18:37 EET. Three screenshots of `sealkeeper.run/me`, and they carry more than the
+public pages do.**
+
+**THE MCP RECORD, in its own words — and it is our change, exactly:**
+
+```
+kristo-intelligence-api-onrender-…   MCP    Silver · withheld    Confirm 2 changes
+  SEAL withheld — a change to its definitions waits for you to confirm it.
+  No sign-in needed. SealKeeper reads the tools as anyone can.
+  Tools 8 read      Definitions: Changed 9 Dec      Hidden text: None found
+  Uptime 100%       Latency 373 ms p95              Trust Score 0
+  Bronze — Earned, withheld
+  Silver — Earned, withheld
+  Definitions changed · Silent, 9 Dec
+    "This MCP server's definitions changed, so confirm each change you made."
+    Changed: get_arbitrage_opportunities        [Confirm as intended]
+```
+
+**So the diagnosis in §GJ is not an inference any more, it is their sentence: the change is classified
+SILENT, the levels are "Earned, withheld", and the tool they name is `get_arbitrage_opportunities` —
+the upper-bound description written this morning.** *Confirming "as intended" is therefore correct, and
+it is the only action left on that record.*
+
+**And `Latency 373 ms p95` and `Tools 8 read` are the first third-party numbers for the MCP surface that
+did not come from us.**
+
+**THE CORRECTION, and it is mine: the x402 record NO LONGER HOLDS A SEAL.**
+
+| record | kind | state at 11:35 this morning | state at 18:34 |
+|---|---|---|---|
+| `…-onrender-com` | x402 | Bronze SEAL, 22 valid checks | **No SEAL yet · "SEAL down a level" · Trust 200 · uptime 100%** |
+| `…-onrender-838051` | MCP | Silver SEAL, no valid checks | **Silver · withheld**, 8 tools, p95 373 ms |
+| `kristo-intelligence` | A2A | Bronze SEAL, Trust 200 | **Bronze**, Trust 200, uptime 100% |
+
+**I reported this morning that both records hold a SEAL, and by the owner's evening the x402 one does
+not.** *The lesson is the one this file keeps relearning, in the smallest possible window: a live
+reading is true at the minute it is taken, and a report that quotes it as a state is already a claim
+about the past.* **The reason for the downgrade is not visible from outside** — the record offers
+"Open owner view" — so it is recorded as **SEAL down a level, cause unmeasured**, and it is not
+explained by anything in this repository: no deploy of ours failed today, the uptime reads 100%, and
+the A2A record — the same host — kept its Bronze at the same time.
+
 
 
 
