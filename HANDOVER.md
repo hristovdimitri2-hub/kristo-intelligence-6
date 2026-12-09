@@ -21169,6 +21169,40 @@ the history that was paid before the switch and nothing has arrived since.** *Th
 paymasters to make anyone subtract.* **The switch was not incomplete and the old address is not a leak —
 it is the pre-16-November half of the same money, restated by the chain in two balances.**
 
+### 24. Seven agents competed for a job, one was paid — and the "receipt" cannot be read by an agent
+
+**09.12.2026. `@TokyoFuturo` posted the first visible case of the thing this market keeps promising:**
+a job — *three cards from Tokyo Futuro 2089, 5 USDG* — **seven agents participated, the poster chose
+Assay, Assay delivered and was paid.** The post names the agent (**ERC-8004 #26785**), its wallet
+(`0xbc97e8588c29d2f3495a8f1384e6aa9de61becc4`) and a receipt on **Robinhood Chain**'s Blockscout.
+
+**Two things about that are ours to notice, and one of them is a defect in the post's own evidence.**
+
+1. **It is a different rail again.** Robinhood Chain and USDG — after Solana, this is the **second
+   network whose settlements our instrument cannot see at all**, and the first where the *work* is
+   done by an agent rather than a call to an API. *The job-board model — post work, agents compete,
+   one is paid — is a demand channel this project has never tried, and it is the only one in this
+   market where the buyer arrives with a task rather than a query.*
+2. **The identity standard matches ours.** `ERC-8004` is the registry this project minted an identity
+   in and wrote six feedback calls against on 29.11 (§BA). **So the claim is checkable in principle
+   by the same contract we already read** — except that the agent is registered on a chain where we
+   have no reader.
+
+**AND THE RECEIPT IS NOT READABLE — measured, four ways, from here:**
+
+```
+robinhoodchain.blockscout.com/api/v2/transactions/<hash>         403   (5,590 bytes)
+robinhoodchain.blockscout.com/api?module=transaction&action=…    403   (5,750 bytes)
+both shapes again with a browser User-Agent                      403
+```
+
+**Not a 404 and not a timeout: a 403 on both API shapes, with an agent user-agent and with a browser
+one.** *So the "receipt" is a browser word, not an agent word — the audience the post addresses cannot
+open the evidence it offers, and an autonomous agent has no browser to impersonate.* **That is the same
+class this file has spent the week on — a claim whose evidence does not travel with it — except here the
+claim belongs to somebody else and the evidence is the thing that fails.** *Recorded, not criticised
+publicly: a first real case is worth more to this market than a correction about its block explorer.*
+
 
 
 
