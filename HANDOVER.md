@@ -20403,6 +20403,25 @@ challenge and the payload say one thing.
 $0.05 a call"* from a month-old letter; **their live page says up to $1.00**, and it is the page that
 is authoritative. `docs/OPEN_TASKS.md` repeated the $0.05 and has been corrected in place.
 
+### 5. The mailbox carried one operational alert, and the live service contradicts it
+
+**SealKeeper sent `[SEAL] kristo-intelligence-api-onrender-com's SEAL dropped to None`** — a machine
+alert about our own listing, which is the class `AGENTS.md` says always gets reported. **So the live
+records were read rather than the alert believed**, and both hold a SEAL:
+
+```
+kristo-intelligence-api-onrender-com      x402  Paid   Bronze SEAL   22 valid x402 checks in 7 days
+                                                          (by day 4, 3, 3, 4, 4, 3, 1)
+kristo-intelligence-api-onrender-838051   MCP                Silver SEAL   no valid checks
+```
+
+**This is the project's own tie-break rule applied to its own mail — *when two records conflict, the
+live measurement decides, not the more recent edit* — and here it says the alert fired on a state that
+is no longer true.** The one thing in it worth keeping is the second row, which is unchanged and was
+already recorded as *"a change worth watching rather than a task"*: the **MCP** service has held
+Silver SEAL and **no valid checks in seven days**, against 52 of 52 on 26.11. *Nothing here asks the
+owner for anything.*
+
 
 
 
