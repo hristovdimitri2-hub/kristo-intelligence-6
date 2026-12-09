@@ -20422,6 +20422,21 @@ already recorded as *"a change worth watching rather than a task"*: the **MCP** 
 Silver SEAL and **no valid checks in seven days**, against 52 of 52 on 26.11. *Nothing here asks the
 owner for anything.*
 
+**THE FOUR `Carson Roscoe` LETTERS ARE NOT OURS, AND THEY ANSWER A QUESTION WE HAVE.** They are GitHub
+notification mail from a `coinbase/cdp-sdk` maintainer, and both threads (`#853`,
+`pool-linkrra-com`; `#859`, another provider's "Agents Trust API recommendation endpoint") are **other
+people's curation requests**, closed with one canned reply:
+
+> *"At this point in time, curation is hand-selected. I will forward this issue to the team, however I
+> cannot guarantee that it will get added. We are actively moving towards automatic enrolment based on
+> quality signals... I am closing the request as this is the cdp-sdk repo, and this is a CDP Bazaar
+> issue"*
+
+**So a curation request in that repository is filed in the wrong place and gets forwarded anyway, and
+the door that is opening is *quality signals* rather than a form.** Nothing is asked of us and nothing
+is owed; it is recorded because it is the only measurement we have of how Coinbase's curated bundles
+are actually filled, and because it says which lever matters for our own listing.
+
 ### 6. The skip count moved again, and `P0.4`'s explanation of it is refuted
 
 **Two consecutive full runs of the same tree, on this machine, on 09.12.2026:**
