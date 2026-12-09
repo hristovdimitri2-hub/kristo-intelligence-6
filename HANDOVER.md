@@ -21000,6 +21000,44 @@ new**; and the seven windows that are not this one behaved exactly as intended �
 chain incident with seven settlements and zero refusals, which is what a quiet window looks like when
 it is genuinely quiet.
 
+### 19. A buyer in r/x402 paid $0.001, got a 403, and described our own worst class from the outside
+
+**09.12.2026, 21:34. The owner pasted a post from `r/x402` with zero comments.** `u/cabusto`
+(Supertab) describes building a daily price-watch for PS5 and GTA6 over paid x402 services, and it
+contains the failure this project measures most and can least fix:
+
+```
+chose  api.clawfetch.ai      $0.001/call, "gets past common bot blocks"
+paid   $0.001 from an AgentCash wallet   (tx 0x03b5ede3…d2c8, logged in the wallet's ledger)
+got    HTTP 403 "Access Denied" from Akamai, Best Buy Canada
+wallet $0.0059 → $0.0049
+```
+
+**Money moved, nothing delivered, and no row anywhere records the gap** — the buyer is the one who
+discovers it, because the settlement completes before the delivery is known. *That is the same
+sentence this file has written about our own `/api/v1/verify-seller` refunds and about 402reviews'
+"no delivery" complaints; here it is a stranger's thread, and it is the second time this week that a
+class we treat as ours turns out to be the market's.*
+
+**Two findings worth keeping, neither of them about ClawFetch.**
+
+1. **The listing claim is the only thing a buyer can hold a seller to, and one paid call falsified
+   it.** *"Bypasses common bot blocks"* did not survive bestbuy.ca. That is our own defect family —
+   the arb listing promising net profit, the signal listing promising a reason — **except that here
+   the claim is about a capability rather than a number, and the falsification cost one cent.** The
+   buyer published it, which is more than the refund would have been worth.
+2. **The buyer's own conclusion is probably right and it is not the seller's fault alone:** big
+   retailers block data-centre IPs, so *any* hosted fetcher fails and the watch belongs on the
+   machine with the home connection. **That moves the failure from the seller to the architecture,
+   and it is only visible because they kept the raw response.**
+
+**A reply was drafted and not posted:** `docs/DRAFTS_for_owner/reply_to_r_x402.md` — measurement
+first, one number with its window (**28 credentials / 14 settled / 14 refused at the rail, 7 days to
+09.12**), the $0.004 experiment that would settle their open question, and **the disclosure that we
+sell endpoints** in the sentence that introduces the link. *The thread is the one place this week
+where a number we already publish is the answer to the question asked, which is why it is worth one
+reply and not more.*
+
 
 
 
