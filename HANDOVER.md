@@ -21134,6 +21134,41 @@ cannot be manufactured by submitting a form.**
 works first**, because an invitation from a seller whose own checkout is broken invites exactly the
 audit this project would deserve.
 
+### 23. A USDC-paymaster post prompted two measurements, and one of them closes the retired-receiver question
+
+**09.12.2026. `@Incentiv_net` announced that gas is paid in USDC through a Paymaster, so an agent holds
+one asset and needs no second token.** The question for this project is narrow: **do we depend on ETH
+for gas, and how much?** Two read-only calls answer it.
+
+```
+block 68,276,605   gas price 0.0084 gwei   a 120k-gas transaction costs 0.000001006 ETH
+GAS wallet 0x5f6d3F20…0Ee74   ETH 0.002232249   →  ~2,218 transactions of headroom
+                              USDC 0.017292
+RECEIVER   0xB4FcF8ef…C844    ETH 0.000000000   USDC 2.480000
+```
+
+**So gas is not a constraint and a paymaster would solve a problem we do not have:** at today's price
+the gas wallet funds **about 2,218 round-trip-size transactions**, which at our observed rate of a
+handful a day is **years**. *Adding a third-party paymaster to a service with $3.51 of lifetime revenue
+would be a dependency bought to fix a non-problem — the same shape as the volume discount that could
+never trigger.*
+
+**AND THE RECEIVER BALANCE CLOSES A QUESTION THIS FILE HAS CARRIED SINCE NOVEMBER — "the retired
+receiver holds 1.033 USDC and it is unanswered whether it is still receiving":**
+
+```
+retired receiver (0xd4cd…)      1.033 USDC
+bound receiver   (0xb4fc…)      2.480 USDC
+                                ---------
+                                3.513 USDC  =  the lifetime total in /api/sales, to the cent
+```
+
+**The two balances sum to the lifetime figure exactly**, so **the old wallet holds precisely the part of
+the history that was paid before the switch and nothing has arrived since.** *That also explains why
+`getLogs` on it kept returning 429: the question was answerable by subtraction, and it took a post about
+paymasters to make anyone subtract.* **The switch was not incomplete and the old address is not a leak —
+it is the pre-16-November half of the same money, restated by the chain in two balances.**
+
 
 
 
