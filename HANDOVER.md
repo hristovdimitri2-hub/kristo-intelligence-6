@@ -21203,6 +21203,46 @@ class this file has spent the week on — a claim whose evidence does not travel
 claim belongs to somebody else and the evidence is the thing that fails.** *Recorded, not criticised
 publicly: a first real case is worth more to this market than a correction about its block explorer.*
 
+### 25. The $50M figure closes and the "real scale" claim needs a denominator — and privacy would remove the evidence
+
+**09.12.2026. `@PRXVTai` announced `px402`, a privacy layer for x402 payments: *"same protocol, same
+USDC, same merchant experience, agents stay unlinked."*** Its opening figure is **$50 million of x402
+volume on Base — and that one reconciles to the cent with this project's own reading**:
+
+```
+x402scan, all-time Base    $50.01M / 180.48M transactions / 710.27K buyers / 295K sellers
+                           $0.2771 per transaction
+```
+
+**This is the first marketing figure in this market that our own measurement closes exactly.** *The
+`$0.026`-per-transaction tweet recorded earlier does not close, and the difference between the two is
+that one was divided and the other was asserted.* **Worth saying plainly, because "the number is real"
+is rare enough here to be news.**
+
+**AND "AGENTS ARE TRANSACTING AT REAL SCALE" IS THE PART THAT NEEDS A DENOMINATOR, not the volume.**
+
+| | |
+|---|---|
+| per seller, lifetime | **$169.5** over **611 transactions** |
+| per buyer, lifetime | **$70.4** |
+| Sipiteno's census of 92,549 listings | **91.7% have 0 or 1 payer**; median paid seller **21 cents a month** |
+| our own ledger | **90.7% of the settled dollars are not customers** |
+
+**$50M across 295,000 sellers is an average that almost nobody is at.** *The volume is real; the
+distribution is a power law, and the sentence "agents are transacting at real scale" describes the
+aggregate and not the seller — which is the same mistake the market makes every week and the reason
+this file keeps insisting on a denominator beside every number.*
+
+**AND THE PRIVACY LAYER IS THE OPPOSITE OF THE INSTRUMENT THAT WOULD PROVE THE MARKET WORKS.** This
+project sells `verify-seller` and publishes a refusal census **because payments are public**: the
+question *"is this seller really being paid, and are those payers customers or its own wallets?"* is
+answerable only by reading the transfers. **If agents become unlinkable, that question becomes
+unanswerable — and it is the one question that decides whether this market is real.** *So `px402` is
+not a competitor and not a threat; it is a legitimate product whose success would remove the evidence
+its own market needs to be believed.* **Recorded because the next session will meet the same argument,
+and the answer is not "privacy is bad" — it is "privacy and accountability are opposite products, and
+a market cannot be measured with the one that hides its payers."**
+
 
 
 
