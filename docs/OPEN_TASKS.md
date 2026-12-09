@@ -41,15 +41,17 @@ failure exactly: *"the exit — sell something — is the only task that does no
    nobody can read, and on 09.12 one of them was read: the `incidents` job in `label-windows.yml`
    was red every day since 07.12 for a missing credential, while its contract says a red run means
    an incident cost us a settlement.*
-4. **SealKeeper: confirm the MCP tool-definition change** (2 minutes). **Measured on the owner's
-   dashboard 09.12 18:34, and it names the change: `get_arbitrage_opportunities` — the upper-bound
-   description written the same morning.** The record reads **Silver · withheld**, *"Bronze — Earned,
-   withheld"*, *"Silver — Earned, withheld"*, **8 tools read**, p95 373 ms, and the event is classified
-   **Silent** — which is the consequence of the tools moving while `SERVICE_VERSION` stayed `6.3.2`.
-   **The click is `Confirm as intended`** (2 changes to confirm). **And the x402 record on the same page
-   now reads `No SEAL yet · "SEAL down a level"`** where it read Bronze / 22 valid checks at 11:35 the
-   same day — cause not visible from outside, owner view offers the detail. *Same event as 26.11, where
-   the durable half was named and recorded as a decision not taken.*
+4. **SealKeeper, and it is now TWO clicks, both measured on the dashboard 09.12 19:47.**
+   **(a) x402 record: `Confirm wallet`** — the five banners are one change seen five times, *"payTo
+   0xd4cd…d08f → 0xb4fc…c844, seen 16–17 Nov"*. **That is our move from the retired receiver to the
+   bound one, and the confirmation was never given.** *"This is not mine" would be wrong.*
+   **(b) MCP record: the remaining `Confirm change +1`** — one of the two definition changes is already
+   confirmed, and its Bronze now reads *"No definition change on hold · None waiting"*.
+   **Then nothing:** both records are **one check short of Bronze (24 of 25)**, which their own probe
+   schedule fills. **And the public page never shows the payTo** — measured: zero occurrences of
+   `payTo`/`d4cd`/`b4fc` — so nobody is being pointed at the retired wallet.
+   *Same event as 26.11, where the durable half (bump `SERVICE_VERSION` so a tool change is announced
+   instead of Silent) was named and recorded as a decision not taken.*
 
 ### TIER 2 — closed 09.12.2026, and what is left of it is not ours
 
