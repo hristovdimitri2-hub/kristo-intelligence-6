@@ -20158,6 +20158,76 @@ one prediction `§FY` quoted — the currency is the part that has to work.**
 
 
 
+## §GH — The measurement workstream has two open items, and we shipped the answer to both yesterday
+
+**09.12.2026, 08:00 EET.** The mailbox carried a reply on **`x402-foundation/x402#4127`** — *"Proposal:
+optional verifiable measurement references (402 body + receipts) + Measurement & Trust workstream"* —
+from **Nicholas Templeman (`CSOAI-ORG`, Council of AI)** to **`@minia2auk`** and
+**`@luisbanasco-hub`** (Agora402).
+
+**`@minia2auk` raised two constraints, and the reply says neither is in the draft profile:**
+
+> *"1. **Staleness of a copied 402.** Draft-2 has no expiry field, so nothing marks a copied record as
+> stale. 2. **The unit for settlement checks.** Draft-2 does not say whether a count is of receipts,
+> transaction hashes or intents. **It also does not bind a reference to the call it was issued
+> for.**"*
+
+**BOTH ARE THINGS WE BUILT, AND ONE OF THEM YESTERDAY.**
+
+| their open item | what we have |
+|---|---|
+| **staleness of a copied 402** | **`reference_digest`** — sha256 over the canonical JSON of the exact rows counted, added to `/api/v1/refusal-census` on 08.12 **because `minia2auk` himself made the argument** in `#4367`: *"a timestamp says WHEN you read it, not WHAT you read."* **A digest is what makes a copied record checkable rather than merely old.** |
+| **the unit — receipts, transaction hashes or intents** | **`sum_check`**, which publishes `sum_of_classes`, `attempts` and `agrees` so the unit is stated rather than implied — **and this project learned the distinction the hard way: a count of SETTLEMENTS is not a count of DELIVERIES**, which is why `/api/sales` now publishes gross, refunded and net separately. |
+| **binding a reference to the call it was issued for** | **`wg-identity#58`** — *"Binding a signed receipt to the specific paid request that produced it (attempt identity)"* — which `§FU` identified independently from a Reddit thread and which is now a WG issue. **It is the same gap named from two directions.** |
+
+**AND THE INVITATION IS THE PART WORTH ACTING ON.** The reply asks Agora402 for *"a record from one
+of your runs, run through the draft-2 checker"* as **an outside fixture**. **We have records** — the
+refusal census is free, versioned and digest-bearing, and `§FT` shows a directory already reading us
+with `no_sample_query` as the one warning. **The cheapest contribution this project can make to the
+x402 standard is to be the seller whose records it can be tested against.**
+
+**It needs a GitHub token, which this session does not have. It is on the owner's list as a
+DISTRIBUTION item rather than a task** — and it is the first one this week whose subject is a
+document somebody else is writing.
+
+### And the $50 million claim from `§GG` is RESOLVED — it was `x402scan`, all-time, on Base
+
+**`@TamilCrypto`**, with the dashboard: **`$50.01M USDC` — "Overall x402 Volume on Base", all time.**
+
+| figure | value |
+|---|---|
+| overall volume on Base | **$50.01M** |
+| settled transactions | **180.48M** |
+| unique buyers | **710.27K** |
+| live API sellers | **295K** |
+
+**AND THE ARITHMETIC RECONCILES THE DISAGREEMENT `§GG` COULD NOT.** `$50.01M / 180.48M` = **$0.277
+per transaction — against PayAI's own July figure of ~$0.25.** *So the average ticket is roughly a
+quarter, not the ~$0.026 the December tweet implied, and `§FP`'s "average fell to 2,600" line is the
+one that does not close — exactly as its own arithmetic showed.*
+
+**AND 295,000 LIVE SELLERS AGAINST SIPITENO'S 92,549-LISTING CENSUS, 91.7% WITH 0 OR 1 PAYER, IS THE
+WHOLE MARKET IN TWO NUMBERS:** $50M spread across 295K sellers is **~$169 each, all time**, against a
+**median of 21 cents a month** for those who were paid at all. **The distribution is not wide; it is a
+cliff.**
+
+### And two more arrivals worth one line each
+
+* **Stripe shipped "Agentic Vault"** — `@danhilltech`: *"developers can now create personalized payment
+  experiences with full control over payment, routing, disputes, and refunds… issuing agent tokens
+  (including **Visa Intelligent Commerce, Mastercard Agent Pay and AMEX ACE Kit**)."* **51.9K views
+  in hours.** *The card networks are entering agent payments with a token standard, which is the one
+  development this week that could make "no API key, the 402 is the checkout" a smaller advantage
+  than it looks.*
+* **x402 added TRON to the scheme list** — `@AgentRails`: TIP-3009 is the main path, **USDT on TRON
+  does not implement it so it goes through Permit2**, and the payer must first grant a TRC-20
+  allowance. **A ninth chain, and the second time a chain has joined with an approval step rather
+  than a signature** — which is the shape `§FX`'s *"the exact-value argument is scheme-scoped"*
+  warned about.
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
