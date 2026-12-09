@@ -20892,6 +20892,48 @@ Silver  4 of 4 met
 *The level was not lost to a defect; it was lost to a threshold missed by one, and to a question never
 answered.*
 
+### 16. The owner view names the drop and its time, and the email names one more trigger
+
+**09.12.2026, 19:56. The owner opened `Open owner view` and sent the page, plus the day's third
+SealKeeper mail. The sequence is now closed with times.**
+
+```
+owner view: /me/item/kristo-intelligence-api.onrender.com/kristo-intelligence-api-onrender-838051
+SEAL   None yet — "No SEAL has been issued yet."
+       "Bronze needs 25 reads in 7 days, 24 of 25."
+Open notices · 3   (only the owner sees these)
+  1  Action  26 Nov  "Definition change waiting. SEAL on hold"            [Acknowledge]
+  2  Warning Today 17:01  "SEAL dropped from Silver to None"
+  3  Info    28 Nov  "SEAL up from Bronze to Silver"                      [Acknowledge]
+Bronze  Next · 4 of 5 met
+        ✓ Reads answer without asking for sign-in
+        ✗ 25 reads in 7 days · 24 of 25
+        ✓ 80% OK · 100% OK
+        ✓ No hidden text · None found
+        ✓ No definition change on hold · None waiting      <-- THE CLICK LANDED
+Silver  4 of 4 met
+```
+
+**So the record's own timeline is: Silver on 28 November, a definition-change hold from the ninth, a
+drop to None at 17:01 today, and the hold cleared by the owner's confirmation an hour later — with the
+level waiting on 24 of 25 reads.** *The confirmation did what it was supposed to do; the level comes back
+on a scoring run, not on a click.*
+
+**AND THE MAIL NAMES A THIRD TRIGGER THAT MATTERS FOR OUR OWN RELEASE RULE.** Its "Why" reads:
+*"Levels are recomputed at every scoring run, and a level also falls after 30 days with no task work or
+**when the server starts a new version**."* **That is a rule we would be writing into our own policy if
+we adopt the durable fix this file has recommended since 26.11** — *bump `SERVICE_VERSION` so a tool
+change is announced instead of Silent.* **A version bump is "a new version", so the fix that announces
+the change may also be a trigger for a level to fall.** The two rules are not in conflict — the hold was
+the cause here, and the bump is what stops the *hold* — but **the recommendation was written without
+this rule in front of it**, and the next session should weigh it with that clause visible rather than
+discover it after a bump.
+
+**What is left for the owner on this record: three `Acknowledge` buttons, none of which change the SEAL**
+— the 26 November notice is stale (the current list says *"No definition change on hold · None waiting"*),
+the 17:01 one is the history of the drop, and the 28 November one is the good news. **The actionable
+item on the dashboard is still the x402 wallet change, which is a different record.**
+
 
 
 
