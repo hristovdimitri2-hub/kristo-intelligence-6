@@ -320,6 +320,7 @@ reaches `.github/workflows/`, which is where CI reads this repository's secrets.
 | **10.12 04:10 UTC** | Render maintenance on **kristo-db (Postgres)** — unavailable for a few minutes. Nothing to do, but the behaviour during a Postgres outage is worth one measurement |
 | **20.12** | the December demand-census snapshot — **take it on or after the 20th, not before**: an early one is a partial month, and archiving it would silence the alarm that exists to catch a skipped month |
 | **25.12** | Blockchain IQ contest entries close |
+| **08.01** | **x402 `{payload}` North America 2027 — early registration closes. The event is 8–9 February in San Francisco, $299 until this date** (announced by `@x402` on 09.12). **It is the first gathering of the global x402 community, and its tagline is the gap we measure: *"Every client. Every server. Every network."*** — **our instrument reads one network and one paywall's clients.** A decision, not a task: **$299 is 85× everything this service has ever earned**, and the only thing that makes it worth that is **one paying stranger in the room** — *so the question is not the ticket price, it is whether a session about the client side, given by a seller with eleven external payers and $0.33, would be credibility or a warning.* If the answer is go, the deadline is the only thing that can be missed silently |
 
 ## Open questions with no owner yet
 
