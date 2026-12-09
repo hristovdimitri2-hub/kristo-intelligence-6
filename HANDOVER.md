@@ -21072,6 +21072,49 @@ measuring a corner of it, and the market just doubled in the corner we do not re
 drafted for this one: a public reply to a token thesis would be a seller arguing with a narrative, and
 the numbers here are the poster's.**
 
+### 21. A competitor names the three gaps, and two of them are ours to prove — one of them is worse than their number
+
+**09.12.2026. The owner pasted a post for `FluxA AgentMarket`** that argues the obstacle is not the
+protocol, and names the three gaps between a listing and a payment: *"agents cannot find you, cannot
+call you, and most buyers cannot pay you."* **Its two supporting figures match what this repository
+already publishes** — a directory founder's **$0.21 average monthly revenue for profitable sellers**
+(our Sipiteno census: median paid seller 21 cents a month) and **~24% of paid calls in a top directory
+tracing to wallets connected to the seller** (our own version of that measurement is in
+`docs/SCOREBOARD.md`: four of eleven external wallets pay more than 50 distinct payees).
+
+**AND OUR OWN NUMBER IS HARDER THAN THEIRS, so it belongs in the record before it belongs in any
+conversation about somebody else's directory:**
+
+| on our ledger, 09.12 | settlements | by count | USDC | by value |
+|---|---|---|---|---|
+| own keys | 146 | 67.9% | $3.010 | 85.7% |
+| canaries (auditors we commissioned) | 20 | 9.3% | $0.090 | 2.6% |
+| samplers (market probes) | 21 | 9.8% | $0.087 | 2.5% |
+| **external** | **28** | **13.0%** | **$0.326** | **9.3%** |
+
+**So 90.7% of the dollars that have ever settled here are not customers, and our self-dealing share
+is 67.9% by count — against the 24% the post criticises in a top directory.** *A seller who measures
+other people's directories and not his own is the one this file keeps warning about; the point of
+holding the number is that it can be said out loud.*
+
+**THE THREE GAPS, TESTED AGAINST OUR OWN MEASURED STATE — one works and two fail:**
+
+* **Cannot find you — FAILS.** Glama's own search returns us **ABSENT of 25** for `defi` and for
+  `signals`; 402 Index holds **26 of our rows and `domain_verified = 0` for every one**; 402reviews has
+  7 of our 9 routes and a `no_sample_query` warning. **93% of the traffic that does arrive is robots**
+  (Agent402 93,431 requests, x402station 257,307, Mekler 31,377 — none ever paid).
+* **Cannot call you — WORKS.** The 402 envelope passes every preflight, Base settlement success is
+  **99.98%** on PayAI's own numbers, and this afternoon's incident check found **no incident on our
+  chain containing a refused settlement**.
+* **Most buyers cannot pay you — FAILS, and it is P0.0b.** A card buyer has no door: `/api/v1/agents`
+  publishes **nine real products with no checkout link**, and the card door resolves **eight fictional
+  ids**. *The competitor markets that it closed this gap; we measured today that ours is a split.*
+
+**So the post is right about the shape and wrong about which gap to sell against.** *For this service
+the bottleneck is not discovery, and it is not the protocol — it is that the only way in is a funded
+USDC wallet on Base, and the card door a normal buyer would use is wired to products that do not
+exist.* **That makes P0.0b the highest-value item on the list, and it is ours to do.**
+
 
 
 
