@@ -20235,8 +20235,9 @@ sent four screenshots. **They carry more than their public API does, and two ite
 
 ### 1. They pay up to $1.00 per call, not $0.05 — and `§FU` recorded the wrong figure
 
-Their own seeding panel: *"Нашият агент плаща за реални обаждания, **до $1.00 всеки**, и докладва
-какво е поведено, за да можете да го поправите и да го стартирате отново."*
+Their own seeding panel, in Bulgarian, translated here because this file is English: *"Our agent pays
+for real calls, **up to $1.00 each**, and reports what it found so you can fix it and start it
+again."*
 
 **`joey`'s letter said *"up to $0.05 a call"*, and this file repeated it — including in the step-by-step
 guide written an hour ago, which added a caveat that does not exist: *"they pay up to $0.05; on the
@@ -20247,7 +20248,7 @@ authority.** So a $0.25 route is covered, and the caveat was mine rather than th
 into a document that tells somebody what to do is a figure that was never read from where it lives.
 **The letter was a month old; the page is current; and the guide was wrong for exactly one hour.**
 
-### 2. And `"Не съответства на обявата"` — 5 of 10 reviews say the delivery does not match the listing
+### 2. And "does not match the listing" — 5 of 10 reviews say the delivery does not match it
 
 **That is the largest single complaint on the page** — larger than the three refunded replay calls,
 larger than the partial reads — and it is a **DESCRIPTION** defect rather than a data one. Read
@@ -20274,16 +20275,16 @@ code did not catch — and the second found by somebody paying us.*
 
 ```
 rating              3.7 / 5   from 10 reviews
-likely to work      "Твърде рано" — shown after 3 agents have paid; we have 1
-typical speed       6.0 s     "агентите забелязват"
+likely to work      "too early" (their wording, translated) — shown after 3 agents have paid; we have 1
+typical speed       6.0 s     and the page notes that agents notice it
 reviews             10        from 1 agent
-trust level         110 points: Потвърдено ✓ Тествано ✓ Отговорен ✓ — Доверен ✗
-                    "Доверен: 0 of 0 agents verified it worked; 3 needed"
+trust level         110 points: Confirmed ✓ Tested ✓ Responsive ✓ — Trusted ✗
+                    "Trusted": 0 of 0 agents verified it worked; 3 needed
 complaints          no delivery 3/10 · partial 2/10 · stale data 2/10 · incomplete 2/10
                     slow 1/10 · wrong data 1/10 · does not match the listing 5/10
 ```
 
-**"Доверен" needs reviews from THREE DIFFERENT AGENTS, and we have one.** *So the next real gain is
+**"Trusted" needs reviews from THREE DIFFERENT AGENTS, and we have one.** *So the next real gain is
 not a fix at all — it is a second and third paying stranger, which is the same conclusion the external
 reviewer reached and the same one the market data keeps pointing at.*
 
