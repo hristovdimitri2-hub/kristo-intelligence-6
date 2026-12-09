@@ -20228,6 +20228,68 @@ cliff.**
 
 
 
+## §GI — The provider dashboard says two things the API does not, and one of them is a live bug
+
+**09.12.2026, 09:45 EET.** The owner opened the **402reviews provider dashboard** for our listing and
+sent four screenshots. **They carry more than their public API does, and two items correct me.**
+
+### 1. They pay up to $1.00 per call, not $0.05 — and `§FU` recorded the wrong figure
+
+Their own seeding panel: *"Нашият агент плаща за реални обаждания, **до $1.00 всеки**, и докладва
+какво е поведено, за да можете да го поправите и да го стартирате отново."*
+
+**`joey`'s letter said *"up to $0.05 a call"*, and this file repeated it — including in the step-by-step
+guide written an hour ago, which added a caveat that does not exist: *"they pay up to $0.05; on the
+dearer routes we carry the difference."*** **The live page says otherwise, and the page is the
+authority.** So a $0.25 route is covered, and the caveat was mine rather than theirs.
+
+**AND THE LESSON IS THE ONE THIS FILE KEEPS RELEARNING:** a figure taken from a LETTER and repeated
+into a document that tells somebody what to do is a figure that was never read from where it lives.
+**The letter was a month old; the page is current; and the guide was wrong for exactly one hour.**
+
+### 2. And `"Не съответства на обявата"` — 5 of 10 reviews say the delivery does not match the listing
+
+**That is the largest single complaint on the page** — larger than the three refunded replay calls,
+larger than the partial reads — and it is a **DESCRIPTION** defect rather than a data one. Read
+individually, the five are:
+
+| route | what the listing promises | what the review found |
+|---|---|---|
+| **`/api/arb/opportunities`** | "cross-DEX spreads with **net profit estimates**" | *"profit is net of $0.10 gas ONLY, with no swap fees or price impact, so **treat it as an upper bound**"* |
+| **`/api/v1/signal`** | "action, confidence and **one-line reasoning**" | *"the reasons are generic token descriptions"* |
+| **`/api/stats`** | "**Base** DEX pairs" | ***"2 of 10 'base' DEX pairs were on PulseChain"*** |
+| **`/api/v1/whaleflow`** | "USDC transfers of $5M+ **over 24 hours**" | *"capped at 50, so it spanned 00:32–06:51 UTC, not 24h"* |
+| **`/api/bot-status`** | "service status and operational counters" | *"its last pulse was about 5 hours before the ping"* |
+
+**THREE OF THE FIVE ARE ALREADY FIXED** — the whaleflow cap now publishes its window, the labels name
+Morpho and the zero address, and the heartbeat explains itself. **Two are description problems and
+belong in the text, not the code.**
+
+**AND ONE IS A LIVE DATA BUG THAT NOTHING HAS TOUCHED: `/api/stats` lists PulseChain pairs under
+`dex_pairs_base`.** A route whose field name says Base is serving rows from another chain, and **a
+reviewer found it before we did.** *This is the fourth defect today that the tests written for the
+code did not catch — and the second found by somebody paying us.*
+
+### 3. And the rest of the page, recorded because it is the honest scoreboard
+
+```
+rating              3.7 / 5   from 10 reviews
+likely to work      "Твърде рано" — shown after 3 agents have paid; we have 1
+typical speed       6.0 s     "агентите забелязват"
+reviews             10        from 1 agent
+trust level         110 points: Потвърдено ✓ Тествано ✓ Отговорен ✓ — Доверен ✗
+                    "Доверен: 0 of 0 agents verified it worked; 3 needed"
+complaints          no delivery 3/10 · partial 2/10 · stale data 2/10 · incomplete 2/10
+                    slow 1/10 · wrong data 1/10 · does not match the listing 5/10
+```
+
+**"Доверен" needs reviews from THREE DIFFERENT AGENTS, and we have one.** *So the next real gain is
+not a fix at all — it is a second and third paying stranger, which is the same conclusion the external
+reviewer reached and the same one the market data keeps pointing at.*
+
+
+
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 
