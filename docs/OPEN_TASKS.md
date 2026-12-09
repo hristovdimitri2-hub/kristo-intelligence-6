@@ -66,8 +66,21 @@ failure exactly: *"the exit — sell something — is the only task that does no
 
 ### TIER 5 — everything else, and it can wait without costing anything
 
-8. The remaining `P0` rows, the Glama description, the 291 bytes for the ninth MCP tool, and the
-   dated items. **Each is real; none of them is on the path to a first paying stranger.**
+8. The remaining `P0` rows, the Glama description (*now one paste, see `P0.3`*), the ninth MCP tool,
+   and the dated items. **Each is real; none of them is on the path to a first paying stranger.**
+
+   **THE NINTH MCP TOOL, ARITHMETIC MEASURED 09.12.2026, and the row's own figure was wrong: not 291
+   bytes but 265.** The registry block stands at **3,893 bytes with 203 of headroom** (it was 269 this
+   morning and today's two listing fixes cost 66). A ninth row — `get_endpoint_demand`, at **268 bytes**
+   with a 190-character description — puts it at **4,161, which is 65 bytes OVER the hard 4,096 limit**,
+   so **265 bytes must be trimmed to keep the 200-byte floor**. The trimmable repetition is exact:
+   **7 tool descriptions carry a `Read-only; …` lead worth ~150 bytes, 6 of them end with a trailing
+   space (6 bytes), and `pricing.note` is 275 bytes** restating the 402 the caller is about to receive.
+   A ninth row with an 85-character description weighs ~163, which is the other half of the answer.
+   **Not started on purpose:** adding a tool to the MCP surface changes an external product, the tool
+   needs an `input_schema` for `url` that the manifest must also declare, and a paid MCP call that
+   arrives without it is a settlement followed by a 400 — the shape this project treats as the worst.
+   **The next session starts from these numbers, not from the sentence that said 291.**
 
 **AND ONE THING THAT IS NOT A TASK AT ALL.** The mailing list says **the x402 Identity Working Group
 meeting of 22.12 is CANCELLED** (today's was not), so the §P1.4 signature-scheme question has one
