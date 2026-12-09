@@ -21243,6 +21243,34 @@ its own market needs to be believed.* **Recorded because the next session will m
 and the answer is not "privacy is bad" — it is "privacy and accountability are opposite products, and
 a market cannot be measured with the one that hides its payers."**
 
+### 26. I sent the owner to edit a field that does not exist, and the page proves it
+
+**09.12.2026, 22:15. The owner opened 402reviews' `Profile` tab and could not find what Step 2b told him
+to look for — because it is not there.** The page has three tabs (*Overview · Profile · Seeding*), and
+**Profile holds exactly ONE description for the whole API**, under *"What it does"*:
+
+> *"Paid x402 API on Base: trading signals, whale flow, arbitrage, on-chain sales, pre-payment seller
+> verification and a demand census. **Nine routes, $0.005 to $0.25**, USDC, no signup."*
+
+**That is already correct**, and it is the *new* text (the figure was `$0.005` when the listing was
+created on 28 November). **There is no per-route description field on the provider side at all.**
+
+**SO THE TWO SENTENCES THAT THE REVIEWS QUOTE AS "PROMISED" LIVE SOMEWHERE ELSE: they are OUR 402, as
+their reviewer agent read it at the moment of the review.** *The `Promised` block is a snapshot of our
+own served text, not a field anybody can edit* — which is why the reviews on `/api/bot-status` and
+`/api/v1/verify-seller` quote sentences that we had already changed by the time the page was read.
+
+**That changes what "closing" this item means, and it is better news than a paste:** the live 402s were
+fixed this morning and re-verified at 22:12 (**455 and 460 characters**), so **their next review will
+quote the corrected sentences, and the defect closes on their schedule rather than on ours.** *The one
+thing that could have broken it — a text pasted into a field nobody reads — was the instruction I gave,
+and the owner's confusion is what caught it.*
+
+**An optional improvement was left with him** (`docs/DRAFTS_for_owner/OWNER_STEPS.md`, Step 2b): adding
+the two caveats to *"What it does"* so they also stand on their page, with their own sentence beside it
+as the honest note — *"Claiming never changes a rating or hides a review."* **So the edit buys accuracy
+and not a score, which is the only reason it is worth doing.**
+
 
 
 
