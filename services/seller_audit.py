@@ -130,6 +130,54 @@ def _verdict(read: str, classified: dict, coverage: dict) -> str:
             f"{repeats} of them paid more than once.")
 
 
+def figure_status(read: str) -> tuple:
+    """Whether the headline numbers are TOTALS or FLOORS, and why. One source.
+
+    WHY THIS EXISTS (09.12.2026). 402reviews paid for this route and reported the
+    remaining defect in its own words: *"the same route's own verdict says its 7-day
+    window was not read end to end, so its totals are a MINIMUM and not a value"*.
+    The verdict sentence was already right — it says *"these figures are a floor, not a
+    total"* — and that was the whole problem: **a buyer reading a count had to reach a
+    prose sentence, or parse `coverage`, to learn that the number in front of them was
+    a floor.** A caveat that lives one field away from the figure it qualifies is a
+    caveat the figure can be read without.
+
+    So the status is a VALUE, published twice from this one function: once at the top
+    of the report and once INSIDE `payer_analysis`, which is the object a buyer reads
+    the numbers from. Two placements, one derivation — and a test asserts they agree,
+    because two hand-written copies of one fact is how they drift.
+    """
+    if read == "failed":
+        return ("unknown",
+                "The chain was not read, so there are no figures here to qualify.")
+    if read == "partial":
+        return ("floors",
+                "The window was not read end to end, so EVERY count and total in this "
+                "report is a FLOOR: the true figure is at or above it, and silence in "
+                "the unread part is not evidence that nobody paid.")
+    return ("complete",
+            "The whole window was read, so these figures are totals for this window.")
+
+
+def stamp_figure_status(report: dict) -> dict:
+    """Guarantee the floor marker is ON a report, fresh or replayed.
+
+    Called by `build_audit` AND by the route's cache branch. The second call site is
+    the point: a report built before this field existed is served from the cache
+    as-is, so without stamping at serve time **the caveat would be missing from
+    exactly the answers that were produced before we learned to write it** — the same
+    replay defect the arbitrage rows had, in a different route.
+    """
+    label, note = figure_status(str(report.get("read") or "failed"))
+    report["figures_are"] = label
+    report["figures_are_note"] = note
+    analysis = report.get("payer_analysis")
+    if isinstance(analysis, dict):
+        analysis["counts_are_floors"] = label == "floors"
+        analysis["counts_are_floors_note"] = note
+    return report
+
+
 def build_audit(transfers: List[dict], coverage: Optional[dict], *,
                 receiver: str, days: int, now: Optional[datetime] = None,
                 failed_reason: str = "") -> dict:
@@ -152,7 +200,7 @@ def build_audit(transfers: List[dict], coverage: Optional[dict], *,
     classified = classify_transfers(transfers or [])
     stamped = (now or datetime.now(timezone.utc)).isoformat()
 
-    return {
+    return stamp_figure_status({
         "ok": read != "failed",
         "receiver": receiver,
         "window_days": days,
@@ -192,7 +240,7 @@ def build_audit(transfers: List[dict], coverage: Optional[dict], *,
             "A distinct paying address is not a distinct customer: one operator "
             "can pay from several wallets, and several agents can share one.",
         ],
-    }
+    })
 
 
 def audit_receiver(receiver: str, days: int = DEFAULT_AUDIT_DAYS,

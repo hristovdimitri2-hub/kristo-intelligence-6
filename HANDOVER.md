@@ -20466,6 +20466,104 @@ ambient skips that actually exist** — of which `test_market_evaluator_markdown
 GitLab. **A suite that goes green with one fewer test actually run is the worst kind of green this
 project knows about**, which is why this is recorded rather than shrugged at.
 
+### 7. "Is there a payment from some bot searcher?" — yes, and it is a weekly prober, and a trigger of ours was armed on the wrong premise
+
+**The owner opened the dashboard and asked which payment today came from "some bot searcher",
+because he could not see it.** The dashboard's own answer is on the row: **2026-12-09 02:47:47,
+$0.01, class `sampler` — "market probe, robot — not a customer"**, and today's client figures are
+**0 clients / $0.00**. So it is not a sale. **But the free dashboard payload deliberately omits the
+sender**, so the sender was read from the chain instead of guessed:
+
+```
+block 67970454   2026-12-09T02:47:46Z   $0.01
+tx 0xaa01419f1f4dc2dfbbd062382926fa16174d15cdf0749f894b7127139a6d7385
+from 0xA19F621581DBc851a21D6179868111709a52aCCC
+coverage: 6001/6001 blocks, no failed ranges, complete
+```
+
+**That address is ours to know and we already wrote a document about it.** `docs/NEW_PAYER_09b2.md`
+(09.09) read it as *"a second independent moderate multi-API operator"*, called the taxonomy
+borderline at 104 distinct recipients, and armed a trigger: *"a second payment from 0xA19F6215 = an
+operator deal conversation"*. **The second payment arrived on 16.09 and ten more followed — 23.09,
+30.09, 07.10, 14.10, 21.10, 28.10, 04.11, 11.11, 09.12 — weekly, always between 02:26 and 02:47
+UTC.** The conversation was never held.
+
+**So the same measurement the 09.09 verdict rested on was taken again, and it refutes it.** Three
+days of its outgoing USDC:
+
+| address | distinct recipients / 3 days | transfers | total | average |
+|---|---|---|---|---|
+| `0xA19F6215…aCCC` | **243** | 482 | $7.0295 | **$0.0146** |
+| `0x4dB7AA…2bb7` (the address it was compared to) | **0** | 0 | $0.0000 | — |
+
+**243 distinct sellers in three days at a cent and a half each is infrastructure, not an operator** —
+the shape the dashboard's own `sampler` class already gave it, so **the classifier was right and the
+document was wrong.** And the other "moderate operator" has **not moved USDC in three days at all**:
+it paid once on 06.09 and stopped, so half of that trigger is armed on a dormant wallet. **The
+"operator deal conversation" was a plan to convert a crawler into a customer, and it leaves the
+pipeline** — corrected in the document itself, where the trigger was written.
+
+**And the part that is not about this address.** Today's $0.01 is the **first payment at the new
+price**: this wallet paid $0.003 for two months and paid $0.01 today, because our own price for
+`/api/v1/signal` changed and **the cron does not read prices.** So the figure that looks like a
+change in demand is a robot absorbing a price rise. **The payer that returns most often — eleven
+times — is excluded from our own eleven external payers and from the 4-of-11 retention figure, and
+that exclusion is correct.** *The number that reads as demand and the behaviour that reads as
+loyalty are two different populations, and only one of them is a buyer.*
+
+### 8. `verify-seller`'s floor: the sentence was right, and that was the defect
+
+**The last open item in `P0.0c`, and the reviewer's words were the specification:** *"the same route's
+own verdict says its 7-day window was not read end to end, so its totals are a MINIMUM and not a
+value"*. **The verdict sentence was already correct** — `_verdict` returns *"The window was not read
+end to end, so these figures are a floor, not a total"* — and that was exactly the problem: **a buyer
+reading `payer_analysis` could read every count and total without ever meeting the sentence.** *A
+caveat the reader has to go looking for is a caveat the number can be read without.*
+
+**So the status became a VALUE, published in the two places a figure is read:**
+
+```
+report.figures_are                      "complete" | "floors" | "unknown"
+report.figures_are_note                 why, in one sentence
+report.payer_analysis.counts_are_floors true | false
+report.payer_analysis.counts_are_floors_note   the same sentence
+```
+
+**One derivation, two placements** (`services.seller_audit.figure_status`), and a test asserts the two
+agree — *two hand-written copies of one fact is how they drift.* `"unknown"` is the third state, for a
+read that failed: there are no figures to qualify, and saying `"complete"` there would be a claim.
+
+**AND IT IS STAMPED AT SERVE TIME, NOT ONLY AT BUILD TIME.** `verify-seller` serves a cached report
+**as-is**, so a report cached before this field existed would go out without it — *the caveat missing
+from exactly the answers produced before we learned to write it.* That is the replay defect the
+arbitrage rows had this morning, in a second route, found by asking where else a stored object is
+served verbatim. `stamp_figure_status` is idempotent and is called by `build_audit` **and** by the
+route's cache branch.
+
+**A SECOND COPY OF THE EXAMPLE HAD ALREADY DRIFTED, and this fix is what surfaced it.** The free
+sample at `/api/v1/verify-seller/sample` carried its **own hand-written `output_example`** — four
+`notes` against two in `main._BAZAAR_OUTPUT_EXAMPLES`, and neither copy gained the floor marker. **A
+free sample that shows a shape the paid route no longer returns teaches a buyer to expect the wrong
+document.** The sample now builds from the single source and keeps only its longer `notes` list, which
+is the one thing a free sample can afford to say more of.
+
+**The listing moved with it, under a hard cap.** The OpenAPI description for this route sits under a
+400-character ceiling (`test_x402lint_contract` refuses the 400–500 band that x402lint warns about),
+so *"Says `partial` when it could not read the whole window"* became *"Says `partial` and marks every
+figure a floor, not a total, when the window was not read whole"*. **AND THE FIRST ATTEMPT AT PAYING
+FOR THOSE BYTES WAS REJECTED BY A TEST, WHICH IS THE POINT OF THE TEST:** it cut *"not a reputation
+score"* down to *"not reputation"*, and `test_the_trimmed_description_kept_the_honesty_rule` went red
+— *"a shortening that kept the character count and dropped that sentence would pass the cap and lose
+the product"*. **The trim was wrong: that phrase is a claim the product is sold on.** The bytes came
+out of the sentence structure instead, the claim survived, and the final length is **386**. The 402
+challenge sentence gained the same clause.
+
+**11 new tests; 10 of them fail with the fix reverted — which is all of them that assert the fix** (the
+file has ten tests, and `git stash` of the three changed files turned every one red, then green on
+restore). `docs/OPEN_TASKS.md` now records **all five** of the paid-probe defects as done, and TIER 2
+as closed: **what is left of that item is not work, it is the re-test 402reviews has already
+offered.**
+
 
 
 

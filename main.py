@@ -407,7 +407,9 @@ CHALLENGE_DESCRIPTIONS = {
         "Verify an x402 seller before you pay it — a seller audit on chain: "
         "incoming USDC transfers for any Base address you name, with distinct "
         "paying addresses, repeat-payer concentration, treasury-sized flows "
-        "separated out and the read's own coverage stated. This answers the "
+        "separated out and the read's own coverage stated. Every figure is "
+        "marked as a total or a floor, so a partly-read window cannot look like "
+        "a complete count. This answers the "
         "question an agent has immediately before paying an unfamiliar x402 "
         "seller."
     ),
@@ -2683,6 +2685,14 @@ _BAZAAR_OUTPUT_EXAMPLES = {
         "receiver": "0x1111111111111111111111111111111111111111",
         "window_days": 7,
         "read": "clean",
+        # THE FLOOR MARKER, SHOWN IN THE EXAMPLE SO IT IS SEEN BEFORE PAYING. 402reviews
+        # reported that the totals could be read without learning they were a minimum;
+        # the fix is a value rather than a sentence, and it is published in two places
+        # from one function (`services.seller_audit.figure_status`): here at the top, and
+        # inside `payer_analysis` — the object a buyer actually reads the numbers from.
+        "figures_are": "complete",
+        "figures_are_note": ("The whole window was read, so these figures are totals "
+                             "for this window."),
         "coverage": {
             "complete": True,
             "lookback_days": 7,
@@ -2699,6 +2709,9 @@ _BAZAAR_OUTPUT_EXAMPLES = {
             "repeat_payers": 1,
             "avg_check_usdc": 0.003,
             "noise": {"large_txs": 0, "large_tx_count": 0},
+            "counts_are_floors": False,
+            "counts_are_floors_note": ("The whole window was read, so these figures are "
+                                       "totals for this window."),
         },
         "verdict": ("Read cleanly: 2 distinct paying address(es), 1 of them "
                     "paid more than once."),
