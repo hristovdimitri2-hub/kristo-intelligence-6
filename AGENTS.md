@@ -173,6 +173,29 @@ docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:latest \
     detect --no-git --redact --verbose --exit-code 1
 ```
 
+**AND THE LOCAL SECRET SCAN REPORTS FIVE FINDINGS THAT ARE NOT DEFECTS — measured 09.12.2026, and
+this paragraph exists so nobody spends another seven minutes on them.** `--no-git` scans the WHOLE
+filesystem, so it sees the two credential stores that are **gitignored on purpose**: `secrets/`
+(4 findings — the receiver key, the gas key, the CDP secret, the GitLab feed token) and `.env`
+(1 — the SMTP password). **Every one of them is a credential we are supposed to hold locally, and
+none of them is tracked.** Measured: `git ls-files secrets` is empty and `git check-ignore` resolves
+`secrets/` to `.gitignore:53`.
+
+**Two consequences, and the second is the one that matters.** The full-scan exit code is therefore
+**always 1 on this machine**, which is how a red gate turns into background noise — *and a scan
+everyone has learned to ignore is worse than no scan, because it launders the finding that counts.*
+So the check that answers the actual question is **the tracked tree**, and it is also 150× faster
+(4 seconds against 6m41s, 10 MB against 169 MB):
+
+```
+# what CI scans, and what a commit can actually leak — 4s
+git ls-files -z | ... copy to a temp dir, then:
+gitleaks detect --no-git --source <temp-dir> --redact --exit-code 1
+```
+
+Measured on the change this note was written with: **the tracked tree is clean (`no leaks found`)**,
+and the four `secrets/` findings plus the one in `.env` are the whole of the full-scan total.
+
 **THE `dated` JOB WAS MISSING FROM THIS LIST FOR A DAY, AND IT WAS RED FOR A DAY.** On 06.12.2026
 `remeasure_labels.py --check` failed because a behavioural label's 7-day window expired that
 morning — a real dated claim gone stale — and nothing had run the check locally because this list
@@ -193,9 +216,15 @@ warning. **The minutes are the owner's, and the spend was not visible to the ses
 read** (above), so it produced no signal anybody could act on; and it **duplicates GitHub's suite**,
 because the `nodejs` install exists only so that nine tests do not skip — and GitHub's runner already
 has node. **So the job now carries `rules:` for `schedule`, `web` and `merge_request_event` only.**
-The value of a second pipeline is that a *different environment* runs the same suite, and a nightly
-run captures that value as well as a per-push run does, at roughly one tenth of the minutes. **The
-push-time gate is GitHub CI, whose result can actually be read.**
+
+**AND THE CADENCE IS WEEKLY, NOT NIGHTLY — the first version of this paragraph said "nightly" before
+the arithmetic was done, which is the same defect it was written to record.** 99 minutes ÷ 8–13
+minutes a run is **7 to 12 runs, not 30**: a nightly schedule is 30 runs a month and would spend
+**75% or more of what is left** in one month, to re-run a suite that GitHub has already run. A weekly
+schedule is **4 or 5 runs, about 40 to 65 minutes**, and it still catches what the second environment
+exists to catch. The value of a second pipeline is that a *different environment* runs the same
+suite; a weekly run captures that as well as a per-push run does, at roughly one seventieth of the
+minutes. **The push-time gate is GitHub CI, whose result can actually be read.**
 
 **`.gitlab-ci.yml` is a real gate, on a different machine.** It mirrors this repository to
 `gitlab.com/kristo-group3/kristo-intelligence-6` and runs the suite in `python:3.12-slim` — a

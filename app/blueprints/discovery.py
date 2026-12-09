@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1970
+SUITE_TESTS_PASSED = 1985
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2232,9 +2232,15 @@ def _mcp_tools(base_url):
         ),
         _tool(
             "get_arbitrage_opportunities", "/api/arb/opportunities",
+            # THE ONE TOOL DESCRIPTION THAT HAD TO SAY SOMETHING NEW, and it is short on purpose: this
+            # block has a hard 4096-byte limit and only ~250 bytes of headroom, so the bound is stated
+            # in its smallest complete form here and stated in full in the payload (`estimate_basis`),
+            # in the manifest and in the 402 challenge description.
             "Read-only; no parameters. Returns "
             "live cross-DEX arbitrage spreads on Base, refreshed every 60 "
-            "seconds. Use it for executable price gaps between venues; use "
+            "seconds; profit is an upper bound (gas deducted; fees and impact are "
+            "not). Use it "
+            "for executable price gaps between venues; use "
             "get_market_stats for aggregate prices or get_trading_signal for "
             "directional calls. ",
         ),
@@ -3485,10 +3491,10 @@ def api_mcp_manifest():
                  "description": "Telegram bot status"},
                 {"path": "/api/arb/opportunities", "method": "GET",
                  "cost_usdc": _route_price("/api/arb/opportunities"),
-                 "description": "Live cross-DEX arbitrage spreads on Base (60s refresh)"},
+                 "description": "Live cross-DEX arbitrage spreads on Base (60s refresh); est_profit_usd is an upper bound — gas is deducted, DEX swap fees and price impact are not"},
                 {"path": "/api/v1/signal", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/signal"),
-                 "description": "Trading-agent signals (action, confidence, price_usd, reasoning) for Ethereum (ETH)/ONDO/KAITO/DEGEN"},
+                 "description": "Trading-agent signals (action, confidence, price_usd, reasoning) for Ethereum (ETH)/ONDO/KAITO/DEGEN — the reasoning names the measured 24h price move and the baseline thesis behind the call"},
                 {"path": "/api/v1/whaleflow", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/whaleflow"),
                  "description": "Network-wide whale flow: USDC transfers >= $5M on Base with labeled counterparties (60s refresh)"},
@@ -3614,13 +3620,16 @@ def well_known_x402_scan():
                 "url": f"{base_url}/api/arb/opportunities",
                 "name": "Kristo — Arbitrage Radar",
                 "description": ("Live cross-DEX arbitrage spreads on Base, "
-                                "refreshed every 60 seconds."),
+                                "refreshed every 60 seconds; the profit figure "
+                                "is an upper bound (gas deducted only)."),
             },
             {
                 "url": f"{base_url}/api/v1/signal",
                 "name": "Kristo — Trading Signal",
                 "description": ("Live DeFi trading signal: action, "
-                                "confidence and reasoning for "
+                                "confidence and a reasoning that names the "
+                                "measured 24h price move and the baseline "
+                                "thesis for "
                                 "Ethereum (ETH)/ONDO/KAITO/DEGEN."),
             },
             {
@@ -3836,7 +3845,10 @@ def mcp_json():
             },
             {
                 "name": _mcp_name("/api/arb/opportunities"),
-                "description": "Live cross-DEX arbitrage spreads on Base, refreshed every 60 seconds",
+                # The bound costs bytes in a 4096-byte block, so it is here in its shortest true
+                # form rather than left out: the MCP tool description is a listing too, and this is
+                # the one route whose advertised number was the thing that was wrong.
+                "description": "Live cross-DEX arbitrage spreads on Base, refreshed every 60 seconds; profit figures are upper bounds (gas only)",
                 "endpoint": f"{base_url}/api/arb/opportunities",
                 "method": "GET",
                 "cost_usdc": _route_price("/api/arb/opportunities"),
@@ -4163,12 +4175,12 @@ def openapi_spec():
             )},
             "/api/arb/opportunities": {"get": _paid_op(
                 "Cross-DEX arbitrage radar",
-                "Live cross-DEX arbitrage spreads on Base (DEXScreener), refreshed every 60 seconds.",
+                "Live cross-DEX arbitrage spreads on Base (DEXScreener), refreshed every 60 seconds. est_profit_usd is an upper bound, not an expected profit: gas is deducted, DEX swap fees and price impact are not.",
                 _route_price("/api/arb/opportunities"),
             )},
             "/api/v1/signal": {"get": _paid_op(
                 "Live DeFi trading signal",
-                "Live DeFi trading signal: action, confidence and one-line reasoning for Ethereum (ETH)/ONDO/KAITO/DEGEN — refreshed under 5 minutes from live market data.",
+                "Live DeFi trading signal for Ethereum (ETH)/ONDO/KAITO/DEGEN: action, confidence and a one-line reasoning that leads with the measured 24h price move and names the static baseline thesis behind the call — refreshed under 5 minutes from live market data.",
                 _route_price("/api/v1/signal"),
             )},
             "/api/v1/whaleflow": {"get": _paid_op(

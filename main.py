@@ -383,11 +383,12 @@ X402_ICON_PATH = "/static/icons/kristo.png"
 CHALLENGE_DESCRIPTIONS = {
     "/api/v1/signal": (
         "Crypto trading signal and DeFi signals for Ethereum (ETH)/ONDO/KAITO/"
-        "DEGEN: action, confidence and one-line reasoning — refreshed under 5 "
-        "minutes from live market data. Useful when an agent has to act on a "
-        "market view and needs a stated action and its reason rather than raw "
-        "prices. Its own measured record is published at /public/signals/history "
-        "and it is a losing one."
+        "DEGEN: action, confidence and one-line reasoning that names the measured "
+        "24-hour price move and the stated baseline thesis behind the call — "
+        "refreshed under 5 minutes from live market data. Useful when an agent has "
+        "to act on a market view and needs a stated action and its reason rather "
+        "than raw prices. Its own measured record is published at "
+        "/public/signals/history and it is a losing one."
     ),
     "/api/v1/whaleflow": (
         "Whale flow and whale transfers on Base: USDC transfers ≥ $5M with "
@@ -424,15 +425,19 @@ CHALLENGE_DESCRIPTIONS = {
     ),
     "/api/v1/trading-signals": (
         "Crypto trading signals for ETH, ONDO, KAITO and DEGEN: action, "
-        "confidence, price and a one-line reasoning, refreshed under five "
-        "minutes from live market data. Useful when an agent has to act on a "
-        "market view and wants action, confidence and reasoning in one call."
+        "confidence, price and a one-line reasoning that names the measured "
+        "24-hour price move and the stated baseline thesis behind the call, "
+        "refreshed under five minutes from live market data. Useful when an agent "
+        "has to act on a market view and wants action, confidence and reasoning in "
+        "one call."
     ),
     "/api/v1/arbitrage-opportunities": (
         "Arbitrage opportunities across Base DEX venues: live price gaps per "
         "pair with both venues, the spread percentage and estimated profit, "
-        "refreshed every 60 seconds. Relevant when an agent is comparing "
-        "venues and needs to know whether a spread is still open."
+        "refreshed every 60 seconds. The profit figure is an upper bound — an "
+        "estimated gas cost is deducted and DEX swap fees and price impact are "
+        "not. Relevant when an agent is comparing venues and needs to know "
+        "whether a spread is still open."
     ),
     "/api/v1/seller-check": (
         "Check whether an x402 seller is really being paid before you pay them: "
@@ -3936,7 +3941,14 @@ REAL_X402_ROUTES: List[dict] = [
     {
         "id": "signal",
         "name": "Trading-Agent Signals",
-        "description": "Action, confidence, price_usd and one-line reasoning for Ethereum (ETH)/ONDO/KAITO/DEGEN — refreshed every 5 minutes from live market data. Useful when an agent has to act on a market view and needs a stated action and its reason rather than raw prices. Its own measured record is published free at /public/signals/history and travels with every paid response: as scored to date it is a losing record, because the average miss is larger than the average hit. Read the record before acting on a signal.",
+        # THE REASONING WAS A TOKEN DESCRIPTION, AND 402REVIEWS SAID SO. The listing promised "one-line
+        # reasoning" and the field carried a static blurb — *"the reasons are generic token
+        # descriptions"*. **The fix is the arithmetic, not the wording:** the reasoning now leads with
+        # the measured 24-hour price move from CoinGecko, says whether it supports or runs against the
+        # call, and names the baseline thesis it is built on. **And it says which part is the baseline,
+        # because the confidence number is a stated view and not a model output** — a buyer who knows
+        # that can price the signal honestly, which is the only thing that makes it worth $0.01.
+        "description": "Action, confidence, price_usd and one-line reasoning for Ethereum (ETH)/ONDO/KAITO/DEGEN — the reasoning leads with the measured 24-hour price move and names the stated baseline thesis behind the action, so it says what the call rests on rather than describing the token. Refreshed every 5 minutes. Useful when an agent has to act on a market view and needs a stated action and its reason rather than raw prices. Its own measured record is published free at /public/signals/history and travels with every paid response: as scored to date it is a losing record, because the average miss is larger than the average hit. Read the record before acting on a signal.",
         "category": "intelligence",
         "endpoint": "/api/v1/signal",
         "method": "GET",
@@ -3954,7 +3966,13 @@ REAL_X402_ROUTES: List[dict] = [
     {
         "id": "arb-opportunities",
         "name": "Cross-DEX Arbitrage Radar",
-        "description": "DEX arbitrage spreads across Base venues: live price gaps (DEXScreener), refreshed every 60 seconds. Relevant when an agent is comparing venues and needs to know whether a spread is still open.",
+        # THE LISTING SAID "NET PROFIT" AND THE FIELD IS A CEILING. A paying reviewer, 402reviews,
+        # read this description, paid, and reported that the figure is net of an estimated gas cost
+        # only — *"no swap fees or price impact, so treat it as an upper bound"*. The arithmetic was
+        # not wrong; the sentence was. **So the sentence now says which costs are missing, in the
+        # listing itself and not only in the payload**, because the description is what an
+        # aggregator copies verbatim and what a buyer reads before deciding to pay.
+        "description": "DEX arbitrage spreads across Base venues: live price gaps (DEXScreener), refreshed every 60 seconds. est_profit_usd is an upper bound, not an expected profit — an estimated round-trip gas cost is deducted and DEX swap fees and the price impact of the trade are NOT, so the true net is at or below it. The response carries estimate_basis naming each omitted cost. Relevant when an agent is comparing venues and needs to know whether a spread is still open.",
         "category": "market",
         "endpoint": "/api/arb/opportunities",
         "method": "GET",
@@ -7324,29 +7342,52 @@ def api_arb_opportunities():
 
     Returns the current top arbitrage opportunities from the Arb Radar
     background scanner: pair, buy DEX, sell DEX, spread %, estimated
-    NET profit after gas (`est_profit_usd` = gross − gas; only rows whose
-    gross exceeds gas×3 are listed), and liquidity constraints. Every row
-    carries the transparency fields `block_number` (Base block at scan)
-    and `data_age_blocks`. Served from an in-memory cache — zero
-    additional RPC cost per call.
+    profit after gas (`est_profit_usd`; only rows whose gross exceeds
+    gas×3 are listed), and liquidity constraints. Every row carries the
+    transparency fields `block_number` (Base block at scan) and
+    `data_age_blocks`. Served from an in-memory cache — zero additional
+    RPC cost per call.
+
+    **`est_profit_usd` IS AN UPPER BOUND, AND THE RESPONSE NOW SAYS SO.**
+
+    A paying reviewer read the listing's *"net profit estimates"* and reported
+    that the figure is net of gas only, *"with no swap fees or price impact, so
+    treat it as an upper bound"*. The arithmetic does exactly what it says; the
+    sentence describing it promised more. So `estimate_basis` below names, term
+    by term, what the figure deducts and what it leaves out, and every row
+    carries `est_profit_usd_bound`. **The bound is stated in the payload because
+    the payload is what a buyer reads after paying** — a caveat that lives only
+    in the listing is one the listing can lose.
     """
     _record_request("api_arb_opportunities", True)
-    from services.arb_radar import get_opportunities, get_scan_info
+    from services.arb_radar import (
+        ESTIMATE_BASIS,
+        ESTIMATE_BOUND_MARKER,
+        get_opportunities,
+        get_scan_info,
+    )
 
     opportunities = get_opportunities()
     scan_info = get_scan_info()
+    # The marker is applied HERE rather than in the scanner because the scanner's rows are
+    # persisted and replayed: a snapshot written before this field existed would otherwise be
+    # served without it, and the row a buyer reads is the row that has to carry the caveat.
+    for row in opportunities:
+        row["est_profit_usd_bound"] = ESTIMATE_BOUND_MARKER
 
     return _safe_jsonify({
         "opportunities": opportunities,
         "count": len(opportunities),
         "scan_info": scan_info,
+        "estimate_basis": dict(ESTIMATE_BASIS),
         "source": "dexscreener_cross_dex",
         "network": "base",
         "disclaimer": (
             "Spreads computed from DEXScreener aggregated prices; "
-            "est_profit_usd is NET after an estimated round-trip gas cost "
-            "(see scan_info.gas_cost_usdc). Estimates are indicative; "
-            "verify on-chain before executing."
+            "est_profit_usd is an UPPER BOUND after an estimated round-trip gas cost "
+            "(see scan_info.gas_cost_usdc) — DEX swap fees and the price impact of the trade "
+            "are NOT deducted, and both would only reduce it (see estimate_basis). "
+            "Estimates are indicative; verify on-chain at the stated notional before executing."
         ),
     })
 

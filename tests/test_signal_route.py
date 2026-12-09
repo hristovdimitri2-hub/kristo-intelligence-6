@@ -123,20 +123,32 @@ def test_trading_agent_age_zero_is_never_stale():
 
 def test_trading_agent_emits_reasoning_and_numeric_price():
     """TradingAgent itself must emit reasoning + numeric price_usd for live,
-    stale, and missing price states."""
+    stale, and missing price states.
+
+    THE REASONING MUST LEAD WITH THE MEASURED DRIVER, and that is the second half
+    of this test's job since 09.12.2026. A paying reviewer read the field and
+    reported *"the reasons are generic token descriptions"* — it carried the
+    token's static narrative and nothing else, so it read identically on every
+    request. `LiveClient` now supplies the 24-hour change that the real client
+    reads from the same CoinGecko batch, and the assertions below require the
+    change to come FIRST and the thesis to still be named after it.
+    """
     from services.trading_agent import TradingAgent
 
     class LiveClient:
         last_price_status = {"state": "live", "age_seconds": 0}
+        last_price_changes = {"eth": 2.4}
 
         def get_prices(self, tokens):
             return {t: 2387.78 for t in tokens}
 
     class StaleClient(LiveClient):
         last_price_status = {"state": "stale", "age_seconds": 420}
+        last_price_changes = {"eth": -3.15}
 
     class DeadClient:
         last_price_status = {"state": "unavailable", "age_seconds": None}
+        last_price_changes = {}
 
         def get_prices(self, tokens):
             return {t: None for t in tokens}
@@ -147,16 +159,24 @@ def test_trading_agent_emits_reasoning_and_numeric_price():
 
     live = TradingAgent(coingecko_client=LiveClient(), signals=signals).evaluate()["eth"]
     assert live["price_usd"] == pytest.approx(2387.78)
-    assert live["reasoning"].startswith("Core L1 / gas asset on Base")
+    assert live["reasoning"].startswith("24h +2.40% supports the bullish baseline"), \
+        live["reasoning"]
+    assert "Core L1 / gas asset on Base" in live["reasoning"]
     assert "price=" not in live["reasoning"]
 
     stale = TradingAgent(coingecko_client=StaleClient(), signals=signals).evaluate()["eth"]
-    assert stale["reasoning"].startswith("Core L1 / gas asset on Base")
+    # A measurement that RUNS AGAINST the call is said so, not softened: this is
+    # the whole difference between a reason and a description of the token.
+    assert stale["reasoning"].startswith("24h -3.15% runs against the bullish baseline"), \
+        stale["reasoning"]
+    assert "Core L1 / gas asset on Base" in stale["reasoning"]
     assert "stale" in stale["reasoning"].lower()
 
     dead = TradingAgent(coingecko_client=DeadClient(), signals=signals).evaluate()["eth"]
     assert dead["price_usd"] is None
-    assert dead["reasoning"].startswith("Core L1 / gas asset on Base")
+    assert dead["reasoning"].startswith("bullish baseline, no live 24-hour change available"), \
+        dead["reasoning"]
+    assert "Core L1 / gas asset on Base" in dead["reasoning"]
     assert "confidence reduced" in dead["reasoning"]
 
 

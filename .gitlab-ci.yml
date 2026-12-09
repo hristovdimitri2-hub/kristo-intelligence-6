@@ -23,12 +23,17 @@ run_tests:
   # captures that value as well as a per-push run does — at a fraction of the minutes. **The
   # push-time gate is GitHub CI, which is the one whose result can actually be read.**
   #
-  # **AND THE CADENCE IS WEEKLY RATHER THAN NIGHTLY, BECAUSE THE ARITHMETIC SAYS SO.** 400 minutes a
-  # month at 8 to 13 minutes a run is roughly **30 to 50 runs**; a nightly schedule would be 30 of
-  # them and would eat three quarters of the budget on its own, leaving nothing for a manual run
-  # when something needs checking. **Weekly is 4 to 5 runs — about 40 to 65 minutes, or one eighth
-  # of the quota.** *The first version of this comment said "nightly" before anybody divided the
-  # two numbers, which is the same defect as the two figures taken from prose earlier the same day.*
+  # **AND THE CADENCE IS WEEKLY RATHER THAN NIGHTLY, BECAUSE THE ARITHMETIC SAYS SO.** **99 minutes
+  # are left**, so at 8 to 13 minutes a run there are **7 to 12 runs** in the budget, not 30: a
+  # nightly schedule would spend **three quarters or more of what remains** in one month, leaving
+  # nothing for a manual run when something needs checking. **Weekly is 4 to 5 runs — about 40 to 65
+  # minutes.** *The first version of this comment said "nightly" before anybody divided the two
+  # numbers, which is the same defect as the two figures taken from prose earlier the same day.*
+  #
+  # **THE SCHEDULE ITSELF LIVES IN THE PROJECT SETTINGS, NOT HERE, AND THAT IS A STATE TO CHECK:**
+  # `rules: schedule` permits a scheduled pipeline, it does not create one. If no weekly schedule
+  # exists under CI/CD → Schedules, this job no longer runs at all, and the second environment is
+  # silently gone rather than cheap.
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
     - if: $CI_PIPELINE_SOURCE == "web"

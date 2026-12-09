@@ -37,6 +37,53 @@ MAX_OPPORTUNITIES = int(os.getenv("ARB_MAX_OPPORTUNITIES", "20"))
 GAS_COST_USDC = float(os.getenv("ARB_GAS_COST_USDC", "0.10"))
 # Plan filter: keep the opportunity only if gross profit > gas × 3.
 GAS_SAFETY_MULT = float(os.getenv("ARB_GAS_SAFETY_MULT", "3"))
+
+#: WHAT `est_profit_usd` DEDUCTS, AND WHAT IT LEAVES OUT. Published with every response as
+#: `estimate_basis`, because the field's own name is the promise and it was the wrong promise.
+#:
+#: A paying reviewer read the listing's "net profit estimates", opened the payload, and reported:
+#: *"profit is net of $0.10 gas ONLY, with no swap fees or price impact, so treat it as an upper
+#: bound"*. **He is right, and it is a description defect rather than an arithmetic one** — the
+#: formula below does exactly what it says, and the sentence describing it said more.
+#:
+#: Both omitted terms only ever REDUCE the number: a DEX charges a swap fee on each leg, and a trade
+#: of `est_trade_usd` against the pools named in the row moves the price against itself. So the true
+#: net is **at or below** this figure, and the direction of the error is known even though its size
+#: is not — which is what makes "upper bound" a stronger claim than "estimate", not a weaker one.
+#:
+#: The two omitted terms are named individually rather than summarised, because a buyer deciding
+#: whether the row is worth executing needs to know which costs are missing, not that some are.
+#: **`est_trade_usd` is a notional, not a recommendation**: it is 2% of the shallower pool, chosen so
+#: the number is reproducible from the row's own liquidity fields, and a buyer trading a different
+#: size gets a different (and for a larger size, worse) answer.
+ESTIMATE_BASIS: dict = {
+    "est_profit_usd": "an UPPER BOUND, not an expected profit",
+    "formula": "est_trade_usd × spread_pct ÷ 100 − gas_cost_usdc",
+    "deducts": [
+        "an estimated round-trip gas cost (scan_info.gas_cost_usdc)",
+    ],
+    "does_not_deduct": [
+        "DEX swap fees, charged by each pool on each leg",
+        "price impact of the trade itself, against the pools named in the row",
+        "slippage between the quoted price and the fill",
+        "the cost of getting funds to the buy venue and back out of the sell venue",
+        "failed-transaction risk, including a leg that reverts",
+    ],
+    "notional_basis": (
+        "est_trade_usd = 2% of the shallower of the two pools' liquidity, published per row so "
+        "the figure is reproducible; a different trade size gives a different answer, and a "
+        "larger one gives a worse one"
+    ),
+    "direction_of_error": (
+        "every omitted term only reduces the profit, so the true net is at or below this figure"
+    ),
+    "action": "verify the pair on-chain at the stated notional before executing",
+}
+
+#: The one-word marker each row carries, so a buyer reading a single row — not the document — sees
+#: that the number beside it is a ceiling. Kept short because it repeats on every row.
+ESTIMATE_BOUND_MARKER = "upper"
+
 # Base block time used to convert wall-clock age → data_age_blocks (no RPC
 # on the serve path — the endpoint stays zero-RPC-per-call).
 #
