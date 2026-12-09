@@ -44,7 +44,7 @@ BINARY = {
     ".pdf", ".zip", ".gz", ".exe", ".dll", ".so", ".pyc",
 }
 
-# The one acknowledged exception to the English rule.
+# The acknowledged exceptions to the English rule.
 #
 # `docs/AP2_RADAR.md` is not a repository document that happens to be Bulgarian —
 # it is generated from scratch by `scripts/ap2_radar.py` on every radar run, and
@@ -55,8 +55,19 @@ BINARY = {
 # translation cannot survive. Recorded here instead of being translated a second
 # time and lost again. The file is still counted and printed below, so it stays
 # visible; it is only exempt from failing the exit code.
+#
+# AND `docs/DRAFTS_for_owner/` IS A DIRECTORY, ADDED 09.12.2026 FOR THE SAME REASON.
+# The owner asked to be walked through his own tasks step by step: *"give me the steps
+# one by one with all the links, so I can do everything you say."* **A set of
+# instructions for a person is addressed to that person, and he reads Bulgarian** — so
+# the file is Bulgarian by design, not by accident, and translating it would make it
+# harder for the only reader it has. **Anything that is a repository document stays
+# English; anything that is a message TO the owner is Bulgarian, which is the same
+# split the reports follow.**
 OWNER_FACING_GENERATED = {
     "docs/AP2_RADAR.md",
+    "docs/DRAFTS_for_owner/OWNER_STEPS.md",
+    "docs/DRAFTS_for_owner/note_to_notorious_dev.md",
 }
 
 

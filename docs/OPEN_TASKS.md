@@ -101,9 +101,11 @@ it honest.
 
 **These are BULLETS rather than table rows on purpose.** The table above is capped at sixty rows by `tests/test_open_tasks_file.py` so it can be read in a minute, and the owner's items are not work-in-progress — they are a handover, and they belong in their own section rather than competing for row budget.
 
-### 1. URGENT — a credential is public, and only rotation fixes it
+### 1. SHOULD DO, NOT URGENT — a read-only RPC key is in the repository's history
 
-* **Rotate the production Base RPC key**, at the provider's dashboard. The key itself is quoted in `HANDOVER.md` §FA. **It was committed to this PUBLIC repository on 04.12.2026 in `84b44e8`, in three places** — `redaction.py`'s docstring, the fixture of `tests/test_a_url_path_key_is_redacted.py`, and §FA itself. *A test about not leaking a secret is the worst possible place to keep one.* The literal is gone from the working tree and verified absent from every tracked file, **but removal does not un-publish a key in a public repository's history.** Four days old.
+* **Rotate the production Base RPC key**, at the provider's dashboard. The key itself is quoted in `HANDOVER.md` §FA. **THE PROVIDER IS COINBASE DEVELOPER PLATFORM** and the key is used as `BASE_RPC_URL = https://api.developer.coinbase.com/rpc/v1/base/<KEY>`; the rotation page is `https://portal.cdp.coinbase.com/projects/api-keys`. **It was committed to this PUBLIC repository on 04.12.2026 in `84b44e8`, in three places** — `redaction.py`'s docstring, the fixture of `tests/test_a_url_path_key_is_redacted.py`, and §FA itself. *A test about not leaking a secret is the worst possible place to keep one.* The literal is gone from the working tree and verified absent from every tracked file, **but removal does not un-publish a key in a public repository's history.**
+  * **AND THE SEVERITY WAS OVERSTATED, WHICH THE OWNER CAUGHT.** This was headed *URGENT* and put first **without a stated impact**, and that is the defect this project catches everywhere else: a claim of importance with no denominator. **What the key can do: let somebody read Base through our quota.** *What it cannot do: sign a transaction, move funds, reach Render, or touch `payTo`.* The worst case is a rate limit, and `BASE_RPC_FALLBACKS` holds three alternative endpoints precisely because a single upstream once took the payment monitor down for fifteen hours.
+  * **So it is worth three minutes and it is not worth alarm.** The one reason it does not disappear is that **the repository's history becomes more attractive as the repository becomes more visible** — so it should be done before the project succeeds, not after.
 
 ### 2. Needed so the sessions can SEE — three credentials
 
