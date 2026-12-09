@@ -169,29 +169,33 @@ Coinbase акаунт).
 поправени в кода, а **двете, които останаха, са нашите собствени изречения в обявата** — обещаваха
 „нетна печалба" и „едноредово разсъждение", а доставяха горна граница и описание на токена.
 
-**Вече поправих всичко, което обслужваме** (402-та, openapi, manifest-а, README-то). **Остана само
-текстът на тяхната страница, който се редактира само от твоя акаунт.** Копирай горното и го сложи в
-полето за описание на съответния маршрут.
+**Вече поправих всичко, което обслужваме** (402-та, openapi, manifest-а, README-то).
 
-### За `/api/arb/opportunities` — сложи точно този текст
+**ПОПРАВКА НА ТАЗИ СТЪПКА, 09.12 22:15 — оказа се, че тук няма какво да се постави.** Изпратих те да
+търсиш поле за описание **по маршрут**, а тяхната страница има **едно** описание за целия API, в таба
+**Profile** — и то вече е вярно: *„Nine routes, $0.005 to $0.25"*.
+
+**Къде живеят двете изречения, които рецензиите цитират като „Promised"?** Това е **нашето 402**,
+както тяхното агент го е прочело в момента на рецензията. Живите 402-та са поправени (проверени
+22:12: 455 и 460 знака). **Значи дефектът се затваря от следващата им проверка, не от поставяне.**
+
+### По избор — една добавка към „What it does"
+
+Ако искаш двете уговорки да стоят и на тяхната страница, а не само в 402-та, сложи това в полето
+**„What it does"** (таб Profile) и натисни **Save profile**:
 
 ```
-DEX arbitrage spreads across Base venues: live price gaps (DEXScreener), refreshed every 60 seconds. est_profit_usd is an upper bound, not an expected profit — an estimated round-trip gas cost is deducted and DEX swap fees and the price impact of the trade are NOT, so the true net is at or below it. The response carries estimate_basis naming each omitted cost. Relevant when an agent is comparing venues and needs to know whether a spread is still open.
+Paid x402 API on Base: trading signals, whale flow, arbitrage, on-chain sales, pre-payment seller verification and a demand census. Nine routes, $0.005 to $0.25, USDC, no signup. Route figures say what they are: the arbitrage profit is an upper bound (gas deducted, swap fees and price impact not), and a signal's reasoning names the measured 24-hour move and the baseline it rests on.
 ```
 
-### За `/api/v1/signal` — сложи точно този текст
-
-```
-Crypto trading signal and DeFi signals for Ethereum (ETH)/ONDO/KAITO/DEGEN: action, confidence and one-line reasoning that names the measured 24-hour price move and the stated baseline thesis behind the call — refreshed under 5 minutes from live market data. Useful when an agent has to act on a market view and needs a stated action and its reason rather than raw prices. Its own measured record is published at /public/signals/history and it is a losing one.
-```
-
-**И двете са под 500 знака** (455 и 460) — над 500 платежният посредник отказва да верифицира и да
-урежда плащането, тоест дефектът би струвал самата продажба.
+**Странична бележка, която им прави чест:** страницата казва *„Claiming never changes a rating or hides
+a review"* — значи тази редакция не купува рейтинг, само прави описанието вярно.
 
 ### Какво НЕ се прави
 
 * **Не пипай цените** — те са наши и не са част от този проблем.
-* **Не поправяй само едното** — двете бяха по една рецензия всяко.
+* **Не пипай „Seeding"** и **„Pause tests"**.
+* **Не търси поле за описание по маршрут** — то не съществува.
 
 ### Какво ми пращаш
 
