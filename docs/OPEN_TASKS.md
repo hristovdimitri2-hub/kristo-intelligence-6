@@ -33,9 +33,14 @@ failure exactly: *"the exit — sell something — is the only task that does no
    has paid us in total.** **All five of the findings he handed us are now fixed — the last two
    (both description defects) on 09.12** — so the run is the re-test he already offered as well as
    the revenue.
-3. **The three credentials that let a session SEE** — the GitLab `read_api` token, `DATABASE_URL` as
-   a GitHub secret, and the Composio GitHub link. *Every CI notification this week has carried a
-   failure nobody can read.*
+3. **The three credentials that let a session SEE** — the GitLab `read_api` token, **the
+   `RENDER_API_KEY` GitHub secret** (*corrected 09.12: the list said `DATABASE_URL`, and that was the
+   wrong credential for the wrong mechanism — the SELECT runs inside a Render one-off job, so the
+   runner needs the Render key, which `build_demand_census._key()` now reads from the environment
+   first*), and the Composio GitHub link. *Every CI notification this week has carried a failure
+   nobody can read, and on 09.12 one of them was read: the `incidents` job in `label-windows.yml`
+   was red every day since 07.12 for a missing credential, while its contract says a red run means
+   an incident cost us a settlement.*
 4. **SealKeeper: confirm the MCP tool-definition change** (2 minutes). The mail of 09.12 15:04 says the
    record `kristo-intelligence-api-onrender-838051` has **its SEAL on hold until the change is
    confirmed**, and the reason is ours: the tools changed today and `SERVICE_VERSION` stayed `6.3.2`.

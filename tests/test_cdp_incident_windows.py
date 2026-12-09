@@ -113,3 +113,33 @@ def test_the_window_boundaries_are_utc():
     _n, started, _e, _t = cdp.windows([incident], lookback_days=14, now=NOW)[0]
     assert started.tzinfo is not None
     assert started.utcoffset() == timedelta(0), started
+
+# ── the credential the SCHEDULED job needs, corrected 09.12.2026 ───────────
+
+def test_the_render_key_comes_from_the_environment_when_a_runner_provides_it(monkeypatch):
+    """THE RED ALARM'S REAL CAUSE, pinned.
+
+    `label-windows.yml`'s `incidents` job was red every day since 07.12 and its own
+    contract says a red run means *"an incident cost us a settlement"*. It meant
+    *"this alarm has no credential"*: `_key()` opened `secrets/render_api_key.txt`,
+    which is gitignored and therefore cannot exist on a runner.
+
+    The environment now wins, like `scripts/listing_monitor.py` already does for the
+    Glama key. Before this change the function returned the FILE's content and ignored
+    the environment, so this assertion failed — which is what makes it a guard rather
+    than a description.
+    """
+    from scripts import build_demand_census as census
+
+    monkeypatch.setenv("RENDER_API_KEY", "RENDER-key-from-the-runner")
+    assert census._key() == "RENDER-key-from-the-runner"
+
+
+def test_an_empty_environment_variable_falls_back_to_the_file(monkeypatch):
+    """A secret that is set but empty is the same as absent, not a key of ""."""
+    from scripts import build_demand_census as census
+
+    monkeypatch.setenv("RENDER_API_KEY", "   ")
+    value = census._key()
+    assert value != "" and value == value.strip(), (
+        "an empty RENDER_API_KEY must fall back to the file, not return blanks: %r" % value)

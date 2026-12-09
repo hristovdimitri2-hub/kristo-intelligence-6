@@ -20726,6 +20726,52 @@ about our own release rule, and it is the one the record already recommended.*
 is the server's version, it is a third place that disagrees; if it is the manifest format's version, it is
 mislabelled. Not concluded here — recorded because the next reader should not have to find it.*
 
+### 13. The daily alarm has been red since the day it was added, and it was never saying what its contract says
+
+**The goal's last open item was "the label windows expiring 06.12 / 12.12 / 29.12", and the mechanism
+built for them was checked instead of the sentence about them.** `label-windows.yml` runs daily at
+05:10 UTC; its last runs read:
+
+```
+2026-12-08  failure    Every CDP incident window, measured against our ledger
+2026-12-07  failure    Every CDP incident window, measured against our ledger
+2026-12-06  success
+```
+
+**THE JOB'S OWN CONTRACT SAYS A RED RUN MEANS *"AN INCIDENT COST US A SETTLEMENT"*.** It was never
+that. Its step passed `DATABASE_URL: ${{ secrets.DATABASE_URL }}` — **the wrong credential for the
+wrong mechanism**, because the SELECT runs inside a Render one-off job, where Render supplies the
+database URL itself. What the RUNNER needs is the **Render API key**, and `build_demand_census._key()`
+opened `secrets/render_api_key.txt` — **a gitignored file that cannot exist on a runner.** The script's
+own preflight caught that and returned 2 with *"CANNOT CHECK: the production ledger is not reachable"*,
+and the mail carried only *"Process completed with exit code 2"*: the same defect the script's comment
+had already recorded on 07.12, *"the sentence went to stdout and the job log needs admin rights on the
+repository"*.
+
+**So for two days the project had a red alarm, three attempts to explain it in other jobs, and a
+recorded remedy that named the wrong secret.** *An alarm whose stated meaning is "we lost a sale" and
+whose actual meaning is "I have no credential" is worse than no alarm: it teaches the reader to
+discount the one channel the project relies on.*
+
+**FIXED IN THREE PLACES, and the first is the one that matters:** `_key()` now reads
+**`RENDER_API_KEY` from the environment first** and the file second — *the order
+`scripts/listing_monitor.py` already uses for the Glama key, so a runner works with a secret and a
+session works with the file, and neither has to know about the other.* The workflow passes
+`RENDER_API_KEY` instead of `DATABASE_URL`, and it gained **a step whose NAME says the credential is
+missing** — *"Does the alarm have the credential it reads? (a missing secret is not a lost sale)"* — so
+the red run reads correctly in the mail the session reads first. And the script's CANNOT CHECK sentence
+now names `RENDER_API_KEY` and says in as many words that it is **not** an incident.
+
+**Proved the way this project proves a fix:** two new tests in `test_cdp_incident_windows.py`; the one
+that asserts the environment wins **fails on the old `_key()` and passes on the new** (`1 failed, 1
+passed` → `2 passed`), and the second pins that an empty secret falls back to the file rather than
+returning blanks. **`docs/OPEN_TASKS.md`'s credential item is corrected from `DATABASE_URL` to
+`RENDER_API_KEY`** — that item has been sending the owner to the wrong setting for two days.
+
+**What is still red, and cannot be made green from here: the secret itself.** Until the owner adds
+`RENDER_API_KEY` as a repository secret, the run stays red — *and now it stays red with a sentence that
+says why, which is the difference between a failure and a mystery.*
+
 
 
 

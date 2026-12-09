@@ -81,6 +81,16 @@ jobs:
     # have to come from a chat client. The check fails only when an incident window contains a
     # REFUSED settlement — an outage that actually cost us a sale. A window with no payment
     # attempt is printed as UNEXERCISED, because a quiet window is not a passing one.
+    #
+    # AND IT WAS RED EVERY DAY FOR A REASON NOBODY COULD READ, measured 09.12.2026. This job
+    # passed `DATABASE_URL` — **the wrong credential for the wrong mechanism.** The SELECT runs
+    # inside a Render one-off job, where Render supplies the URL itself; what the RUNNER needs is
+    # the Render API key, and `build_demand_census._key()` read it from
+    # `secrets/render_api_key.txt`, a **gitignored file that cannot exist on a runner**. So the
+    # job exited 2 with "CANNOT CHECK" on stdout, the mail carried only "Process completed with
+    # exit code 2", and a red run whose contract is *"an incident cost us a settlement"* was
+    # saying *"this alarm has no credential"* — the wolf-crying failure this file exists to
+    # avoid. `_key()` now reads `RENDER_API_KEY` from the environment first, the file second.
     name: Every CDP incident window, measured against our ledger
     runs-on: ubuntu-24.04
     steps:
@@ -90,9 +100,18 @@ jobs:
           python-version-file: ".python-version"
       - name: Install the runtime the check imports
         run: pip install -r requirements-dev.txt
+      - name: Does the alarm have the credential it reads? (a missing secret is not a lost sale)
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          if [ -z "$RENDER_API_KEY" ]; then
+            echo "::error::RENDER_API_KEY is not set as a repository secret, so no incident window can be measured against the ledger. This is NOT an incident that cost a settlement: it is the alarm having no credential, and the run is red so that nobody reads it as green."
+            exit 1
+          fi
+          echo "the credential is present; the check below is the measurement"
       - name: Did any incident window cost us a settlement?
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
         run: python scripts/cdp_incident_windows.py --days 14 --check
 
   retention:
