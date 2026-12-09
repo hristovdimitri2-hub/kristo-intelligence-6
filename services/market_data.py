@@ -430,8 +430,29 @@ def fetch_dexscreener_pairs(chain: str = "base", limit: int = 10) -> List[dict]:
         resp.raise_for_status()
         raw = resp.json()
 
+        # ── THE FALLBACK SEARCHES FOR THE WORD "Base", WHICH IS NOT THE CHAIN ────────────────────
+        #
+        # Measured by a paying reviewer on 402reviews, 01.12.2026: *"2 of 10 'base' DEX pairs were
+        # on PulseChain."* **They were right, and the cause is the fallback above** —
+        # `/latest/dex/search?q=Base` matches any token NAMED "Base" on ANY chain, and PulseChain
+        # has one. So a field whose name says Base served rows from another network, and a reviewer
+        # paying us found it before we did.
+        #
+        # **THE FIX IS A FILTER ON `chainId`, NOT A BETTER QUERY.** A search string can always match
+        # a name; `chainId` IS the chain, and DEXScreener returns it on every pair. So the field is
+        # now true by construction whichever source answered, and anything dropped is COUNTED
+        # rather than silently removed — the rule this project applies to every measurement.
+        pairs_raw, dropped_pairs = [], 0
+        for row in (raw if isinstance(raw, list) else raw.get("pairs", [])) or []:
+            if str(row.get("chainId") or "").strip().lower() == "base":
+                pairs_raw.append(row)
+            else:
+                dropped_pairs += 1
+        if dropped_pairs:
+            log.info("DEXScreener: dropped %d pair(s) not on Base — the field says Base",
+                     dropped_pairs)
+
         # Normalize — DEXScreener returns list of pair objects
-        pairs_raw = raw if isinstance(raw, list) else raw.get("pairs", [])
         pairs: List[dict] = []
         for p in pairs_raw[:limit]:
             pairs.append({
