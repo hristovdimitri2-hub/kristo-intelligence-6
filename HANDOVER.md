@@ -20772,6 +20772,16 @@ returning blanks. **`docs/OPEN_TASKS.md`'s credential item is corrected from `DA
 `RENDER_API_KEY` as a repository secret, the run stays red — *and now it stays red with a sentence that
 says why, which is the difference between a failure and a mystery.*
 
+**AND THE FIX ITSELF SHIPPED WITH THE SAME DEFECT IT WAS FIXING, which is the sharpest lesson of the
+day.** The first version of `test_an_empty_environment_variable_falls_back_to_the_file` let `_key()`
+read `secrets/render_api_key.txt` — the real file, which exists here and **cannot exist on a runner**.
+**The full suite was green locally (1,982 passed) and CI was RED three minutes later**, because the
+suite on this machine could not tell me what the suite on that machine would say. *A test that needs a
+secret to be present is a test that tells you nothing on the machine that matters* — so the fallback
+was split into `_file_key()` and the test stubs it, which is environment-independent by construction.
+**This is the same failure as the alarm being tested: a guard whose condition is "this machine has a
+file" reports the machine, not the code.**
+
 
 
 

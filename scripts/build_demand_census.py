@@ -207,6 +207,17 @@ def _key() -> str:
     env = (os.getenv("RENDER_API_KEY") or "").strip()
     if env:
         return env
+    return _file_key()
+
+
+def _file_key() -> str:
+    """The local fallback: the key this machine keeps in `secrets/`.
+
+    Split out of `_key()` so the precedence can be tested without depending on whether
+    a gitignored file happens to exist — **the first version of that test did depend on
+    it and went red in CI**, where the file cannot exist. *A test that needs a secret to
+    be present is a test that tells you nothing on the machine that matters.*
+    """
     with open(os.path.join(ROOT, "secrets", "render_api_key.txt"),
               encoding="utf-8") as handle:
         return handle.read().strip()

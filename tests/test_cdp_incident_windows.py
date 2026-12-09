@@ -136,10 +136,16 @@ def test_the_render_key_comes_from_the_environment_when_a_runner_provides_it(mon
 
 
 def test_an_empty_environment_variable_falls_back_to_the_file(monkeypatch):
-    """A secret that is set but empty is the same as absent, not a key of ""."""
+    """A secret that is set but empty is the same as absent, not a key of "".
+
+    THE FALLBACK IS STUBBED ON PURPOSE, and the first version of this test did not stub
+    it: it let `_key()` read `secrets/render_api_key.txt`, which exists on a developer's
+    machine and **cannot exist on a runner**, so it went red in CI three minutes after
+    it went green here. *A test that needs a secret to be present is a test that tells
+    you nothing on the machine that matters.*
+    """
     from scripts import build_demand_census as census
 
     monkeypatch.setenv("RENDER_API_KEY", "   ")
-    value = census._key()
-    assert value != "" and value == value.strip(), (
-        "an empty RENDER_API_KEY must fall back to the file, not return blanks: %r" % value)
+    monkeypatch.setattr(census, "_file_key", lambda: "FILE-key-local-fallback")
+    assert census._key() == "FILE-key-local-fallback"
