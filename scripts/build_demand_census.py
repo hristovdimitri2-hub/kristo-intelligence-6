@@ -185,6 +185,28 @@ def guards_query(paths) -> str:
 
 
 def _key() -> str:
+    """The Render API key, from the environment first and the file second.
+
+    THE FILE FIRST WAS A BROKEN ALARM, measured 09.12.2026. `label-windows.yml`'s
+    `incidents` job has been RED since the day it was added (07.12) and every reader
+    assumed it meant an incident had cost a settlement — because its own contract says
+    a red run means exactly that. It was not: `_key()` opened
+    `secrets/render_api_key.txt`, **which is gitignored and therefore cannot exist on a
+    GitHub runner**, so the job could never read the ledger and exited 2 with
+    "CANNOT CHECK" written to stdout that the mail does not carry.
+
+    And the workflow passed the wrong credential for the same reason: it hands over
+    `DATABASE_URL`, which `_db` never reads on the runner side — the SELECT runs inside
+    the Render job, where Render provides the URL itself. **The secret this instrument
+    needs on a runner is the Render key.**
+
+    The order is the one `scripts/listing_monitor.py` already uses for Glama — the
+    environment wins, the file is the local fallback — so a runner works with a secret
+    and a session works with the file, and neither has to know about the other.
+    """
+    env = (os.getenv("RENDER_API_KEY") or "").strip()
+    if env:
+        return env
     with open(os.path.join(ROOT, "secrets", "render_api_key.txt"),
               encoding="utf-8") as handle:
         return handle.read().strip()

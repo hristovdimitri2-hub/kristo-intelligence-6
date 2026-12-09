@@ -134,9 +134,16 @@ def main() -> int:
 
     # A CHECK THAT CANNOT RUN MUST SAY SO, AND MUST NOT PASS.
     #
-    # This reads the production ledger. The scheduled job passes `DATABASE_URL` from a
-    # repository secret — and **nothing in the record says that secret exists**, because this is
-    # the first workflow that needs one (`ci.yml` says of itself "needs no secrets").
+    # This reads the production ledger. **The credential a RUNNER needs is `RENDER_API_KEY`**
+    # — corrected 09.12.2026. The comment here used to say "DATABASE_URL as a repository
+    # secret", and that was wrong twice: the SELECT runs inside a Render one-off job, where
+    # Render supplies the database URL itself, and `build_demand_census._key()` opened
+    # `secrets/render_api_key.txt`, a **gitignored file that cannot exist on a runner**. So
+    # the scheduled job was red every day since it was added, its contract says a red run
+    # means an incident cost a settlement, and its actual reason was printed to stdout that
+    # the mail does not carry. *That is the wolf-crying failure `label-windows.yml` exists to
+    # avoid, and it is why the workflow now has a step whose NAME says the credential is
+    # missing.*
     #
     # THE CHECK TESTS THE CAPABILITY, NOT A PROXY. The first version read `os.getenv`, which is
     # **unset at this point even locally**, because `build_demand_census` loads `.env` on its
@@ -155,8 +162,10 @@ def main() -> int:
         # `::error::` in stdout is how a message reaches the checks UI.
         message = ("CANNOT CHECK: the production ledger is not reachable (%s). Every incident "
                    "window would be reported as unmeasured, which is not the same as clear. "
-                   "The scheduled job needs DATABASE_URL as a repository secret; by hand, run "
-                   "this from the project root where .env provides it."
+                   "**This is not an incident that cost a settlement.** The scheduled job needs "
+                   "RENDER_API_KEY as a repository secret — the SELECT runs inside a Render "
+                   "one-off job, so the database URL is not the credential a runner needs; by "
+                   "hand, run this from the project root where secrets/ provides the key."
                    % type(exc).__name__)
         print(message)
         print("::error::" + message)
