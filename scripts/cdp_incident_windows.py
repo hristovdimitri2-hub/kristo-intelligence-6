@@ -117,6 +117,28 @@ def measure(census, frm, to):
     return (census._db({"w": SQL_TEMPLATE % args}).get("w") or [{}])[0]
 
 
+def window_queries(rows):
+    """ONE statement per window AND per control, so the whole check is ONE Render job.
+
+    MEASURED 09.12.2026, and it is why the scheduled run took 15m35s. `measure()` opens a
+    Render one-off job and polls it for up to five minutes, and the loop called it **twice
+    per incident** — so eight incidents meant sixteen jobs, sixteen poll loops, and a
+    fifteen-minute alarm for a computation that the database answers in seconds. A daily
+    alarm that takes fifteen minutes is an alarm a runner will queue behind.
+
+    This returns the same queries in one dict, which `_db` runs in a single job: measured
+    that way, the eight windows of the last 14 days answered in one call.
+    """
+    sql, order = {}, []
+    for index, (_name, started, ended, _touches) in enumerate(rows):
+        control = (started - timedelta(days=1), ended - timedelta(days=1))
+        for label, (frm, to) in (("w%d" % index, (started, ended)),
+                                 ("c%d" % index, control)):
+            sql[label] = SQL_TEMPLATE % ((frm.isoformat(), to.isoformat()) * 6)
+        order.append(index)
+    return sql, order
+
+
 def is_costly(row, touches_our_chain):
     """Did this incident window cost us a settlement?
 
@@ -195,10 +217,15 @@ def main() -> int:
     print("CDP incidents in the last %d days: %d" % (args.days, len(rows)))
     print()
 
+    # ONE JOB FOR EVERY WINDOW. See `window_queries` — sixteen Render jobs is fifteen
+    # minutes of a daily alarm for a computation the database answers in seconds.
+    queries, order = window_queries(rows)
+    measured = census._db(queries) if queries else {}
+
     report, costly = [], []
-    for name, started, ended, touches in rows:
-        row = measure(census, started, ended)
-        control = measure(census, started - timedelta(days=1), ended - timedelta(days=1))
+    for index, (name, started, ended, touches) in enumerate(rows):
+        row = (measured.get("w%d" % index) or [{}])[0]
+        control = (measured.get("c%d" % index) or [{}])[0]
         minutes = int((ended - started).total_seconds() // 60)
         flag = "CHAIN" if touches else "     "
         print("%s  %s" % (flag, name))
