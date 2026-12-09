@@ -118,6 +118,18 @@ it honest.
   * **It is also the re-test he has already offered**, after three of his five findings were fixed on 08.12.
 * **`theresanaiforthat.com`** — one of the largest AI-tool directories, and a listing is free distribution to an audience that already searches by what a tool DOES. **It answers `403` on both search and submit** — with `Python-urllib`, with a `requests`-style agent, and with a full Chrome user-agent. Neither reading nor submitting works from here.
 
+### 3b. The x402 measurement workstream — the first owner task whose subject is somebody else's document
+
+**`x402-foundation/x402#4127`**, *"Proposal: optional verifiable measurement references (402 body +
+receipts) + Measurement & Trust workstream"*, has **two open review items and this project shipped
+the answer to both — one of them the day before the reply arrived.**
+
+* **Staleness of a copied 402.** Draft-2 has no expiry field. **We have `reference_digest`** — sha256 over the canonical JSON of the exact rows counted, added to `/api/v1/refusal-census` on 08.12 **because `@minia2auk` made the argument himself** in `#4367`: *"a timestamp says WHEN you read it, not WHAT you read."*
+* **The unit for settlement checks** — receipts, transaction hashes or intents. **We have `sum_check`**, which publishes the unit rather than implying it, **and we learned the distinction the hard way: a count of SETTLEMENTS is not a count of DELIVERIES.** `/api/sales` now publishes gross, refunded and net separately for exactly that reason.
+* **And binding a reference to the call it was issued for** is **`wg-identity#58`**, which `§FU` identified independently from a Reddit thread. **The same gap, named from two directions.**
+
+**AND THE REPLY ASKS FOR AN OUTSIDE FIXTURE** — *"a record from one of your runs, run through the draft-2 checker"* — which is the cheapest contribution available: **the refusal census is free, versioned and digest-bearing, and a directory is already reading us.** *This needs a GitHub token, so it is his. It is the first item on this list whose subject is a standard somebody else is writing, and the only one where being early is worth anything.*
+
 ### 4. Correspondence in his voice
 
 * **Token Kiosk — waited 4 days.** Hung answered on 04.12 with a $5 credit and an OpenAI-SDK drop-in, **and did not answer the question**, which was whether an agent that tops itself up can then spend. The options are one short reply saying *"what you sent is not what I asked"*, or silence. It costs nothing either way.
