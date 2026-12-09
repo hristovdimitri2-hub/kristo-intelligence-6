@@ -83,3 +83,54 @@ band of the taxonomy, so we watch the return: **a second payment from 0xA19F6215
 operator deal conversation** (the same trigger as for 0x4dB7). The two "moderate
 operators" + the 2 crawler heartbeats = the API is already in 3 independent ecosystem
 cycles.
+
+---
+
+# RETURN — the trigger fired, the premise did not hold (measured 09.12.2026)
+
+**The trigger this document armed has fired, ten times over, and the reading it was
+armed on is refuted.** `0xA19F6215…aCCC` paid us on **16.09, 23.09, 30.09, 07.10,
+14.10, 21.10, 28.10, 04.11, 11.11 and 09.12** — weekly, always between 02:26 and
+02:47 UTC, and **today's payment is the first at $0.01 rather than $0.003, which is
+our own price change for `/api/v1/signal` being absorbed by an automated buyer.**
+*The "operator deal conversation" was never held, and the reason is that there was
+nothing to hold it with.*
+
+## The same measurement the verdict above rested on, taken again
+
+A 30-day outgoing scan read 104 distinct recipients and called it *"crawler band —
+but borderline"*, then resolved the borderline towards *operator*. The same scan over
+**3 days** on 09.12.2026:
+
+| Address | distinct recipients / 3 days | transfers | total | average |
+|---|---|---|---|---|
+| `0xA19F6215…aCCC` | **243** | 482 | $7.0295 | **$0.0146** |
+| `0x4dB7AA…2bb7` (the other "operator") | **0** | 0 | $0.0000 | — |
+
+**243 distinct sellers in three days at 1.5 cents each is not an operator, it is a
+market-wide prober** — the shape the dashboard's own classifier already gives it
+(`sampler`, *"market probe, robot — not a customer"*), and the classifier was right
+while this document was wrong. And the address it was compared to has **not moved
+USDC in three days at all**: `0x4dB7AA…2bb7` paid once on 06.09 and stopped, so its
+half of the same trigger is armed on a dormant wallet.
+
+## What is corrected, and what is not
+
+* **Corrected:** the classification. The taxonomy boundary at ~100 recipients is not
+  "borderline" — it is the wrong side of it. A wallet paying hundreds of distinct
+  sellers per week at micro amounts is infrastructure, and *"an operator deal
+  conversation"* was a plan to convert a crawler into a customer. **There is nothing
+  to convert, and the item leaves the pipeline.**
+* **Corrected:** the inference from one 30-day snapshot. 104 recipients in 30 days and
+  243 in 3 days are not the same object at different resolutions — the second is
+  twenty-odd times the first, so the 09.09 window was read as a rate when it was a
+  floor.
+* **NOT corrected, and it is the more uncomfortable half:** **the payer that returns
+  most often is not counted as a customer at all.** It has now paid **eleven times**,
+  and the dashboard excludes it from the eleven external payers *and* from the
+  **4-of-11 retention** figure, because it is classed `sampler`. **That exclusion is
+  correct** — it is a robot — but it means the number that reads as demand and the
+  behaviour that reads as loyalty are two different populations, and only one of them
+  is a buyer. The four that do count are `0x6a0b…4518` (3×), `0x7722…5e4a` (2×),
+  `0x171d…0fca` (6×) and `0x26eb…bcea` (10×).
+

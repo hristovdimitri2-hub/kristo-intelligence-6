@@ -159,7 +159,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 1985
+SUITE_TESTS_PASSED = 1995
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1424,7 +1424,7 @@ def verify_seller():
     what our other routes cost.
     """
     from services.seller_audit import (
-        audit_receiver, cached_audit, store_audit,
+        audit_receiver, cached_audit, store_audit, stamp_figure_status,
         DEFAULT_AUDIT_DAYS, MAX_AUDIT_DAYS, MIN_AUDIT_DAYS,
     )
 
@@ -1467,10 +1467,18 @@ def verify_seller():
     # it is the same fact.
     hit = cached_audit(receiver, days)
     if hit is not None:
+        # STAMPED AT SERVE TIME, NOT ONLY AT BUILD TIME. A report cached before the
+        # floor marker existed would otherwise be served without it — so the caveat
+        # would be missing from exactly the answers produced before we learned to
+        # write it. The same replay defect the arbitrage rows had, in this route.
+        stamp_figure_status(hit)
         hit["served_from_cache"] = True
         return jsonify(hit), 200
 
     report = audit_receiver(receiver, days)
+    # Idempotent, and it makes the guarantee unconditional: whatever `audit_receiver`
+    # returned, the body that leaves here carries the marker.
+    stamp_figure_status(report)
     report["served_from_cache"] = False
     report["source"] = ("the chain, read on demand for the address you named "
                         "(eth_getLogs on USDC transfers to that exact address)")
@@ -1497,6 +1505,27 @@ def verify_seller_sample():
     trusting a complete one.
     """
     from services.seller_audit import MAX_AUDIT_DAYS, MIN_AUDIT_DAYS
+    # THE SHAPE COMES FROM THE ONE SOURCE, NOT FROM A SECOND COPY OF IT. This route
+    # used to carry its own hand-written example, and the two copies had already
+    # drifted: four `notes` here against two in `_BAZAAR_OUTPUT_EXAMPLES`, and the
+    # floor marker added on 09.12 appeared in neither until this line existed.
+    # *A free sample that shows a shape the paid route no longer returns is a sample
+    # that teaches a buyer to expect the wrong document.* Only the longer `notes`
+    # list is this route's own, because a free sample can afford to explain more.
+    from main import _BAZAAR_OUTPUT_EXAMPLES
+
+    example = dict(_BAZAAR_OUTPUT_EXAMPLES["/api/v1/verify-seller"])
+    example["notes"] = [
+        "Only incoming USDC transfers on Base to this exact address are read.",
+        "Transfers at or above the large-transfer threshold are counted as "
+        "treasury/exchange flows, not as per-call payments.",
+        "Known reviewer/verification addresses are counted separately so they "
+        "cannot inflate the customer count.",
+        "A distinct paying address is not a distinct customer: one operator "
+        "can pay from several wallets, and several agents can share one.",
+        "`figures_are` (and `payer_analysis.counts_are_floors`) say whether the "
+        "numbers are totals or FLOORS. On a `partial` read they are floors.",
+    ]
 
     return jsonify({
         "input": {
@@ -1511,44 +1540,7 @@ def verify_seller_sample():
                             + "/api/v1/verify-seller?receiver="
                               "0x1111111111111111111111111111111111111111&days=7"),
         },
-        "output_example": {
-            "ok": True,
-            # An illustrative address, NOT our receiver — the live payTo
-            # rides in accepts[0].payTo, and a sample that named it (or the
-            # retired one) would send a buyer to audit the wrong address.
-            "receiver": "0x1111111111111111111111111111111111111111",
-            "window_days": 7,
-            "read": "clean",
-            "coverage": {
-                "complete": True,
-                "lookback_days": 7,
-                "scanned_blocks": 201600,
-                "failed_ranges": 0,
-                "split_retries": 4,
-            },
-            "payer_analysis": {
-                "total_txs": 6,
-                "total_usdc": 0.018,
-                "unique_payers": 3,
-                "external_unique_payers": 2,
-                "known_verification_txs": 3,
-                "repeat_payers": 1,
-                "avg_check_usdc": 0.003,
-                "noise": {"large_txs": 0, "large_tx_count": 0},
-            },
-            "verdict": ("Read cleanly: 2 distinct paying address(es), 1 of them "
-                        "paid more than once."),
-            "notes": [
-                "Only incoming USDC transfers on Base to this exact address are read.",
-                "Transfers at or above the large-transfer threshold are counted as "
-                "treasury/exchange flows, not as per-call payments.",
-                "Known reviewer/verification addresses are counted separately so they "
-                "cannot inflate the customer count.",
-                "A distinct paying address is not a distinct customer: one operator "
-                "can pay from several wallets, and several agents can share one.",
-            ],
-            "served_from_cache": False,
-        },
+        "output_example": example,
         "paid_route": "/api/v1/verify-seller",
         # The disclaimer is generated from the price map, like every other
         # sample's: a typed price here is how the free sample for
@@ -4203,13 +4195,25 @@ def openapi_spec():
                 # rule about `partial`. The full text stays in llms.txt and in
                 # the 402 challenge, neither of which has the cap; only the
                 # OpenAPI listing has to stay short.
+                #
+                # REWORDED 09.12.2026 to fit the floor marker without entering the
+                # 400-500 band: 402reviews reported that the totals could be read
+                # without learning they were a minimum, and the fix had to appear
+                # HERE too — this listing is what a buyer reads before paying. The
+                # old closing sentence said only that a partial read is labelled;
+                # the new one says what that label MEANS for the numbers. **The
+                # first attempt paid for it by cutting "reputation score" to
+                # "reputation", and `test_the_trimmed_description_kept_the_honesty_rule`
+                # went red — correctly: that phrase is a claim the product is sold on,
+                # and the test exists to stop a trim from eating one.** The bytes came
+                # out of the sentence structure instead, and the final length is 386.
                 "Reads the incoming USDC transfers of ANY Base receiver and "
                 "reports what a payer wants before paying: distinct paying "
                 "addresses, repeat payers, revenue concentration, "
                 "treasury-sized flows, and probes vs customers. Answers 'is "
                 "this seller safe to pay' with chain data, not a reputation "
-                "score. Says `partial` when it could not read the whole "
-                "window.",
+                "score. Says `partial` and marks every figure a floor, not a "
+                "total, when the window was not read whole.",
                 _route_price("/api/v1/verify-seller"),
                 parameters=[
                     {

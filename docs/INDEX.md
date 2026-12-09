@@ -56,7 +56,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 20,579 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 20,677 lines |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
@@ -175,7 +175,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | `integrations/dashboard_store.py` | ~5200 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~5050 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 1985 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 1995 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the
