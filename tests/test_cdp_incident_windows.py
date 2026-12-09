@@ -149,3 +149,33 @@ def test_an_empty_environment_variable_falls_back_to_the_file(monkeypatch):
     monkeypatch.setenv("RENDER_API_KEY", "   ")
     monkeypatch.setattr(census, "_file_key", lambda: "FILE-key-local-fallback")
     assert census._key() == "FILE-key-local-fallback"
+
+# ── what counts as "this incident cost us a sale", corrected 09.12.2026 ────
+
+def test_a_refusal_in_a_window_that_is_not_our_chain_is_not_a_lost_sale():
+    """THE DEFECT THAT MADE THE MANUAL RUN RED.
+
+    Run #8 failed on "Degraded Performance - EFT Deposits" — a fiat bank-transfer
+    outage — because the window contained 7 refusals. That outage cannot cause a Base
+    settlement to be refused, and 7 refusals in 3.3 days is our ordinary rate (~2/day;
+    14 refused over the 7 days before the run), so the alarm was attributing the
+    baseline to the incident.
+    """
+    from scripts import cdp_incident_windows as cdp
+
+    row = {"attempts": 14, "settled": 7, "refused": 7}
+    assert cdp.is_costly(row, touches_our_chain=False) is False
+
+
+def test_a_refusal_in_a_window_on_our_chain_is_a_lost_sale():
+    from scripts import cdp_incident_windows as cdp
+
+    row = {"attempts": 3, "settled": 1, "refused": 2}
+    assert cdp.is_costly(row, touches_our_chain=True) is True
+
+
+def test_a_chain_window_with_no_refusal_is_not_costly():
+    """UNEXERCISED is not a pass, but it is also not a lost sale."""
+    from scripts import cdp_incident_windows as cdp
+
+    assert cdp.is_costly({"attempts": 0, "refused": 0}, touches_our_chain=True) is False
