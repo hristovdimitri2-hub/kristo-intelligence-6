@@ -21435,6 +21435,39 @@ other direction.*
 or the Composio GitHub connection — and Composio is now the more promising of the two credential
 routes, because it acts as his account rather than as a repository-scoped key.**
 
+### 31. The comment is live, and the check that said it was not was reading the wrong ten
+
+**10.12.2026, 19:05. The owner pasted it. Measured, not taken on trust:**
+
+```
+GET /repos/x402-foundation/x402/issues/4127/comments?since=2026-12-09
+  2026-12-10T18:57:53Z | hristovdimitri2-hub | 1777 chars
+  "Two answers, both from a live implementation rather than a proposal — …"
+  https://github.com/x402-foundation/x402/issues/4127#issuecomment-7597031598
+  posted length 1777 | draft length 1777 | identical: True
+```
+
+**The contribution this file has been calling "still unposted" for two days is posted, and it is
+character-for-character the text that was reviewed** — which is the reason the body is read from the
+draft file rather than retyped. **And it landed in a thread that is moving fast:** eight comments since
+09.12, `CSOAI-ORG` and `minia2auk` going back and forth, and `luisbanasco-hub`'s fixture four hours
+earlier. *The comment was drafted when the thread had two open items and no fixture; it arrived after
+both.*
+
+**AND THE FIRST CHECK SAID THE OPPOSITE, WHICH IS THE PART WORTH KEEPING.** The verification asked for
+`sort=created&direction=desc` — **and GitHub's issue-comments endpoint ignores both parameters, so it
+returned the ten OLDEST comments** (the newest was 17 November) and the script printed *"OUR COMMENT IS
+NOT ON THE ISSUE"* about a list that could not have contained it. *The fix was one parameter
+(`since=…`), and the lesson is this repository's own corollary turned on its author: **a truncated list
+is not evidence of absence** — and neither is a sorted one that was never sorted.* **A negative result
+from a query nobody checked is worse than no result, because it gets written down.**
+
+**Composio: reported done by the owner, and it cannot be verified from here** — there is no Composio
+credential on this machine, so the check will be the first letter actually sent through it. **The
+GitHub token stays useful and stays limited:** it writes freely inside `kristo-intelligence-6` and is
+refused by any repository the owner does not control, so the PR at `punkpeye/awesome-mcp-servers#13219`
+is still out of reach and Composio is the route that would reach it.
+
 
 
 
