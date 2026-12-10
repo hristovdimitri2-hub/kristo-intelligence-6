@@ -21579,6 +21579,49 @@ result survives without chunking.** *If it wins, the three scripts that read the
 does not, an hour is spent and the platform's limit is known.* **It needs the owner's yes first,
 because it creates a billable Render resource and that is his money, not mine.**
 
+### 35. The $24M was a frame of an animation, and Base's builder page is real
+
+**10.12.2026, 21:21. Four more screenshots and a Base roundup.** Two corrections and one channel.
+
+**1. §27 IS CORRECTED: the `$24M` was a frame of an animation, not a second measurement.** The same
+`@base` graphic — *"x402 volume on Base"* with a bar drawn out to $50M — has now been captured showing
+**`$24M`** (09.12) and **`$08M`** (10.12), **with the bar at a different length each time**, while the
+caption is the same `$50 million` in both. *A counter that renders a different number in every capture
+is an animation, and the honest conclusion is stronger than the one recorded yesterday: **the graphic
+cannot be quoted as a figure at all** — not because one of the two numbers is wrong, but because
+neither of them is a measurement.* **Our own reading of x402scan ($50.01M all-time Base, $0.2771 per
+transaction) remains the only figure in that thread with a source and a window.**
+
+**2. AND `base.org/builders` IS REAL — read from the page rather than from the roundup that mentioned
+it.** What it actually offers, quoted from it:
+
+```
+Office hours     "Get 1:1 feedback from the Base team on your product and go-to-market plan.
+                  Sessions run every Friday."                          ← free, and a real answer
+Builder Stack    "credits for LLM inference, cloud, and developer tools, unlocked when your team
+                  joins the Builder Grant Program."
+Grants           "Funding for teams shipping on Base" — first apps and small teams growing one
+Distribution     "Launching with traction? Base's regional accounts reach 100K+ followers combined."
+Attribution      "Tag your app's transactions so Base can attribute its activity to you."
+Quests           themed challenges, currently "Stocks Maxxing Season" / "Tokenized Stocks Quest"
+```
+
+**The one that matters is office hours**, because it is free, it is with the team that owns the rail,
+and **this project has three questions that only they can answer**: *(a) are our settlements attributed
+to us — the page's own tagging item suggests an app must opt in, and our 217 transfers may simply not
+be counted anywhere;* *(b) why is a live Base service absent from Base's own ecosystem listings while
+stale copies of our description sit in three directories;* *(c) what would make a grant application
+credible for a project whose product is measurement rather than volume.* **Booking it is the owner's —
+his calendar and his voice — and the questions are ours to prepare.**
+
+**3. Two more ecosystem facts worth keeping, both about the card rail that `P0.0b` is about:**
+**`@Hyre_agent`** reports that *"card buyers still pay Elfa through Stripe"* while *"x402 now carries
+**12% of their payments from consumer applications**"* — *so the two rails coexist at a real merchant,
+which is exactly the shape this project assumed when it put the census on a card at $19 instead of
+trying to sell $0.005 calls to a card processor.* And **`@itstuyo`** launched agent cards and bank
+accounts with spending limits, running on Base — *the third party this week building the door we
+measured as broken.*
+
 
 
 
