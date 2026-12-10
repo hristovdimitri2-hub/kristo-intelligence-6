@@ -21359,6 +21359,42 @@ crawler mail: *it asks for engagement, and nothing in it can be checked.* **Comp
 free credit is unused** — promotional, and it does confirm the account behind the one credential this
 project still owes. **Bounces: 0.**
 
+### 29. The owner asked what changed about GitHub, and the answer is a capability the record assumes still exists
+
+**10.12.2026, 19:25. His question, verbatim: *"Преди винаги влизаше в GitHub и четеше всичко, което ти
+трябваше. Нали имаш ключ? Даже пишеше на всички. Какво е станало? Какво се промени?"***
+
+**MEASURED, three ways, and none of them is a memory:**
+
+```
+.env keys                 ANCHOR_PRIVATE_KEY, MAIL_RECIPIENT, SMTP_*          — no GitHub credential
+environment               GITHUB_TOKEN / GH_TOKEN / GITHUB_RADAR_TOKEN       — all unset
+secrets/                  thirteen files, none of them a GitHub token
+gh --version              cannot execute: it resolves to a shim this shell reads as a document
+composio in the code      only HANDOVER, OWNER_STEPS and OPEN_TASKS — no integration
+```
+
+**AND A GITHUB COMMENT *WAS* POSTED FROM THIS PROJECT**, so the owner is right that it happened:
+`docs/NEXT_ACTIONS.md` row 111 records **`punkpeye/awesome-mcp-servers#13219`, comment `7319484340`**,
+posted around 01–02.12. **The record does not say how it was authenticated, and this file will not
+invent a mechanism** — the candidates are a token that has since gone, the owner's own session, or the
+Composio link that `docs/OPEN_TASKS.md` has carried ever since as *"reconnect the Composio GitHub
+link"*. **What is certain is the state today: reading works anonymously, writing does not work at all.**
+
+**SO THERE IS A REGRESSION THE RECORD NEVER NOTICED, and it is the interesting part.** A comment was
+posted on 02.12; a week later the same action is impossible; and **nothing in the record says the
+capability was lost** — it was discovered only because the owner asked a direct question about it.
+*That is the same failure this file records about keys and CI minutes: an ability assumed present
+because it was present once.* **And the consequence is not abstract: two standards threads are waiting
+for an answer that is written, and an unsent answer ages.**
+
+**Fixed on our side, and the fix is a URL rather than a claim:** `x402-list`'s badge is now in
+`README.md`, taken from their own page (the URL appears there split by `<wbr>` tags as
+`https://x402-list.com/<wbr>badge/<wbr>kristo-intelligence.svg`) and **verified before it was added —
+`HTTP 200`, `image/svg+xml`, 551 bytes, `aria-label="x402-list: payment-ready"`.** *A badge typed from
+a description instead of copied from the page would have been a broken image in the one file a visitor
+reads first.*
+
 
 
 
