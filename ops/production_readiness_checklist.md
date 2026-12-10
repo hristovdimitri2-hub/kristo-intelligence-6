@@ -6,7 +6,7 @@
 - [ ] Set `RESEARCH_INGEST_TOKEN` as a production secret before connecting Discord, RSS, or GitHub ingestion.
 - [ ] Set a dedicated `AGENT_ACCESS_TOKEN_SECRET` production secret; access tokens are signed checkout-bound bearer credentials.
 - [ ] Keep `TRUST_PROXY_HEADERS` disabled until the exact immediate reverse-proxy addresses are confirmed, then set it with a matching `TRUSTED_PROXY_IPS` allowlist. Never trust arbitrary `X-Forwarded-For` headers.
-- [ ] Verify `/.well-known/x402.json` contains eight catalog agents and clearly reports `settlement_status: discovery_only`.
+- [ ] Verify `/.well-known/x402.json` contains a catalog agent for **every route in `REAL_X402_ROUTES`** — count them against the code, never against this line — and clearly reports `settlement_status: discovery_only`.
 - [ ] Verify `/agents` allows one bounded free request per client-agent and returns an honest 402 upgrade payload afterward.
 - [ ] Confirm the Stripe payment snapshot is fresh or explicitly stale in `/sales/admin`; an unavailable Stripe feed must fall back to settled CRM events.
 - [ ] Apply the production PostgreSQL schema before relying on research workflow persistence.

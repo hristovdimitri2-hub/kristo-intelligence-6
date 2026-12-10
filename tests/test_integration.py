@@ -504,11 +504,15 @@ def test_public_dashboard_stats_are_free_and_use_official_catalog(client):
     # No demo SKU names may leak into the public JSON. The bare fragment
     # "whaleflow" is no longer a demo-SKU marker: the REAL route
     # /api/v1/whaleflow is advertised on purpose (canary tx 0xc30268e3…4cce03,
-    # block 51200083). The demo SKU id/name stay banned.
+    # block 51200083). The demo SKU id/name stay banned. Note the lowercase
+    # "divergence" was removed on 10.12.2026 with the fictional products it named:
+    # it is an ordinary English word and a legitimate description may use it,
+    # while the eight ids it was there to catch no longer exist in the code (see
+    # tests/test_card_door_matches_store.py for the structural guard).
     blob = response.get_data(as_text=True)
     for sku in ("whaleflow-radar", "WhaleFlow Radar", "gas-route",
                 "sentiment-narrative", "rug-risk", "security-triage",
-                "channel-publisher", "divergence"):
+                "channel-publisher", "Divergence"):
         assert sku not in blob, f"demo SKU leaked: {sku}"
 
 

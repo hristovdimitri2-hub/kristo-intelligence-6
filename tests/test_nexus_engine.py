@@ -57,10 +57,13 @@ def test_strategy_endpoint_requires_admin(nexus_env):
 
 def test_strategy_endpoint_returns_briefs_and_context(nexus_env):
     _, client, catalog, crm, research, _ = nexus_env
-    # Seed: an agent that attracts clicks but never converts → monetization gap.
-    catalog.record_click("ai-sentiment-narrative-pulse")
-    catalog.record_click("ai-sentiment-narrative-pulse")
-    catalog.record_click("ai-sentiment-narrative-pulse")
+    # Seed: an agent that attracts clicks but never converts → monetization gap. The id is the one
+    # real card product (`demand-census`); the fictional seed ids this test used until 10.12.2026
+    # (`ai-sentiment-narrative-pulse` among them) no longer exist in the store, and a click on a
+    # product the store cannot resolve is not recorded at all.
+    catalog.record_click("demand-census")
+    catalog.record_click("demand-census")
+    catalog.record_click("demand-census")
     from integrations.crm_store import LeadRecord
 
     crm.add_lead(LeadRecord(email="lead@example.com", source="test", campaign="nexus"))
@@ -87,10 +90,10 @@ def test_strategy_endpoint_returns_briefs_and_context(nexus_env):
     assert context["project"]["paid_endpoints"]
     assert context["project"]["pricing_tiers"]["stats"] > 0
     assert context["funnel"]["leads_total"] == 1
-    assert any(a["id"] == "ai-sentiment-narrative-pulse" for a in context["agents"])
+    assert any(a["id"] == "demand-census" for a in context["agents"])
 
     brief_ids = [b["id"] for b in payload["briefs"]]
-    assert "monetization_gap:ai-sentiment-narrative-pulse" in brief_ids
+    assert "monetization_gap:demand-census" in brief_ids
     assert "research:productization" in brief_ids
     assert "funnel:followup-gap" in brief_ids
 

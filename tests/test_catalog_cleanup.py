@@ -1,4 +1,4 @@
-"""Catalog cleanup (07.09): the 8 demo SKUs are unlisted from public surfaces.
+"""Catalog cleanup (07.09): the demo SKUs are unlisted from public surfaces.
 
 Guards:
   * discovery (/.well-known/x402.json) = exactly the REAL routes
@@ -6,14 +6,22 @@ Guards:
   * /agents page redirects to /dashboard (no demo storefront)
   * /api/dashboard-stats products = real routes, no SKU name leaks
   * /api/mcp/manifest never contained SKUs — stays clean
-  * the demo playground door still WORKS in code (unadvertised, by design)
+  * the playground door still WORKS in code (unadvertised, by design)
 
 Updated 13.09: the Whale Flow route was PROMOTED to the public vitrine after
 its paid on-chain canary passed (tx 0xc30268e3…4cce03, block 51200083,
 $0.003 — the whale-flow price, to the bound receiver). The demo SKU
-`whaleflow-radar` remains unlisted, which is why the bare fragment
+`whaleflow-radar` stays unlisted, which is why the bare fragment
 "whaleflow"/"WhaleFlow" was replaced by the precise SKU identity — the REAL
 route path /api/v1/whaleflow must not trip the demo-SKU ban.
+
+Updated 10.12.2026: THE EIGHT FICTIONAL SKUs CEASED TO EXIST. The seed now holds
+the demand census — a real route, under the route's own id — so the fragments
+below name products that no longer exist anywhere in the code, and this list is
+what keeps them from coming back. A new fictional name is not caught by a list
+written in advance; what catches the CLASS is
+`tests/test_card_door_matches_store.py`, which refuses any store product without
+a real route behind it.
 """
 
 import pytest
@@ -121,9 +129,14 @@ def test_dashboard_page_shows_real_routes_section(client):
 
 def test_demo_door_still_functional_but_unadvertised(client):
     """The demo adapter stays in code (item 4 of the cleanup) — it must still
-    run, but must not be reachable from any listing surface."""
+    run, but must not be reachable from any listing surface.
+
+    It serves the ONE real card product now (`demand-census`), because the eight
+    fictional ids the door used to serve were removed from the store on 10.12.2026:
+    a playground exercising an id no store holds would be measuring a 404.
+    """
     demo = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         environ_base={"REMOTE_ADDR": "198.51.100.77"},
     )

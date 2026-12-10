@@ -2284,7 +2284,14 @@ def _record_product_sale(product_id: str, amount_usd: float):
 
 
 def _get_products_breakdown() -> List[dict]:
-    """Return the official eight-agent breakdown from durable catalog events."""
+    """The catalog store's per-product breakdown from durable events.
+
+    The docstring used to say *"the official eight-agent breakdown"*, and the eight were the
+    fictional SKUs replaced on 10.12.2026 — a count in prose that stopped being true the moment the
+    seed changed. It now says what the function returns: whatever the store holds, which after the
+    seed change is one card product (and, on a deployment that ran the old seed, the dead rows too —
+    this is the operator-facing breakdown, not a published one).
+    """
     return [
         {
             "id": product["id"],
@@ -4102,6 +4109,55 @@ _AGENTS_CATALOGUE_NOTE = (
     "The catalogue is the vitrine. There is no second list to keep in step — which is why a "
     "duplicate in REAL_X402_ROUTES showed up as a tenth product everywhere at once."
 )
+
+#: CATALOG PRODUCT ID -> the real route it sells. **This is the card door's side of the join.**
+#:
+#: The catalog store keeps the products a CARD can buy; the vitrine keeps the routes an x402
+#: CLIENT can call. Until 10.12.2026 those two lists shared no id at all: the store held eight
+#: fictional SKUs (`whaleflow-radar`, `gas-route-optimizer`, …) and `/api/v1/agents` published
+#: nine real route ids with no checkout link, so `POST /api/v1/agents/whale-flow/checkout`
+#: answered `agent_not_found` 404 for every id a buyer could actually see. The join now lives
+#: here, in one place, and `integrations/catalog_store.assert_seed_prices_match_their_routes()`
+#: below fails the import if a seeded product is missing from it or priced differently from the
+#: route it names — a published checkout link is a promise the store can resolve that id.
+CENSUS_ROUTE_BY_PRODUCT_ID = {
+    "demand-census": "/api/v1/demand-census",
+}
+
+# The seed is compared against the routes it names at import time, because a price typed in two
+# files is a price that will diverge, and the divergence is served to a buyer as a challenge
+# demanding one number while the catalogue advertises another.
+from integrations.catalog_store import (  # noqa: E402
+    assert_seed_prices_match_their_routes,
+)
+
+assert_seed_prices_match_their_routes()
+
+
+def published_catalog_products() -> List[dict]:
+    """The store's products that name a route this service actually serves.
+
+    **WHY THIS IS A FILTER AND NOT A DELETE, found by review on 10.12.2026.** The seed change
+    replaced the eight fictional SKUs, but `seed_catalog()` is **insert-only** — it upserts and never
+    removes — so any store that had already run the old seed still HOLDS those eight rows. Deleting
+    them would take their historical events and entitlements with them, which is why the rows stay.
+
+    **But they must not be PUBLISHED, and two public surfaces read the store directly:**
+    `/.well-known/kristo-agent.json` (its `agent_catalog`) and `/api/v1/agents` (the card door, which
+    resolves ids through the same join). `_real_routes_payload()` cannot leak them because it is
+    built from `REAL_X402_ROUTES` — *that is why the catalogue half of the defect was already closed
+    and this half was not.* **So every public reader goes through here, and a product with no route
+    behind it is a row in a database rather than a product on a page.**
+
+    `/api/admin/catalog-metrics` deliberately does NOT filter: an operator should see what the store
+    holds, including what it should no longer be selling.
+    """
+    return [
+        product
+        for product in catalog_store.get_catalog()
+        if product.get("id") in CENSUS_ROUTE_BY_PRODUCT_ID
+    ]
+
 
 #: ROUTE -> the transaction that first proved it could take money, kept OUT of REAL_X402_ROUTES.
 #:
@@ -9273,10 +9329,31 @@ def _verify_signal_values(signals):
 def api_agent_catalog():
     """Public catalog = the REAL routes only (07.09: 8 demo SKUs unlisted).
 
-    The demo playground adapter still exists in code for entitlement
-    bookkeeping, but it is no longer advertised as a product anywhere.
+    **AND A ROW CARRIES A CHECKOUT LINK ONLY WHEN THE STORE CAN RESOLVE ITS ID** (10.12.2026).
+    Before this, the published rows were the vitrine's nine real routes with no card door at all
+    while the only card door in the code opened onto eight fictional SKUs — so a human buyer with
+    a card could buy nothing. The link is now DERIVED from the store rather than added to the
+    route entries: `catalog_store.get_product(id)` is exactly what
+    `POST /api/v1/agents/<id>/checkout` resolves, so an advertised link cannot 404. A route with
+    no product behind it publishes no link instead of publishing a dead one, which is why the
+    x402 half of the payload is untouched: the same nine rows with the same seven keys
+    (`category, description, endpoint, id, method, name, price_usdc`), no price moved, and the
+    card keys (`price_stripe`, `stripe_checkout`) appear only on a row the store can resolve.
     """
-    return jsonify({"ok": True, "agents": _real_routes_payload()})
+    agents = []
+    for route in _real_routes_payload():
+        product = catalog_store.get_product(route["id"])
+        if not product:
+            agents.append(route)
+            continue
+        agents.append(
+            {
+                **route,
+                "price_stripe": product["price_stripe"],
+                "stripe_checkout": f"/api/v1/agents/{product['id']}/checkout",
+            }
+        )
+    return jsonify({"ok": True, "agents": agents})
 
 
 @app.route("/api/v1/agents/<agent_id>", methods=["GET"])
