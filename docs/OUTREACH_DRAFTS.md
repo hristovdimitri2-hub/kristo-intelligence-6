@@ -3308,3 +3308,34 @@ I will publish it with your name on it if you want it out there.
 
 Dimitri
 ```
+
+## AR. Weifang Leiming (BizBot) — the promotion offer, and the one thing that would make it checkable (10.12.2026)
+
+**To:** `hezuo@mail.wang.market` — a cold offer received 09.12.2026, answered the same day it was read.
+**Why this letter and not silence:** the offer asks for engagement and offers nothing checkable — no
+placement, no number, no audience. *Declining in silence teaches them nothing and costs us the one
+thing that would settle it: an example.* So the reply asks for exactly one, and says plainly that
+nothing is discussed before it arrives. **It commits us to nothing and asks them for evidence rather
+than for terms**, which is the same shape as the four crawler letters: *a request for a dated number,
+not a complaint.*
+
+**Subject:** `Re: Automated promotion possibilities with Kristo Intelligence API`
+
+```
+Thank you for writing about BizBot and Kristo Intelligence.
+
+Before we discuss anything, one question, and it is the only one that matters to me: can you show
+one placement you have already made, with a number attached to it? A repository or product you
+promoted, the channel it went to, and what happened afterwards - traffic, signups, stars, calls,
+anything you measured. One real example is worth more to me than a description of the system.
+
+I ask because the offer, as written, cannot be checked. "Automated promotion" describes a mechanism,
+not a result, and I have no way to tell from your letter whether the developers you reach are people
+who would use a paid x402 API, which is what this project sells.
+
+If you have that example, send it and I will read it properly. If you do not, no hard feelings, and
+no reply is needed.
+
+Dimitri Hristov
+Kristo Intelligence - https://kristo-intelligence-api.onrender.com
+```
