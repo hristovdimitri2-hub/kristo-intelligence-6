@@ -258,6 +258,18 @@ and **a gate whose status can only be learned from a message that fires on a tra
 gate that is believed rather than read.** Recorded rather than fixed: the remedy is an API
 token with `read_api`, which is the owner's to create.
 
+**AND `secrets/github_token.txt` IS A FINE-GRAINED TOKEN THAT CANNOT POST OUTSIDE THIS REPOSITORY —
+measured 10.12.2026.** It authenticates correctly (`GET /user` → `hristovdimitri2-hub`) and has
+admin/push on `kristo-intelligence-6`, and **`POST` of a comment to a public repository the owner does
+not own returns `403 Resource not accessible by personal access token`.** *That is a rule of
+fine-grained tokens, not a misconfiguration: they act only on repositories their owner controls.* **So
+for the ecosystem threads — `#4127`, `#4367`, `punkpeye/awesome-mcp-servers#13219` — the routes are the
+owner pasting the text, a classic token with `public_repo`, or the Composio GitHub connection, which
+acts as his account.** *(The token was found appended to `secrets/gitlab_feed_token.txt` on line 2 —
+the exact mix-up this section warns about, arriving from the other direction — and was split into its
+own file on the owner's instruction, with both values hashed before and after to prove neither
+changed.)*
+
 **Its last notification was `Fixed pipeline for main | 4125bca`, status success** — and no
 failure has been notified since, including on the commits that followed. That is evidence, not
 proof, and the difference is why this section exists.
