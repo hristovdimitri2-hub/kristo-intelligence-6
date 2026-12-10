@@ -21506,6 +21506,39 @@ delivered a buyer is the same error as the volume discount that could never trig
 is worth doing for the page, not for the link: it hands us editorial control of one more published
 description, which is exactly what went wrong at Glama and at 402reviews.**
 
+### 33. The twelfth stranger paid twice in one day, and the check that first said nobody paid
+
+**10.12.2026, 21:13. The owner sent the live dashboard.** Its numbers, read from the page: **12
+external payers, 30 of their transactions, $0.34**; our own demo key **146 transactions / $3.01**;
+market probes 21 / $0.09; our tests 20 / $0.09; **today 2 payments, $0.01, 2 real clients**; track
+record **3.1 months, 12 external payers, 5-of-12 retention**; and traffic by robot — **Agent402 91,057,
+`node` 33,629, Mekler 30,313** — none of which has ever paid.
+
+**VERIFIED ON THE CHAIN RATHER THAN ON OUR OWN PAGE, because the page is a claim about the chain:**
+
+```
+10.12 07:50:28 UTC   $0.005   from 0xeda6e1203f26d0e68a0d57c10317ae03a093d776   block 68,493,262
+10.12 10:40:40 UTC   $0.005   from 0xeda6e1203f26d0e68a0d57c10317ae03a093d776   block 68,544,323
+total over 36 hours: $0.010000
+```
+
+**One wallet, twice in a day — the twelfth external payer in the record, and the second time anybody
+has paid twice inside one day.** *And the honest proportion has not moved: **$0.34 from strangers
+against $3.01 from our own demo key**, so real customers are 9.7% of the dollars and 13.8% of the
+transfers.* **The dashboard's second row reads 10:48:41 while the chain says 10:40:40** — eight
+minutes, because our row records when we wrote it down and not when the money moved. *Small, and it is
+precisely the distinction this file has been drawing all week.*
+
+**AND THE FIRST CHECK SAID NOBODY PAID AT ALL — the error was mine, and it is worth more than the
+result.** The scan assumed **2-second blocks** and therefore covered **2.5 hours instead of 25**, so
+both payments were outside its window and it printed *"incoming USDC transfers found: 0"*. **This
+repository measured on 09.11.2026 that Base is at 5 blocks/s, not 2** — `scripts/competitor_recon.py:27`
+says so in a comment, and `scripts/build_endpoint_demand.py:81` carries `BASE_BLOCK_SECONDS = 0.2` as a
+constant with an environment override. *A scan that finds nothing because it looked at the wrong window
+is the same class of mistake as the sorted list that was never sorted, and it would have been written
+down as "the dashboard is lying about today's payments".* **The second attempt, with the measured
+block time, found both transfers and the sender.**
+
 
 
 
