@@ -21468,6 +21468,44 @@ GitHub token stays useful and stays limited:** it writes freely inside `kristo-i
 refused by any repository the owner does not control, so the PR at `punkpeye/awesome-mcp-servers#13219`
 is still out of reach and Composio is the route that would reach it.
 
+### 32. Serverdex already publishes a page about us, and it is accurate — measured before the claim button
+
+**10.12.2026, 19:41. A letter from `hello@serverdex.io`** says our MCP server has a page in their
+directory and invites us to claim it free, or pay **$9** for a "Priority Review" backlink. *Read before
+clicking anything, because this is the same class of surface as Glama and 402reviews: a public
+description of this service written by somebody else.*
+
+```
+HTTP 200, 205,944 bytes            Serverdex / Crypto & Web3 / Kristo Intelligence   ● Active
+id        io.github.hristovdimitri2-hub/kristo-intelligence
+tagline   "Pay-per-call DeFi intelligence for AI agents on Base — x402, USDC, no keys."
+live check checked Dec 10 2026, 10:08 UTC — ● Working, 136 ms, protocol 2025-06-18, v 6.3.2
+tools     publishes our tool descriptions, e.g. get_onchain_sales, get_bot_status
+their claim  "52,524 MCP servers and 265,702 tools indexed"
+their disclaimer  "Facts only: last commit and licence from GitHub, the entry's status from the
+                   official registry, credentials from the live check. Not a code audit."
+```
+
+**IT IS ACCURATE, INCLUDING THE PARTS WE CAN CHECK AGAINST OUR OWN RECORD** — **version `6.3.2` is
+what `serverInfo.version`, `SERVICE_VERSION` and `server.json` all agree on**, and a 136 ms handshake
+is the right order of magnitude against the 373 ms p95 SealKeeper measured. *A third-party page whose
+figures reconcile with ours is worth more than a page that flatters us, and this one earns the
+distinction.*
+
+**THE FREE CLAIM COSTS A FOLLOWED LINK TO THEM, AND THAT IS THE ONLY PART WORTH ARGUING ABOUT.** Their
+own words: *"Free claim = one followed link to serverdex"*. **This project already carries five
+third-party badges in `README.md`** (Glama, mcprush, Lumière, x402-doctor, and x402-list as of today),
+each of which is a live status signal rather than a link exchange — **so a status badge is consistent
+with what is already there, and a text link written for the link would not be.**
+
+**AND THE $9 IS NOT WORTH IT, for a reason this project has measured rather than assumed:** a DR-52
+backlink optimises **search**, and **93% of the traffic that reaches this service is robots** (Agent402
+93,431 requests, x402station 257,307, Mekler 31,377 — none ever paid) while the buyers who do arrive
+come through x402scan, Glama and the agent registries. *Paying to improve a channel that has never
+delivered a buyer is the same error as the volume discount that could never trigger.* **The free claim
+is worth doing for the page, not for the link: it hands us editorial control of one more published
+description, which is exactly what went wrong at Glama and at 402reviews.**
+
 
 
 
