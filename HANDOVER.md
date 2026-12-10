@@ -21313,6 +21313,52 @@ success rate with no denominator and no window**, and the Middle East row (−76
 market fact or an artefact of where the checkouts came from — *it cannot be told from the graphic,
 which is the same defect as the two totals above in a second shape.*
 
+### 28. The mailbox carried the two threads that matter, and one of them adopted our answer by name
+
+**10.12.2026, 19:00. Read as the standing instruction requires, and the bulk bucket was checked rather
+than trusted — three of the day's real letters were filed as bulk.**
+
+**1. `#4367` — "Buyer-side measurements from 25,011 paid x402 calls on Base mainnet, including duplicate
+settlement on one intent" — and its author has adopted `reference_digest`.** `sarmadahsan` replies to
+`@minia2auk` on 10.12 at 00:12, agreeing on three points, and the middle one is ours:
+
+> *"**Digest.** Agreed: a timestamp says when we read the row, not what it said. From now on each
+> overcharge row will carry **`reference_digest`, the sha256 of the exact listing document we compared
+> against**, next to `reference_as_of`. For older rows the digest can only come from our archive… Where
+> it doesn't, the row will say so, **not carry a timestamp that looks like proof**."*
+
+**That is the answer this project shipped to `#4127`'s first open item — staleness of a copied record —
+now being implemented, by name, in the largest buyer-side measurement in the ecosystem.** *`/api/v1/refusal-census`
+has published `reference_digest` since 09.12; the same idea arrived there from the same problem.*
+**And the thread itself is our subject: 25,011 paid calls, buyer side, duplicate settlement on one
+intent** — *a study of exactly the population our own ledger describes from the other end.*
+
+**2. `#4127` — the outside fixture we asked for now exists, in `#4563`.** `luisbanasco-hub` on 10.12 at
+08:54: *"the fixture you asked for and our notes on field names are in #4563… three signed draft-2
+records built from one sealed probe run, checked with both reference implementations, and one full run
+of **8,516 resources through the unmodified reducer**."* **Signed, from one run, checked against both
+implementations** — *which is the shape of evidence this project keeps asking other people for, arriving
+from somebody else.* **And the comment ends with the disclosure this file would have insisted on:
+"Drafted with help from an AI system (Claude)."**
+
+**WHAT THIS CHANGES, and it is one thing: the `#4127` contribution is now worth more than when it was
+drafted.** When the answers were written the thread had two open items and no fixture; **now it has a
+fixture, a reducer run over 8,516 resources, and one of the two items being implemented by a third
+party.** *An unsent answer to a question that has since been answered elsewhere is worth less every
+day — and this is the second time this week that the record has had to say "our contribution is still
+unposted because it needs a GitHub token".* **The token is the owner's, and it is now the only thing
+between this project and a contribution to a standard it already implements.**
+
+**3. Three real letters were filed as bulk, and one of them is actionable.** **`x402-list`** reports that
+we are listed and *checked*, and offers **a self-updating status/uptime badge** plus an **update link**
+for the listing — *a free, live trust signal, and the first directory this week to hand us a way to keep
+our own copy current.* **`hezuo@mail.wang.market`** (Weifang Leiming Cloud Network Technology) offers
+*"BizBot", an automated promotion system* that scans GitHub and emails developers — **an unsolicited
+promotion pitch from an automated system, with no audience evidence offered**, and the same class as the
+crawler mail: *it asks for engagement, and nothing in it can be checked.* **Composio** writes that **$2 of
+free credit is unused** — promotional, and it does confirm the account behind the one credential this
+project still owes. **Bounces: 0.**
+
 
 
 

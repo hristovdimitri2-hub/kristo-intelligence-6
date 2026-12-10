@@ -56,7 +56,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 21,426 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 21,472 lines |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
@@ -168,7 +168,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 
 | file | lines | what it is |
 |---|---|---|
-| `main.py` | ~11900 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
+| `main.py` | ~12000 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
 | `config.py` | ~250 | Single source for prices, recipient, network. Normalizes EIP-55 |
 | `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
