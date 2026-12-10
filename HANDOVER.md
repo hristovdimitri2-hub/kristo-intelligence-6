@@ -21271,6 +21271,48 @@ the two caveats to *"What it does"* so they also stand on their page, with their
 as the honest note — *"Claiming never changes a rating or hides a review."* **So the edit buys accuracy
 and not a score, which is the only reason it is worth doing.**
 
+### 27. The market quoted two different totals for the same metric on the same day, and a standards body shipped our product's function
+
+**10.12.2026, 07:47. The owner sent six screenshots of his X feed, all x402. Two things in them are ours
+to hold, and one is a contradiction nobody in the thread noticed.**
+
+**1. `$24M` and `$50M` are in the same thread, about the same thing, on the same day.**
+
+```
+@jessepollak (18:30, 20.9K views)  quotes @base's own graphic:  x402 volume on Base   $24M
+                                                                (a bar drawn out to $50M)
+@hryonir77   (20:02)               "x402 just crossed $50 million in volume on @base"
+@PRXVTai     (09.12)               "$50 million of x402 volume on Base"
+```
+
+**This project's own reading, recorded on 09.12 and quoted in §25:** x402scan all-time Base
+**$50.01M / 180.48M transactions / 710.27K buyers / 295K sellers → $0.2771 per transaction.** *So the
+$50M closes against a published source and the $24M does not — and **neither post states a window**,
+which is the whole reason two figures for one metric can sit beside each other without anyone
+noticing.* **The cleanest example yet of what this repository insists on: a total without a window is
+not a number, it is a mood.** *(A current re-read was attempted and failed — x402scan renders its
+figures client-side, 2.1 MB of HTML with no `$` figure in it — so the figure quoted here is the
+recorded one, and it is labelled as recorded rather than fresh.)*
+
+**2. `@x402identity`'s `payeeCheck` is this project's product, standardised — and it answers the same
+question with different evidence.** `@x402fi` describes a `beforePay` hook that *"checks the payee
+before signing"*: **`payTo` vs ENS records · refuses a mismatched 402 · runs before any signature or
+borrow.** *That is `verify-seller`'s question — "is the address I am about to pay the one that should be
+paid" — moved in front of the signature and made a standard.* **The difference is the evidence:** they
+compare the declared `payTo` against **ENS records**; we read the **chain's own transfer history** to
+that address. *Both are honest, and only one of them can also answer "and is anybody actually paying
+it", which is the question a buyer has about a stranger.* **A standards body shipping the category is
+validation; it is also the moment the category stops being ours alone.**
+
+**Two more from the same feed, recorded because they are gaps this project measured yesterday being
+closed by somebody else:** **`@usekernel`** reports **over $20 million of consumer online purchases**
+through November — *the card rail for agents, the third gap in §21 and the same gap as `P0.0b`* — and
+**crossmint's "where are AI agents most successful"** puts completion at **Europe 88% / North America
+87% / APAC 83% / LatAm 79% / Middle East 21%**, with **"Africa excluded: low volume"**. **That is a
+success rate with no denominator and no window**, and the Middle East row (−76%) is either a real
+market fact or an artefact of where the checkouts came from — *it cannot be told from the graphic,
+which is the same defect as the two totals above in a second shape.*
+
 
 
 
