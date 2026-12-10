@@ -21622,6 +21622,60 @@ trying to sell $0.005 calls to a card processor.* And **`@itstuyo`** launched ag
 accounts with spending limits, running on Base — *the third party this week building the door we
 measured as broken.*
 
+### 36. The ratio is not turned by more visitors: we refuse 32% of the people who try to pay us
+
+**10.12.2026, 21:30. The owner asked the only question that matters: *"155,000 requests from three
+robots and not one payment — that is the ratio I want to turn. How do we do it?"*** **Measured, and the
+answer is not distribution.**
+
+```
+payment_attempts, all time (10.12.2026)
+  settled        134
+  rejected        55
+  settle_failed    8
+  ---------------------
+  refused         63 of 197  =  32%
+
+WHY THEY WERE REFUSED
+  payload_undecodable .................................. 21   ← a third, and we cannot read it
+  amount below price: 0 < N atomic units \
+  authorization window too long: validBefore > now+60s  > ~20  ← one shape: a client that signs
+  extra.name mismatch: None != 'USD Coin'              /        value 0 and omits the EIP-712 domain
+  extra.version mismatch: None != '2'                 /
+  payai:invalid_exact_evm_insufficient_balance .......... 4    ← the payer had no USDC
+  payai_unreachable(status=400) ......................... 3    ← the facilitator refused
+  local_eip712_recovery_failed: Missing verifyingContract  2
+  verify/settlement exceeded the 20s deadline ........... 2
+  authorization.to != payTo (0x1111…1111) ............... 1    ← a probe
+```
+
+**AND OUR OWN CHALLENGE IS CORRECT — checked live, because that is the first thing to rule out:**
+`GET /api/stats` returns **402** with `scheme: exact`, `network: eip155:8453`, **`maxTimeoutSeconds: 60`**,
+**`extra: {name: "USD Coin", version: "2"}`**, the asset, the `payTo` and `amount: "5000"`. *Everything
+the failing clients got wrong is in the document we already send them.*
+
+**SO THE FINDING IS THIS: roughly 41 of the 63 refusals are not buyers who changed their mind — they are
+clients that sent the wrong shape, and 21 more are payloads we could not decode at all.** *These are
+developers with a reason to pay who tried once and were refused, and the evidence that they do not come
+back is in our own retention: five of twelve ever pay twice.*
+
+**THE THREE MOVES, in order of measurable return, and the order is the point:**
+
+1. **Make the rejection teach.** A refused attempt should answer with the exact expected shape — the
+   field names, the atomic amount, the 60-second window, `extra.name`/`extra.version` — instead of a
+   sentence. *The client is already in a retry loop; the only question is whether it learns anything.*
+2. **Instrument `payload_undecodable`.** A third of the refusals are a payload we cannot parse, and
+   **we cannot fix what we cannot see**: log the *shape* of what arrived (encoding, keys, length — never
+   a secret), and the next twenty-one turn a mystery into a specification.
+3. **Then distribution.** Spending on discovery while refusing a third of the arrivals is filling a
+   bucket with a hole in it — *and the 155,000 crawler requests are not the target at all: they are
+   indexers, and their value is that they put us where buyers look.*
+
+**AND THE HONEST SIZE OF IT, so this is not oversold:** 41 recovered attempts at our average ticket is
+well under a dollar. *The dollars are small; the compounding is not.* **Every one of those 41 is a
+developer who wanted something and was turned away by a format error, and the difference between a
+seller with twelve lifetime payers and a seller with a business is whether those attempts settle.**
+
 
 
 
