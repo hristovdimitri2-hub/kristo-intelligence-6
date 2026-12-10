@@ -21395,6 +21395,46 @@ for an answer that is written, and an unsent answer ages.**
 a description instead of copied from the page would have been a broken image in the one file a visitor
 reads first.*
 
+### 30. The owner made the token, and GitHub itself says a fine-grained token cannot post there
+
+**10.12.2026, 20:55. He said the token was "in this folder, the second key", and it was not where the
+name suggested. Measured, without printing any value:**
+
+```
+secrets/ classified by shape   14 files, NONE GitHub-shaped at the start of the file
+secrets/gitlab_feed_token.txt  line 1 of 2 is the GitLab feed token (glft-…)
+                               line 2 is the GitHub token — appended to the WRONG FILE
+GET /user with it              200  → authenticated as hristovdimitri2-hub, id 257110641
+GET /repos/…/kristo-intelligence-6   200 → admin, maintain, push, triage, pull
+POST /repos/x402-foundation/x402/issues/4127/comments
+                               403  "Resource not accessible by personal access token"
+```
+
+**THE TOKEN WORKS AND IT STILL CANNOT DO THE ONE THING IT WAS MADE FOR.** GitHub's own sentence is
+the whole finding: **a fine-grained token can only act on repositories its owner controls**, so it
+writes freely to `kristo-intelligence-6` and cannot comment on a public repository belonging to
+somebody else. *A credential that authenticates correctly and is refused by the destination is the
+kind of failure that looks like a bug in the code and is a rule in the platform.*
+
+**Which also narrows how the earlier comment was posted.** `NEXT_ACTIONS.md` row 111 records
+`punkpeye/awesome-mcp-servers#13219`, comment `7319484340`, around 01–02.12 — **and it cannot have been
+a fine-grained token, because that is exactly what this one is and exactly what is refused.** So the
+mechanism was a **classic** token (`public_repo`), the owner's own paste, or the Composio connection
+`docs/OPEN_TASKS.md` has carried ever since. **Three candidates, one of them eliminated by measurement
+rather than by memory.**
+
+**AND THE FILE MIX-UP IS THE ONE THIS PROJECT ALREADY WARNED ITSELF ABOUT.** `AGENTS.md:255` says the
+GitLab file holds a **feed** token and *not* an API token, and `NEXT_ACTIONS.md` row 55 records why the
+name matters: *"a later read that finds a file called `gitlab_token.txt` will use it as an API token and
+get 401 with no idea why."* **The GitHub token is now the second credential in a file named after the
+first** — and nothing reads that file programmatically today (no `*.py` in the repository opens it), so
+nothing is broken yet. *It is exactly the trap the file's own history describes, arriving from the
+other direction.*
+
+**What this leaves for posting to `#4127`: the owner pastes it, or a classic token with `public_repo`,
+or the Composio GitHub connection — and Composio is now the more promising of the two credential
+routes, because it acts as his account rather than as a repository-scoped key.**
+
 
 
 
