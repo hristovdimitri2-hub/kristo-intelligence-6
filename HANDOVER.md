@@ -21539,6 +21539,46 @@ is the same class of mistake as the sorted list that was never sorted, and it wo
 down as "the dashboard is lying about today's payments".* **The second attempt, with the measured
 block time, found both transfers and the sender.**
 
+### 34. Render shipped the primitive that would replace our log-scraping database client, and the answer is not "migrate"
+
+**10.12.2026, 21:15. The owner sent Render's announcement that *Workflows* are generally available,
+plus two X posts.** The posts first, because one of them is our own defect class described from
+outside:
+
+* **`@atumhq` — "No response is still a response."** *"The agent can't call the support line and ask
+  'hey, did my payment go through?'"*, and: *"if your agent reuses the same payment, it won't be
+  charged twice."* **That is the replay-guard question this service had to fix, and the sentence is
+  the one 402reviews wrote after retesting us: *"Retried after Kristo fixed the replay bug."*** *An
+  ecosystem post describing idempotency as a requirement rather than a courtesy is a post describing
+  a defect we have already closed — which is the good kind of coincidence.*
+* **`@0xKYZ` — "one search, three steps"**: agent requests a search → *http 402 · payment required* →
+  agent retries with a signed USDC payment, starting at $0.007. **That is the flow this service
+  serves, drawn by somebody else, and nothing in it needs correcting.** *Two ecosystem posts in one
+  evening that describe our own product accurately and neither is ours.*
+
+**THE RENDER ANNOUNCEMENT IS THE ONE WITH A DECISION IN IT.** Workflows GA: multi-step jobs as
+functions, **each step's result saved so an interrupted run resumes without redoing finished work**,
+`ctx.sleep` up to 30 days **with compute released and not billed**, retries with backoff, run history
+readable through the CLI and API, and **no orchestration fee**.
+
+**AND IT MAPS EXACTLY ONTO A MEASURED WEAKNESS OF OURS.** This project has no `render.yaml` — the
+service's configuration lives only in Render's dashboard — and **the database is not reachable from a
+GitHub runner, so every CI script that needs the ledger goes through `build_demand_census._db()`: it
+opens a Render ONE-OFF JOB, prints the answer as compressed chunks on a log line, and the local script
+polls the log for it.** *That transport has already failed once in a way that is written into its own
+docstring: the log viewer truncates a line at 100,000 characters, and the census payload passed the
+ceiling — `Unterminated string starting at: line 1 column 99992`.* **A step whose result is saved and
+read through the API is the same capability without the log transport, and today's fix (one job
+instead of sixteen) removed the pain that made it urgent without removing the fragility.**
+
+**WHAT I RECOMMEND, AND WHAT I DO NOT.** *Not a migration:* a new runtime for a service with $3.52 of
+lifetime revenue, adopted on the day of an announcement, is the same error as the volume discount that
+could never trigger. **A bounded test instead: one workflow that runs a single SELECT and returns it as
+a step result, compared against `_db()` on the same query — setup cost, wall clock, and whether the
+result survives without chunking.** *If it wins, the three scripts that read the ledger move; if it
+does not, an hour is spent and the platform's limit is known.* **It needs the owner's yes first,
+because it creates a billable Render resource and that is his money, not mine.**
+
 
 
 
