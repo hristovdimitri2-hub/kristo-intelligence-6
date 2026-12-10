@@ -39,7 +39,7 @@ def _build_agent_manifest() -> Dict[str, Any]:
     import main  # deferred — avoids circular imports
     from config import BASE_USDC_CONTRACT, get_base_fee_receiver
 
-    catalog = main.catalog_store.get_catalog()
+    catalog = main.published_catalog_products()
     price_map: Dict[str, float] = dict(main.X402_PRICE_MAP)
     fallback = float(main.BASE_FEE_AMOUNT_USDC)
     labels = {
@@ -114,7 +114,10 @@ def _build_agent_manifest() -> Dict[str, Any]:
                 "category": p.get("category"),
                 "price_usdc": p.get("price_usdc"),
             }
-            for p in main.catalog_store.get_catalog()
+            # FILTERED, because the store is insert-only and still holds the eight fictional SKUs
+            # on any deployment that ran the old seed. A discovery document listing products that
+            # do not exist is the same defect as a checkout link that 404s, on a third surface.
+            for p in main.published_catalog_products()
         ],
         "discovery": {
             "openapi": "/openapi.json",

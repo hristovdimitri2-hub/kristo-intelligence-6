@@ -231,22 +231,27 @@ def test_stats_route_reports_durable_request_counters(client, monkeypatch):
 # ── 10. AUDIT B: the demo surface can be parked with one flag ───────────────
 
 def test_demo_surfaces_can_be_parked_without_deleting_code(client, monkeypatch):
-    """The 8 demo SKUs + the Stripe lead funnel are UNPROVEN (zero paid sales
-    ever came through them) yet carry the largest public surface.
-    KRISTO_DEMO_SURFACES=off parks them behind a 404 and deletes no code."""
+    """The demo SKUs and the Stripe lead funnel are UNPROVEN (zero paid sales ever
+    came through them) yet carry the largest public surface. KRISTO_DEMO_SURFACES=off
+    parks them behind a 404 and deletes no code.
+
+    The SKUs are no longer the eight fictional ids: since 10.12.2026 the playground
+    door serves the ONE real card product, the census, so this measures the parking
+    switch against a product that actually exists.
+    """
     test_client, main, _dash = client
     monkeypatch.delenv("KRISTO_DEMO_SURFACES", raising=False)
     # Default: unchanged behaviour, the switch must not surprise anyone.
     assert main.demo_surfaces_enabled() is True
-    assert test_client.post("/api/v1/agents/whaleflow-radar/playground",
+    assert test_client.post("/api/v1/agents/demand-census/playground",
                             json={"input": "ETH"}).status_code == 200
 
     monkeypatch.setenv("KRISTO_DEMO_SURFACES", "off")
     assert main.demo_surfaces_enabled() is False
-    for path in ("/api/v1/agents/whaleflow-radar/playground",
-                 "/api/v1/agents/whaleflow-radar/checkout",
-                 "/api/v1/agents/whaleflow-radar/access",
-                 "/api/v1/agents/whaleflow-radar/click",
+    for path in ("/api/v1/agents/demand-census/playground",
+                 "/api/v1/agents/demand-census/checkout",
+                 "/api/v1/agents/demand-census/access",
+                 "/api/v1/agents/demand-census/click",
                  "/sales/checkout", "/api/checkout", "/agents"):
         r = test_client.post(path, json={"input": "ETH", "email": "a@b.c"})
         assert r.status_code == 404, f"{path} -> {r.status_code}"
@@ -255,7 +260,7 @@ def test_demo_surfaces_can_be_parked_without_deleting_code(client, monkeypatch):
 
     # …while the real vitrine and operations are untouched.
     assert test_client.get("/api/v1/agents").status_code == 200
-    assert test_client.get("/api/v1/agents/whaleflow-radar").status_code == 200
+    assert test_client.get("/api/v1/agents/demand-census").status_code == 200
     assert test_client.get("/dashboard").status_code == 200
     # The repair lever must never be parked.
     assert test_client.post("/api/admin/seed-sales").status_code == 401

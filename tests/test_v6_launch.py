@@ -52,7 +52,7 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
     }
 
     first = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         environ_base={"REMOTE_ADDR": "198.51.100.10"},
     )
@@ -61,7 +61,7 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
     assert first.get_json()["result"]["mode"] == "playground_demo"
 
     exhausted = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         environ_base={"REMOTE_ADDR": "198.51.100.10"},
     )
@@ -139,9 +139,9 @@ def test_admin_overview_uses_cached_stripe_snapshot(v6_client, monkeypatch):
 
 def test_admin_overview_exposes_transparent_agent_revenue_table_data(v6_client):
     main, client = v6_client
-    assert main.catalog_store.record_click("whaleflow-radar", event_id="transparent-hit")
+    assert main.catalog_store.record_click("demand-census", event_id="transparent-hit")
     assert main.catalog_store.record_payment(
-        "whaleflow-radar", 0.05, event_id="transparent-sale"
+        "demand-census", 0.05, event_id="transparent-sale"
     )
     main._wallet_state.update(
         {
@@ -157,18 +157,18 @@ def test_admin_overview_exposes_transparent_agent_revenue_table_data(v6_client):
     )
     assert overview.status_code == 200
     payload = overview.get_json()
-    whale = next(
+    census = next(
         product
         for product in payload["agent_catalog"]["products"]
-        if product["id"] == "whaleflow-radar"
+        if product["id"] == "demand-census"
     )
-    # The ADMIN overview's `agent_catalog` is the catalog store, not the vitrine — the lookup above
-    # is for `whaleflow-radar`, a fictional seed id. Eight, and it moves when P0.0b replaces the
-    # seed, not when a real route is added.
-    assert len(payload["agent_catalog"]["products"]) == 8
-    assert whale["hits_24h"] == 1
-    assert whale["sales_24h"] == 1
-    assert whale["revenue_24h"] == 0.05
+    # The ADMIN overview's `agent_catalog` is the catalog store, not the vitrine. It held the eight
+    # fictional SKUs until 10.12.2026; it now holds the ONE real card product — the census, under
+    # the route's own id — so the count moves when the SEED changes, not when a route is added.
+    assert len(payload["agent_catalog"]["products"]) == 1
+    assert census["hits_24h"] == 1
+    assert census["sales_24h"] == 1
+    assert census["revenue_24h"] == 0.05
     assert payload["services"]["blockchain"]["ready"] is True
     assert payload["services"]["blockchain"]["network"] == "Base Mainnet"
 
@@ -178,14 +178,14 @@ def test_paid_access_needs_checkout_capability_and_forwarded_ip_cannot_bypass(v6
     remote = {"REMOTE_ADDR": "198.51.100.10"}
 
     first = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         headers={"X-Forwarded-For": "203.0.113.1"},
         environ_base=remote,
     )
     assert first.status_code == 200
     spoofed_retry = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         headers={"X-Forwarded-For": "203.0.113.99"},
         environ_base=remote,
@@ -194,28 +194,28 @@ def test_paid_access_needs_checkout_capability_and_forwarded_ip_cannot_bypass(v6
 
     assert main.catalog_store.grant_entitlement(
         "cs_secure_capability",
-        "whaleflow-radar",
+        "demand-census",
         "buyer@example.com",
     )
     raw_email = client.post(
-        "/api/v1/agents/whaleflow-radar/access",
+        "/api/v1/agents/demand-census/access",
         json={"email": "buyer@example.com"},
     )
     assert raw_email.status_code == 400
     wrong_checkout = client.post(
-        "/api/v1/agents/whaleflow-radar/access",
+        "/api/v1/agents/demand-census/access",
         json={"email": "buyer@example.com", "checkout_id": "guessed"},
     )
     assert wrong_checkout.status_code == 403
     credential = client.post(
-        "/api/v1/agents/whaleflow-radar/access",
+        "/api/v1/agents/demand-census/access",
         json={"email": "buyer@example.com", "checkout_id": "cs_secure_capability"},
     )
     assert credential.status_code == 200
     token = credential.get_json()["access_token"]
 
     paid_retry = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         headers={"Authorization": f"Bearer {token}"},
         environ_base=remote,
@@ -228,7 +228,7 @@ def test_free_demo_limit_survives_catalog_store_reinitialization(v6_client, tmp_
     main, client = v6_client
     remote = {"REMOTE_ADDR": "198.51.100.42"}
     first = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         environ_base=remote,
     )
@@ -237,7 +237,7 @@ def test_free_demo_limit_survives_catalog_store_reinitialization(v6_client, tmp_
     replacement = CatalogStore(tmp_path / "catalog.db")
     monkeypatch.setattr(main, "catalog_store", replacement)
     after_restart = client.post(
-        "/api/v1/agents/whaleflow-radar/playground",
+        "/api/v1/agents/demand-census/playground",
         json={"input": "ETH"},
         environ_base=remote,
     )

@@ -8,75 +8,82 @@ from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 # Pricing single source of truth lives in config.py (KRISTO_*_PRICE).
-from config import KRISTO_ARB_PRICE, KRISTO_RUG_PRICE, KRISTO_WHALE_PRICE
+from config import KRISTO_DEMAND_CENSUS_PRICE
 
 
+#: The id of the one product the store sells for a card payment, and it is the SAME id as the
+#: real x402 route `GET /api/v1/demand-census`. The two must agree: `/api/v1/agents/<id>/checkout`
+#: resolves `catalog_store.get_product(id)`, so an advertised id the store cannot resolve is a
+#: 404 handed to a buyer.
+CENSUS_PRODUCT_ID = "demand-census"
+
+#: The `endpoint` of the real route this product is sold as. `main.py` reads it to prove the
+#: product sells something that exists (the price assertion at the bottom of this module) and to
+#: attach the route's own price to the published catalogue row.
+CENSUS_PRODUCT_ENDPOINT = "/api/v1/demand-census"
+
+#: THE CARD DOOR OPENED ONTO EIGHT PRODUCTS THAT DID NOT EXIST (measured 09.12.2026, fixed here).
+#: This list used to hold eight fictional SKUs — `whaleflow-radar`, `gas-route-optimizer`,
+#: `ai-sentiment-narrative-pulse` and five more — each with a `price_x402` and a `price_stripe`
+#: typed by hand and none of them backed by a route this service actually serves. Meanwhile
+#: `/api/v1/agents` published nine REAL routes with no checkout link at all. So a human buyer with
+#: a card could buy nothing: the catalogue had no card door, and the card door opened onto products
+#: that do not exist. Both halves are one defect and they are fixed together — the seed now holds
+#: only products that resolve to a real route, and the catalogue advertises a checkout link only
+#: for products this store actually holds.
+#:
+#: ONE PRODUCT, ON PURPOSE. Every published row needs a real route behind it or it is the same
+#: defect in a smaller size, so a row is added here only together with the route it sells.
+#:
+#: THE 30-DAY API PLAN AT $29 IS DECIDED AND IS DELIBERATELY **NOT** HERE. Selling a plan with a
+#: call quota requires quota enforcement wired to route access, and no such enforcement exists —
+#: `main._x402_paywall` charges per call and never reads an entitlement. Selling a plan we cannot
+#: honour is the exact defect class this change removes, so it waits for the enforcement, not for a
+#: price.
+#:
+#: The card price is $19.00 because a card sale of a $0.25 single call is upside-down against the
+#: card processor's fee; `price_x402` is the route's real x402 price from config.py, and is never
+#: typed by hand (the assertion at the bottom of this module fails the import if it drifts).
 CATALOG_SEED: List[Dict[str, Any]] = [
     {
-        "id": "whaleflow-radar",
-        "name": "WhaleFlow Radar",
-        "description": "On-chain whale, exchange-flow and smart-money movement signals with confidence.",
-        "category": "onchain_intelligence",
-        "price_x402": KRISTO_WHALE_PRICE,
+        "id": CENSUS_PRODUCT_ID,
+        "name": "x402 Demand Census",
+        "description": (
+            "The demand side of a live x402 service, counted from its own ledger: every user "
+            "agent that reached a 402, when it first and last arrived, how many requests it "
+            "made and whether it ever paid — plus every payment attempt by outcome. One "
+            "one-off payment; the per-agent table is delivered on the same route."
+        ),
+        "category": "intelligence",
+        "price_x402": KRISTO_DEMAND_CENSUS_PRICE,
         "price_stripe": 19.0,
-    },
-    {
-        "id": "cross-venue-signal-divergence",
-        "name": "Cross-Venue Signal Divergence",
-        "description": "Compares spot, perpetual and prediction-market signals to surface meaningful divergence.",
-        "category": "market_intelligence",
-        "price_x402": KRISTO_ARB_PRICE,
-        "price_stripe": 24.0,
-    },
-    {
-        "id": "token-launch-rug-risk-scanner",
-        "name": "Token Launch & Rug Risk Scanner",
-        "description": "Screens token-launch liquidity, deployer and contract red flags before a trade decision.",
-        "category": "token_security",
-        "price_x402": KRISTO_RUG_PRICE,
-        "price_stripe": 29.0,
-    },
-    {
-        "id": "defi-yield-risk-optimizer",
-        "name": "DeFi Yield & Risk Optimizer",
-        "description": "Ranks DeFi opportunities by net APY, liquidity and protocol risk without executing deposits.",
-        "category": "defi",
-        "price_x402": 0.03,
-        "price_stripe": 19.0,
-    },
-    {
-        "id": "gas-route-optimizer",
-        "name": "Gas & Route Optimizer",
-        "description": "Estimates gas, route cost and execution risk for swap and bridge decisions without signing.",
-        "category": "transaction_intelligence",
-        "price_x402": 0.01,
-        "price_stripe": 12.0,
-    },
-    {
-        "id": "ai-sentiment-narrative-pulse",
-        "name": "AI Sentiment & Narrative Pulse",
-        "description": "Combines market, news and social narrative momentum into a concise token or sector signal.",
-        "category": "sentiment",
-        "price_x402": 0.02,
-        "price_stripe": 15.0,
-    },
-    {
-        "id": "smart-contract-security-triage",
-        "name": "Smart Contract Security Triage",
-        "description": "First-pass verified-contract screening for access, upgrade, ownership and minting red flags.",
-        "category": "security",
-        "price_x402": KRISTO_RUG_PRICE,
-        "price_stripe": 49.0,
-    },
-    {
-        "id": "signal-to-channel-publisher",
-        "name": "Signal-to-Channel Publisher",
-        "description": "Turns an approved signal into compliant Telegram or X content for an authorized channel.",
-        "category": "automation",
-        "price_x402": 0.02,
-        "price_stripe": 25.0,
     },
 ]
+
+
+def assert_seed_prices_match_their_routes() -> None:
+    """Fail the import if a seeded product's x402 price is not the price its route charges.
+
+    The seed cannot import `main.py` (that would be a cycle), so the comparison is deferred to
+    import time of `main.py`, which calls this after `X402_PRICE_MAP` exists. A price typed twice
+    is a price that will diverge, and the divergence would be served to a buyer as a challenge
+    that demands one number while the catalogue advertises another.
+    """
+    import main as _main
+
+    for product in CATALOG_SEED:
+        endpoint = _main.CENSUS_ROUTE_BY_PRODUCT_ID.get(product["id"])
+        if endpoint is None:
+            raise AssertionError(
+                f"catalog product {product['id']!r} names no real route — an advertised id the "
+                "store sells must resolve to a route this service serves"
+            )
+        charged = _main.X402_PRICE_MAP.get(endpoint)
+        if charged is None or float(charged) != float(product["price_x402"]):
+            raise AssertionError(
+                f"catalog product {product['id']!r} advertises price_x402="
+                f"{product['price_x402']!r} but {endpoint} charges {charged!r}"
+            )
 
 
 def _now() -> datetime:

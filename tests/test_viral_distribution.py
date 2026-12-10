@@ -113,7 +113,7 @@ def test_agent_manifest_exposes_pricing_and_flow(viral_env):
     stats = next(e for e in manifest["endpoints"] if e["path"] == "/api/stats")
     assert stats["price_usdc"] > 0
     assert stats["price_raw"] == str(int(round(stats["price_usdc"] * 1_000_000)))
-    assert manifest["agent_catalog"]  # 8 seeded agents
+    assert manifest["agent_catalog"]  # the card product(s), from the durable store
 
 
 def test_agent_manifest_leads_with_the_fast_rail_and_states_units(viral_env):
