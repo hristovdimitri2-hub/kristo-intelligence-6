@@ -21506,6 +21506,21 @@ delivered a buyer is the same error as the volume discount that could never trig
 is worth doing for the page, not for the link: it hands us editorial control of one more published
 description, which is exactly what went wrong at Glama and at 402reviews.**
 
+**AND THE FREE CLAIM DID NOT FIRE, 11.12.2026 — recorded so the loop is not repeated.** The route their
+page states is *"prove it's yours (GitHub, under a minute — or a link from
+kristo-intelligence-api.onrender.com), then keep one followed link to serverdex.io on your site"*, and
+**the README badge was the wrong half of it: a link on github.com does not prove control of the domain
+being claimed.** A link and the badge were therefore added to the **landing page footer**, which *is*
+served from that domain, and the deploy was verified (`GET /` → 200, both present). **An hour later the
+page still said "Is this your server? Claim Kristo Intelligence free", and it is not a cache artefact:
+the plain URL and a cache-busted one returned identical bodies, the same ETag, and the same sha256.**
+*So the "we review the page every hour and update it to your name as soon as the link is live" is either
+slower than stated or not automatic.* **The only remaining route is their `/login`, and what it offers
+could not be read — the page is rendered client-side and its visible text is "Sign in" and nothing
+else.** *The honest position: our side is done and verified, and a directory page is not worth more of
+the owner's time than one click — if the sign-in asks for an account rather than a GitHub authorisation,
+the claim should be abandoned rather than pursued.*
+
 ### 33. The twelfth stranger paid twice in one day, and the check that first said nobody paid
 
 **10.12.2026, 21:13. The owner sent the live dashboard.** Its numbers, read from the page: **12
