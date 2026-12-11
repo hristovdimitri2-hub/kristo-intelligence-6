@@ -1,0 +1,81 @@
+# Tomorrow — the queue from 11.12.2026, in the order it should be worked
+
+**Written at the end of a long day, so that tomorrow starts with a list rather than a reconstruction.**
+Every item says what it is, why it is first, and **the exact first step** — *a task whose first step is not
+written down is a task that gets re-planned instead of started.*
+
+---
+
+## 1. The refusal fix — the highest-value work in the repository
+
+**Why first, and it is no longer a guess: three independent measurements landed on the same defect today.**
+Our own ledger says the dominant shape among 63 refusals is `amount below price: 0 < N atomic units`
+(about twenty rows). Sipiteno's payability report says **only 6.9% of x402 agent spend on Base matches the
+price the seller lists**. A TRM Labs study reports **198.9M x402 transactions of which agents executed
+0.6%**. *Three datasets, one failure: the client signs an amount that is not the amount asked for.*
+
+**Step 1 — make the rejection teach.** When a payment is refused, the 402 body must return **the exact
+expected shape**: the field names, the atomic `amount`, the `maxTimeoutSeconds` window, `extra.name` and
+`extra.version` — **not a sentence**. *The client is already in a retry loop; the only question is whether
+it learns anything from the first attempt.*
+
+**Step 2 — instrument `payload_undecodable`.** **21 of 63 refusals are a payload we cannot parse, and we
+cannot fix what we cannot see.** Log the *shape* of what arrived — encoding, top-level keys, length —
+**never a value, never a signature**. The next twenty-one turn a mystery into a specification.
+
+**Step 3 — prove both.** Each guard red without the change, green with it, exactly as `AGENTS.md` requires.
+
+**The pattern to copy while doing it, from today's Base split-payment thread:** *publish an extension
+beside a plain `exact` entry so a standard-only client skips it.* **Never break the standard client.**
+
+## 2. The radar — `docs/RADAR_PLAN.md`, and it is a script plus a habit
+
+**Build the daily sweep over what actually answers this machine** (measured today): the x402 Foundation's
+issues, PRs and commits; `coinbase/x402`; the PayAI organisation; **a diff of what the five directories
+publish about us against what we serve**; and the projects' own pages. **Digest in the mailbox's three
+lines** — what happened → is it for us → what we do.
+
+**Keep `web_search` as an in-session habit**, because it is the only route that has ever reached X content.
+**And treat the owner's forwards as the radar's human half** — today they produced five ecosystem items,
+three of which changed what this project knows.
+
+## 3. The owner's hands — three pastes, all written, all waiting
+
+| where | channel | what to paste |
+|---|---|---|
+| Glama | `#support` — *"For discussions about MCP"* | `_tools\discord_glama_short.txt` (waiting since ~02.12) |
+| PayAI | `#general` — their own instruction: *"Got questions? Ask in #general"* | the PayAI text in `docs/DRAFTS_for_owner/discord_messages.md` |
+| Coinbase | `#help` or `#feedback` — **not `#outages`, not `#cdp-verify`** | the Coinbase text in the same file |
+
+**Rule learned the hard way today: name a channel only after establishing that a member can post in it.**
+A status channel, a verification channel and an announcement channel are all broadcasts, not rooms.
+
+## 4. Waiting on other people — check, do not chase
+
+* **PayAI's answer** to the offer emailed today to `info@payai.network` — and **a bounce check first**, since
+  "the server accepted it" is not delivery. *(A reminder is already set.)*
+* **The Serverdex claim** — our side is done and verified; the page had not flipped an hour later and it is
+  not a cache artefact. **If the sign-in asks for an account rather than a GitHub authorisation, abandon it.**
+* **The Chinese outreach** (`hezuo@mail.wang.market`) — if they answer with a number, it is worth reading; if
+  not, it is closed and needs no follow-up.
+
+## 5. Behind those, unchanged from the task list
+
+* **`P0.0b` Phase 2** — the $29 30-day plan, **only when a quota is enforced**, because listing a plan we
+  cannot honour is the "does not match the listing" defect committed deliberately.
+* **Solana coverage (Tier 4)** — the gap that grows with every new rail (Cardano joined x402 today).
+  **Two parameters are already recorded for it:** PayAI caps the Solana compute-unit price at **5
+  microlamports**, and Cardano's own floor is **~$1 per payment**, which means *Cardano is a rail for our
+  expensive products — the $19 census and the $29 plan — and never for a $0.005 call.*
+* **The card door's exit criterion** is measured and green; the dead rows in old stores stay visible to the
+  operator and to nobody else, which is the intended state.
+
+## 6. What not to do tomorrow
+
+* **Not the $9 PayAPI Featured spot, and not PayAPI's $49 audit** — the first was falsified by our own log
+  (140 requests, all of them theirs, **zero arrivals from payapi.market**), and the second we did ourselves
+  on 05.12.
+* **Not Serverdex's $9 Priority Review** — a DR-52 backlink optimises search, and 93% of our traffic is
+  robots.
+* **Not a Cardano integration** — we cannot read Solana yet; adding a third rail to an instrument that reads
+  one is the volume discount that could never trigger.
