@@ -270,6 +270,18 @@ the exact mix-up this section warns about, arriving from the other direction —
 own file on the owner's instruction, with both values hashed before and after to prove neither
 changed.)*
 
+**AND ON 11.12.2026 A SECOND TOKEN MADE THIRD-PARTY REPLIES POSSIBLE, so the file now holds two lines
+and each has a job.** `secrets/github_token.txt`:
+
+* **line 1 — fine-grained (`github_pat_…`)**: acts only inside repositories the owner controls.
+* **line 2 — classic (`ghp_…`) with `public_repo`**: **the one that answers repositories we do not own.**
+
+**Verified rather than assumed:** the classic token posted a comment to `x402-foundation/x402#4508`
+(**HTTP 201**, comment `7628767482`, read back from the API at 1385 characters and authored by
+`hristovdimitri2-hub`). *Until then every third-party reply was a draft waiting for the owner to paste it,
+and one question on our own PR sat unanswered for a day for exactly that reason.* **Use line 2 outside our
+repository; never print either value; and the token is the owner's to revoke.**
+
 **Its last notification was `Fixed pipeline for main | 4125bca`, status success** — and no
 failure has been notified since, including on the commits that followed. That is evidence, not
 proof, and the difference is why this section exists.

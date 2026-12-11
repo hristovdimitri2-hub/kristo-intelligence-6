@@ -70,6 +70,23 @@ A status channel, a verification channel and an announcement channel are all bro
 * **The card door's exit criterion** is measured and green; the dead rows in old stores stay visible to the
   operator and to nobody else, which is the intended state.
 
+## 5b. The GitHub sweep — the owner's request of 11.12.2026
+
+**His words, translated: *"sweep all the repositories on GitHub that are connected to our work, to see
+whether there are other open projects and whether we can take an example from any of them."*** *Two questions in one: which related
+repositories have work open that we should be in, and which of them holds an example worth copying.*
+
+**First step — build the list, from evidence rather than from memory:** every repository this project has
+ever touched or been touched by, taken from (a) the GitHub API for the owner's own account, (b) the
+`x402-foundation` organisation, (c) the orgs whose crawlers read us most — `PayAINetwork`,
+`coinbase` — and (d) every repository linked from `HANDOVER.md` and `docs/WATCH_LIST.md`. **Then, for
+each: open issues and PRs, the last commit date, and whether anything in it is addressed to us.**
+
+**Second step — the examples.** The x402 repositories carry reference implementations; *the reason to
+read them is not inspiration but the two things this project keeps having to measure for itself: how a
+**conforming** challenge is shaped, and how a **facilitator** decides what to index.* Both are questions
+we have answered the hard way this week.
+
 ## 6. What not to do tomorrow
 
 * **Not the $9 PayAPI Featured spot, and not PayAPI's $49 audit** — the first was falsified by our own log
