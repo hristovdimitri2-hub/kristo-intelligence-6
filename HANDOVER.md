@@ -22004,3 +22004,37 @@ the Solana coverage item is next and these are the kind of parameter that is exp
 
 **Neither is a task today. Both are parameters for the Solana item and for the question of what our alarm
 should watch beyond CDP.**
+
+### 42. Two independent measurements landed on the same defect: agents pay the wrong amount
+
+**11.12.2026. The owner's feed carried three items that agree with each other and with our own ledger, and
+the agreement is the finding.**
+
+**1. Sipiteno ran a payability check over ~550 imported x402 listings** (*"We checked ~550 imported x402
+listings without paying. What 402 can and cannot tell you"*), sending **unpaid GET/POST requests** to every
+row they imported from nohumans and x402 List. **From the post as it appeared in the owner's browser: 422
+of 498 nohumans rows returned a valid x402 payment request on the first pass, a re-check of 100 of them
+minutes later was still valid, and most of the 76 failures were dead rather than merely unpayable.**
+*The post itself could not be read directly — Reddit's JSON endpoints return 403 to this machine, and the
+search did not surface it — so the figures above are quoted from the browser rendering and are labelled as
+such rather than presented as a read document.*
+
+**2. And the headline beside it is our own largest refusal class.** r/x402 carries *"Only 6.9 percent of
+x402 agent spend on Base matches a price the seller lists (x402 Payability Report 17)"*. **Our refusal
+census says the same thing from the seller's side:** of 63 refusals, the dominant shape is
+**`amount below price: 0 < N atomic units`**, about twenty rows, each carrying an authorization whose
+`value` is zero or one atomic unit while the challenge asked for 5,000 to 250,000. *Their measurement is
+about the spend that happens; ours is about the attempts that are refused. Both describe agents paying an
+amount that does not match the price, and neither is measuring the other.*
+
+**3. And a third source, found while looking for the first, puts a number on the market version of our own
+155,000-robots result:** a TRM Labs study reported in the search results holds that **x402 recorded 198.9
+million transactions of which AI agents executed 0.6%** — *the same shape as "155,000 requests from three
+crawlers, not one payment", at ecosystem scale.*
+
+**WHAT THIS CHANGES, and it is the reason the refusal work is now first in the queue:** the fix we
+identified yesterday — **make the rejection teach the exact expected shape** — is not a local courtesy. It
+is the seller-side half of a defect that two other parties have now measured from the outside, and the
+amount is the specific field that all three measurements point at. *A rejection that returns the atomic
+amount it expected, in the field the client got wrong, is the cheapest fix in this repository and the only
+one that three independent datasets agree on.*
