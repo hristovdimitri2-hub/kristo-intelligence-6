@@ -21361,8 +21361,8 @@ project still owes. **Bounces: 0.**
 
 ### 29. The owner asked what changed about GitHub, and the answer is a capability the record assumes still exists
 
-**10.12.2026, 19:25. His question, verbatim: *"Преди винаги влизаше в GitHub и четеше всичко, което ти
-трябваше. Нали имаш ключ? Даже пишеше на всички. Какво е станало? Какво се промени?"***
+**10.12.2026, 19:25. His question, translated from Bulgarian: *"Before, you always got into GitHub and read
+everything you needed. Don't you have a key? You even wrote to everybody. What happened? What changed?"***
 
 **MEASURED, three ways, and none of them is a memory:**
 
@@ -21786,3 +21786,38 @@ seller with twelve lifetime payers and a seller with a business is whether those
    stop crawling?** Their traffic is 276,569 of 1,115,294 requests in the window and none of the
    four has ever paid. I have drafted them as a request for a dated number, not a complaint, and I
    would rather be told if that is the wrong letter before four of them go out.
+
+### 37. Thirteen red CI runs in twelve hours, because I read the last line of a check instead of its exit code
+
+**11.12.2026, 07:53. The mailbox showed twelve `Run failed: CI - main` mails between 19:01 and 19:36 UTC
+on 10.12, and the API confirmed it: every run from `9aae519` onwards failed, thirteen in a row.** The
+failing job was **Document language (English)**, and the audit said exactly why:
+
+```
+markdown files with Cyrillic: 2
+not-English: HANDOVER.md                                          <- a Bulgarian quotation of the owner
+not-English: docs/DRAFTS_for_owner/reply_to_r_defi_stablecoin.md  <- a quoted thread title
+```
+
+**BOTH WERE MINE, AND BOTH WERE QUOTATIONS.** Item 29 quoted the owner's question in Bulgarian
+*verbatim*, and the r/defi draft quoted the thread title in Bulgarian because that is how it appeared in
+his browser. **The rule is that every committed document is English; a quotation is not an exception, and
+a translation marked as a translation loses nothing.** Both are now translated, and the audit exits 0.
+
+**AND THE REAL FAILURE IS THE READING, NOT THE CYRILLIC.** Every gate was run before every push, and the
+output was piped through `Select-Object -Last 1` — **so the line that said `not-English: HANDOVER.md` was
+cut off and the last line, the exempt list, looked like a pass.** *A truncated read is not a read: §0 of
+this file says it, and it was committed by the same session that quotes it.* **Worse, the habit was
+trained by the shell: `git push` writes its progress to stderr, PowerShell reports that as
+`[exit code: 1]`, and after a few dozen pushes the marker stopped meaning anything.** *Two failures
+compounding: a check whose failure was outside the window I looked at, and an exit marker I had learned
+to ignore.*
+
+**The rule now, and it is the whole lesson: run each gate on its own line, print its exit code, and read
+the code rather than the tail.** *A gate is green when it exits zero, not when its last line is
+reassuring.*
+
+**AND THE COST IS WORTH STATING, because it is the second time this week that a gate was believed rather
+than read:** thirteen pushes went to `main` with a red job, and **`AGENTS.md` §4 says push only after all
+five jobs are green.** *Nothing was broken by it — the failure was in the documentation audit, not in the
+service — but the rule exists because "it was only docs" is how a real failure eventually gets through.*
