@@ -21836,3 +21836,49 @@ reassuring.*
 than read:** thirteen pushes went to `main` with a red job, and **`AGENTS.md` §4 says push only after all
 five jobs are green.** *Nothing was broken by it — the failure was in the documentation audit, not in the
 service — but the rule exists because "it was only docs" is how a real failure eventually gets through.*
+
+### 38. "Agents already find you on PayAPI Market" — falsified by our own request log, in one query
+
+**11.12.2026, 17:46. The owner forwarded Chet Parker's second letter: a Featured spot on PayAPI Market
+for $29 a month**, and the first line of it is the claim to test — *"AI agents already find your listings
+on PayAPI Market."* **The request log answers it, and it answers it with the buyer's own address.**
+
+```
+requests whose user_agent, path or referer mentions payapi   140
+  PayAPI-HealthCheck/1.0 ........................................ 90   first 11.11, last 11.12
+  PayAPI-health-check/1.1 ....................................... 15
+  PayAPI-health-check/1.0 ....................................... 12
+  payapi-admin-probe/1.0 ......................................... 8
+  PayAPI-Market-health-check/1.0 ... "unpaid probe" .............. 5
+  PayAPI-unpaid-probe/1.0 ........................................ 4
+  payapi-canary/1 ................................................ 4
+  PayAPI-Market-canary/1.0 ....................................... 1
+  curl/8.5.0 ..................................................... 1
+requests that arrived FROM payapi.market ......................... 0
+```
+
+**Every request bearing their name is theirs: a health check, an unpaid probe, or a canary. Not one
+visitor has ever arrived from that marketplace**, and the letter's opening sentence is therefore a
+claim about our traffic that our traffic contradicts. *This is the same test this file applies to every
+directory, and the first time the answer has been so clean: the seller's own crawler is in the log, the
+seller's buyers are not.*
+
+**AND THE SAME QUERY PRODUCED THE FIRST REFERER RANKING THIS PROJECT HAS EVER HAD** — which directories
+actually deliver, measured rather than assumed:
+
+```
+agenteconomy.report/s/kristo-intelligence-api.onrender.com ... 796
+rnwy.com ...................................................... 211
+agentlair.dev .................................................. 54
+x402scan.com ................................................... 29
+ai-powered.com (+ /go/kristo-intelligence) ..................... 25
+```
+
+**`agenteconomy.report` sends more than every other referer combined, and it is not a directory this
+project has ever discussed.** *That is the answer to "where do buyers come from" that the whole week has
+been missing: not the marketplaces that write to us, and not the crawlers that index us, but a handful of
+referring pages — and the largest of them by a factor of four has never appeared in any of our notes.*
+
+**The $49 audit letter of 04.12 is also settled by our own work:** it offered to fill in the example
+request and response on our PayAPI card, and **those fields went into `openapi.json` on 05.12 (`P0.2`).**
+*Both offers, then, are answered by measurements we already had: one by the log, one by a commit.*
