@@ -56,7 +56,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 21,937 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 21,987 lines |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |

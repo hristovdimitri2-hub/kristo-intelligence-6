@@ -21935,3 +21935,53 @@ sellers has no reason to buy an audit; a **facilitator or marketplace that sees 
 log shows exactly who that is: `PayAI-Bazaar/1.0` probed this service **10,001 times**, and
 `CoinbaseBazaarDiscovery/1.0` 9,252 times.* **Those are the two parties in this ecosystem with a repeated
 need for seller verification, and neither has ever been offered it.**
+
+### 40. The biggest referer is a price monitor, not a source of buyers — and it corrected a price I had wrong
+
+**11.12.2026, 18:00. Following the first referer ranking, `agenteconomy.report` was read: it sends 796
+requests, more than every other referer combined. Three measurements, and one of them corrects this
+session's own arithmetic.**
+
+**1. THEIR PAGE IS ACCURATE, AND IT IS MORE ACCURATE THAN I WAS.** It publishes our routes with their
+descriptions, network and prices — and the prices are **the ones our own challenge charges**, checked
+live:
+
+```
+path                      their page      our live 402      verdict
+/api/v1/verify-seller     US$ 0.05        50000 atomic      matches
+/api/v1/signal            US$ 0.01        10000 atomic      matches
+/api/sales                US$ 0.005       5000 atomic       matches
+/api/v1/endpoint-demand   US$ 0.25        250000 atomic     matches
+```
+
+**And this file said earlier today that `verify-seller` costs $0.25 — it costs $0.05.** *The route table in
+§39 printed `$1.64` across 26 settlements, which is an average of six cents and was therefore already
+telling me the price; I read the average and typed the wrong unit price beside it.* **A number that
+contradicts your own sentence is the cheapest correction available, and it was sitting in the table.**
+*It also means the route that carries most of our revenue does so on volume — 26 settlements at five
+cents — and not on a high price.*
+
+**2. THEIR 796 REQUESTS ARE THEIR OWN DAILY PRICE CHECK.** The pattern is unmistakable once grouped:
+
+```
+/mcp                          402 x 249   +   200 x 168
+every paid route              402 x  30 each   <- one per route per DAY for thirty days
+/api/v1/demand-census         402 x  15
+/api/v1/endpoint-demand       402 x   3
+total 796 requests | 627 challenges | 169 OK | 12.11 -> 11.12
+```
+
+**Thirty challenges per paid route over thirty days is a catalogue sweep on a timer, and it is the same
+shape as the wallet in §39.** *Not one paid route ever returned 200 to that referer, so no purchase has
+ever come from it.* **The honest conclusion: their value is that they publish an accurate catalogue that
+agents may read, not that they send buyers — and "biggest referer" was never the same thing as "biggest
+source of buyers".**
+
+**3. AND THE METHODOLOGICAL TRAP IS WORTH KEEPING, because it produced a wrong conclusion yesterday.**
+*A crawler that sets a `referer` header on its own requests looks exactly like a referring page in a
+`GROUP BY referer`.* **So the ranking in §38 measures who sets a referer, not who sends a visitor** — and
+the two largest entries in it (`agenteconomy.report`, and before it the PayAPI probes) are both
+monitors. **The next version of that query must separate the two: a referer that appears on exactly one
+request per route per day is a monitor; a referer that appears on a burst of different paths from
+different agents is a source.** *Recorded rather than fixed, because the fix is a measurement this file
+can describe in one sentence and the next session can run in one query.*
