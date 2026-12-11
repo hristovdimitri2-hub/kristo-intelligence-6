@@ -16,6 +16,10 @@ workspace has been searched, not after the repository has.*
 
 **Where:** `https://discord.com/channels/1263698833520562196/1333268445172863028` (the Glama support
 channel, from `docs/OPEN_TASKS.md`).
+**AND IT IS THE RIGHT CHANNEL, confirmed from the owner's screenshot on 11.12:** that channel's own
+description reads *"For discussions about MCP"*, and on the day this was checked somebody else had asked a
+close relative of our question there — how Glama matches a connector to a directory entry. *A channel whose
+topic is the question is a channel where the question belongs; `#feedback` next door is for the product.*
 **What to paste:** the contents of `_tools/discord_glama_short.txt` — already written, ~1,600 characters,
 and it asks the two questions the letters contradict each other on: *does a hosted connector get a
 `/mcp/servers/` record or is the connector the listing, and is resubmission the path or not.* **It closes
@@ -51,6 +55,10 @@ flatters sellers is useless to a buyer, so ours cannot flatter anyone.
 **Where:** `https://discord.com/invite/cdp` (the CDP server; their x402 docs publish this and nothing
 else, `coinbase/x402` has issues and discussions both disabled, and `docs.cdp.coinbase.com/get-started/support`
 is a 404).
+**WHICH CHANNEL, corrected from the owner's own screenshots on 11.12: NOT `#outages`.** That channel is
+their status feed — it carries `CDP | Status` posts and nothing else, so an offer posted there is either
+ignored or removed. **Post in `#help` or `#feedback`**, both of which are in the sidebar of the same
+server. *The rule is general and worth keeping: a status channel is a broadcast, not a room.*
 **What to paste:**
 
 ```
