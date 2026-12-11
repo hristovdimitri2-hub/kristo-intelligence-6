@@ -22084,3 +22084,51 @@ and the trust layer all have large open-source implementations, and the largest 
 project is not going to win on any of those four.** *What none of them publishes is the measurement —
 whether agents actually pay, and where they are refused — and that is the one asset this sweep did not find
 a competitor for.*
+
+### 44. I ranked the refusal fix first on a number that does not say what I thought, and the client is innocent
+
+**11.12.2026, 19:50. Two measurements, both taken because the previous conclusion was too convenient.**
+
+**1. The buyer client we suspected is conforming.** `vAPI-Network/vapi-network` (6,455 stars, pushed today)
+is *"Call finds and pays x402 APIs per request"*, and its `buildEip3009TypedData` was read from source:
+
+```
+value      = args.quote.amountAtomic.toString()          <- the amount from the quote, not zero
+domain     = { name: accepted.extra.name,                <- the EIP-712 domain from OUR extra
+               version: accepted.extra.version,
+               chainId: parseEip155ChainId(accepted.network),
+               verifyingContract: accepted.asset }
+validBefore = min(now + min(MAX_AUTHORIZATION_WINDOW_SECONDS, accepted.maxTimeoutSeconds), ...)
+```
+
+**It reads `amount`, `extra.name`, `extra.version`, `maxTimeoutSeconds`, `payTo` and `asset`.** *So the most
+likely author of our zero-amount authorizations is not the author of them, and a suspicion recorded as a
+lead is now recorded as refuted.*
+
+**2. AND THE CLASS IS ONE ACTOR, NOT TWENTY BUYERS.**
+
+```
+payment_attempts, all time      settled 134 | rejected 55 | settle_failed 8   -> 63 refusals
+  amount below price           20 refusals,  1 distinct payer (EMPTY), 6 routes, 21.11 -> 27.11
+  payload_undecodable          21 refusals,  1 distinct payer (EMPTY), 6 routes, 08.11 -> 20.11
+
+last 14 days (since 27.11)      settled 32 (9 payers) | rejected 25 (1 payer) | settle_failed 1
+```
+
+**Every one of the 25 recent rejections is a single unidentified payer, and the last of them was 08.12.**
+*Forty-one refusals across two classes, one payer each, sweeping six routes, and both stopped.*
+
+**SO THE RANKING I SET IN §36 AND CARRIED INTO `docs/TOMORROW.md` IS WRONG, and it was wrong in the
+direction that flatters a fix.** *"Roughly 41 of the 63 refusals are not buyers who changed their mind —
+they are clients that sent the wrong shape"* was the sentence; the measurement says they are **one actor
+sending a placeholder authorization**, with `value: 0`, no EIP-712 domain and a two-week window, at a rate
+of six routes in fourteen seconds. **A rejection that teaches the expected shape is still worth doing —
+it is cheap and it is correct practice — but it is not "the highest-value work in the repository", and it
+would not have recovered a single buyer, because there were never forty-one of them.**
+
+**WHAT THE NUMBERS SAY INSTEAD, and this is the priority that survives the measurement:** *32 settlements
+from 9 payers in the last fourteen days.* **The constraint is not that clients fail to pay; it is that
+there are nine of them.** *The levers that follow are the ones already in the queue — the skill that
+installs inside an agent, the radar, the directories, and the $19 card door that now opens onto a product
+that exists — and not a rejection message.* **§36 and `docs/TOMORROW.md` are corrected in place rather than
+left standing beside this note.**
