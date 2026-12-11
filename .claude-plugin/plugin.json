@@ -1,0 +1,28 @@
+{
+  "name": "kristo-intelligence",
+  "description": "Payment verification for x402 sellers. Use whenever an agent is about to pay an unfamiliar x402 endpoint, or a user asks whether a paid API is trustworthy, who its payers are, whether anybody actually pays it, or whether the address in a 402 is the one that should be paid - even if they never say \"verify\". Also carries the demand-side measurement: which agents reached a paywall, what they were charged, and every payment attempt with its outcome.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Kristo Intelligence",
+    "url": "https://kristo-intelligence-api.onrender.com"
+  },
+  "homepage": "https://kristo-intelligence-api.onrender.com",
+  "repository": "https://github.com/hristovdimitri2-hub/kristo-intelligence-6",
+  "license": "MIT",
+  "keywords": [
+    "x402",
+    "agent-payments",
+    "agentic-payments",
+    "counterparty-risk",
+    "verification",
+    "trust",
+    "base",
+    "usdc",
+    "payee-check",
+    "mcp",
+    "a2a"
+  ],
+  "skills": [
+    "./skills/"
+  ]
+}

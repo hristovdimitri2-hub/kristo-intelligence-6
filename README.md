@@ -154,6 +154,22 @@ LangChain and any MCP-compatible client:
 Each tool advertises its x402 price inline, so an agent can decide and pay
 without reading docs.
 
+
+### Install it as an Agent Skill
+
+An Agent Skill is installed **inside** the agent rather than looked up in a directory: a listing is a
+place an agent may look, a skill is something the agent already has. This repository ships one.
+
+```bash
+# Claude Code, from a checkout of this repository
+cp -r skills/verify-x402-seller ~/.claude/skills/
+```
+
+`skills/verify-x402-seller/SKILL.md` tells the agent when to check a payee, how to call the route, what
+the verdict means, and **what it cannot say** — the limits travel with the skill, because a verification
+tool that implies more than it measures would be installed everywhere it is wrong. `.claude-plugin/plugin.json`
+wraps it for plugin installers.
+
 ## Discover via PayAPI
 
 The listing lives on [PayAPI Market](https://payapi.market/api/kristo-intelligence-defi-signals-api)
@@ -224,7 +240,7 @@ blockchain/wallet.py     # Base wallet, USDC transfers, on-chain verification
 scripts/                 # On-chain recon tools, demo agent, E2E helpers
 examples/demo_agent/     # Public reference x402 client
 docs/                    # Audit reports, recon findings, outreach docs
-tests/                   # Test suite (2009 tests)
+tests/                   # Test suite (2013 tests)
 ```
 
 ## Verification
@@ -238,7 +254,7 @@ tests/                   # Test suite (2009 tests)
   canonical v2 challenges (CAIP-2 `eip155:8453`, atomic units, bazaar schema)
 - **23/23 adversarial audit** (mystery-agent simulation, 2026-08-29 — a dated
   snapshot; see the banner in `docs/MYSTERY_AGENT_REPORT.md`)
-- **2009 automated tests** in this repository
+- **2013 automated tests** in this repository
 
 ## Docs
 
