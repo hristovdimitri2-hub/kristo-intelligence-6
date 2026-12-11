@@ -21882,3 +21882,56 @@ referring pages — and the largest of them by a factor of four has never appear
 **The $49 audit letter of 04.12 is also settled by our own work:** it offered to fill in the example
 request and response on our PayAPI card, and **those fields went into `openapi.json` on 05.12 (`P0.2`).**
 *Both offers, then, are answered by measurements we already had: one by the log, one by a commit.*
+
+### 39. The repeat payer was not a customer: it walked the catalogue, and the route table says where the money is
+
+**11.12.2026, 17:57. The dashboard showed three more payments today from the wallet that appeared
+yesterday — five in two days — and this file said on 10.12 that a third return would make it "the first
+regular customer this project has ever had". The payment rows correct that, and the correction is worth
+more than the hope:**
+
+```
+0xEDA6e1203f26d0e68a0D57C10317aE03A093d776
+  10.12 07:50:28  /api/v1/arbitrage-opportunities   $0.005
+  10.12 10:40:40  /api/bot-status                   $0.005
+  11.12 09:00:37  /api/v1/onchain-sales             $0.005
+  11.12 09:50:47  /api/stats                        $0.005
+  11.12 11:00:47  /api/sales                        $0.005
+```
+
+**FIVE PAYMENTS, FIVE DIFFERENT ROUTES, ONE CALL EACH.** *That is not a customer with a recurring need;
+that is something walking the catalogue one route at a time.* **And the same shape appears in every other
+"repeat payer" once our own wallets are removed from the list** — `0x26eb…bcea` 10 payments across 7
+routes, `0x171d…0fca` 6 across 4, `0x54E1…f4E0` 3 across 3. **The largest payer in the table is our own
+demo wallet (95 settlements, 12 routes) and the third is our gas wallet.** *So the retention figure this
+project has been quoting — five of twelve pay twice — describes a set of systematic walkers, not
+returning customers, and the honest statement is that **we have almost no evidence of a buyer with a
+recurring need.***
+
+**AND THE SAME QUERY PRODUCED THE FIRST PER-ROUTE REVENUE TABLE THIS PROJECT HAS EVER HAD:**
+
+```
+path                     attempts  settled  payers   USDC
+/api/v1/verify-seller         35       26       6    $1.640   <- the money
+/api/v1/demand-census          4        2       2    $1.000
+/api/v1/endpoint-demand        2        2       1    $0.500
+/api/v1/signal                39       25       7    $0.194
+/api/v1/whaleflow             29       18       6    $0.185
+/api/sales                    25       17       6    $0.125
+/api/v1/seller-check           2        2       1    $0.110
+/api/stats                    22       10       5    $0.110
+/api/bot-status               18       13       5    $0.090
+/api/arb/opportunities         9        8       5    $0.045
+```
+
+**`verify-seller` is 26 of the settlements and $1.64 of roughly $2.50 of external revenue — one route out
+of nine, and it is the expensive one.** *The cheap routes carry the volume and the expensive routes carry
+the money, which is the opposite of what a per-call price list suggests.* **And it is the only route whose
+question a buyer has REPEATEDLY: "is this address the one that should be paid" is asked once per seller
+met, not once ever.**
+
+**WHICH POINTS AT WHO THE REAL BUYER IS, and it is not an individual agent.** *An agent that pays three
+sellers has no reason to buy an audit; a **facilitator or marketplace that sees thousands** does — and the
+log shows exactly who that is: `PayAI-Bazaar/1.0` probed this service **10,001 times**, and
+`CoinbaseBazaarDiscovery/1.0` 9,252 times.* **Those are the two parties in this ecosystem with a repeated
+need for seller verification, and neither has ever been offered it.**
