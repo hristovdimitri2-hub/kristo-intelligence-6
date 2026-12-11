@@ -21985,3 +21985,22 @@ monitors. **The next version of that query must separate the two: a referer that
 request per route per day is a monitor; a referer that appears on a burst of different paths from
 different agents is a source.** *Recorded rather than fixed, because the fix is a measurement this file
 can describe in one sentence and the next session can run in one query.*
+
+### 41. PayAI's own announcements carry the parameters our Solana plan will need
+
+**11.12.2026. Two facts read from PayAI's `#announcements` channel in the owner's screenshots, kept because
+the Solana coverage item is next and these are the kind of parameter that is expensive to rediscover:**
+
+* **9.02.2026 — *"if you're using the PayAI Facilitator on Solana, we've adjusted the max compute unit
+  price to 5 microlamports. So if you're setting the price higher than 5 microlamports, your transaction
+  might fail. By default most clients set the microlamports to 1… This change affects Solana only."***
+  *A settlement rail with a compute-unit ceiling is a failure mode that looks like our own defect from the
+  outside, and it is Solana-only — which is exactly the rail our instrument cannot read.*
+* **6.11.2025 — the PayAI Facilitator was down and restored on Base** (*"should now be running at full
+  speed again on Base network"*), and the announcement asks for reports if it is not. **So a Base
+  facilitator outage is a thing that happens and is announced in a Discord rather than to the services
+  that depend on it** — *which is the same shape as the CDP incidents our daily alarm watches, on a
+  different rail.*
+
+**Neither is a task today. Both are parameters for the Solana item and for the question of what our alarm
+should watch beyond CDP.**
