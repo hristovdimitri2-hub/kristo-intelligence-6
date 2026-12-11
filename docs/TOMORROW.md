@@ -87,6 +87,19 @@ read them is not inspiration but the two things this project keeps having to mea
 **conforming** challenge is shaped, and how a **facilitator** decides what to index.* Both are questions
 we have answered the hard way this week.
 
+## 5c. Two practices from the sweep, with their first steps
+
+**1. Read `vAPI-Network/vapi-network`'s payment payload construction.** It is the buyer-side client — *"Call
+finds and pays x402 APIs per request"* — 6,455 stars, pushed today, and **the most likely author of the
+zero-amount authorizations in our refusal log.** *First step: fetch `src/` and find where the EIP-3009
+authorization is built, then compare the fields it fills against the four our challenge publishes.* **If it
+signs without reading `extra` or the amount, that is a finding about the ecosystem and not only about us.**
+
+**2. Ship an Agent Skill / Claude Code plugin.** `internet-court` (7,278 stars) distributes the trust layer
+as *"one open, catch-all Agent Skill / Claude Code plugin"* — **a listing is a place an agent may look; a
+skill is something the agent already has.** *First step: read what the Agent Skill format requires, and
+package `verify-seller` as one, with the same one-call shape and no credential.*
+
 ## 6. What not to do tomorrow
 
 * **Not the $9 PayAPI Featured spot, and not PayAPI's $49 audit** — the first was falsified by our own log
