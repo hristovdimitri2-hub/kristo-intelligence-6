@@ -6,7 +6,28 @@ written down is a task that gets re-planned instead of started.*
 
 ---
 
-## 1. The refusal fix — the highest-value work in the repository
+## 1. ~~The refusal fix~~ — DEMOTED on measurement, 11.12.2026, and the reason is written below
+
+## 1. CORRECTED, 11.12.2026 19:50 — the refusal fix is not the top of this list
+
+**This section used to open the file, and the measurement that removed it is in `HANDOVER.md` §44.**
+*In one line: the forty-one "clients that sent the wrong shape" are **one unidentified payer** sweeping six
+routes, both classes stopped in November, and the buyer client that was the obvious suspect
+(`vAPI-Network`, 6,455 stars) **reads `amount`, `extra.name`, `extra.version` and `maxTimeoutSeconds` from
+our own challenge** — so it is conforming and the suspicion is refuted.*
+
+**The refusal work is still worth doing, and it is now small:** *a rejection that returns the exact expected
+shape is cheap and correct, and it helps any naive integrator.* **It is not a revenue lever and it would not
+have recovered a buyer, because there were never forty-one of them.** Do it in an afternoon, not first
+thing.
+
+**What the numbers say the priority is instead:** *32 settlements from **9 payers** in the last fourteen
+days.* **The constraint is not that clients fail to pay — it is that there are nine of them.** So the top of
+this list is everything that puts the service in front of an agent that already has a reason to pay: **the
+skill that installs inside the agent** (shipped 11.12, `eea2a4d`), the radar, the directories whose text we
+control, and the $19 card door that now opens onto a product that exists.
+
+
 
 **Why first, and it is no longer a guess: three independent measurements landed on the same defect today.**
 Our own ledger says the dominant shape among 63 refusals is `amount below price: 0 < N atomic units`
