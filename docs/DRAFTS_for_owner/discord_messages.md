@@ -5,6 +5,14 @@ records repeatedly say *"the Discord is unreachable from this session"* — whic
 and false of the owner. **Three parked items were waiting on a capability that was never actually
 missing.** These are the links and the texts, ready to paste.
 
+**AND THE FIRST VERSION OF THIS FILE NAMED CHANNELS HE COULD NOT WRITE IN — corrected 11.12.2026 from his
+own screenshots, which show the composer greyed out with *"Нямам разрешение да изпращам съобщения в този
+канал"*.** The two he was shown were **`#cdp-verify`** (a bot verification channel) and **`#announcements`**
+(a broadcast feed) — *and the rule that caught `#outages` catches these too: **a channel that exists to
+broadcast is not a channel that accepts.*** **The general lesson, since this is the third time today:
+name a channel only after establishing that a member can post in it, and the evidence for that is a
+screenshot of an enabled composer or a moderator's own instruction — never a link.**
+
 **And a correction to two things I said today:** `_tools/` is not in the repository — it lives at
 `C:\Users\AlienWare\.dsh\state\superagent\_tools\`, and both files I called missing
 (`discord_mcp_question.txt`, `check_mail_delivery.py`) are there. *A tool is missing only after the
@@ -28,8 +36,11 @@ that is a complete answer and I will stop asking."*
 
 ## 2. PayAI — the offer sent by email today, in case Discord is faster
 
-**Where:** `https://discord.gg/eWJRwMpebQ` (their community server; their contact page names it as *"the
-quickest place to get eyes on an integration problem"*).
+**Where:** `https://discord.gg/eWJRwMpebQ` — **and the channel is `#general`, which their own server says
+so in writing:** *"Got questions? Ask in `#general`"*, *"Got feedback? Mention it in `#feedback`"*,
+*"Need a specific feature? Add it to `#feature-requests`"*, *"Seeing bugs? Report in `#bugs`"*.
+**`#announcements` is a broadcast feed and the composer is disabled there** — that is where the first
+version of this file sent him.
 **What to paste:**
 
 ```
@@ -55,10 +66,12 @@ flatters sellers is useless to a buyer, so ours cannot flatter anyone.
 **Where:** `https://discord.com/invite/cdp` (the CDP server; their x402 docs publish this and nothing
 else, `coinbase/x402` has issues and discussions both disabled, and `docs.cdp.coinbase.com/get-started/support`
 is a 404).
-**WHICH CHANNEL, corrected from the owner's own screenshots on 11.12: NOT `#outages`.** That channel is
-their status feed — it carries `CDP | Status` posts and nothing else, so an offer posted there is either
-ignored or removed. **Post in `#help` or `#feedback`**, both of which are in the sidebar of the same
-server. *The rule is general and worth keeping: a status channel is a broadcast, not a room.*
+**WHICH CHANNEL, corrected TWICE from the owner's own screenshots on 11.12.** First: **not `#outages`** —
+that is their status feed, carrying `CDP | Status` posts and nothing else. Second: **not `#cdp-verify`**
+either — his screenshot of that channel shows the composer disabled, because it is the bot's verification
+room. **Post in `#help` or `#feedback`**, both of which are in the sidebar of the same server and neither
+of which is a broadcast. *The rule is general and worth keeping: a status channel, a verification channel
+and an announcement channel are all broadcasts, not rooms.*
 **What to paste:**
 
 ```
