@@ -6,8 +6,9 @@ and false of the owner. **Three parked items were waiting on a capability that w
 missing.** These are the links and the texts, ready to paste.
 
 **AND THE FIRST VERSION OF THIS FILE NAMED CHANNELS HE COULD NOT WRITE IN — corrected 11.12.2026 from his
-own screenshots, which show the composer greyed out with *"Нямам разрешение да изпращам съобщения в този
-канал"*.** The two he was shown were **`#cdp-verify`** (a bot verification channel) and **`#announcements`**
+own screenshots, which show the composer greyed out with *"I do not have permission to send messages in
+this channel"* (translated from the Bulgarian interface).** The two he was shown were **`#cdp-verify`** (a
+bot verification channel) and **`#announcements`**
 (a broadcast feed) — *and the rule that caught `#outages` catches these too: **a channel that exists to
 broadcast is not a channel that accepts.*** **The general lesson, since this is the third time today:
 name a channel only after establishing that a member can post in it, and the evidence for that is a
