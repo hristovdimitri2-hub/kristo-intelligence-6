@@ -1,0 +1,61 @@
+# The reply to `axveritasprotocol` on PR #4508 — ready to paste
+
+**Where:** https://github.com/x402-foundation/x402/pull/4508#issuecomment-7606555963 — a question asked on
+our own documentation PR, 11.12.2026 01:30 UTC.
+**Status:** ready. **Not posted:** the fine-grained token this project holds can act only inside
+`kristo-intelligence-6` (measured 10.12: `403 Resource not accessible by personal access token`), so a
+comment on `x402-foundation/x402` needs the owner to paste it or a classic token with `public_repo`.
+
+## What they asked, and what the answer actually is
+
+Their row kept `serviceName = "Axveritas"` after a settled $0.001 call, while **tags and description did
+update** and the live 402 carries `resource.serviceName = "Pay x402 without a wallet (Axveritas)"`. They
+ask whether `serviceName` is fixed at first indexing, whether a seller can change it, or whether the
+documentation should say so.
+
+**The answer that fits both the documentation and their observation is that the row is a snapshot of the
+last settled echo — per field.** The docs already say cataloging happens when a facilitator processes a
+`PaymentPayload` **that includes the echoed `bazaar` extension**, and that *"a server-side declaration alone
+catalogs nothing if no paying client echoes it."* **So a field that did not change is the field the settled
+payload did not carry** — which is a client-side echo gap, not a first-index freeze. *That is testable by
+them in one place: what their paying client echoes.*
+
+**What could NOT be verified from here, and is therefore not claimed:** our own row's `serviceName` against
+the Bazaar's copy of it. The discovery document returned **100 rows** of a population far larger than that,
+and our three apparent matches were other sellers. *So the reply says what the documentation supports and
+names the one check that would settle it, rather than asserting an indexing behaviour nobody here has
+observed.*
+
+## The comment
+
+```
+That is a useful observation, and I think it is consistent with what item 5 says rather than an exception
+to it — but the distinction matters, so let me state it precisely.
+
+The catalog entry is a snapshot of the last settled echo, PER FIELD. Cataloging is driven by the
+`PaymentPayload` a paying client sends, and the echoed `bazaar` extension is what gets written; a
+server-side declaration alone catalogs nothing. So a field that did not change is, most likely, a field the
+settled payload did not carry — which would make this a client-side echo gap rather than `serviceName`
+being frozen at first index.
+
+The check that would settle it is on your side and it is one thing: does your paying client echo the whole
+`bazaar` block from the 402, or only the fields it recognises? If it echoes a subset, then the fields it
+omits keep their previous value while the ones it sends are refreshed — which is exactly the pattern you
+describe, tags and description moving while serviceName stays.
+
+I cannot speak for the facilitator's indexing internals, and I would rather not guess at them. What I can
+add to the documentation is the sentence that follows from your case: if a field did not update after a
+settled call, check what your client echoed before concluding the index is stale. If you would like, I will
+add that line to item 5 — it is your observation and it is worth a sentence.
+```
+
+**Length:** about 1,500 characters. **It offers the documentation change rather than claiming the fix**, and
+it asks them for the one fact that decides between the two explanations.
+
+## What NOT to write
+
+* **Not "it is frozen at first index."** We have not observed that, and asserting it would put a wrong
+  sentence into a specification.
+* **Not "the facilitator should fix it."** The evidence points at the echo, and a comment blaming the
+  index would be a comment that has to be walked back.
+* **Not a link to our own service.** The PR is about the specification.
