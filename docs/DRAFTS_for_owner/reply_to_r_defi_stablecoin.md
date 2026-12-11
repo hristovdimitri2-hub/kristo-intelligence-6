@@ -1,8 +1,9 @@
 # Draft — reply in r/defi, "our team wants our own stablecoin instead of USDC"
 
-**Where:** the r/defi thread by `u/PlasticAcadia5513` — *"Нашият екип иска собствена стейбълкойн, вместо да
-използва USDC, греша ли, като се противопоставям?"* It had **one comment** when it was read, which already
-asks the right question: *"питайте екипа си кои ще бъдат първите притежатели."*
+**Where:** the r/defi thread by `u/PlasticAcadia5513` — *"Our team wants its own stablecoin instead of using
+USDC — am I wrong to oppose it?"* (quoted in translation; the thread is in Bulgarian in the owner's browser).
+It had **one comment** when it was read, which already asks the right question: *"ask your team who the
+first holders will be."*
 **Status:** ready to paste. **Not posted:** this session holds no Reddit credentials.
 
 ---
@@ -11,8 +12,8 @@ asks the right question: *"питайте екипа си кои ще бъдат
 
 **The poster asks a question that has a measurable answer, and he does not know it exists.** His line is
 that issuance, regulated reserves, attestations and KYC are underrated — and his concession is that he
-would change his mind *"ако намерим един доставчик, който да се занимава с емитирането, резервите и
-съответствието вместо нас."*
+would change his mind *"if we find one provider that handles the issuance, the reserves and the compliance
+for us"* (translated).
 
 **The base rate he needs is one we live inside.** This service sells an API on a payment rail whose whole
 pitch is *pay-per-call in a stablecoin* — and the hard part there has never been the rail. So the reply
