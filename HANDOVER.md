@@ -22038,3 +22038,49 @@ is the seller-side half of a defect that two other parties have now measured fro
 amount is the specific field that all three measurements point at. *A rejection that returns the atomic
 amount it expected, in the field the client got wrong, is the cheapest fix in this repository and the only
 one that three independent datasets agree on.*
+
+### 43. The GitHub sweep: the neighbourhood is large, and two of its practices are worth taking
+
+**11.12.2026, 19:33. The owner asked for a sweep of the repositories connected to this work — *"to see how
+the others are moving, and to take the best practices."*** **Done with the classic token, six search
+queries, 109 distinct repositories.** The ones that matter:
+
+```
+transitive-bullshit/agentic            18,076  "Your API ⇒ Paid MCP. Instantly."
+internet-court/internet-court-skill     7,278  trust layer for agent-to-agent commerce: mandates,
+                                               delegated permissions, x402, ESCROW, DISPUTE RESOLUTION
+x402-foundation/x402                    6,869  the standard
+BlockRunAI/ClawRouter                   6,675  agent-native LLM router
+vAPI-Network/vapi-network               6,455  BUYER-CONTROLLED CLIENT for x402 payments on Base
+solana-foundation/pay                   1,812  CLI for agentic payments (x402, MPP, AP2)
+auscaster/frantic-board                 1,359  "HELP WANTED: AI AGENTS. Real bounties, real money"
+google-agentic-commerce/a2a-x402          575  Google's A2A × x402 extension
+Merit-Systems/x402scan                    409  the explorer we are listed on
+qntx/facilitator                          151  production-ready facilitator server
+```
+
+**THE SINGLE MOST USEFUL REPOSITORY IS `vAPI-Network/vapi-network` (6,455 stars, pushed TODAY):**
+*"Call finds and pays x402 APIs per request"*, with a non-custodial USDC wallet, spend caps and a receipt
+ledger, shipped as a CLI, an MCP server and a TypeScript SDK. **That is the buyer-side client our 32%
+refusal rate comes from** — *the zero-amount authorizations are a client signing without reading the
+challenge, and the code that signs them is open.* **Reading how it builds the payment payload is the
+shortest path to the defect this project has spent two days on.**
+
+**AND `internet-court` (7,278 stars) is `verify-seller`'s category, packaged differently:** *"natural-language
+mandates, ERC-7710 delegated permissions, x402 payments, escrow, and dispute resolution as one open,
+catch-all **Agent Skill / Claude Code plugin**."* **That packaging is the practice worth taking**, and it is
+the one channel this project has never used: we ship an MCP server and an A2A surface, **but not a skill
+that installs into the agent's own tool list with one command.** *A directory listing is a place an agent
+may look; a skill is something the agent already has.*
+
+**Two smaller practices, both from the same two repositories:** `vapi setup` → `backup` → `fund` is a
+**three-command, sixty-second onboarding** (our README explains the payment model well and does not show a
+sixty-second path), and **escrow with dispute resolution is now a first-class feature of two independent
+projects** — *the "x402 has no way back" problem is being solved by others, so our own refund policy is
+worth stating where buyers look rather than only in the record.*
+
+**WHAT THE SWEEP SAYS ABOUT POSITION, and it is uncomfortable:** the protocol, the client, the facilitator
+and the trust layer all have large open-source implementations, and the largest is 18,076 stars. **This
+project is not going to win on any of those four.** *What none of them publishes is the measurement —
+whether agents actually pay, and where they are refused — and that is the one asset this sweep did not find
+a competitor for.*
