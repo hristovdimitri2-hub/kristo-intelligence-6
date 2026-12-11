@@ -3339,3 +3339,50 @@ no reply is needed.
 Dimitri Hristov
 Kristo Intelligence - https://kristo-intelligence-api.onrender.com
 ```
+
+## AS. PayAI Network — the payment-verification file for their Bazaar listings, offered for attribution (11.12.2026)
+
+**To:** `info@payai.network`, read from PayAI's own contact page (*"Integration help, API questions, and bug
+reports"*). Discord is their faster channel and this session has no Discord credential.
+**Why this letter exists at all:** `PayAI-Bazaar/1.0` has read this service **10,001 times** since 22.11 —
+their crawler is in our log, so the opening line is a fact about them and this is not cold mail.
+**The offer is bounded on purpose:** up to **100 addresses**, audited daily, published as one
+machine-readable file at one URL with a digest. *An open-ended offer to audit a whole catalog is a cost
+this project cannot carry; a hundred addresses a day is one it can.* In exchange: one line of attribution.
+**No price is stated**, because a price beside a free artefact turns a yes into a procurement decision.
+
+**Subject:** `A payment-verification signal for Bazaar listings, free, with attribution`
+
+```
+Hello,
+
+Your Bazaar crawler has read this service about ten thousand times - PayAI-Bazaar/1.0 appears 10,001
+times in our request log, first on 22 November and last today. That is why I am writing to this
+address rather than cold.
+
+You index x402 sellers. The question a buyer cannot answer from an index is whether a listing is
+actually being paid. We publish that measurement for any Base address: distinct paying addresses,
+repeat-payer concentration, treasury-sized flows separated out, and the window that was read - with
+the floor stated plainly when the window was not read end to end.
+
+What I would like to offer, and it is deliberately small:
+
+  Name up to 100 addresses from your catalog. We audit them daily and publish one machine-readable
+  file at one URL, with a digest of the document each figure came from. You read a static file; we
+  carry the cost of the chain reads. Free, no contract, no exclusivity.
+
+In exchange: a line on the listing pages, "payment data by Kristo Intelligence", and nothing else.
+
+Why the data is worth reading rather than just reading well: we publish our own numbers with the same
+endpoint, including that 90.7% of the dollars that have ever settled with us are not customers. A
+measurement that flatters sellers is worthless to a buyer, and this one cannot flatter anybody.
+
+The same source also carries a public refusal census - 134 settled, 63 refused, every refusal named -
+which is the other half of the picture: where the rail itself refuses.
+
+If a conversation is easier than a file, I am at this address.
+
+Dimitri Hristov
+Kristo Intelligence
+https://kristo-intelligence-api.onrender.com
+```
