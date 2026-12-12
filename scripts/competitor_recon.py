@@ -389,17 +389,18 @@ PAYER_EVIDENCE = {
     "0x4c29ec4f680ca88d0019edbfe3a8ff5c80499494": {
         "label": "market_crawler_4c29ec",
         "basis": "behaviour",
-        "measured_on": "2026-11-29",
+        "measured_on": "2026-12-12",
         "window_days": 13,
-        "receivers": 182,
-        "transfers": 3148,
-        "usdc": 19.27704,
-        "note": "Re-measured 29.11.2026 over a REAL 13 days (5,616,001/"
-                "5,616,001 blocks, complete). 3,148 transfers to 182 distinct "
-                "receivers — about 98 receivers a week, still twice the crawler "
-                "threshold, though well down from the 353 the September reading "
-                "reported over an effective 1.3 days: 14 receivers a day now "
-                "against 272 then.",
+        "receivers": 212,
+        "transfers": 3315,
+        "usdc": 21.6098,
+        "note": "Re-measured 12.12.2026 over a REAL 13 days (5,616,001/"
+                "5,616,001 blocks, complete). 3,315 transfers to 212 distinct "
+                "receivers — about 114 receivers a week, still more than twice "
+                "the crawler threshold, and RISING from the 182 the 29.11 reading "
+                "reported: 16 receivers a day now against 14 then, on $21.61 of "
+                "USDC. The class holds and the trend is upward, which is what a "
+                "crawler doing more work looks like — not an operator.",
     },
     "0xe50c5212e8211639c49276da190e248b83935763": {
         "label": "own_key", "basis": "identity", "measured_on": "2026-11-09",
