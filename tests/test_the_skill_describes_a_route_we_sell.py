@@ -83,3 +83,32 @@ def test_the_skill_states_what_it_cannot_say():
     for limit in ("honest", "lost sale"):
         assert limit in text, "the skill does not state the limit: %r" % limit
     assert "floor" in text, "the floor-versus-value distinction must travel with the skill"
+
+
+def test_every_parameter_the_skill_names_is_one_the_route_declares():
+    """THE GUARD FOR A DEFECT THIS PROJECT SHIPPED.
+
+    The skill told agents to call `?address=` while `/api/v1/verify-seller` reads `receiver`, and the
+    route answers **400 after the payment settles** when it is called with a name it does not know. So a
+    buyer following the skill paid and got nothing — *which is precisely what the skill is for.* The
+    challenge had it right the whole time; the prose was wrong.
+
+    A skill is installed INSIDE an agent, so a wrong parameter name in it travels with every installation.
+    This compares the names the skill uses against the names the challenge declares, which is the same
+    source a careful buyer would read.
+    """
+    text = io.open(SKILL, encoding="utf-8").read()
+
+    import main  # noqa: E402
+
+    checked = 0
+    for path, query in re.findall(re.escape(HOST) + r"(/api/[A-Za-z0-9_\-/]+)\?([a-z_]+)=", text):
+        declared = main.X402_INPUT_QUERY_PARAMS.get(path)
+        assert declared, "the skill names %s, which declares no inputs at all" % path
+        names = set(declared.get("example") or {}) | set((declared.get("properties") or {}))
+        assert query in names, (
+            "the skill tells an agent to send %r to %s, but the challenge declares %s — a buyer "
+            "following the skill would pay and then be refused"
+            % (query, path, sorted(names)))
+        checked += 1
+    assert checked >= 1, "no parameterised call found in the skill; this guard is not testing anything"
