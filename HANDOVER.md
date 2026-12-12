@@ -22132,3 +22132,37 @@ there are nine of them.** *The levers that follow are the ones already in the qu
 installs inside an agent, the radar, the directories, and the $19 card door that now opens onto a product
 that exists — and not a rejection message.* **§36 and `docs/TOMORROW.md` are corrected in place rather than
 left standing beside this note.**
+
+### 45. "Four people commented on our PR" was wrong, and the mistake was one missing path segment
+
+**12.12.2026, 08:15. Reading GitHub first, as the standing instruction now requires, turned up four
+comments from the last day — `babyblueviper1`, `armanalabsai`, `agent402-dev`, `cross555` — and I read
+them as answers to us.** *They are not. The query asked
+`/repos/x402-foundation/x402/issues/comments`, **the repository-wide endpoint**, when the question was
+about `/issues/4508/comments`. A missing path segment made other people's conversations look like replies
+to ours.* **The correction is recorded before anything is built on it, because "someone answered us" is the
+kind of finding that gets acted on.**
+
+**What the four are actually about:** two of them (`babyblueviper1`, `armanalabsai`) are a conformance
+corpus exchange on an `arl-evidence/2` thread, and two (`agent402-dev`, `cross555`) are a discussion about
+whether a provider should declare required request inputs next to a fulfilment policy. **None is addressed
+to this project.**
+
+**AND ONE OF THEM IS WORTH KEEPING ANYWAY, because it puts a number on a class we have only ever seen one
+call at a time.** `agent402-dev` — *the crawler that has read this service 91,057 times* — writes:
+
+> *"a buyer agent often can't tell from the 402 response which request inputs the resource needs, so it can
+> sign and settle and only then get a 4xx… the vet402 data point on #931 counts **746 of 14,427 settled
+> calls that got a 4xx after settlement**."*
+
+**746 of 14,427 is 5.2% of settled calls paid for and not delivered** — *the same family as the "x402 has
+no way back" thread and as this project's own refund policy, at market scale rather than one row at a
+time.* **And their proposal is checkable against us in one look: does our 402 declare the inputs a buyer
+must send, so it can check before signing?** *The Bazaar extension already carries `info.input.queryParams`
+in our discovery document, so the answer is probably yes — but "probably" is not a measurement, and it is
+the next thing to look at rather than the next thing to claim.*
+
+**ALSO CLEANED UP WHILE READING:** our reply to `axveritasprotocol` was on the PR **twice** — the owner
+pasted it from the link, and then this session posted the same text through the new token. **The duplicate
+is deleted** (`DELETE` → 204, one copy remaining, `7628631335`). *A duplicate on a standards PR is noise we
+caused, and the failure was assuming the owner had not already acted on a link he asked for.*
