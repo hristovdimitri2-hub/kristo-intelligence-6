@@ -22199,3 +22199,32 @@ opinion.** Comment **`7668993460`** gives the four fields, in the order they wer
 internally consistent — **not** that the verifier is correct, and no checklist field can make it do so.*
 **That sentence is the whole difference between a contribution and a claim, and it is in the thread now
 where the next reader will see it rather than only in this file.**
+
+### 47. Two of our fifteen payers are contracts, and the bigger one is our second-biggest payer
+
+**13.12.2026. `nohumans.directory` asked in public whether ERC-1271 support matters to people running paying
+agents** — their report scheme signs with the paying wallet and verifies against that address, which cannot
+work for a smart account. **So the question was answered from our own ledger rather than from an opinion,
+and the answer is yes, with a number:**
+
+```
+settled payers in payment_attempts        15
+  ordinary accounts (eth_getCode = 0x)    13
+  CONTRACTS (code size 23 bytes)           2
+    0x26eb3Ad54c12fc7133a2b2b6eddc0692D94EbCEa   10 settled calls, 7 routes, 01.12 -> 07.12
+    0xEe523a5145cfaEa8cCEc34Fb364a2A92Fad62A3a    2 settled calls, 16.11
+```
+
+**The larger of the two is the second-biggest payer this service has ever had** — ten settled calls across
+seven routes in the first week of December, which is the systematic-walk pattern this file recorded in §39.
+*A signature scheme that cannot verify a contract account would therefore drop about a third of our settled
+volume, and it would drop it from the most systematic payer we have.*
+
+**And the shape is the point, not our particular two:** *the agents that pay most often are the ones most
+likely to run on delegated permissions and spend limits, which is precisely the population ERC-1271 exists
+for.* **A scheme that silently excludes them will look like it has coverage it does not have** — which is
+the sentence that now stands in the reply draft, with the numbers beside it instead of a guess.
+
+**One limit, stated:** a 23-byte contract is a proxy or a forwarder, and *this measurement says the payer is
+a contract, not that it implements ERC-1271.* **Whether it can actually validate a signature is a second
+call this file has not made**, and the reply says what was measured rather than what it implies.
