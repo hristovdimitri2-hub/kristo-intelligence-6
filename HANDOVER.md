@@ -22257,3 +22257,42 @@ announcements the repositories do not carry.*
 product in AWS Marketplace at all, and what does it require?* **If the answer is a procurement process, it
 is closed; if there is a partner route — Coinbase's, given the x402 flow is documented with AWS and OpenAI —
 it is the largest distribution channel this project has ever had access to.**
+
+### 49. All three questions answered from the pages: AWS takes sellers and bills in USD, Tuyo needs nothing from us, Flovia has a provider side
+
+**13.12.2026, read rather than searched.**
+
+**1. AWS Marketplace — there IS a seller path, and the payment rail is the interesting part.** From the
+[AWS ML blog](https://aws.amazon.com/jp/blogs/machine-learning/enable-ai-agents-to-pay-for-aws-marketplace-x402-products-with-amazon-bedrock-agentcore-payments/):
+
+> *"agents can discover and buy x402-enabled software, APIs, data, and content, and **pay in USD on the agent
+> developer's AWS bill, removing the need for stablecoin wallet**"*
+> *"**The x402 catalog on AWS Marketplace is expanding with a growing roster of trusted, verified sellers.**
+> Tavily, a live search provider for agentic commerce, is one of them"*
+> *"**AWS Marketplace connector in AgentCore Gateway**"*, with *"spending limits and **approved sellers**
+> using AgentCore policy"*
+
+**TWO FACTS MATTER MORE THAN THE LISTING.** *(a)* **Agents pay in USD on the AWS bill — no wallet, no USDC,
+no x402 client.** *That is the "most buyers cannot pay you" gap closed by somebody else, and it is the
+card-equivalent rail for agents.* *(b)* **Sellers are being onboarded and Tavily — a data provider for
+agents — is the published example**, so the class we belong to is already in it. **The remaining question is
+AWS's own seller requirements, which this page does not state.**
+
+**2. Tuyo — there is nothing for us to join, and that is the answer.** Their card guide and FAQ describe an
+ordinary self-custodial Visa: *"no issuance fee and no monthly or yearly fees"*, with a **1% FX fee** and a
+**1% abroad fee** — *both currency or geography, neither a merchant fee* — and *"tap the purchase in your
+card activity… **ask the merchant** for an itemized receipt"*. **So a Tuyo card pays any Visa merchant, and
+an agent holding one can pay our Stripe checkout the moment the checkout works.** *There is no Tuyo
+directory to be listed in; the whole of our side of that question is `P0.0b`.*
+
+**3. Flovia — a provider side, with an agreement to read.** Their quickstart is an MCP connection
+(*"connect by signing in, or with an API key"*, `api.flovia.dev/mcp`), and it names a **Provider
+agreement**: *"If you registered before the Provider agreement was included, Flovia asks for it once in
+Console or through your agent."* **So the group-buy layer is a channel we would enter as a provider, and
+the terms are in that agreement — which is the next thing to read, not a decision to make.**
+
+**WHAT THE THREE SAY TOGETHER, and it is the same sentence three times: the gap this project keeps measuring
+— buyers who cannot pay — is being closed on rails we do not control, and our part in each of them is
+smaller than it looked.** *AWS needs a seller registration; Tuyo needs nothing but a working checkout;
+Flovia needs a provider agreement.* **None of the three needs a new feature from us, and two of them need
+`P0.0b` finished.**
