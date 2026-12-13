@@ -22296,3 +22296,51 @@ the terms are in that agreement — which is the next thing to read, not a decis
 smaller than it looked.** *AWS needs a seller registration; Tuyo needs nothing but a working checkout;
 Flovia needs a provider agreement.* **None of the three needs a new feature from us, and two of them need
 `P0.0b` finished.**
+
+### 50. The market, measured by somebody else: the median service gets two calls a month and the leader makes $4.32
+
+**13.12.2026. A mid-trial letter from `shop.obols.net` offered a **$500/month** demand feed — *against $3.55
+of lifetime revenue, which is not affordable* — but the trial itself is readable, and the feed is the thing
+this project has spent a week trying to build: **who actually pays for x402 services.** One GET to the
+address in the letter, and the trial answered.
+
+```
+source           https://api.cdp.coinbase.com/platform/v2/x402/discovery/search
+window_days      30          queries_run    38
+services_seen    284         total_calls_30d  5,891
+median_calls_30d 2                    <- the median service: TWO calls a month
+
+top services
+  weather forecast        $0.002   2,159 calls   18 unique payers
+  token price             $0.001   1,439 calls   17
+  google flights          $0.020     300 calls   16
+  email verifier          $0.005     227 calls    3
+  web search              $0.003     217 calls   11
+  news search             $0.003     144 calls   16
+  image convert           $0.003      57 calls    1
+  openapi security        $0.001      57 calls    1
+  web scraper             $0.030      38 calls    8
+  ENS resolver            $0.010      35 calls    7
+```
+
+**THE PATTERN IS NOT SUBTLE: the demand is for CHEAP COMMODITY DATA — weather, token prices, web and news
+search, email verification — at $0.001 to $0.005, and the leaders earn 1,400 to 2,200 calls a month from
+eleven to eighteen payers.** *The market leader, at $0.002, makes **$4.32 in thirty days** — which is about
+what this service has earned in three months, per month.*
+
+**AND OUR BEST ROUTE SITS IN A CATEGORY THAT HAS DEMAND, AT TEN TIMES THE PRICE OF ITS NEAREST COMPARABLE.**
+*`verify-seller` is a verification service: **26 settlements at $0.05**. `agentsvc.io`'s email verifier is
+the same category at **$0.005** and took **227 calls**.* **The category works; what differs is the price and
+the audience, and this project has never had the data to see that until now.**
+
+**TWO SMALLER THINGS FROM THE SAME READ.** The feed names its source —
+**`api.cdp.coinbase.com/platform/v2/x402/discovery/search`** — *an endpoint this project has never called,
+having read only the paginated `/discovery/resources`; it answers 200 and ignores a `q` parameter, so it is
+a search API whose interface is not a query string.* And **the feed mentions our host somewhere** (`mentions
+onrender: True`), so we are in its population even though the string "kristo" is absent.
+
+**THE HONEST READ OF THE OFFER ITSELF: no.** *$500 a month against $3.55 lifetime, for a feed whose free
+trial has already told us the most important thing in it — the median is two calls and the leader makes
+four dollars.* **What it did buy, for nothing, is a calibration this file did not have: the market is not
+small because nobody has built it well; it is small because the demand is for penny data at high frequency,
+and everything priced above that is competing for a much thinner audience.**
