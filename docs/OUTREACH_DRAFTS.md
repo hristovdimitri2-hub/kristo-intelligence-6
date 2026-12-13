@@ -3386,3 +3386,54 @@ Dimitri Hristov
 Kristo Intelligence
 https://kristo-intelligence-api.onrender.com
 ```
+
+## AT. Optitransfer — the conformance suite offered, run, and passed on all nine routes (13.12.2026)
+
+**To:** `sec@optitransfer.ch` — Ryan Gillespie, who maintains `atsp-protocol/x402-conformance`.
+**Why this is a reply and not a decision to make later:** the offer was *free, private first, and no keys* —
+*"I can run unpaid requests… never production keys or real money"* — and **the project ran the suite itself
+before answering, which is the stronger reply.**
+
+**What was measured, 13.12.2026:** `x402conf resource <url>` against **every paid route**, one unpaid GET
+each, on suite version **1.7.0**:
+
+```
+/api/stats  /api/v1/verify-seller  /api/v1/signal  /api/v1/whaleflow  /api/v1/demand-census
+/api/v1/endpoint-demand  /api/bot-status  /api/sales  /api/arb/opportunities      ALL PASS
+```
+
+**So the badge is earned rather than claimed**, and it is in the README beside the other five.
+
+**Subject:** `Re: x402 conformance checks for Kristo Intelligence`
+
+```
+Thank you — and I ran it before replying, so this is a result rather than a yes.
+
+x402-conformance 1.7.0, `x402conf resource` against every paid route we serve: nine routes, one
+unpaid GET each, all checks passed. The evidence object and the request log came back with it, which
+is the part I appreciate most — a pass I can reproduce is worth more than a pass I am told about.
+
+Your offer is a good one and I would like to take the parts that cost you least: I have added the
+badge to the README, and I am happy to be listed on the conformance matrix. The workflow that tells
+you about new releases is the part I want to be careful with — what does it need to send, and to
+where? I would rather wire something small and explicit than grant a broad token.
+
+Two things I would value beyond the pass, if they are cheap for you:
+
+1. The suite checks the 402 answer. Ours also publishes a Bazaar discovery extension with declared
+   input parameters, and I spent yesterday discovering that a wrong parameter name in a client's
+   documentation costs a buyer a payment and a 400. If any check in your corpus covers declared
+   inputs against what the route actually reads, I would like to know it exists — and if it does not,
+   that is a case worth adding, because I have the reproduction.
+2. I keep a public refusal census for our own rail (settled, refused, and the reason for each
+   refusal) precisely because a conformant challenge is not the same thing as a delivered sale. If
+   your corpus ever wants a real ledger to test its own claims against, it is free and it carries a
+   digest.
+
+No rush on either, and thank you for building the suite — it is the first third-party check of ours
+that came with its own evidence.
+
+Dimitri Hristov
+Kristo Intelligence
+https://kristo-intelligence-api.onrender.com
+```
