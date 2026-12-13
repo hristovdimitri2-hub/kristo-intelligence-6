@@ -22166,3 +22166,36 @@ the next thing to look at rather than the next thing to claim.*
 pasted it from the link, and then this session posted the same text through the new token. **The duplicate
 is deleted** (`DELETE` → 204, one copy remaining, `7628631335`). *A duplicate on a standards PR is noise we
 caused, and the failure was assuming the owner had not already acted on a link he asked for.*
+
+### 46. The bot asked for a checklist we had already earned, and we answered it as an operator
+
+**13.12.2026. `@carsonbot402` commented on `x402-foundation/x402#4525`** — the PR that implements the intake
+path this project's finding produced — and asked its author to make criterion 4 falsifiable: *"an independent
+operator needs the pinned runner (URL + sha256), which artifacts are in the addressed `files` set rather
+than beside it, and the expected number of vectors/checks."* **It also cites us twice in the same breath:**
+*"§2 and §3 look solid after @hristovdimitri2-hub's byte-level review of `ba6c196`"*, and *"as
+@hristovdimitri2-hub measured on AER-1…"*.
+
+**We are one of the independent operators, so the question was answerable from measurement rather than
+opinion.** Comment **`7668993460`** gives the four fields, in the order they were needed:
+
+1. **Which artifacts are in the addressed set and which are fetched beside it** — 72 evaluated files; **the
+   index, the four runners and the licence are NOT in it.** *This was the most confusing part of the
+   exercise: the citation read as though the digest were the hash of `corpus.json`, and a reader verifying
+   that way gets a mismatch and cannot tell a broken corpus from a shorthand citation.*
+2. **The expected counts** — the published runner printed `CONFORMANCE OK: 143 vectors, 146 checks`.
+   **Without a declared count a partial replay is indistinguishable from a complete one, and one that stops
+   early exits zero.**
+3. **The pinned runner by URL and sha256 — the field we could not supply**, and named as missing rather than
+   invented: *"I recorded which runner I used and the counts it printed, but not its hash, so my replay
+   establishes fetchability, content-addressing, offline replay and internal consistency — not that the
+   runner I used is the runner the corpus intended."*
+4. **The canonicalisation, not only the scope** — the rule came out of a file with three defensible hashes
+   (`59f2e186…` raw, `8134851e…` JCS, `4ea44dc0…` evaluated-set), and `digest_scope` names the byte
+   construction without naming the canonicalisation. *One word closes it.*
+
+**AND THE INDEPENDENCE CLASS IS STATED IN THE COMMENT, because it is the part most easily overclaimed:**
+*we ran their runner, which establishes the corpus is fetchable, content-addressed, replayable offline and
+internally consistent — **not** that the verifier is correct, and no checklist field can make it do so.*
+**That sentence is the whole difference between a contribution and a claim, and it is in the thread now
+where the next reader will see it rather than only in this file.**
