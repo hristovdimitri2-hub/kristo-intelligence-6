@@ -22228,3 +22228,32 @@ the sentence that now stands in the reply draft, with the numbers beside it inst
 **One limit, stated:** a 23-byte contract is a proxy or a forwarder, and *this measurement says the payer is
 a contract, not that it implements ERC-1271.* **Whether it can actually validate a signature is a second
 call this file has not made**, and the reply says what was measured rather than what it implies.
+
+### 48. AWS Marketplace now sells x402 products to agents, and that is a listing surface we are not in
+
+**13.12.2026. The owner forwarded a post quoting `@base`: *"AWS allows AI agents to buy the data they
+need"*** — and the search behind it found the thing itself rather than the summary:
+
+* **[AWS Marketplace now supports agentic payments with AgentCore](https://aws.amazon.com/cn/about-aws/whats-new/2026/11/marketplace-agentic-payments-agentcore/)** (November 2026)
+* **[Enable AI agents to pay for AWS Marketplace x402 products with Amazon Bedrock AgentCore payments](https://aws.amazon.com/jp/blogs/machine-learning/enable-ai-agents-to-pay-for-aws-marketplace-x402-products-with-amazon-bedrock-agentcore-payments/)** — the AWS ML blog
+* **[AgentCore Payments: When Your Agent Has Its Own Wallet](https://builder.aws.com/content/3HVewaoLm1ad5eVwfbBAnUIz2M1/agentcore-payments-when-your-agent-has-its-own-wallet)** — AWS Builder Center
+* **[OpenAI and AWS release a technical guide for the x402 payment flow via Base](https://www.kucoin.com/news/flash/openai-and-aws-release-technical-guide-for-x402-payment-flow-via-base)**
+
+**THE DISTRIBUTION FACT, AND IT IS THE ONE THAT MATTERS: the surface is `AWS Marketplace`.** *An agent
+built on Bedrock AgentCore pays for **x402 products listed in AWS Marketplace** — so the largest cloud
+platform for agents has become a marketplace, and it is one this project is not in.*
+
+**WHY THIS IS BIGGER THAN THE OTHER DIRECTORIES.** *Glama's search returns us ABSENT, 402 Index holds 26 of
+our rows with `domain_verified = 0`, and 402reviews has 7 of our 9 routes — all of which are small compared
+with the platform that most agents are actually built on.* **And it is the same defect in a larger room:
+a surface that decides what an agent can buy, with our listing absent from it.**
+
+**AND THE RADAR CANNOT SEE THIS CLASS, which is worth stating plainly because it is its documented limit:**
+the radar sweeps GitHub and the projects' own pages; **this arrived in a forwarded X post quoting `@base`.**
+*The owner's forwards are not a workaround for the radar — they are the half of it that reaches the
+announcements the repositories do not carry.*
+
+**THE ONE QUESTION WORTH ANSWERING NEXT, and it is checkable:** *can a seller of our size list an x402
+product in AWS Marketplace at all, and what does it require?* **If the answer is a procurement process, it
+is closed; if there is a partner route — Coinbase's, given the x402 flow is documented with AWS and OpenAI —
+it is the largest distribution channel this project has ever had access to.**
