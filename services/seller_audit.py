@@ -93,10 +93,19 @@ def cached_audit(receiver: str, days: int) -> Optional[dict]:
 
 
 def store_audit(receiver: str, days: int, payload: dict) -> None:
-    """Remember a finished audit. Never raises: caching is an optimisation."""
+    """Remember a finished audit. Never raises: caching is an optimisation.
+
+    **AND IT STAMPS WHEN.** The cache keeps the time beside the payload, but the payload is what a buyer
+    would receive, and **a cached verdict that cannot say its own age is worse than no verdict: it looks
+    fresh.** `computed_at` travels inside the report, so a cheap tier that serves this later can say when it
+    was computed and over which window — *the same rule the floor and the digest follow: a number travels
+    with what makes it readable.*
+    """
     try:
+        stamped = dict(payload)
+        stamped.setdefault("computed_at", datetime.now(timezone.utc).isoformat(timespec="seconds"))
         with _CACHE_LOCK:
-            _CACHE[_cache_key(receiver, days)] = (time.time(), dict(payload))
+            _CACHE[_cache_key(receiver, days)] = (time.time(), stamped)
             if len(_CACHE) > 512:
                 # Bounded on purpose: this is an in-process convenience, not a
                 # store, and an unbounded dict keyed by caller input is a leak.
