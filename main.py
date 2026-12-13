@@ -8945,6 +8945,12 @@ def home():
         cheapest=cheapest,
         cheapest_route=example,
         free_tier_limit=FREE_TIER_LIMIT,
+        # THE RECEIVER IS PASSED IN, NOT TYPED INTO THE TEMPLATE. The demo terminal
+        # hardcoded `0xd4cdA900…` — the receiver rotated out on 16.11 whose key was
+        # destroyed — so the first page a visitor sees instructed them to pay an
+        # address nobody controls, while the live 402 said something else. A price
+        # or an address typed twice is a price or an address that will diverge.
+        receiver=X402_RECEIVER_ADDRESS,
     )
 
 
