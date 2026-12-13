@@ -22344,3 +22344,43 @@ trial has already told us the most important thing in it — the median is two c
 four dollars.* **What it did buy, for nothing, is a calibration this file did not have: the market is not
 small because nobody has built it well; it is small because the demand is for penny data at high frequency,
 and everything priced above that is competing for a much thinner audience.**
+
+### 51. The price question is answered by the code: at $0.005 the route loses money, and the fix is to stop scanning
+
+**13.12.2026. The owner asked whether `verify-seller` should be $0.05 or $0.005 with ten times the calls, and
+the market data said the volume exists at the lower price** — the comparable email verifier at $0.005 took
+**227 calls in 30 days** while ours takes 26 in three months. *So the question was not whether demand exists
+at $0.005. It was whether a call can be served for less than that, and that is arithmetic on our own code.*
+
+```
+7-day window at 0.2 s/block  = 3,024,000 blocks = 60 log-reading requests
+30-day window                = 12,960,000 blocks = 259 requests
+
+at a $0.005 price, the whole margin is the cost of those requests:
+  $0.00001 per request -> $0.0006 a call   SURVIVES
+  $0.00005 per request -> $0.0030 a call   SURVIVES, thin
+  $0.00010 per request -> $0.0060 a call   LOSES MONEY
+  $0.00050 per request -> $0.0302 a call   LOSES MONEY
+```
+
+**A $0.005 call survives only if our RPC costs under about $0.00008 per request, and a paid RPC tier is
+typically above that.** *And the 30-day window is 259 requests: even the current $0.05 price is thin there.*
+**So the price cut, at the current implementation, is not a pricing decision — it is a way to lose money
+faster with more volume.**
+
+**WHICH LEAVES ONE DESIGN, AND THE ARITHMETIC CHOOSES IT: a per-payment check must not scan the chain.**
+*The cheap tier has to be a **lookup of a verdict already computed**, not a computation.* **So:**
+
+* **`verify-seller` stays at $0.05 for the deep case** — it reads the window on demand and says so.
+* **A cheap tier at $0.005 serves a cached verdict for an address in ONE read**, computed from the last
+  audit, **carrying the date it was computed and the window it was computed from** — because a cached verdict
+  is stale by definition, and this project's rule is that a number travels with its window.
+
+**And that is what puts the check into a loop**, which is the only thing the market data actually rewards:
+*the leaders are called 76 to 120 times per payer because they sit **inside** a workflow — a weather lookup
+per city, a price per token, a verification per email. **Ours is called four times per payer because it is a
+detour.*** **A lookup an agent can afford before every payment is not a detour; it is a step.**
+
+**NOT IMPLEMENTED, and said plainly rather than implied:** the cheap tier is a new route, its cache, its
+staleness fields and its guards, and *a half-built cheap route that scans the chain would be the defect this
+whole entry is about.* **The measurement is done and the design is forced; the build is the next act.**
