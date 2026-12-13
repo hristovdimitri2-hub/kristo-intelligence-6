@@ -56,7 +56,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 22,457 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 22,491 lines |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
@@ -173,7 +173,7 @@ Paid routes (8): `/api/v1/signal`, `/api/v1/whaleflow`,
 | `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
 | `integrations/dashboard_store.py` | ~5200 | Postgres: ledger, gate events, sales |
-| `app/blueprints/discovery.py` | ~5050 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
+| `app/blueprints/discovery.py` | ~5100 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
 | `tests/` | 2033 tests | `python -m pytest tests -q` (~7 min) |
 
