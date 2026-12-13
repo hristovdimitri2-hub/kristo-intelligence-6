@@ -22464,7 +22464,7 @@ the page the previous entry found the address for. **Three values on it are not 
 ```
 Addresses                : 0xd4cd…6fd08f        <- the receiver rotated out on 16.11, key destroyed
 description              : "from $0.003/call"   <- our cheapest paid route is $0.005
-/api/v1/verify-seller    : 0,01 щ.д.            <- we charge $0.05
+/api/v1/verify-seller    : \.01            <- we charge $0.05
 Activity (30 days)       : 2 transactions · $0.01 · 2 buyers
 Resources                : 15
 Tags                     : AI · Trading · Utility · Crypto
