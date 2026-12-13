@@ -22418,3 +22418,40 @@ per-payment check has to be a lookup of a verdict already computed — one reque
 window it came from — because the thing that costs is the scan, and no price makes a scan cheap enough to
 run before every payment.* **§51's design is unchanged and now has a measured basis instead of an
 arithmetic one.**
+
+### 53. Our x402scan page is addressable by hostname, and a post showed what a one-off paid download looks like
+
+**13.12.2026. A post in `r/x402` by `u/omniscientworld`** — *"A local CSV tool with one-off payment over
+x402 — 2 USDC on Base"* — carries two things this project needed and had not found.
+
+**1. THE x402scan URL FORMAT, AND OUR PAGE ANSWERS.**
+
+```
+https://www.x402scan.com/server/kristo-intelligence-api.onrender.com   -> 200 (100,553 bytes)
+https://www.x402scan.com/server/b1d3cabe-a8b2-4dc0-ba82-93b809133170   -> 200 (the post's own page)
+```
+
+**Our server page exists and is addressable by hostname** — *which is the thing that has been unreadable all
+week: we know we hold 26 rows there with `domain_verified = 0` and have never seen what they say.* **It
+renders client-side (0 visible lines to a text reader), so it is one click for the owner and a wall for this
+machine** — *the same shape as SealKeeper, and the same division of labour that worked there.*
+
+**2. AND THE POST IS A WORKING BLUEPRINT FOR THE $19 CENSUS.** It sells a **one-off product** — a Windows
+tool, 2 USDC — over x402, and describes the delivery mechanism in four lines:
+
+* *"The x402 route is `GET /download`."*
+* *"**The ZIP is withheld until settlement succeeds**, and an unsettled payment is not treated as a licence
+  for a second download."*
+* *"On repeat attempts it uses a generated UUIDv4 `X-Purchase-Id` and the original signed payment."*
+* *"OpenAPI describes the required headers."*
+
+**That is the shape a one-off sale needs and this project has never built**: a route that delivers only
+after settlement, an idempotency key so a buyer can retry without paying twice, and the headers documented
+where an agent reads them. *Our card door sells a $19 census and our x402 routes sell calls; **neither
+delivers a file after settlement with a retry key.***
+
+**AND THE POST STATES ITS OWN LIMIT, WHICH IS THE HONEST HALF:** *"I don't claim to have a history of real
+purchases from clients."* **The payment flow was exercised on Base Sepolia, delivery and repeat attempts
+included, and the mainnet claim is about predictability rather than sales.** *A seller who says what has not
+been proven is the one whose numbers can be used, and this is the second time this week that a stranger's
+post has been more careful than the market's headlines.*
