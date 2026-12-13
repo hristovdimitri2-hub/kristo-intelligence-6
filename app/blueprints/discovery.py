@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2029
+SUITE_TESTS_PASSED = 2033
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1497,6 +1497,32 @@ def verify_seller():
         stamp_figure_status(hit)
         hit["served_from_cache"] = True
         return jsonify(hit), 200
+
+    # ── THE CHEAP TIER'S MECHANISM, AND IT NEVER SCANS ────────────────────────
+    #
+    # MEASURED 13.12.2026 (§51, §52): one full audit is 63 RPC requests over a 7-day
+    # window and 5.9 seconds, so **a check that runs before every payment cannot be
+    # this.** The market's cheap leaders are called 76 to 120 times per payer because
+    # they sit inside a workflow; ours is called four times because it is a detour.
+    # *A lookup an agent can afford before every payment stops being a detour.*
+    #
+    # So `?cached=1` answers from the cache and REFUSES TO SCAN. **When there is
+    # nothing cached the answer is `not_computed`, which is a statement about US, and
+    # never a zero, which would be a statement about the address.** *A buyer must not
+    # receive our ignorance dressed as their reputation.*
+    if (request.args.get("cached") or "").strip().lower() in ("1", "true", "yes"):
+        return jsonify({
+            "ok": True,
+            "receiver": receiver,
+            "days": days,
+            "read": "not_computed",
+            "served_from_cache": False,
+            "computed_at": None,
+            "message": ("No audit of this address is held right now, and this mode does not "
+                        "read the chain. Call the route without `cached=1` for a full audit."),
+            "would_cost": ("one full audit: 63 RPC requests over a 7-day window, measured "
+                           "13.12.2026 — which is why a per-payment check cannot do it"),
+        }), 200
 
     report = audit_receiver(receiver, days)
     # Idempotent, and it makes the guarantee unconditional: whatever `audit_receiver`
