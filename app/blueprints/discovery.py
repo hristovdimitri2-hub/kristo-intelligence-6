@@ -30,6 +30,29 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, Response, jsonify, request
 
+#: THE WALLET PROOF, AND WHY IT IS A SIGNATURE RATHER THAN THE ADDRESS (13.12.2026).
+#:
+#: SealKeeper's rule, quoted from their own page: *"Each entry of `ownershipProofs` is a signature over the
+#: origin of the file's URL… On an EVM network, sign the message with EIP-191 `personal_sign`, using the key
+#: of your `payTo` wallet. The proof is `0x` and 130 hex digits."* And: **"A bare address proves nothing."**
+#:
+#: This file served `[X402_RECEIVER_ADDRESS]` — a bare address in the field that asks for a signature —
+#: which is why SealKeeper reported *"Prove your pay-to wallet · Not proved yet"* while every other Silver
+#: step was met.
+#:
+#: The message is the ORIGIN and nothing else: for
+#: `https://kristo-intelligence-api.onrender.com/.well-known/x402` the signed text is
+#: `https://kristo-intelligence-api.onrender.com`, with no path and no trailing slash. It was computed once,
+#: offline, from `secrets/receiver_key.txt`, and is shipped as a public constant because **a signature is not
+#: a secret** and the key is not on the production host. Anyone can verify it recovers to the receiver —
+#: including the test beside it, which needs no key at all.
+#:
+#: IF THE SERVICE EVER MOVES TO ANOTHER ORIGIN, THIS MUST BE RE-SIGNED: the message is the origin, so a new
+#: domain invalidates the proof. That is the one maintenance rule attached to it.
+X402_OWNERSHIP_PROOF = (
+    "0xd93d5fc39cf60090e0cee18377e8f7556dd0b7aa3a59610cc55f3fbb3d21ffef40add4010d815de80285cdf66202471f9314237eb9672eb17410fa46408b52c61b"
+)
+
 discovery_bp = Blueprint("discovery", __name__)
 
 
@@ -159,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2022
+SUITE_TESTS_PASSED = 2026
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3710,7 +3733,7 @@ def well_known_x402_scan():
         "version": 1,
         "resources": _resources,
         "endpoints": _endpoints,
-        "ownershipProofs": [X402_RECEIVER_ADDRESS],
+        "ownershipProofs": [X402_OWNERSHIP_PROOF],
         # The price line is GENERATED from the price map (see the top of this
         # module) and states a per-route range: an external agent (Circadian,
         # issue #1 on 06.09) correctly reported that an earlier wording implied
@@ -4146,7 +4169,7 @@ def openapi_spec():
             "contact": {"email": "hristovdimitri2@gmail.com"},
         },
         "x-discovery": {
-            "ownershipProofs": [X402_RECEIVER_ADDRESS],
+            "ownershipProofs": [X402_OWNERSHIP_PROOF],
         },
         "servers": [{"url": base_url}],
         "paths": {

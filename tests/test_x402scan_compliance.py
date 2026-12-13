@@ -70,10 +70,24 @@ def test_well_known_x402_returns_ownership_proofs(client):
     assert "ownershipProofs" in data, "Missing 'ownershipProofs' field"
     assert isinstance(data["ownershipProofs"], list)
     assert len(data["ownershipProofs"]) > 0
-    # Each proof must be a valid-looking Ethereum address
-    for addr in data["ownershipProofs"]:
-        assert addr.startswith("0x"), f"Invalid address format: {addr}"
-        assert len(addr) == 42, f"Address must be 42 chars: {addr}"
+    # EACH ENTRY IS A SIGNATURE, NOT AN ADDRESS — and that is a stricter check than it looks.
+    #
+    # This assertion used to demand 42 characters, i.e. an address, in a field named `ownershipProofs`.
+    # SealKeeper's rule (13.12.2026): "Each entry of ownershipProofs is a signature over the origin of the
+    # file's URL… the proof is 0x and 130 hex digits", and "a bare address proves nothing". A bare address
+    # can be typed by anyone; a signature can only come from the key, and it recovers to the address.
+    from eth_account import Account
+    from eth_account.messages import encode_defunct
+
+    import main
+
+    for proof in data["ownershipProofs"]:
+        assert proof.startswith("0x"), f"Invalid proof format: {proof}"
+        assert len(proof) == 132, f"An EVM proof is 0x + 130 hex digits, not {len(proof)}: {proof[:20]}"
+        recovered = Account.recover_message(
+            encode_defunct(text="https://kristo-intelligence-api.onrender.com"), signature=proof)
+        assert recovered.lower() == main.X402_RECEIVER_ADDRESS.lower(), (
+            "the proof recovers to %s, not to the receiver" % recovered)
 
 
 def test_well_known_x402_resources_match_paid_endpoints(client):
@@ -128,8 +142,18 @@ def test_openapi_has_x_discovery_with_ownership_proofs(client):
         "Missing 'x-discovery.ownershipProofs'"
     proofs = spec["x-discovery"]["ownershipProofs"]
     assert isinstance(proofs, list) and len(proofs) > 0
-    for addr in proofs:
-        assert addr.startswith("0x") and len(addr) == 42
+    # Same rule as above: a proof is a signature that recovers to the receiver, not a typed address.
+    from eth_account import Account
+    from eth_account.messages import encode_defunct
+
+    import main
+
+    for proof in proofs:
+        assert proof.startswith("0x") and len(proof) == 132, (
+            "an EVM proof is 0x + 130 hex digits, not %d" % len(proof))
+        recovered = Account.recover_message(
+            encode_defunct(text="https://kristo-intelligence-api.onrender.com"), signature=proof)
+        assert recovered.lower() == main.X402_RECEIVER_ADDRESS.lower()
 
 
 def test_openapi_paid_operations_have_x_payment_info(client):
