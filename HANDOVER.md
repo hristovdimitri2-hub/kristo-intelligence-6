@@ -22455,3 +22455,37 @@ purchases from clients."* **The payment flow was exercised on Base Sepolia, deli
 included, and the mainnet claim is about predictability rather than sales.** *A seller who says what has not
 been proven is the one whose numbers can be used, and this is the second time this week that a stranger's
 post has been more careful than the market's headlines.*
+
+### 54. x402scan holds a stale snapshot of us: the retired receiver, a $0.003 floor and $0.01 for our dearest route
+
+**13.12.2026, from the owner's screenshots of `x402scan.com/server/0c176841-4de1-4087-906d-e5d41f414ace`** —
+the page the previous entry found the address for. **Three values on it are not true:**
+
+```
+Addresses                : 0xd4cd…6fd08f        <- the receiver rotated out on 16.11, key destroyed
+description              : "from $0.003/call"   <- our cheapest paid route is $0.005
+/api/v1/verify-seller    : 0,01 щ.д.            <- we charge $0.05
+Activity (30 days)       : 2 transactions · $0.01 · 2 buyers
+Resources                : 15
+Tags                     : AI · Trading · Utility · Crypto
+```
+
+**AND NONE OF THE THREE IS IN WHAT WE PUBLISH TODAY — measured, not assumed.** `/.well-known/x402` (9
+resources), `/.well-known/x402.json` and `/api/mcp/manifest` were each fetched and searched: **`0xd4cd`
+appears in none of them, and neither does `0.003`.** *So the page is a snapshot x402scan took earlier and
+has not refreshed, which makes this a different defect from the landing page fixed today: that one was ours
+and this one is theirs, and only one of the two can be fixed by editing our files.*
+
+**WHAT IT COSTS US, and it is the same cost either way:** an agent reading that page sees **an address we
+cannot spend from** and **a price five times below the one we charge** for the route that earns most of our
+revenue. *The buyer discovers both at the moment of payment, which is the worst moment to discover either.*
+
+**THE FIX IS A RE-INDEX, and the page has the control for it** — the resource list carries a refresh action
+beside it — while the standing item is the registration this project already filed (`Merit-Systems/x402scan`
+issue #1270, and `domain_verified = 0` on all 26 rows). **Recorded with the distinction intact: our files are
+clean, the page is stale, and the remedy is theirs to run and ours to ask for.**
+
+**AND THE PAGE CONFIRMS THE MARKET'S MEDIAN FROM THE OTHER DIRECTION.** *Transactions 2 · Volume $0.01 ·
+Buyers 2 over thirty days* — **exactly the median of 2 calls the Obols feed reported for 284 services.**
+*Our own page says we are the median service, and it says it in the same week two independent sources said
+the median is two.*
