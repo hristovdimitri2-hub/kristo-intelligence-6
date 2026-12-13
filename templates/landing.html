@@ -103,7 +103,7 @@
   </div>
 
   <div class="try">
-    <p class="p" style="margin-bottom:10px">All six paid routes and their exact price (the 402 challenge always states the same amount):</p>
+    <p class="p" style="margin-bottom:10px">All {{ routes|length }} paid routes and their exact price (the 402 challenge always states the same amount):</p>
     <table style="width:100%;border-collapse:collapse;font-size:13px">
       {% for route in routes %}
       <tr>
@@ -186,9 +186,9 @@ const SCRIPT = [
   {t:800,  cls:'p',     html:'<span class="dim"># 1. Agent calls the API — no key, no auth</span>'},
   {t:400,  cls:'cmd',   html:'$ curl https://kristo-intelligence-api.onrender.com{{ cheapest_route.endpoint }}'},
   {t:900,  cls:'warn',  html:'HTTP/1.1 <b>402 Payment Required</b>'},
-  {t:300,  cls:'ok',    html:'{ "accepts": [{ "amount": "{{ (cheapest * 1000000)|int }}", "asset": "0x833589fC...",<br>&nbsp;&nbsp;"payTo": "0xd4cdA900...", "network": "eip155:8453" }] }'},
+  {t:300,  cls:'ok',    html:'{ "accepts": [{ "amount": "{{ (cheapest * 1000000)|int }}", "asset": "0x833589fC...",<br>&nbsp;&nbsp;"payTo": "{{ receiver[:10] }}...", "network": "eip155:8453" }] }'},
   {t:1100, cls:'p',     html:'<span class="dim"># 2. Agent signs an EIP-3009 transferWithAuthorization — offline, no gas</span>'},
-  {t:400,  cls:'cmd',   html:'$ sign {{ '%.3f'|format(cheapest) }} USDC → 0xd4cdA900... (Base mainnet) <span class="dim">sig 0x… ✓</span>'},
+  {t:400,  cls:'cmd',   html:'$ sign {{ '%.3f'|format(cheapest) }} USDC → {{ receiver[:10] }}... (Base mainnet) <span class="dim">sig 0x… ✓</span>'},
   {t:1000, cls:'p',     html:'<span class="dim"># 3. Retry with the signed payload — the facilitator settles it, nothing waits on a block</span>'},
   {t:400,  cls:'cmd',   html:'$ curl -H "PAYMENT-SIGNATURE: ..." {{ cheapest_route.endpoint }}'},
   {t:900,  cls:'ok',    html:'HTTP/1.1 <b>200 OK</b> — market intelligence delivered <span class="dim">✓</span>'},
