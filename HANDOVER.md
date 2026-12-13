@@ -22384,3 +22384,37 @@ detour.*** **A lookup an agent can afford before every payment is not a detour; 
 **NOT IMPLEMENTED, and said plainly rather than implied:** the cheap tier is a new route, its cache, its
 staleness fields and its guards, and *a half-built cheap route that scans the chain would be the defect this
 whole entry is about.* **The measurement is done and the design is forced; the build is the next act.**
+
+### 52. Counted, not derived: one verify-seller call makes 63 RPC requests, and at $0.005 it loses money
+
+**13.12.2026. The arithmetic in §51 said 60 requests for a seven-day window; a derived number is a
+hypothesis until it is counted, so the transport was instrumented and one real `audit_receiver` call was
+made** — `build_audit` is pure (it takes transfers and coverage), so the reads happen inside
+`audit_receiver`, which builds its own Web3 from a URL. **`HTTPProvider.make_request` was patched before the
+call, which catches every request whichever instance the function builds.**
+
+```
+address        0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844   (our own receiver: real and busy)
+window         7 days
+wall clock     5.9 s
+RPC requests   63      eth_getLogs 61 · web3_clientVersion 1 · eth_blockNumber 1
+verdict        "Read cleanly: 4 distinct paying address(es), 2 of them paid more than once."
+
+at a $0.005 price, the margin is the cost of those 63 requests:
+   $0.00001 each -> $0.0006   SURVIVES
+   $0.00005 each -> $0.0032   SURVIVES, thin
+   $0.00010 each -> $0.0063   LOSES MONEY
+   $0.00050 each -> $0.0315   LOSES MONEY
+```
+
+**The derived 60 was right and the real number is 63** — *a hypothesis confirmed by counting, which is the
+only way this project treats a number it calculated.* **And the conclusion is now measured rather than
+argued: at a paid RPC tier of about $0.0001 a request, a $0.005 call costs $0.0063 and loses money on every
+call, while the current $0.05 leaves about $0.044.** *A thirty-day window is four times the requests, so
+even $0.05 is thin there and $0.005 is a loss of about two cents a call.*
+
+**SO THE PRICE STAYS AT $0.05 AND THE CHEAP TIER IS A DIFFERENT SHAPE, not a different number:** *a
+per-payment check has to be a lookup of a verdict already computed — one request, carrying the date and the
+window it came from — because the thing that costs is the scan, and no price makes a scan cheap enough to
+run before every payment.* **§51's design is unchanged and now has a measured basis instead of an
+arithmetic one.**
