@@ -4296,15 +4296,22 @@ def x402_trust_verification_file():
 
     Format per https://x402-trust.com/verify: the file at
     /.well-known/x402-trust.txt must carry the single line
-    ``x402-trust-verification=v1:<public key>``. The public key below is the
-    matching half of the P-256 keypair whose private half lives OUTSIDE the
-    repo (public half is safe by design; it only authorises later signed
-    actions like removal). Verification never changes the trust grade.
+    ``x402-trust-verification=v1:<public key>``.
+
+    **RE-KEYED 15.12.2026.** The previous entry carried a key whose private half was explicitly *"OUTSIDE
+    the repo"* — i.e. held by somebody else — in **standard base64 with `+` and `==` padding**, while the
+    service's own record and documentation use **base64url without padding**. *Same key, two encodings: a
+    reader comparing the strings sees a mismatch and the key is identical.*
+
+    The key below is the public half of `secrets/x402_trust_key.pem`, which this project holds — so a
+    rotation is now ours to perform rather than somebody else's to grant. **The private half is never in
+    this file and never leaves the machine**; the public half authorises later signed actions by design.
+    *Verification never changes the trust grade — it opens the console, which is the point.*
     """
     line = (
         "x402-trust-verification=v1:"
-        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETjvLhHoH7WpJad+nnhNwYqcOT8mV"
-        "iR9vVLxioMCzIfkBim1CwZP9F+cR+ASHpkJ2P2trmw9p5GAX3J0g4xsSNA=="
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEz00FIaoQyrLpq11QVvddO0XZZgidoZpe"
+        "l3LA1c3abnbpvCNWos7iW8mCnZUuKXFrTyTfreIcYQn8ck3Ra8hf5g"
     )
     return line + "\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
 
