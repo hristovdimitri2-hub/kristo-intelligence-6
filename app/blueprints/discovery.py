@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2042
+SUITE_TESTS_PASSED = 2045
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3541,7 +3541,7 @@ def api_mcp_manifest():
                  "description": "Network-wide whale flow: USDC transfers >= $5M on Base with labeled counterparties (60s refresh)"},
                 {"path": "/api/v1/verify-seller", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/verify-seller"),
-                 "description": "Audit any USDC receiver on Base before paying it (requires ?receiver=0x…)"},
+                 "description": "Wallet security: audit any USDC receiver on Base before paying it — a trust check for agent payments (requires ?receiver=0x…)"},
                 # Added 26.11.2026 with the promotion. This list is hand-written,
                 # so a route promoted into REAL_X402_ROUTES does not appear here
                 # by itself — caught by test_visibility_seo, which walks every
@@ -3641,9 +3641,10 @@ def well_known_x402_scan():
     _resources = [
             {
                 "url": f"{base_url}/api/stats",
-                "name": "Kristo — Market Stats",
-                "description": ("Real-time market activity and daily "
-                                "aggregated stats for Base DeFi."),
+                "name": "Kristo — Network Intelligence",
+                "description": ("Network intelligence for Base: real-time market "
+                                "activity, daily aggregated stats and on-chain "
+                                "demand signals for DeFi agents."),
             },
             {
                 "url": f"{base_url}/api/sales",
@@ -3681,9 +3682,9 @@ def well_known_x402_scan():
             },
             {
                 "url": f"{base_url}/api/v1/verify-seller",
-                "name": "Kristo — Seller Verification",
-                "description": ("Audit any USDC receiver on Base before paying "
-                                "it: distinct payers, repeat payers, "
+                "name": "Kristo — Wallet Security: Seller Verification",
+                "description": ("Wallet security check: audit any USDC receiver on "
+                                "Base before paying it: distinct payers, repeat payers, "
                                 "concentration, probes vs customers."),
             },
             # Added 26.11.2026 with the promotion into REAL_X402_ROUTES. This
