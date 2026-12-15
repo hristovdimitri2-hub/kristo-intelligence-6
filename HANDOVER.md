@@ -22492,7 +22492,7 @@ the median is two.*
 
 ### 55. The cheap tier's price is decided: $0.005, and the reasoning is three measurements
 
-**15.12.2026. The owner delegated the decision — *"ти прецени"* — and the number is $0.005.** *Prices are on
+**15.12.2026. The owner delegated the decision — *you decide* — and the number is $0.005.** *Prices are on
 the do-not-touch list, so this is recorded as his delegation rather than as a change I made.*
 
 **THE COST BASIS, MEASURED:**
