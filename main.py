@@ -2954,7 +2954,17 @@ X402_INPUT_QUERY_PARAMS = {
                     "published in the report as coverage.lookback_days."
                 ),
             },
-        },
+            "cached": {
+                "type": "boolean",
+                "description": (
+                    "Optional. Answer from an audit we already hold and NEVER read the "
+                    "chain: a per-payment check that costs one lookup instead of the 63 RPC "
+                    "requests a full audit makes (measured 13.12.2026). When nothing is held "
+                    "it answers read='not_computed', which is a statement about us and not a "
+                    "zero about the address. Omit it for a full audit."
+                ),
+            },
+                    },
         "required": ["receiver"],
         # An illustrative address, NOT our receiver — the live payTo rides in
         # accepts[0].payTo. This example used to name our own receiver, and then
@@ -2964,6 +2974,7 @@ X402_INPUT_QUERY_PARAMS = {
         "example": {
             "receiver": "0x1111111111111111111111111111111111111111",
             "days": 7,
+            "cached": False,
         },
         "note": (
             "`receiver` is REQUIRED: without it the route answers HTTP 400 "
