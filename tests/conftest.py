@@ -32,6 +32,23 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def _audit_store_is_temporary(tmp_path, monkeypatch):
+    """One place that keeps the persistent audit store out of every test.
+
+    **WHY THIS EXISTS.** On 15.12 the seller-audit verdict became persistent, so that a cheap check can
+    answer at all rather than only inside the worker that warmed it. The suite then began failing in files
+    that had nothing to do with the change: `test_verify_seller.py` read a verdict another test had stored,
+    and the cheap-mode tests read one stored by a third.
+
+    **That is the same defect twice in one day — first a module-global dict, then a file** — and patching
+    each test file that happened to notice would have left the next one to discover it. *A store that
+    persists by design is redirected once, for everything, where every test passes through.*
+    """
+    monkeypatch.setenv("KRISTO_AUDIT_STORE", str(tmp_path / "audit_store.sqlite3"))
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _reset_dashboard_stats_cache():
     """The /api/dashboard-stats TTL cache lives on the shared `main` module.
 

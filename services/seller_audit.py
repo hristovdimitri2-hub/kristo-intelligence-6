@@ -77,19 +77,35 @@ def _cache_key(receiver: str, days: int) -> str:
 
 
 def cached_audit(receiver: str, days: int) -> Optional[dict]:
-    """Return a still-fresh audit, or None. Never raises."""
+    """Return a still-fresh audit, or None. Never raises.
+
+    **TWO PLACES, IN THIS ORDER.** Memory first, because it is free and a burst of calls for one address is
+    the common shape. Then the store, because memory is per-process and a fifteen-minute life inside one
+    worker means the cheap tier answers "not computed" almost every time in production — *a mechanism that
+    only works in the process that warmed it is a mechanism without a product.*
+    """
     try:
         with _CACHE_LOCK:
             hit = _CACHE.get(_cache_key(receiver, days))
-        if not hit:
-            return None
-        stamped, payload = hit
-        if time.time() - stamped > AUDIT_CACHE_SECONDS:
-            return None
-        # A copy, so a caller cannot mutate what the next caller will read.
-        return dict(payload)
+        if hit:
+            stamped, payload = hit
+            if time.time() - stamped <= AUDIT_CACHE_SECONDS:
+                # A copy, so a caller cannot mutate what the next caller will read.
+                return dict(payload)
     except Exception:
-        return None
+        pass
+
+    try:
+        from services import audit_store
+
+        stored = audit_store.load(receiver, days)
+        if stored:
+            # Warm memory from the store: the next call in this worker is free.
+            store_audit(receiver, days, stored)
+            return dict(stored)
+    except Exception:
+        pass
+    return None
 
 
 def store_audit(receiver: str, days: int, payload: dict) -> None:
@@ -106,6 +122,13 @@ def store_audit(receiver: str, days: int, payload: dict) -> None:
         stamped.setdefault("computed_at", datetime.now(timezone.utc).isoformat(timespec="seconds"))
         with _CACHE_LOCK:
             _CACHE[_cache_key(receiver, days)] = (time.time(), stamped)
+        # AND TO THE STORE, which is the only copy another worker can see.
+        try:
+            from services import audit_store
+
+            audit_store.save(receiver, days, stamped)
+        except Exception:
+            pass
             if len(_CACHE) > 512:
                 # Bounded on purpose: this is an in-process convenience, not a
                 # store, and an unbounded dict keyed by caller input is a leak.

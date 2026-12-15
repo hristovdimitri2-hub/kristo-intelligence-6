@@ -23,6 +23,7 @@ import pytest
 
 import main
 import services.seller_audit as sa
+from services import audit_store
 
 
 RECEIVER = "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
@@ -248,6 +249,9 @@ def test_a_clamped_window_is_reported_as_the_window_walked(client, no_network):
                                 ("-5", 1), ("7", 7), ("30", 30)):
         no_network.clear()
         sa._CACHE.clear()
+        # AND THE STORE, which is the second place a verdict lives since 15.12. *Clearing one of two
+        # caches is how this test failed: the verdict it wanted absent was in the other one.*
+        audit_store.clear()
         main._free_tier_usage.clear()
         client.get(f"/api/v1/verify-seller?receiver={RECEIVER}&days={requested}")
         assert no_network.get("days") == expected, (requested, no_network)
