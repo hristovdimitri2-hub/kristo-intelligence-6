@@ -131,10 +131,16 @@ def test_an_audit_is_reused_while_fresh_and_a_copy_is_handed_out():
     store_audit(RECEIVER, 7, {"marker": 1})
 
     first = cached_audit(RECEIVER, 7)
-    assert first == {"marker": 1}
+    # THE CACHED VERDICT NOW CARRIES ITS OWN DATE (13.12.2026), which is the cheap tier's
+    # prerequisite: a verdict that cannot say when it was computed looks fresh forever.
+    assert first["marker"] == 1
+    assert first.get("computed_at"), "the cached verdict does not say when it was computed"
 
     first["marker"] = 999          # a caller must not poison the next caller
-    assert cached_audit(RECEIVER, 7) == {"marker": 1}
+    second = cached_audit(RECEIVER, 7)
+    # The copy is the same object minus the mutation, and it carries its own date now.
+    assert second["marker"] == 1
+    assert second.get("computed_at")
     assert cached_audit(RECEIVER, 30) is None, "the window is part of the key"
 
 

@@ -25,6 +25,13 @@ def client(monkeypatch):
 
     monkeypatch.setattr(main, "FREE_TIER_LIMIT", 20)
     main._free_tier_usage.clear()
+
+    # AND THE AUDIT CACHE, WHICH IS MODULE-GLOBAL. Without this, a verdict stored by another test makes
+    # these pass or fail according to test ORDER — *a test that measures the suite instead of the code.*
+    import services.seller_audit as audit
+
+    with audit._CACHE_LOCK:
+        audit._CACHE.clear()
     return main, main.app.test_client()
 
 
