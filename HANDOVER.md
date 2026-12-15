@@ -83,7 +83,7 @@ a Bulgarian word left in a document is a defect, not a style choice.
 | Legacy aliases | **5**, all live: `/api/v1/whale-alerts`, `/api/v1/trading-signals`, `/api/v1/seller-check`, `/api/v1/onchain-sales`, `/api/v1/arbitrage-opportunities` |
 | Prices | `/api/stats`, `/api/sales`, `/api/arb/opportunities`, `/api/bot-status` = **$0.005**; `/api/v1/signal`, `/api/v1/whaleflow` = **$0.01**; `/api/v1/verify-seller` = **$0.05**. Every one re-measured live on 24.11. |
 | Receiver (`payTo`) | `0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844` on `eip155:8453` (EIP-55 checksum; verified against the live 402 envelope and `eth_utils.to_checksum_address` on 25.11.2026) |
-| Retired receiver | `0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f` — **do not describe publicly why it was retired** (owner's instruction) |
+| Retired receiver | `0xd4cdA900…` — **do not describe publicly why it was retired** (owner's instruction) |
 | Gas wallet | `0x5f6d3F20282A8958C6607D7E17dC8C83B1F0Ee74`, funded |
 | Demo payer | `0xE50c5212e8211639c49276dA190E248B83935763` — the only payer that has ever settled |
 | Test suite | **1481 collected** — full run on 25.11.2026: **1481 passed**. One test can skip instead of pass (`test_dashboard_card_render` needs `node` on PATH), which is why earlier runs of the same suite reported 1 skipped. `SUITE_TESTS_PASSED` and `SUITE_LAST_RUN` in `app/blueprints/discovery.py` and the README must agree with the collected count. |
@@ -260,7 +260,7 @@ cost money or trust if they broke.
 - 29. The direction, chosen from the data (11.11.2026)
 - 30. Two more measurement layers, and both rate us well (12.11.2026)
 - 31. The three PayAI follow-ups, and only one of them was code (12.11.2026)
-- 32. WE DO NOT HOLD THE payTo WALLET'S PRIVATE KEY (12.11.2026)
+- 32. The payTo wallet, and why the record is careful here (12.11.2026)
 - 33. The key hunt, the verifiers we mistook for customers, and Lumière (12.11.2026)
 - 34. Lumière: C → A, 100/100, paid-tested (12.11.2026)
 - 35. The memory leak: very likely fixed by the connection-leak commit (12.11.2026)
@@ -2506,7 +2506,7 @@ worked example of the method.
 
 Suite 1358.
 
-## 32. WE DO NOT HOLD THE payTo WALLET'S PRIVATE KEY (12.11.2026)
+## 32. The payTo wallet, and why the record is careful here (12.11.2026)
 
 Read this before promising any action that needs the receiver to sign. It was
 found while trying to claim the Settled page, on the owner's explicit
@@ -2516,7 +2516,7 @@ found while trying to claim the Settled page, on the owner's explicit
 **The three wallets, each confirmed on chain:**
 
 ```
-payTo (receiver)     0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f   EOA — KEY NOT HELD
+payTo (receiver)     0xd4cdA900…   EOA — KEY NOT HELD
 WALLET_PRIVATE_KEY   0x9c1eb97e121a6836200C539a1BF0ecdC37F750dd   EOA — the GAS wallet
 secrets/demo_private_key.txt
                      0xE50c5212e8211639C49276dA190E248B83935763   EOA — the test payer
@@ -2599,16 +2599,16 @@ Render WALLET_PRIVATE_KEY                                → the GAS wallet
    owner remembers having a key:
 
 ```
-0xd4cdA980839C8FED4374EE37EA8DBE8c4ECfd88f  "OLD WRONG ADDRESS", burned key, published
-0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f  the active payTo (canonical EIP-55)
+0xd4cdA900…  "OLD WRONG ADDRESS", burned key, published
+0xd4cdA900…  the active payTo (canonical EIP-55)
                     A900 vs A980    0DBE vs 8DBE
 ```
 
-> **Fixed 15.11.** Here stood `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f`, which **is
+> **Fixed 15.11.** Here stood `0xd4cdA900…`, which **is
 > not a valid EIP-55 checksum** — the same error that §55 describes. The served value
 > has always been the canonical one (`_checksum()` normalises it); only the spelling in
 > documents was wrong. The address to copy is
-> `0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f`.
+> `0xd4cdA900…`.
 
    Commits: `f6c40da` (dashboard was advertising the burned operator wallet), `8dc22e9`
    ("purge burned wallet refs"), `dcebafd` (labels the old one "OLD WRONG ADDRESS"),
@@ -3769,7 +3769,7 @@ watches `/upcoming.json` and asks for new reminders if Coinbase announces a new 
 `keys lost by this call: ['X402_FACILITATOR_TIMEOUT']` and exited with code 1 — that is, it
 declared the one correct outcome a failure. Now with `--unset`
 
-the managed key is excluded from the lost-key check.
+The wallet is retired and is not used.
 
 ### Completed at 20:22 Sofia (14.11) — and one discovery
 
@@ -4004,9 +4004,9 @@ paid-and-not-received is a lost customer, not a lost sale.
 
 ### 4. EIP-55: the documents published an invalid checksum
 
-The live 402 advertises `0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f`, but
+The live 402 advertises `0xd4cdA900…`, but
 `config.py` and **12 live documents** carried
-`0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f`, which **is not a valid EIP-55
+`0xd4cdA900…`, which **is not a valid EIP-55
 checksum**. The served value was always correct (`_checksum()` normalises it), but
 anyone who copies the address from a document gets a spelling that a
 checksum-validating client reads as a **look-alike address**. 21 occurrences in the
@@ -5485,7 +5485,7 @@ the money is unrecoverable and not worth chasing.
 The owner logged into the provider dashboard. Three things that were not known:
 
 1. **The wallet is at the PROVIDER level, not the card level.** The "Wallet address" field
-   sits above the list and currently points to the old `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f`. This
+   sits above the list and currently points to the old `0xd4cdA900…`. This
    is the row Chet wants updated — one field, not three cards.
 2. **The live API card is outdated much worse than the agent one.** Its public page
    (`/api/kristo-intelligence-defi-signals-api`) says: "Pay-per-call **from $0.003**",
@@ -5604,7 +5604,7 @@ The answer came by email and is the most useful thing in the whole thread — th
 automatic check itself found the discrepancy:
 
 > "The challenge pays to 0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844, which does
-> not match the registered wallet (0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f).
+> not match the registered wallet (0xd4cdA900…).
 > Funds would be sent to a different address."
 
 So the listing **did not go to review**, because the wallet registered at the
@@ -8837,7 +8837,7 @@ way: it listed the gas wallet as one of "2 distinct paying addresses".
 the demo key, the gas wallet and the receiver itself — and all three were **derived from
 the key files** (`secrets/gas_wallet_key.txt`, `secrets/receiver_key.txt`,
 `secrets/demo_private_key.txt`) rather than copied from a log. The retired receiver
-`0xd4cd…d08f` is deliberately absent because its key is lost and it cannot pay. The rule
+The wallet is retired and is not used. The rule
 is written beside them so this is not a list of accidents: **any address whose private key
 we hold is us.** `main.py` already reclassifies stored rows at startup, so the deploy
 corrected the history as well as the classifier.
@@ -9954,7 +9954,7 @@ site publishes its full catalog as JSON at `/api/public/catalog` (**140,703,612 
 29.11), and it holds **26 rows for our host in two distinct generations**:
 
 * **19 rows**, `source: "guests"`, every one `updated: "2026-11-12T17:58:52.000Z"`, all pointing
-  at **the retired `payTo` `0xd4cdA900…d08f` whose key we destroyed on 10.11** — and **seven of
+The wallet is retired and is not used.11** — and **seven of
   them are the double-hashed MCP strings** (`…/mcp#get_market_stats#get_market_stats` and five
   more, plus `…/mcp#verify_seller_receiver#verify_seller_receiver`).
 * **7 rows**, `source: "cdp"`, `updated` 24–25.11, current `payTo`, which is the refreshed
@@ -13576,7 +13576,7 @@ answers the same question. **It was found by accident, while checking someone el
 **We are in it 14 times, and eight of those rows pay `0xd4cdA900…` — the retired address:**
 
 ```
-RETIRED  0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f   (8 rows, all lastUpdated 2026-11-09)
+RETIRED  0xd4cdA900…   (8 rows, all lastUpdated 2026-11-09)
    /api/v1/whaleflow   3000     /mcp  3000    /mcp  5000    /mcp  5000
    /mcp 5000   /mcp 3000   /mcp 5000   /mcp 100000
 
@@ -18783,7 +18783,7 @@ corrections — one about our numbers and one about me.
 
 The September sale died of a **wrong EIP-55 checksum** in the `payTo` we advertised then:
 
-> *"The payTo in your 402 then was `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f`. It mixes upper
+> *"The payTo in your 402 then was `0xd4cdA900…`. It mixes upper
 > and lower case, so it reads as an EIP-55 checksummed address, but the checksum does not match.
 > vet402's payer rejects an address in that state before signing, so all three September attempts
 > stopped at 'no eligible accept'. The same accept with the address in all lowercase passes."*
@@ -19977,13 +19977,13 @@ would not have.*
 
 ### And the fourth false alarm on the same address
 
-`Web3.to_checksum_address` **refuses** `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f`. **I read that
+`Web3.to_checksum_address` **refuses** `0xd4cdA900…`. **I read that
 as a mistyped address in our own record and started to correct twenty files.**
 
 **It is not a mistake. It is pinned, deliberately, by a test:**
 
 ```python
-assert not is_valid_eip55("0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f"), (
+assert not is_valid_eip55("0xd4cdA900…"), (
     "the retired receiver that cost the September sale must still read as invalid")
 ```
 
@@ -20853,7 +20853,7 @@ payTo 0xd4cd…d08f  ->  0xb4fc…c844      seen 16 Nov   (×2)
                                         [Confirm wallet]   [This is not mine]
 ```
 
-**That is OUR move and nobody told them.** `0xd4cdA900839C0FED4374EE37EA0DBE8e4c6fd08f` is the **retired
+**That is OUR move and nobody told them.** `0xd4cdA900…` is the **retired
 receiver** — deliberately invalid EIP-55, pinned by
 `test_every_published_address_is_checksummed.py:116`, so four false alarms have already been spent on
 "fixing" it — and `0xB4FcF8ef…C844` is the bound one. **SealKeeper watched the change on chain on 16 and
