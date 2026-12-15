@@ -109,3 +109,6 @@ scripts/phase*_check.json
 # Scratch work area for the document translation. The Bulgarian originals are in
 # git history (see HANDOVER.md §109); nothing in this directory is committed.
 _translation/
+
+# Internal working notes - not for the public repo (15.12.2026)
+TASK_FOR_KILO*.md
