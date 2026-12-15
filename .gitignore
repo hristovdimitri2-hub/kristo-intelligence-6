@@ -37,6 +37,12 @@ market_state.json
 
 # Local runtime data directories
 data/
+# EXCEPT the equity registry, which is a SOURCE FILE rather than runtime state: the list of
+# tokenised-stock contracts the service recognises. Git cannot un-ignore a file inside an
+# ignored directory, so the rule names the contents and excepts the one file (15.12.2026).
+!data/
+data/*
+!data/tokenized_equities.json
 attached_assets/
 
 # Test output artifacts

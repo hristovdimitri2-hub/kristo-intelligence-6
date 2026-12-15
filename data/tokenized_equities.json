@@ -1,0 +1,103 @@
+{
+  "registry_version": 1,
+  "verified_on": "2026-12-15",
+  "source": "DEXScreener pair search on Base — the same source /api/arb/opportunities reads — cross-checked against the launch tokens named in the Base tokenised-stock thread (NVDAc, AAPLc, METAc, GOOGLc)",
+  "what_listed_on_means": "the date THIS registry verified the contract, not the date Base listed it; the issuer's own listing date is not in this file because we do not hold it",
+  "contracts": [
+    {
+      "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "symbol": "NVDAc",
+      "name": "NVIDIA Corporation",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "aerodrome",
+      "liquidity_usd_at_verification": 356348.03,
+      "volume_24h_usd_at_verification": 9435747.62
+    },
+    {
+      "address": "0xb2000000000000000000007b9fcbd005511aCBd5",
+      "symbol": "SPCXc",
+      "name": "Space Exploration Technologies",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "aerodrome",
+      "liquidity_usd_at_verification": 1220981.73,
+      "volume_24h_usd_at_verification": 8267762.83
+    },
+    {
+      "address": "0xb2000000000000000000002D0BA3164cc74f58B7",
+      "symbol": "GOOGLc",
+      "name": "Alphabet Inc.",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "aerodrome",
+      "liquidity_usd_at_verification": 74659.76,
+      "volume_24h_usd_at_verification": 482243.13
+    },
+    {
+      "address": "0xb2000000000000000000008bC8786B856E61707C",
+      "symbol": "METAc",
+      "name": "Meta Platforms Inc.",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "aerodrome",
+      "liquidity_usd_at_verification": 36589.08,
+      "volume_24h_usd_at_verification": 18870.46
+    },
+    {
+      "address": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+      "symbol": "AAPLc",
+      "name": "Apple Inc.",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "aerodrome",
+      "liquidity_usd_at_verification": 54432.33,
+      "volume_24h_usd_at_verification": 16216.9
+    },
+    {
+      "address": "0xb200000000000000000000d9192b6B456483C2E8",
+      "symbol": "AMZNc",
+      "name": "Amazon.com Inc.",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "uniswap",
+      "liquidity_usd_at_verification": 17273.48,
+      "volume_24h_usd_at_verification": 2505.07
+    },
+    {
+      "address": "0xb2000000000000000000001e800a7f5189430cD0",
+      "symbol": "TSLAc",
+      "name": "Tesla Inc.",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "uniswap",
+      "liquidity_usd_at_verification": 991.73,
+      "volume_24h_usd_at_verification": 214.2
+    },
+    {
+      "address": "0xB200000000000000000000Ab99cFa739E253872B",
+      "symbol": "MSFTc",
+      "name": "Microsoft Corporation",
+      "sector": null,
+      "issuer": null,
+      "listed_on": "2026-12-15",
+      "verified_venue": "uniswap",
+      "liquidity_usd_at_verification": 22875.84,
+      "volume_24h_usd_at_verification": 118.51
+    }
+  ],
+  "known_duplicate_symbols": [
+    {
+      "address": "0x5480cf18e34d0a9F916909Ad41AE91Da394F84DC",
+      "symbol": "SPCXc",
+      "note": "same symbol as 0xb200…CBd5, different contract and venue"
+    }
+  ]
+}
