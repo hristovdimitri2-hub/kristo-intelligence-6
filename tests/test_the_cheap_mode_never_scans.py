@@ -12,22 +12,26 @@ import pytest
 
 
 @pytest.fixture()
-def client(monkeypatch):
-    """A client that reaches the route, through the free tier — the same door the existing route tests use.
+def client(monkeypatch, tmp_path):
+    """A client that reaches the route, through the free tier — and a store of its own.
 
     The route answers 402 before any handler code runs, so a test that wants the handler must either pay or
     be inside the free tier. **Setting the limit and clearing the usage is the honest way in: it exercises
     the real handler rather than bypassing the paywall it lives behind.**
+
+    **AND THE AUDIT STORE IS REDIRECTED TO A TEMPORARY FILE.** A verdict now persists across workers by
+    design, which means a test that saves one would otherwise be read by the next test — *a test that
+    measures the suite instead of the code, in a file this time rather than a dict.*
     """
     monkeypatch.setenv("KRISTO_DISABLE_BACKGROUND_THREADS", "true")
     monkeypatch.delenv("KRISTO_DEMO_SURFACES", raising=False)
+    monkeypatch.setenv("KRISTO_AUDIT_STORE", str(tmp_path / "audits.sqlite3"))
     import main
 
     monkeypatch.setattr(main, "FREE_TIER_LIMIT", 20)
     main._free_tier_usage.clear()
 
-    # AND THE AUDIT CACHE, WHICH IS MODULE-GLOBAL. Without this, a verdict stored by another test makes
-    # these pass or fail according to test ORDER — *a test that measures the suite instead of the code.*
+    # AND THE IN-PROCESS CACHE, WHICH IS MODULE-GLOBAL TOO.
     import services.seller_audit as audit
 
     with audit._CACHE_LOCK:
