@@ -22489,3 +22489,40 @@ clean, the page is stale, and the remedy is theirs to run and ours to ask for.**
 Buyers 2 over thirty days* — **exactly the median of 2 calls the Obols feed reported for 284 services.**
 *Our own page says we are the median service, and it says it in the same week two independent sources said
 the median is two.*
+
+### 55. The cheap tier's price is decided: $0.005, and the reasoning is three measurements
+
+**15.12.2026. The owner delegated the decision — *"ти прецени"* — and the number is $0.005.** *Prices are on
+the do-not-touch list, so this is recorded as his delegation rather than as a change I made.*
+
+**THE COST BASIS, MEASURED:**
+
+```
+a cached call   ~1 request   =  $0.0001     -> margin at $0.005 is 50x
+a full audit    63 requests  =  $0.0063
+```
+
+**THE THREE ARGUMENTS, EACH FROM DATA:**
+
+1. **The only comparable in the category charges exactly this.** *`agentsvc.io`'s email verifier is $0.005 and
+   took **227 calls in thirty days** — the highest call count of any comparable measured this week.* **That is
+   evidence that a verification check is called often at this price.**
+2. **It is the same number as `stats`.** *So the catalogue has one floor and the buyer's mental model is
+   simple: the cheap check is half a cent, the deep audit is five cents.* **A ten-to-one ratio is legible.**
+3. **It is low enough to run before a payment.** *At $0.05 for the full audit, the check costs more than many
+   of the payments it guards.*
+
+**AND THE LIMIT, STATED RATHER THAN HIDDEN:** *at $0.005 the check enters a loop only for payments above about
+five cents. Before a one-cent payment it costs five times what it guards.* **This is the price the market
+demonstrated works — not a price that makes the check free for every case.**
+
+**WHAT IMPLEMENTING IT REQUIRES, so it is done once and in the right places.** The price lives in `config.py`
+(`KRISTO_*_PRICE`) — *nothing may hardcode a price* — and a priced route has to appear on **five surfaces**:
+the 402 challenge, `/.well-known/x402`, `openapi.json`, the declared-input map that
+`test_declared_input_matches_handler.py` enforces, and the catalogue lists. **`test_visibility_seo.py` walks
+every machine spec and requires each paid route in each, so a route missing from one is a red suite.**
+
+**NOT STARTED, and the reason is the same one that stopped the idempotency key:** *a half-built route with a
+price is worse than a missing one — it is the defect this project spent the week closing on four other
+surfaces.* **The two remaining thirds of the cheap tier are the price entry and the warming loop, and both are
+mechanical once the decision above is on paper.**
