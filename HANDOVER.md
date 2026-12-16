@@ -22529,3 +22529,44 @@ every machine spec and requires each paid route in each, so a route missing from
 price is worse than a missing one — it is the defect this project spent the week closing on four other
 surfaces.* **The two remaining thirds of the cheap tier are the price entry and the warming loop, and both are
 mechanical once the decision above is on paper.**
+
+### 56. Three blocked items are one missing piece: a way to run a periodic job
+
+**16.12.2026.** *The finding came out of trying to make the cheap tier useful, and it reorganises the work.*
+
+**WHAT WAS MEASURED, IN ORDER:**
+
+```
+09:25  inbound_traffic_audit.py --set2  -> full payload (sales, days, agents, payer_class)
+10:05  the same script                  -> "no TA payload from job job-dch4dnetlv9c73fv83ig"
+10:08  a trivial SELECT count(*)        -> no payload either
+10:13  /health and /ready               -> 200, database ready: TRUE, dependencies read 0.0 s ago
+```
+
+**So the database is fine and the reader is broken.** *The service reads it freshly, while the same read
+through a Render job returns nothing — and the job's failure looks exactly like a hung database: empty output,
+a sixty-second timeout, no rows. **That is why it was misread as a database problem for part of a morning.***
+
+**AND IT IS NOT ONE ITEM, IT IS THREE:**
+
+| what | why it is blocked |
+|---|---|
+| `scripts/inbound_traffic_audit.py` — how we read our own ledger | the job returns no payload |
+| **warming the cheap tier** | a 63-request audit of our own receiver needs a SCHEDULE, and a schedule is the same job |
+| **moving the producers out of the web process** | needs a separate worker — the same missing piece |
+
+**The warming cannot be attached to the sales scan, and the arithmetic is why:** *one audit is 63 requests over
+a seven-day window, and the scan runs far more often than once a day — so warming on every cycle would spend
+the chain-read budget on a verdict that barely changes. **It needs a schedule, and a thread in the web process
+is exactly what the external audit forbade for reliability.***
+
+**WHAT IS KNOWN AND WHAT IS NOT.** *The mechanism worked this morning and stopped between 09:25 and 10:05, so
+something changed in that window and it is checkable.* **The question to answer first is therefore narrow:**
+*why did a Render job that returned a full payload at 09:25 return nothing at 10:05, while the service read the
+same database with `ready: true` throughout?* **That answer unblocks all three items, which is why it is the
+first thing next, ahead of the price, the route and the label.**
+
+**Two diagnostics were written and are kept:** `scripts/who_holds_the_db.py` (asks `pg_stat_activity` for every
+session, its state and how long its statement has run — *the figure that would settle whether a producer holds
+the connection*) and `scripts/db_probe.py` (one trivial query, to separate "the query is wrong" from "the
+channel is broken"). **Both are read-only and both currently fail the same way, which is itself the evidence.**
