@@ -1,8 +1,11 @@
 # Handover — Kristo Intelligence
 
-**Last change: 01.12.2026.** This document is written to be read by a new session
-that has none of the conversations that produced it. Every section is dated and
-says whether it is a **measurement** or an **inference**; where the two disagree,
+**Every section is dated, and this file is appended to rather than rewritten — so a date in the header would
+be a date that goes stale the next day.** *It carried "Last change: 01.12.2026" for two weeks while being
+appended to daily, and an external auditor read it as a stale copy and said so.* **For the real last change,
+read `git log -1 --format=%cI HANDOVER.md`; for what is currently open, read `docs/OPEN_TASKS.md`, which is
+the short one.** This document is written to be read by a new session that has none of the conversations that
+produced it. Every section says whether it is a **measurement** or an **inference**; where the two disagree,
 believe the measurement and say so.
 
 > **What is still owed is `docs/OPEN_TASKS.md`, and it is the short one.** This file is
