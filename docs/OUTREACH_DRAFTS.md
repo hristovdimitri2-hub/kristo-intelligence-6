@@ -3437,3 +3437,116 @@ Dimitri Hristov
 Kristo Intelligence
 https://kristo-intelligence-api.onrender.com
 ```
+
+## AU. Optitransfer — which of the two I meant, and the answer is both (15.12.2026)
+
+**To:** `sec@optitransfer.ch` — Ryan Gillespie, who asked *"I received your list of nine routes with 'ALL
+PASSED'. Which do you mean?"* **The previous letter was ambiguous and he read it the generous way.**
+
+**Subject:** `Re: x402 conformance checks for Kristo Intelligence`
+
+```
+Both, and thank you for asking rather than assuming.
+
+1 is what I did. I ran x402-conformance 1.7.0 myself, with `x402conf resource <url>` against each of
+the nine paid routes, one unpaid GET each, and all checks passed on every one. The version is 1.7.0
+and the command is the one in your README. So the "ALL PASSED" line was a result I produced, not a
+request I was making.
+
+2 is what I would like, and it is the more valuable of the two. My run proves that the routes answer a
+conformance suite. It does not prove that the suite agrees with itself when somebody else drives it. A
+report from you is a second driver on the same road, and the difference between those two things is
+the whole reason your offer is worth accepting.
+
+So yes, please send the unpaid request to each of the nine routes and send me whatever it flags.
+Nothing to authorise on my side: no keys, no payments, no testnet wallet.
+
+One thing that may be useful while you run it. Yesterday the intake checklist in
+x402-foundation/x402#4525 adopted a rule I proposed: a replay must pin its runner by URL and sha256,
+because counts without a runner hash establish consistency rather than identity. The same asymmetry
+applies to a conformance run -- if your result and mine disagree, the version and the command are what
+make the disagreement readable rather than mysterious. So I am naming mine: 1.7.0, `x402conf resource`.
+
+And if it is useful to you, the same PR thread now carries a worked reproduction from a published
+corpus, with the archive's sha256 and every runner's: it is the shape I would want from any third-party
+check of my own service, which is why I am taking you up on yours.
+```
+
+## AV. Optitransfer — the independent run coincides, and my own run would have failed my own field (15.12.2026)
+
+**To:** `sec@optitransfer.ch` — Ryan Gillespie, who ran the suite himself on 15.12 from 17:03:11 to 17:04:07
+UTC, one unpaid GET per route, no payment header, no signature, and reported **72 of 72 checks passing on all
+nine routes**, with the runner pinned to commit `685000ea…` and the SHA-256 of every execution file.
+
+**Subject:** `Re: x402 conformance checks for Kristo Intelligence`
+
+```
+Confirmed on all three points, and one of them is a defect in my own letters rather than in your run.
+
+The host. Yes — kristo-intelligence-api.onrender.com is the host, and you were right to derive it rather
+than trust me. Your observation is a real finding: my letters described "our nine routes" and never once
+named the host, so a reader had to take it from the 402 declarations. That is a habit I will fix, because
+a claim about a service that does not name the service is a claim somebody has to guess at.
+
+The run. Thank you for driving it independently. Two drivers on the same road agreeing at 72 of 72 is
+worth more to me than my own pass was, and it is the reason I took you up on the offer rather than
+leaving the result as mine.
+
+And the part I would rather say than let stand: your run is checkable and mine is not, in the way that
+matters. You pinned the runner to a commit and hashed every execution file. I installed from PyPI and can
+name only the version, 1.7.0 — which means my run would NOT have satisfied the intake field I proposed
+yesterday in x402-foundation/x402#4525, the one requiring a runner pinned by URL and sha256, on the
+grounds that counts without a runner hash establish consistency rather than identity. The field is right,
+and my own run is an example of what it excludes.
+
+If it is useful, that same PR thread now carries the first real submission through that intake path: a
+published corpus with the archive's sha256 and every runner's, verified independently by the other party
+through two separate fetch paths. It is the shape I would want from any check of my own service, which is
+why I am telling you where mine fell short of it.
+
+I have starred the repository. Thank you for building the suite and for running it on somebody else's
+service without being asked twice.
+```
+
+## AW. Agent Economy Report — their own standard says we settled, and their email says $0 (16.12.2026)
+
+**To:** `contact@agenteconomy.report` — replying to the 16.12 rating action, which reports
+*"upgraded to CCC from CC… 1 organic paying agent (from 0), **$0 settled/14d**."*
+
+**Why this is worth a letter rather than a shrug:** *their method is "on-chain adoption, settlement and
+centrality in the payment graph", read the same way for every entry.* **Settlement is the half I can check
+against my own chain read, and the two disagree.**
+
+**Subject:** `Re: Rating action: kristo-intelligence-api.onrender.com upgrade (CC -> CCC)`
+
+```
+Thank you for the correction policy link — this is a correction, and it is about the settlement figure.
+
+Your message says "$0 settled/14d". Our own read of the chain, over the same fourteen days, shows six
+settlements to our receiver:
+
+  2026-12-16 03:16   0xa19f6215…   $0.010
+  2026-12-15 05:20   0xeda6e120…   $0.005
+  2026-12-15 03:20   0xeda6e120…   $0.005
+  2026-12-14 00:20   0xeda6e120…   $0.010
+  2026-12-12 18:14   0xb614a98a…   $0.005
+  2026-12-12 00:40   0xeda6e120…   $0.005
+
+December in full: 34 settlements, $1.12. Those are USDC transfers to 0xB4FcF8ef52b5DC275924AeD2BAe94FE6cb7fC844
+on Base, and each one is a payment that unlocked a response from this service.
+
+So two things I would like to understand, because at least one of them is a question about your method
+rather than about us:
+
+1. Is "$0 settled/14d" a statement about organic settlement only? If so, the label is doing a lot of work
+   silently — a reader takes it as "no money arrived", and money arrived.
+2. What makes a paying agent "organic" by your rule? You report one of ours as organic where I would have
+   guessed zero, and zero where I can see six settlements from three distinct wallets. Knowing the rule
+   would let me stop guessing and, more usefully, let me tell you when our own classification disagrees.
+
+One more thing that may be relevant to the method rather than to us: I classify my own payers and I publish
+the classification — crawler, sampler, commissioned auditor, external. The wallet that paid today at 03:16
+is a sampler by my rule and would not be a customer by any rule I would write. If your organic definition
+excludes exactly the wallets I exclude, then our numbers should agree and yours should not be zero, and
+that is worth five minutes of one of our days to settle.
+```
