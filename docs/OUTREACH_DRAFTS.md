@@ -3532,7 +3532,7 @@ settlements to our receiver:
   2026-12-12 18:14   0xb614a98a…   $0.005
   2026-12-12 00:40   0xeda6e120…   $0.005
 
-December in full: 34 settlements, $1.12. Those are USDC transfers to 0xB4FcF8ef52b5DC275924AeD2BAe94FE6cb7fC844
+December in full: 34 settlements, $1.12. Those are USDC transfers to 0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844
 on Base, and each one is a payment that unlocked a response from this service.
 
 So two things I would like to understand, because at least one of them is a question about your method
