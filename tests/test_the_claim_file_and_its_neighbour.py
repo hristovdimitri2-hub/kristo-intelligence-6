@@ -25,7 +25,11 @@ def client(monkeypatch):
 def test_the_claim_file_serves_the_token_at_the_exact_path(client):
     r = client.get("/.well-known/x402apis.txt")
     assert r.status_code == 200
-    assert r.get_data(as_text=True).strip() == "44puwvQtnnsfeYjiEBmk-KxTyBJnU26b"
+    # EXACTLY the token, no newline: their checker compares the body, and 33 bytes failed a 32-byte
+    # token on the first attempt. *`.strip()` would have passed either way and could not catch it.*
+    body = r.get_data(as_text=True)
+    assert body == "44puwvQtnnsfeYjiEBmk-KxTyBJnU26b", repr(body)
+    assert len(r.get_data()) == 32, "the body is %d bytes; the token is 32" % len(r.get_data())
 
 
 def test_the_claim_file_is_plain_text_and_not_a_redirect(client):

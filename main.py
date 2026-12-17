@@ -4334,7 +4334,10 @@ def x402apis_claim_file():
     *The token is not a secret: it is a public challenge tied to the account that asked for it, and serving it
     proves control of the host and nothing else.*
     """
-    return "44puwvQtnnsfeYjiEBmk-KxTyBJnU26b\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
+    # NO TRAILING NEWLINE. Their check compares the body exactly and a 33-byte answer to a 32-byte
+    # token fails it -- which is what happened on the first attempt. *A file that reads correctly to a
+    # human is not the same as a file that matches a machine, and the machine is the one checking.*
+    return "44puwvQtnnsfeYjiEBmk-KxTyBJnU26b", 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 @app.route("/.well-known/paycheck.json")
