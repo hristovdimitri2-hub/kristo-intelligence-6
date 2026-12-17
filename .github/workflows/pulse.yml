@@ -1,0 +1,102 @@
+name: Daily pulse
+
+# THE PULSE IS A DAILY PRODUCT, SO THE JOB THAT BUILDS IT HAS TO BE ABLE TO FAIL.
+#
+# What it does: regenerates `docs/PULSE.md` and `docs/PULSE.json` from the public data of
+# the eight sources that measure this market, appends one point to the series, and
+# commits it. The SERIES is the product -- one document a day, and the deltas between
+# days are what nobody else publishes.
+#
+# WHY A SCHEDULE RATHER THAN A RENDER WORKER, and the reason is measured rather than
+# assumed. HANDOVER 56 records the same shape of decision: binding a periodic job to the
+# web process is what the external audit forbade for reliability, and the keep-alive
+# thread only survives because Render keeps the instance awake. A GH Actions cron costs
+# nothing, is visible in the same place the other checks are, and its failures land in the
+# same inbox.
+#
+# THE KNOWN WEAKNESS, CARRIED HERE SO IT IS NOT DISCOVERED AGAIN: the record shows
+# `label-windows.yml`'s cron firing late and skipping days (04:53, 05:53, 14:16, then a
+# day with no run at all). "A check that does not run is worse than no check, because it
+# is believed." So this workflow also runs on `workflow_dispatch` and on a push that
+# touches the builder, and the PULSE.md carries its own `measured_at` -- a reader can see
+# how stale it is without trusting this file.
+on:
+  schedule:
+    # 05:40 UTC -- after the label-windows job, so two scheduled jobs do not race for the
+    # same commit, and before the working day so a red run is in the inbox by morning.
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_pulse.py"
+      - ".github/workflows/pulse.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  # One pulse at a time. Two runs committing the same file is a conflict, and a series
+  # with two points for one day is not a series.
+  group: pulse
+  cancel-in-progress: false
+
+jobs:
+  pulse:
+    name: Build the pulse
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          # The same file Render reads. See tests/test_python_version_is_one_place.py.
+          python-version-file: ".python-version"
+
+      # STANDARD LIBRARY ONLY, and that is a requirement rather than a convenience: the
+      # builder must run for anyone who checks out this repository, with no install step
+      # and no credential. If it ever needs a dependency, that is a finding.
+      - name: Build the pulse
+        run: python scripts/build_pulse.py
+
+      # A source that could not be read is REPORTED, not fatal. The pulse with eight of
+      # nine sources is still a pulse, and it says which one is missing -- whereas a run
+      # that dies leaves yesterday's document in place with no indication that today's
+      # sources were never reached. What must never happen is a SILENT partial document,
+      # which is why the builder prints every unreadable source and this step surfaces it.
+      - name: Surface any unreadable source
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("docs/PULSE.json", encoding="utf-8"))
+          bad = [s for s in d["sources"] if not s["read"]]
+          for s in bad:
+              print("::warning::pulse source unreadable: %s -- %s"
+                    % (s["source"], s.get("reason")))
+          print("sources read: %d of %d" % (len(d["sources"]) - len(bad), len(d["sources"])))
+          PY
+
+      # The guard, run where it matters. A pulse that lost its attribution or whose
+      # place became a typed literal must not be committed by this job.
+      - name: The pulse still attributes every number
+        run: |
+          set -o pipefail
+          python -m pip install --quiet pytest
+          python -m pytest tests/test_the_pulse_is_free_and_attributes_every_number.py -q
+
+      - name: Commit the day's point
+        run: |
+          git config user.name "kristo-pulse"
+          git config user.email "pulse@kristo-intelligence-api.onrender.com"
+          # BY NAME, never `git add -A`: this repository has been bitten by generated
+          # files riding along with a hand-made change.
+          git add docs/PULSE.md docs/PULSE.json docs/PULSE_SERIES.jsonl
+          if git diff --cached --quiet; then
+            echo "nothing changed today -- no commit, and that is a real outcome"
+            exit 0
+          fi
+          git commit -m "Pulse $(date -u +%Y-%m-%d): the day's market point"
+          # A rebase before push, because the scheduled jobs share this branch with
+          # hand-made commits and a rejection must not lose the day's measurement.
+          git pull --rebase --autostash origin main
+          git push

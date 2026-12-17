@@ -3691,3 +3691,97 @@ correction probably applies to it.
 **Note on cost and what it asks of the owner:** *the letter asks for a list and offers ours in return. It
 requests nothing else and costs nothing. If they answer, we will have — for the first time — a figure from
 an external source that can be compared with ours row by row, and about the **buyer** rather than about us.*
+
+
+## BA. The eight who measure us — the pulse is the reason to write, and the question is the honest one (17.12.2026)
+
+**To:** eight parties who crawl this market continuously and publish about it, and none of
+whom has ever been asked: **x402station** (76,421 reads of our service), **CipherHouse**,
+**dfmarketintel**, **Agent Economy Report**, **x402apis**, **mcptry**, **mcpbeat**,
+**SentinelOracle**.
+
+**Why this is not a request.** *The pulse (`/pulse`, free, daily) is assembled from THEIR
+public data.* **So the letter carries something back rather than asking for something:**
+*here is what we collected from your numbers, here is what we see in it, and correct us if
+we have read you wrong.* **That is a reason to write that does not depend on anyone's
+goodwill.**
+
+**The one question, and it is the same in every letter:**
+
+> *We are a seller with 10 external payers in 30 days and not one of them organic by the
+> rule Agent Economy publishes. You measure this market. What do you see that we do not?*
+
+**Why the question is worth asking rather than embarrassing.** *Every one of these eight
+holds a view of the market that no seller can have, because a seller only ever sees its own
+payments.* **And the buyer-side record we published on 17.12 says the same thing from the
+other direction** — *10 external payers, $0.335, 0 inconclusive* — *so the question is not
+a confession, it is a request for the half of the picture we cannot see.*
+
+### The letter, per recipient, with the two variables filled in
+
+**Subject:** `What do you see that we do not? — a seller's question about your market data`
+
+```
+I run kristo-intelligence-api.onrender.com, a paid x402 API on Base. You read this market
+continuously and publish numbers about it; I sell into it and see only my own side. I am
+writing because I have a number that I think you can explain better than I can, and
+because I have started publishing something back.
+
+The number: over the last 30 days we took 83 settlements from 12 payers. Ten of those are
+not ours — and by the rule Agent Economy publishes (paid two or more services, never paid
+30+ wallets in a day, not a one-day swarm) NONE of them is organic. I checked it against
+the chain myself rather than taking it: eth_getLogs on USDC filtered by the sender, deduped
+by (tx_hash, log_index), and eth_getCode for whether the address is a contract. Nine of the
+ten paid USDC to between 193 and 1,644 distinct receivers in the window. The tenth is a
+contract, so its receiver count describes a relayer rather than a customer.
+
+What I have published back: a daily pulse at https://kristo-intelligence-api.onrender.com/pulse
+It is free, it is assembled from the public data of eight parties who measure this market
+— yours among them — and every figure in it names its source and the date that source
+reported. Two examples of what is in it that may be more interesting to you than to me:
+
+  * the market's catalogue is 182,004 resources across 6,274 hosts (nsgoods' index), but
+    their last full scan covered 27.9% of it — so most published "market" rates are rates
+    over a scan, not over the index.
+  * two payability figures circulate and they disagree by 22 points: nsgoods measures 97.2%
+    structurally payable (reachable + a well-formed 402) while our own x402check measured
+    24.5% of 400 Coinbase-catalogue endpoints as not payable as listed. They are different
+    tests and neither is a rate for the other, which is why the pulse prints both with
+    their denominators rather than one number.
+
+So, the question, and it is the only one in this letter:
+
+  You measure this market. What do you see that we do not?
+
+I am not asking for a favour and I am not asking you to endorse anything. I am asking
+because you have a view of this market that a seller cannot have: I see my own payments,
+and you see everyone's. If our numbers disagree I would rather find out from you than keep
+publishing a figure you can see is wrong.
+
+If it is useful in the other direction, our per-transfer rows for the same window are
+available on request — tx hash, block, timestamp, payer, route, amount, delivered — and our
+whole buyer-side record is published at /pulse under `measured.our_ledger`.
+```
+
+### The two variables, per recipient
+
+* **x402station** — *76,421 reads of our service, the most of anyone.* **They already read
+  our 402s more than anyone else does; the letter adds that the pulse cites them and asks
+  what their view of our *payments* is, which is a different dataset from their reads.**
+* **CipherHouse** — *the only one whose subject is the payer.* **Their classifier is what
+  we compare our own classes against, so the letter says so and asks whether their
+  `contract_or_relayer` case exists in their taxonomy.**
+* **dfmarketintel** — *"who pays whom".* **The closest thing to a payment graph; the letter
+  asks whether our ten addresses appear at all in it.**
+* **Agent Economy Report** — *already answered once, with better data than ours.* **This is
+  the §AZ letter's sibling; send AZ first and reference it, so they receive one letter
+  rather than two.**
+* **x402apis** — *has no working reply address* (their letter comes from a subdomain with no
+  MX). **Send via the GitHub issue instead — see §AX's finding.**
+* **mcptry**, **mcpbeat**, **SentinelOracle** — *all three crawl us; none publishes a page
+  we have read.* **The letter's real ask for these three is the one they can answer
+  cheapest: what does your record of us say?**
+
+**Note on cost and what it asks of the owner:** *eight letters, no cost, nothing to paste.
+They go from the project mailbox with the owner's standing permission for project
+correspondence. The one that cannot go by mail is x402apis, and that one is a GitHub issue.*
