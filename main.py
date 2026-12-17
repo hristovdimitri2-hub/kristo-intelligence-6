@@ -7486,6 +7486,41 @@ def api_arb_opportunities():
     for row in opportunities:
         row["est_profit_usd_bound"] = ESTIMATE_BOUND_MARKER
 
+    # AND THE ASSET CLASS, because a spread on a tokenised stock is not a crypto spread.
+    #
+    # MEASURED 15–16.12.2026: tokenised equities trade mainly on Aerodrome, which is a Base DEX, and this
+    # route already reads Base DEX spreads — so the pairs were in the data and only the NAME was missing.
+    # DEXScreener returns eight stock contracts on Base with real volume (NVDAc moves 9.4M USD a day).
+    #
+    # The registry is `data/tokenized_equities.json` and it answers by SYMBOL here because the scanner's rows
+    # carry `symbol` and `quote_symbol` rather than token addresses. *A row whose symbol is not in the
+    # registry is left untouched: `classify` returns None for what it was not told about, which is a miss and
+    # never a guess.*
+    try:
+        from services import tokenized_equities as _equities
+
+        _registry = _equities.load_registry()
+        if _registry:
+            _by_symbol = {
+                str(entry.get("symbol", "")).lower(): entry for entry in _registry.values()
+                if entry.get("symbol")
+            }
+            _universe = _equities.universe_as_of(_registry)
+            for row in opportunities:
+                for field in ("symbol", "quote_symbol"):
+                    hit = _by_symbol.get(str(row.get(field, "")).lower())
+                    if hit:
+                        row["asset_class"] = "tokenized_equity"
+                        row["equity_symbol"] = hit.get("symbol")
+                        row["equity_name"] = hit.get("name")
+                        # The universe travels with the label: a symbol is only "an equity" relative to
+                        # the set of contracts this service knew about when it read the row.
+                        row["equity_universe_as_of"] = _universe
+                        break
+    except Exception:
+        # A missing or unreadable registry leaves every row unlabelled, which is the honest state.
+        pass
+
     return _safe_jsonify({
         "opportunities": opportunities,
         "count": len(opportunities),
