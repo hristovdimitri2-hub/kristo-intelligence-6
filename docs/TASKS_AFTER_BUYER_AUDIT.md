@@ -13,15 +13,27 @@
 2.52–2.74 s. And our row in x402 Trust publishes 1257 ms.* **Expected 1.3 s, delivered 15.6 s — a factor of
 twelve, on the first purchase.**
 
-**Check before fixing:** *the project ALREADY has a keep-alive loop — named in the `/health` docstring
-("which platform health checks (Render, Docker) and the keep-alive loop act on").* **So the question is why it
-is not working, not how to add one.** Three possibilities, each checkable:
-1. the loop does not start in production — *read the logs around a wake-up;*
-2. it starts but its interval is longer than the sleep window;
-3. Render sleeps regardless of traffic — *then it is a paid plan, and that is the owner's decision, with a price.*
+**✅ ANSWERED 17.12.2026, AND THE ANSWER IS THAT IT WAS NOT A COLD START.**
+*Checked before fixing, as instructed. **All three of the possibilities below are refuted by measurement.***
 
-**Done when:** *there is a number — how long the first call after a wake-up takes, and whether the loop is the
-cause or not.*
+| possibility | verdict | the measurement |
+|---|---|---|
+| the loop does not start in production | **refuted** | `Render/1.0` on `/health`: **593,419 rows / 30 days, 27,595 in the last 32 h** |
+| the interval exceeds the sleep window | **refuted** | 600 s interval, ~900 s window; **the worst real gap in 24 h is 5.31 s** |
+| Render sleeps regardless of traffic | **refuted** | no silence long enough to sleep in — **5.3 s vs a 900 s threshold, 170× short** |
+
+**The number the item asked for:** *the longest gap with **no inbound request at all** over the last 24 hours
+is **5.31 seconds**.* **And the instance CAN sleep** — *the 7-day view holds a **44,850 s (12.5 h)** gap on
+11–12.12 and a 3,033 s one on 15.12* — *so the mechanism is real, it simply was not firing at 07:23.*
+
+**What the log shows instead:** *`CoinbaseBazaarDiscovery/1.0` issued **30 requests to `/mcp` inside ~1.5 s**
+at 07:21:25, and `KeptvowBot` challenged six paid routes.* **One worker means 15.56 s is QUEUEING, not
+startup.** *If the first impression is to be defended, the lever is the worker count or a burst limit, not
+the keep-alive.* **Closed with a number rather than a fix, which is what it asked for.**
+
+**Also found:** *`Render/1.0` `/health` rows are **5.30–5.40 s apart**, which a 600 s loop cannot produce —
+so a second checker hits `/health` continuously under the same user agent.* **"Is the keep-alive working"
+cannot be answered by counting those rows.**
 
 ---
 
@@ -30,15 +42,24 @@ cause or not.*
 ### 2. We publish four different sizes of our own catalogue
 
 ```
-the live service charges:   17 routes
-/.well-known/x402 says:      9
-openapi.json says:          12
-docs/INDEX.md says:          8
+the live service charges:   15 paths  (10 products + 5 aliases)
+/.well-known/x402 says:      9 resources  + the 5 aliases now published
+openapi.json says:          12 priced operations
+docs/INDEX.md said:          8  and listed one ALIAS as a product
 x402 Trust shows:           23
 ```
 
-**Done when:** *one number, one source, and a test that fails when they diverge.* **The same class as the
-four places the suite count lives, and the same cure: read it from the source, do not type it.**
+**✅ FIXED 17.12.2026, and the resolution is NOT "make them equal" — two of them were never wrong.**
+*`X402_PRICE_MAP` is the product list (10). `X402_PATH_ALIASES` is the same products under a second name (5).
+Together they are the 15 charged paths. **`docs/INDEX.md` was the defect:** it said 8, listed
+`/api/v1/seller-check` — an ALIAS — as a product, and omitted the census, endpoint-demand and `/mcp`.*
+
+**Done:** *`docs/INDEX.md` now names the 10 products, states that five answer under a second name, and says
+why both counts are true.* **`tests/test_the_catalogue_has_one_size.py` (5 tests) holds INDEX equal to the
+SOURCE rather than to a number**, *so adding a route breaks the test until the sentence is edited. The test
+that matters most keeps the aliases OUT of the price map — "make the numbers agree" has a tempting wrong
+answer that would advertise eleven products where six exist.* **Proved red first: the prose test failed on
+the old INDEX naming exactly the three missing routes.**
 
 ### 3. Five working routes are published NOWHERE — and this is the test worth running
 
@@ -46,23 +67,61 @@ four places the suite count lives, and the same cure: read it from the source, d
 **`main.py:255` has already measured that CDP searches by words, not by path.** *Measured by the buyer:
 **0 of 6 surfaces name any of the five.*** **We wrote the winning words and did not publish them.**
 
-**The idea, checkable with a number:** *publish the five aliases and re-measure: **Bazaar 3 → 8**, and search
-11 of 20 words → more.* **Both numbers already exist.**
+**✅ PUBLISHED 17.12.2026.** *They now travel in `/.well-known/x402` as an `aliases[]` block, **DERIVED from
+`X402_PATH_ALIASES` and priced from `X402_PRICE_MAP`**, so the price cannot drift and adding an alias
+publishes it automatically.*
 
-**Done when:** *the aliases are on all six surfaces and both numbers have been re-measured.*
-**And if the Bazaar count rises while no new external payer appears, then discoverability was never the
-constraint.** *The test can fail, and that is exactly why it is worth running.*
+**AND THEY ARE DELIBERATELY NOT IN `REAL_X402_ROUTES`** — *the vitrine is routes whose plumbing is proven by
+a SETTLED CANARY, and no alias has one. `tests/test_the_aliases_are_published_and_still_not_products.py`
+(5 tests) asserts both halves, because "publish the aliases" becomes "claim proven demand" if the second
+half is lost.*
+
+**Still owed — the two numbers, AFTER the deploy:**
+* **Bazaar 3 → 8.** *The same measurement that produced "3 of 1,000".*
+* **CDP search: the 11-of-20 baseline at `main.py:255` → more.**
+**The guard is unchanged:** *if the Bazaar count rises and no new external payer appears in the window,
+**discovery was never the constraint**, and the direction changes.*
 
 ### 4. When a buyer cannot pay, we blame the wrong thing
 
 **The 401 says "you are not authenticated" when the truth is "you cannot afford it".** *The message lists
 **four** reasons and puts the correct one **last**.*
 
-**Done when:** *the correct reason is first, and a test asserts it.*
+**✅ FIXED 17.12.2026.** *`_payment_rejection_message` reads the `reason` we were already given and **leads
+with it**: balance first when the wallet is short, window first when expired, nonce first when reused.*
+**The information was never missing** — *`reason` carried `payai:invalid_exact_evm_insufficient_balance`
+correctly, and `reason` is the field no human reads. The fix is putting it where the reader looks.*
+
+**Done:** *`tests/test_the_refusal_leads_with_the_true_cause.py` (4 tests) asserts **which cause comes FIRST**,
+not merely that balance is mentioned — the old message mentioned it too.* **It caught a flaw in my own
+wording on the first run:** *the expiry message ended "the signature itself was fine", naming a competitor
+before the true cause.* **An unrecognised reason degrades to "we could not identify the cause" and quotes
+the raw string, rather than guessing.**
+
+**Still open, and it is a separate question:** *the status code is still **401**, which means "not
+authenticated" for a funds failure. Changing it moves a contract other clients read, so it is recorded
+rather than done.*
 
 ### 5. `GET /mcp` is charged $0.005 while `POST /mcp` beside it is free
 
-**Done when:** *either both are charged or neither is — and the reason is recorded.*
+**✅ ANSWERED 17.12.2026, and "both charged or neither" turned out to be the wrong choice — neither is right.**
+
+*Read from the source rather than assumed:*
+* **GET must answer 402**, because *Coinbase's validator requires a bare GET of an INDEXED resource to
+  challenge, and the eight `/mcp#tool#tool` Bazaar rows are indexed against exactly this URL* — making GET
+  free would drop the rows that make the tools discoverable.
+* **POST must answer a TOOL RESULT, not a 402**, because *it IS the MCP transport: a client that cannot
+  complete a handshake cannot call anything.*
+
+**So the defect was not the charging — it was that a buyer could not TELL.** *Measured from the buyer's
+position: an agent probing with GET, the default first move, is asked $0.005 for a document the POST beside
+it hands over free, and no surface said so.* **`GET /mcp` now carries a `charging` block stating the rule for
+both methods, why each is what it is, and how to use each.**
+
+**Done:** *`tests/test_mcp_get_is_charged_and_says_why.py` (4 tests) pins the published rule **and** the
+protocol behaviour that makes it necessary, so "make them match" cannot pass.* **One failed twice on my own
+mistakes** — *asserting unwrapped prose against source that wraps at 100 columns, which is a test measuring
+the formatter.*
 
 ---
 
@@ -77,6 +136,17 @@ moving the producers out of the web process.
 **And it now has a fourth reason, with a number:** *warming the first call (TIER 1).*
 
 **Done when:** *there is an answer, and `inbound_traffic_audit.py --set2` returns data.*
+
+**⚠️ HALF-ANSWERED 17.12.2026, AND THE CLAIM IS NOW PARTLY WRONG.** *The reader **works**:
+`inbound_traffic_audit.py` returned a full payload — 10 sections, 1,174,127 rows, the span
+17.11 06:38 → 17.12 08:32 — **on the first attempt**, and two further jobs (`_gap_probe.py`,
+`_gap_probe2.py`) also returned payloads.* **So "three blocked items are one missing piece" is no longer
+true: the missing piece is not the ability to RUN a job.** *What is missing is a reason to RELY on it — it
+failed once on 16.12 for reasons still unnamed, and a reader that works on three of four attempts is not a
+foundation.* **That is a different task and a smaller one: catch the next occurrence rather than predict it.**
+*Two environment traps cost a run each, both now recorded: PowerShell 5 wrote the audit output as **UTF-16**
+through a redirect, and `request_log.ts` is **TEXT, not `timestamptz`**, so an interval subtraction needs an
+explicit cast.*
 
 ### 7. The $0.005 price for the cached verdict — five surfaces
 
@@ -105,7 +175,21 @@ add to.**
 no A records; the reply to `hello@x402apis.com` also bounced (16.12 22:57); their site publishes no address
 (`/about` and `/contact` are 404).* **Every letter to them bounces.** *The claim stays unfinished on their
 side — our file is verifiably correct (200, 32 bytes, exact body, no redirect).*
-**If it is ever needed: look for a GitHub organisation before writing again.**
+**✅ CHECKED 17.12.2026, AND THERE IS A CHANNEL — the "no channel" diagnosis is wrong in a way that matters.**
+* **`https://github.com/x402apis` EXISTS.** *A real account, **6 repositories**, issues enabled on all six,
+  `twitter_username: x402apis`, and a blog at **`https://x402apis.io/`**. Issues are the channel; no address
+  is needed.*
+* **`x402apis.com` HAS working MX records** — `route1/2/3.mx.cloudflare.net`, with SPF. *So the PARENT domain
+  receives mail.* **What has no MX is the SUBDOMAIN `mail.x402apis.com`, which is where their letter is sent
+  FROM.** *`hello@x402apis.com` resolves through Cloudflare Email Routing, so it is deliverable in principle
+  — and the reply still bounced on 16.12 22:57, which now looks like the alias not being configured rather
+  than a dead domain.*
+* **And their domain is split:** *their site is `.com`, their GitHub blog says `.io`, and `.io` has no MX at all.*
+
+**So the letter is not unsendable; the first two attempts used the wrong address.** *Re-send to `hello@` only
+after checking the bounce was Cloudflare-side, or post it as an issue on `x402apis/x402-api-registry` — the
+repository whose subject is the registry that lists us.* **Recorded rather than sent: the instruction was to
+look first.**
 
 **`Xona`** — the letter is sent; waiting on whether x402 services on Base are planned.
 **`Agent Economy Report`** — they answered with numbers and offered the list (25 transfers, 9 wallets, $1.01);

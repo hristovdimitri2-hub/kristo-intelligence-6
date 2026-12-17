@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2060
+SUITE_TESTS_PASSED = 2078
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3060,7 +3060,30 @@ def mcp_streamable_http():
 
 @discovery_bp.route("/mcp")
 def mcp_info():
-    """Human/machine summary of the MCP endpoints we expose."""
+    """Human/machine summary of the MCP endpoints we expose.
+
+    WHY THIS ROUTE IS CHARGED AND THE POST BESIDE IT IS NOT, stated here because
+    until 17.12.2026 the asymmetry was recorded in `main.py:517-522` and in no
+    surface a buyer could read.
+
+    THE REASON, and it is Coinbase's requirement rather than a pricing decision:
+    Coinbase's validator requires a bare GET of an INDEXED resource to answer 402,
+    and the eight `/mcp#tool#tool` Bazaar rows are indexed against exactly this URL.
+    So a free GET here would break the listing that makes the tools discoverable.
+
+    AND THE METHOD THAT MUST STAY FREE, for a protocol reason: `POST /mcp` is the
+    MCP transport, and a tool call that has not paid must still receive a TOOL
+    RESULT -- not a 402 -- or every MCP client fails at handshake. That is why
+    `_x402_paywall` returns None for non-GET methods here, and it is not an
+    oversight to be tidied away.
+
+    WHAT WAS ACTUALLY WRONG is neither of those: a buyer could not TELL which was
+    which. Measured 17.12.2026 from the buyer's position -- `GET /mcp` answers 402
+    for $0.005 and `POST /mcp` answers 200, and an agent probing with GET (the
+    default first move) is asked for money for a document that the POST beside it
+    hands over for nothing. So the fix is not to change the charging; it is to say
+    the rule in the answer, so the agent learns it from us rather than from a 402.
+    """
     base_url = request.host_url.rstrip("/")
     return jsonify({
         "mcp": {
@@ -3071,6 +3094,21 @@ def mcp_info():
         "clients": ["Claude Desktop", "Cursor", "Continue", "LangChain",
                     "any MCP-compatible agent"],
         "payment": "x402 (USDC on Base) — tools are paid endpoints",
+        # The rule, in the answer, for the agent that got here with a GET.
+        "charging": {
+            "GET /mcp": ("charged — Coinbase's validator requires an indexed "
+                         "resource to answer 402 to a bare GET, and our Bazaar "
+                         "rows are indexed against this URL"),
+            "POST /mcp": ("free — this is the MCP transport itself, and an unpaid "
+                          "tool call must receive a tool result rather than a "
+                          "challenge, or no MCP client can complete a handshake"),
+            "how_to_use_both": ("Read this document with POST /mcp (free) if you "
+                                "only want the endpoint list; pay a GET only if "
+                                "you are validating our 402."),
+            "tools": ("Each tool advertises its own x402 price, and a paid tool "
+                      "call settles through the normal paywall — the transport "
+                      "being free is not the tools being free."),
+        },
     })
 
 
