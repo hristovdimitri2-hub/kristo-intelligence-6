@@ -1,6 +1,6 @@
 # The x402 Pulse — 2026-12-17
 
-**Built 2026-12-17T17:12:07Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
+**Built 2026-12-17T17:39:55Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
 
 **Free, and meant to be.** *Re-run `scripts/build_pulse.py` to reproduce every line; it is read-only on every source it reads.*
 
@@ -41,7 +41,7 @@
 
 ## 3. Our place
 
-*Computed from the field above at 2026-12-17T17:12:07Z. A null is ABSENT, which is not the same as being last.*
+*Computed from the field above at 2026-12-17T17:39:55Z. A null is ABSENT, which is not the same as being last.*
 
 * **x402 Trust:** **not on the graded board** — *absent from the graded board.*
 * **CDP Bazaar:** **2 rows** listed of 1,000 resources from 581 distinct hosts (**0.2%**).
@@ -52,7 +52,9 @@
 
 ## 4. The day's deltas
 
-*the first run establishes the baseline; deltas begin tomorrow.*
+*Against the pulse of 2026-12-17:*
+
+*Nothing measurable moved since the previous run.*
 
 *The series is the product: this document is regenerated daily and each run appends one point.*
 
