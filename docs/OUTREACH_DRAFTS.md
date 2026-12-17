@@ -3859,3 +3859,78 @@ queue.* **It carries two things:**
   session does not search for their email a second time;
 * **the six letters carry the pulse as the reason to write**, so a reply that engages with the
   pulse is the outcome to look for.
+
+
+## BC. CipherHouse answered — the first reply, read in full, and it gives us a dimension we do not have (17.12.2026)
+
+**To:** the record. *A reply is a finding, and this one is the first of the batch.*
+
+**Received 17.12.2026, 13:12 EST, in answer to §BA.**
+
+### What they did first, which is worth recording on its own
+
+**They checked our citation of them BEFORE answering.** *Their words: "We checked them: 2,750
+classified payer addresses and 62.9% script-like (as of 17 Dec 09:06 UTC) match our
+dashboard, and the block-time correction is quoted accurately."* **A source verifying its own
+appearance in somebody else's document is rare enough to note** — *and it is the same standard
+this project holds itself to, applied to us by a third party.*
+
+**And they drew a boundary without being asked to:** *"We can't confirm your 10-of-83 figure.
+That number comes from Agent Economy's criteria, not ours, and we don't publish per-seller
+results beyond the seller pages already on the site."* **That is the correct answer to a
+question we put to the wrong party**, and it is what the pulse's attribution rule exists to
+make possible: a figure belongs to the source that publishes it.
+
+### The finding, which a seller cannot see
+
+> *"What a payer-side view shows that a seller view usually does not is **where a payer's USDC
+> came from**. In our current sample, **833 of the 2,750 payer addresses (about 30%) are
+> operator test. These are payers funded by the seller they pay.** … **Seller-side counts such
+> as settlements, paying wallets or 'organic' filters see these payers as customers, because
+> nothing in the payment itself says otherwise.** Only 17 payer addresses (0.6%) look human."*
+
+**The clearest case they name:** *a top seller's receiving address sent 10,000 USDC to one
+wallet on 8 Dec, and that wallet then funded **818 addresses that all pay the same seller**.*
+
+**AND THEIR RECOMMENDATION, which is the actionable half:** *"If you add one line to the payer
+section of `/pulse`, the operator-test share is the one that answers your organic question
+most directly. The method, with its limits, is on the dashboard's How we classify section."*
+
+### Why this matters for OUR OWN record, and it is not a small point
+
+**Our buyer-reputation record classifies payers by how widely they SEND.** *Ten external
+payers, classified `sweeper_or_fanout` or `contract_or_relayer` by how many distinct receivers
+each one paid.* **Their dimension is the opposite end of the same transfer: where the payer's
+USDC CAME FROM.**
+
+**And the two are independent:**
+* **ours** — *how widely does the payer send?* **a sweeper sends everywhere;**
+* **theirs** — *who funded the payer?* **a payer funded by the seller it pays is an operator
+  test on every seller-side measure, however narrowly it sends.**
+
+**So their sentence lands directly on our record:** *"nothing in the payment itself says
+otherwise"* — **and our record is built from the payment and the send-side chain read, so it
+cannot currently see their dimension at all.**
+
+### The check this makes possible about us, and it is running
+
+**Were any of our ten payers FUNDED by us?** *If a payer was funded by our receiver or our gas
+wallet, then by their rule it is an operator test and not a customer.* **That is a question
+about our own data that we could not have asked before their reply, and it is now being
+measured** — *the same public `eth_getLogs` read our record already uses, with the `to` topic
+set to the payer so the INCOMING transfers are returned, over a 45-day window, and the senders
+compared against our four known addresses.*
+
+**Two outcomes, and both are findings:**
+* **none of the ten was funded by us** — *then our ten are not our own operator tests, and our
+  record's conclusion stands with one more dimension checked;*
+* **one or more was** — *then our own record has been counting our own funding as a customer,
+  which is the flattering error it was built to avoid, and it must be corrected in public.*
+
+### What is owed from this reply
+
+1. **Add the operator-test share as a line in the pulse's payer section**, as they suggest —
+   *it is their figure, attributed, beside ours.*
+2. **Add the funding dimension to our own payer record** once the measurement lands.
+3. **Reply to them once, briefly**, with what their dimension found on our own data — *they
+   checked our citation of them, so they have earned the return.*

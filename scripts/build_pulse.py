@@ -290,6 +290,57 @@ def src_cipherhouse():
     m = re.search(r"(\d[\d,]*)\s*%\s*sample of ([\d,]+) blocks", txt)
     if m:
         out["block_sample"] = m.group(2)
+    # THE OPERATOR-TEST SHARE. CipherHouse recommended this line in their reply of
+    # 17.12.2026 and it is the only figure in this document that points at a failure mode
+    # our own payer record cannot see: that record classifies a payer by how widely it
+    # SENDS, and this asks who FUNDED it.
+    #
+    # THEIR OWN DEFINITION, read from their page and quoted rather than paraphrased:
+    # "payers whose public Base USDC funding traces to the seller's operator (funded by
+    # payTo, sharing a non-CEX funder with payTo, or single-seller with a shared first-hop
+    # funder) land in operator test." And their confound is stated too: exchanges, x402
+    # facilitators and high-volume routers fund many unrelated users, so those are "recorded
+    # on the payer as a confound and never move it into operator test or script on its own."
+    #
+    # Their headline line carries all four classes and their denominator:
+    #   "payer addresses: 169 agent · 833 operator test · 17 human"
+    # and "2,750 classified of 4,508 payer addresses".
+    m4 = re.search(r"(\d[\d,]*)\s*agent\s*[·&][^0-9]{0,20}([\d,]+)\s*operator test"
+                   r"[^0-9]{0,20}([\d,]+)\s*human", txt, re.I)
+    if m4:
+        out["payer_classes"] = {
+            "agent": figure(int(m4.group(1).replace(",", "")), "CipherHouse",
+                            out.get("data_as_of"), "the four-class line on their dashboard"),
+            "operator_test": figure(int(m4.group(2).replace(",", "")), "CipherHouse",
+                                    out.get("data_as_of"),
+                                    "payers whose funding traces to the seller's operator"),
+            "human": figure(int(m4.group(3).replace(",", "")), "CipherHouse",
+                            out.get("data_as_of"), "of the same sample"),
+        }
+    mc = re.search(r"(\d[\d,]+)\s+classified of\s+([\d,]+)\s+payer addresses", txt, re.I)
+    if mc:
+        out["classified_of_sampled"] = {
+            "classified": figure(int(mc.group(1).replace(",", "")), "CipherHouse",
+                                 out.get("data_as_of"),
+                                 "classified payer addresses in their sample"),
+            "sampled": figure(int(mc.group(2).replace(",", "")), "CipherHouse",
+                              out.get("data_as_of"),
+                              "payer addresses sampled, classified or not"),
+        }
+    if out.get("payer_classes") and out.get("classified_of_sampled"):
+        ot_n = out["payer_classes"]["operator_test"]["value"]
+        cls = out["classified_of_sampled"]["classified"]["value"]
+        if cls:
+            out["operator_test_pct"] = figure(
+                round(100.0 * ot_n / cls, 1), "CipherHouse", out.get("data_as_of"),
+                "%s operator test of %s classified payer addresses" % (ot_n, cls),
+                note=("operator test = a payer whose public Base USDC funding traces to the "
+                      "seller's operator. COMPUTED here from their two published counts, "
+                      "and both are kept so the rate cannot travel without its denominator. "
+                      "Definition and confound are on their dashboard."))
+    if "operator test" in txt.lower() and "operator_test_pct" not in out:
+        out["operator_test_note"] = ("their page discusses operator test, but the share "
+                                     "could not be parsed on this run")
     # their honest correction, which is worth carrying because it is the same bug class
     if "still assumed 2 s blocks" in txt:
         out["known_correction"] = ("their window math assumed 2 s blocks until 6 Dec, so "
@@ -842,6 +893,57 @@ def render_markdown(doc: dict) -> str:
     if ch.get("known_correction"):
         A("**A correction they published about themselves, carried here because it is the "
           "same defect class this project keeps finding:** *%s*" % ch["known_correction"])
+        A("")
+
+    # ── THE OPERATOR-TEST SHARE, ADDED ON THEIR OWN RECOMMENDATION ──────────────
+    #
+    # CipherHouse answered our letter on 17.12.2026 and recommended exactly this line:
+    # *"If you add one line to the payer section of /pulse, the operator-test share is the
+    # one that answers your organic question most directly."* Their finding, in their words:
+    # ~30% of payer addresses are funded BY THE SELLER THEY PAY, and *"seller-side counts
+    # such as settlements, paying wallets or 'organic' filters see these payers as customers,
+    # because nothing in the payment itself says otherwise."*
+    #
+    # It is carried here as THEIR figure with THEIR denominator, because it is their
+    # measurement and not ours -- and because it is the only number in this document that
+    # points at the failure mode our own record cannot see: it classifies payers by what they
+    # SEND, and this asks where their money CAME FROM.
+    ot = ch.get("operator_test_pct")
+    if ot and ot.get("value") is not None:
+        classes = ch.get("payer_classes") or {}
+        denom = ch.get("classified_of_sampled") or {}
+        A("### The one payer figure that a seller cannot see")
+        A("")
+        A("**%s%% of classified payer addresses are *operator test* — payers whose public "
+          "Base USDC funding traces back to the seller they pay.** *(their definition; %s "
+          "of %s classified addresses, as of %s)*"
+          % (_v(ot), _v(classes.get("operator_test", {})),
+             _v(denom.get("classified", {})), ch.get("data_as_of") or "—"))
+        if classes:
+            A("")
+            A("*The same sample, all four classes:* **%s agent · %s operator test · %s "
+              "human** — *so the addresses that look human are %s of %s, which is a "
+              "different order of magnitude from every other class.*"
+              % (_v(classes.get("agent", {})), _v(classes.get("operator_test", {})),
+                 _v(classes.get("human", {})), _v(classes.get("human", {})),
+                 _v(denom.get("classified", {}))))
+        A("")
+        A("*Their own words for why it matters:* **\"Seller-side counts such as settlements, "
+          "paying wallets or 'organic' filters see these payers as customers, because "
+          "nothing in the payment itself says otherwise.\"**")
+        A("")
+        A("**This is the dimension our own payer record does not have.** *That record "
+          "classifies a payer by how widely it SENDS; this asks who FUNDED it. A payer "
+          "funded by the seller it pays is an operator test on every seller-side measure, "
+          "however narrowly it sends — the two tests are independent, and a seller cannot "
+          "run this one from its own ledger.*")
+        A("")
+        A("**Added on their recommendation** — *they read our letter, verified the two "
+          "figures we quoted of theirs, and named this as the line that answers the organic "
+          "question most directly.* **Their confound is carried with it:** *exchanges, x402 "
+          "facilitators and high-volume routers fund many unrelated users, so a shared funder "
+          "of that kind is recorded on the payer as a confound and never moves it into "
+          "operator test or script on its own.*")
         A("")
 
     A("## 3. Our place")

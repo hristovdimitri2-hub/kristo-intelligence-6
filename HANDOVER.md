@@ -23360,6 +23360,15 @@ plain EIP-3009 signer, which is the same signing flow; what funding would add is
 confirmation that a CDP-issued authorization specifically settles, and that needs about
 $0.05 in the demo wallet.**
 
+#### 63e. What is owed from this session
+
+1. **Read the mailbox back again tomorrow** — *the sender's "accepted" is not delivery, and a
+   reply to any of the six is the outcome the letters were sent for.*
+2. **`mcptry` and `mcpbeat` are closed as correspondents** and recorded as registry mirrors,
+   so no future session searches for an address that does not exist.
+3. **The pulse's second point**, and the 27.9% scan-coverage caveat as its own line.
+4. **Funding the demo wallet** if the CDP-rail confirmation is wanted — *about $0.05.*
+5. **The owner's four:** *Render workers, the $0.005 route, Agent Economy's list, CipherHouse.*
 #### 63f. TASK 4a ANSWERED — it is `--threads`, not `--workers`, and the burst says so
 
 **The task file said the 15.56 s "was queue waiting: 30 requests to `/mcp` in 1.5 seconds
@@ -23401,12 +23410,57 @@ claimed:** *that the queue explains all 15.56 s — only that this is the first 
 a number rather than a plausible story, and that 14-against-8 is over-subscription rather than
 a theory.*
 
-#### 63e. What is owed from this session
+#### 63g. CipherHouse answered, and their dimension found something in OUR OWN data
 
-1. **Read the mailbox back again tomorrow** — *the sender's "accepted" is not delivery, and a
-   reply to any of the six is the outcome the letters were sent for.*
-2. **`mcptry` and `mcpbeat` are closed as correspondents** and recorded as registry mirrors,
-   so no future session searches for an address that does not exist.
-3. **The pulse's second point**, and the 27.9% scan-coverage caveat as its own line.
-4. **Funding the demo wallet** if the CDP-rail confirmation is wanted — *about $0.05.*
-5. **The owner's four:** *Render workers, the $0.005 route, Agent Economy's list, CipherHouse.*
+**The reply, read in full, and it is the first of the batch.** *They verified our citation of
+them before answering — "2,750 classified payer addresses and 62.9% script-like (as of 17 Dec
+09:06 UTC) match our dashboard, and the block-time correction is quoted accurately" — and they
+declined the part that is not theirs: "We can't confirm your 10-of-83 figure. That number comes
+from Agent Economy's criteria, not ours."* **A source checking its own citation, and drawing
+its own boundary, unprompted.**
+
+**AND THEY GAVE US THE THING WE ASKED FOR, which a seller cannot see:** *~30% of classified
+payer addresses are **operator test** — payers whose funding traces to **the seller they pay**.
+"In our current sample, 833 of the 2,750 payer addresses … are operator test. … Seller-side
+counts such as settlements, paying wallets or 'organic' filters see these payers as customers,
+because nothing in the payment itself says otherwise."* **And: 169 agent · 833 operator test ·
+17 human of 2,750 — so 0.6% look human.**
+
+**Their recommendation, now implemented:** *"If you add one line to the payer section of
+`/pulse`, the operator-test share is the one that answers your organic question most directly."*
+**The pulse carries it, with their figures, their definition, their denominators and their
+own stated confound** — *"exchanges, x402 facilitators and high-volume routers fund many
+unrelated users, so a shared funder of that kind is recorded on the payer as a confound and
+never moves it into operator test or script on its own."*
+
+#### 63h. And their dimension answers a question about us that we could not previously ask
+
+**Our record classifies a payer by how widely it SENDS. Theirs asks who FUNDED it.** *Two
+independent tests, opposite ends of the same transfer.* **So the question was put to our own
+ten external payers: was any of them funded by us?**
+
+**THE ANSWER, AND ITS LIMIT STATED FIRST: 3 of 10 measured, because the CDP RPC hit its plan's
+usage limit mid-scan** — *"You've reached the usage limit for your current plan" — and the
+seven unmeasured are named in the run. **A rate over 3 of 10 is not a rate over ten, and the
+measurement must be re-run on a fresh budget before any rate is quoted.**
+
+**WHAT THE THREE SHOWED: one address — `0x26eb3ad5…bcea` — received 3 transfers totalling
+$0.06 from OUR OWN GAS WALLET.** *And it is the same address our record reclassified this
+morning from `narrow_sender` to `contract_or_relayer`, because `eth_getCode` showed it is not
+an EOA.* **Two independent tests now exclude it, reached from opposite ends:**
+
+| test | what it asks | verdict on `0x26eb3ad5…bcea` |
+|---|---|---|
+| ours (send-side) | how widely does it send? | a **CONTRACT**, so its 24 receivers describe a relayer, not a customer |
+| theirs (fund-side) | who funded it? | **OUR GAS WALLET** funded it, so it is an operator test |
+
+**AND WHAT IT DOES NOT ESTABLISH, because the distinction is the whole value of the check:**
+*it does NOT establish that any of the other nine was funded by us — seven were never measured;
+and it does NOT strengthen or weaken our "ten are not organic" conclusion. It adds a SECOND
+independent reason to exclude one address we had already excluded.*
+
+**The honest sentence: their dimension, applied to the only three of our payers we could reach,
+landed on the one address our own test had already thrown out.** *That is a small result and it
+is the right one — the test agrees with us where we can both see, and it is the test that would
+have caught us if we had been wrong.*
+
