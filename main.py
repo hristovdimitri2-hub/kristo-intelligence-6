@@ -4316,6 +4316,27 @@ def x402_trust_verification_file():
     return line + "\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
+@app.route("/.well-known/x402apis.txt")
+def x402apis_claim_file():
+    """x402apis directory claim — domain proof file (public, no auth, no 402).
+
+    **A CLAIMED LISTING IS ONE WE CAN CORRECT OURSELVES**, which is the whole reason this file exists.
+    *x402apis* says it plainly: "Editing listings and downtime alerts come next, for claimed hosts only."
+    **Every listing defect this project has fixed in the past two weeks was fixed by asking somebody else** —
+    a directory still advertising a retired receiver, another carrying a stale price, a third whose search
+    returns us absent — *and a claimed listing is the first one we would not have to ask about.*
+
+    Their Option 1 is a DNS TXT record at `_x402apis.<host>`, **which we cannot set because the host is on
+    `onrender.com`**; Option 2 is this token at this exact path, HTTP 200 and no redirect. **So this is the
+    option we can actually satisfy**, and the reason it is a route rather than a file in the repository is that
+    the check reads the live host.
+
+    *The token is not a secret: it is a public challenge tied to the account that asked for it, and serving it
+    proves control of the host and nothing else.*
+    """
+    return "44puwvQtnnsfeYjiEBmk-KxTyBJnU26b\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
 @app.route("/.well-known/paycheck.json")
 def paycheck_declaration():
     """The payout wallet, declared — Lumière PayCheck's `paycheck.json`.
