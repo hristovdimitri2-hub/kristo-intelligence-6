@@ -26,7 +26,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 ```
 
 **How to tell that a copy is stale:**
-- `HANDOVER.md` must be **over 22 800 lines** and must reach **§GJ**.
+- `HANDOVER.md` must be **over 23 000 lines** and must reach **§GJ**.
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
 - If you see a file `HANDOVER.md.` (with a dot) — that is a manual copy through the
   web editor, it is not a version. The live repo does not contain it.
@@ -180,12 +180,12 @@ answering on 15 paths**, and the two counts are both true.*
 
 | file | lines | what it is |
 |---|---|---|
-| `main.py` | ~12100 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
+| `main.py` | ~12200 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
 | `config.py` | ~250 | Single source for prices, recipient, network. Normalizes EIP-55 |
 | `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
 | `integrations/dashboard_store.py` | ~5200 | Postgres: ledger, gate events, sales |
-| `app/blueprints/discovery.py` | ~5100 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
+| `app/blueprints/discovery.py` | ~5250 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
 | `tests/` | 2098 tests | `python -m pytest tests -q` (~7 min) |
 
