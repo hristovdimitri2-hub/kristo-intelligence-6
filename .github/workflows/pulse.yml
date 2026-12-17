@@ -76,13 +76,22 @@ jobs:
           print("sources read: %d of %d" % (len(d["sources"]) - len(bad), len(d["sources"])))
           PY
 
-      # The guard, run where it matters. A pulse that lost its attribution or whose
-      # place became a typed literal must not be committed by this job.
+      # THE GUARD, RUN WHERE IT MATTERS -- and its first version was wrong in a way
+      # worth recording. It installed only `pytest`, and the guard imports the Flask app,
+      # so the job died at COLLECTION with `ModuleNotFoundError: No module named 'flask'`
+      # and never ran a single assertion. Measured on run 50115403537, the workflow's first
+      # execution. **A guard that cannot be collected is a guard that is not running**, which
+      # is the same class as the "check that does not run is believed" note in ci.yml.
+      #
+      # So it installs the real development set, the same one CI uses. The BUILDER still
+      # needs nothing but the standard library -- that property is unchanged and is what
+      # lets anyone reproduce the pulse with no install step.
       - name: The pulse still attributes every number
         run: |
           set -o pipefail
-          python -m pip install --quiet pytest
-          python -m pytest tests/test_the_pulse_is_free_and_attributes_every_number.py -q
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          python -m pytest tests/test_the_pulse_is_free_and_attributes_every_number.py -q -rs
 
       - name: Commit the day's point
         run: |
