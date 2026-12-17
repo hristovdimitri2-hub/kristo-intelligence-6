@@ -1,0 +1,1427 @@
+{
+  "solvers_probe": {
+    "url": "https://x402-solvers.onrender.com/v1/cycles/probe",
+    "method": "POST",
+    "status": 402,
+    "seconds": 0.6,
+    "content_type": "application/json; charset=utf-8",
+    "payment_required_raw": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly94NDAyLXNvbHZlcnMub25yZW5kZXIuY29tL3YxL2N5Y2xlcy9wcm9iZSIsImRlc2NyaXB0aW9uIjoiRGV0ZWN0IHdoZXRoZXIgYW4gYXJiaXRyYWdlIG9wcG9ydHVuaXR5IGV4aXN0cyBpbiBhIHNldCBvZiB0b2tlbiBleGNoYW5nZSByYXRlcyAobXVsdGktcG9vbCBuZWdhdGl2ZS1jeWNsZSBzY2FuKS4gQ2hlYXAgYm9vbGVhbiArIG1hZ25pdHVkZSBzaWduYWwgZm9yIHRyYWRpbmcgYWdlbnRzLiBQT1NUIGEgc3dhcC1yYXRlIGdyYXBoLCBnZXQgYmFjayB3aGV0aGVyIGEgcHJvZml0YWJsZSBjeWNsZSBleGlzdHMgYW5kIGhvdyBsYXJnZSDigJQgd2l0aG91dCB0aGUgcGF0aC4iLCJtaW1lVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24iLCJzZXJ2aWNlTmFtZSI6Ing0MDItc29sdmVycyIsInRhZ3MiOlsiZGVmaSIsImFyYml0cmFnZSIsInRyYWRpbmciLCJzaWduYWwiXX0sImFjY2VwdHMiOlt7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NTo4NDUzIiwiYW1vdW50IjoiMTAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwicGF5VG8iOiIweEEyMzhBRjJlNjZEOWQ3MzAxRjJEMDI5MzI5MzE4NTFEZEY5MDBEY2QiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAsImV4dHJhIjp7Im5hbWUiOiJVU0QgQ29pbiIsInZlcnNpb24iOiIyIn19XSwiZXh0ZW5zaW9ucyI6eyJiYXphYXIiOnsiaW5mbyI6eyJpbnB1dCI6eyJ0eXBlIjoiaHR0cCIsImJvZHlUeXBlIjoianNvbiIsImJvZHkiOnsiZWRnZXMiOlt7ImZyb20iOiJVU0RDIiwidG8iOiJXRVRIIiwicmF0ZSI6MC4wMDAzMSwiZmVlIjowLjAwMDUsImRleCI6ImFlcm9kcm9tZSJ9LHsiZnJvbSI6IldFVEgiLCJ0byI6IlVTREMiLCJyYXRlIjozMzAwLCJmZWUiOjAuMDAwNSwiZGV4IjoidW5pc3dhcCJ9XX0sIm1ldGhvZCI6IlBPU1QifSwib3V0cHV0Ijp7InR5cGUiOiJqc29uIiwiZXhhbXBsZSI6eyJ0aWVyIjoicHJvYmUiLCJoYXNBcmJpdHJhZ2UiOnRydWUsInByb2ZpdEJ1Y2tldCI6Ij4yJSIsImhvcHMiOjMsIm5vZGVzRXZhbHVhdGVkIjozLCJlZGdlc0V2YWx1YXRlZCI6M319fSwic2NoZW1hIjp7IiRzY2hlbWEiOiJodHRwczovL2pzb24tc2NoZW1hLm9yZy9kcmFmdC8yMDIwLTEyL3NjaGVtYSIsInR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImlucHV0Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyIsImNvbnN0IjoiaHR0cCJ9LCJtZXRob2QiOnsidHlwZSI6InN0cmluZyIsImVudW0iOlsiUE9TVCJdfSwiYm9keVR5cGUiOnsidHlwZSI6InN0cmluZyIsImVudW0iOlsianNvbiIsImZvcm0tZGF0YSIsInRleHQiXX0sImJvZHkiOnsidHlwZSI6Im9iamVjdCIsInJlcXVpcmVkIjpbImVkZ2VzIl0sInByb3BlcnRpZXMiOnsiZWRnZXMiOnsidHlwZSI6ImFycmF5IiwibWluSXRlbXMiOjEsImRlc2NyaXB0aW9uIjoiRGlyZWN0ZWQgZXhjaGFuZ2UtcmF0ZSBlZGdlcyBkZXNjcmliaW5nIGEgdG9rZW4gc3dhcCBncmFwaC4gU3VwcGx5IHRoZSByYXRlcyB5b3Ugb2JzZXJ2ZWQ7IHRoZSBzZXJ2ZXIgbWFrZXMgbm8gUlBDIGNhbGxzIG9mIGl0cyBvd24uIiwiaXRlbXMiOnsidHlwZSI6Im9iamVjdCIsInJlcXVpcmVkIjpbImZyb20iLCJ0byIsInJhdGUiXSwicHJvcGVydGllcyI6eyJmcm9tIjp7InR5cGUiOiJzdHJpbmciLCJkZXNjcmlwdGlvbiI6IlNvdXJjZSB0b2tlbiBzeW1ib2wuIn0sInRvIjp7InR5cGUiOiJzdHJpbmciLCJkZXNjcmlwdGlvbiI6IkRlc3RpbmF0aW9uIHRva2VuIHN5bWJvbC4ifSwicmF0ZSI6eyJ0eXBlIjoibnVtYmVyIiwiZXhjbHVzaXZlTWluaW11bSI6MCwiZGVzY3JpcHRpb24iOiJVbml0cyBvZiBgdG9gIHBlciAxIHVuaXQgb2YgYGZyb21gLCBCRUZPUkUgZmVlcy4ifSwiZmVlIjp7InR5cGUiOiJudW1iZXIiLCJtaW5pbXVtIjowLCJleGNsdXNpdmVNYXhpbXVtIjoxLCJkZXNjcmlwdGlvbiI6IkZyYWN0aW9uYWwgc3dhcCBmZWUsIGUuZy4gMC4wMDMgZm9yIDAuMzAlLiBEZWZhdWx0cyB0byAwLiJ9LCJwb29sIjp7InR5cGUiOiJzdHJpbmciLCJkZXNjcmlwdGlvbiI6IlBvb2wgYWRkcmVzczsgZWNob2VkIGJhY2sgdW50b3VjaGVkLiJ9LCJkZXgiOnsidHlwZSI6InN0cmluZyIsImRlc2NyaXB0aW9uIjoiVmVudWUgbGFiZWw7IGVjaG9lZCBiYWNrIHVudG91Y2hlZC4ifX19fX19fSwicmVxdWlyZWQiOlsidHlwZSIsIm1ldGhvZCIsImJvZHlUeXBlIiwiYm9keSJdLCJhZGRpdGlvbmFsUHJvcGVydGllcyI6ZmFsc2V9LCJvdXRwdXQiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sImV4YW1wbGUiOnsidHlwZSI6Im9iamVjdCIsImRlc2NyaXB0aW9uIjoiRmFzdCBhcmJpdHJhZ2UtZXhpc3RlbmNlIHNpZ25hbCBmb3IgYSB0b2tlbiBzd2FwIGdyYXBoOiB3aGV0aGVyIGEgcHJvZml0YWJsZSBuZWdhdGl2ZSBjeWNsZSBleGlzdHMgYW5kIHJvdWdobHkgaG93IGJpZywgV0lUSE9VVCByZXZlYWxpbmcgdGhlIGN5Y2xlIHBhdGggKHRoYXQgaXMgdGhlIHJlcG9ydCB0aWVyKS4iLCJwcm9wZXJ0aWVzIjp7InRpZXIiOnsiY29uc3QiOiJwcm9iZSJ9LCJoYXNBcmJpdHJhZ2UiOnsidHlwZSI6ImJvb2xlYW4iLCJkZXNjcmlwdGlvbiI6IlRydWUgaWYgYSBwcm9maXRhYmxlIHJvdW5kLXRyaXAgY3ljbGUgZXhpc3RzLiJ9LCJwcm9maXRCdWNrZXQiOnsidHlwZSI6InN0cmluZyIsImVudW0iOlsibm9uZSIsIjw9MC4xJSIsIjAuMS0wLjUlIiwiMC41LTIlIiwiPjIlIl0sImRlc2NyaXB0aW9uIjoiQ29hcnNlIG1hZ25pdHVkZSBvZiB0aGUgYmVzdCBjeWNsZSBncm9zcyBwcm9maXQuIn0sImhvcHMiOnsidHlwZSI6Im51bWJlciIsImRlc2NyaXB0aW9uIjoiU3dhcHMgaW4gdGhlIGRldGVjdGVkIGN5Y2xlICgwIGlmIG5vbmUpLiJ9LCJub2Rlc0V2YWx1YXRlZCI6eyJ0eXBlIjoibnVtYmVyIn0sImVkZ2VzRXZhbHVhdGVkIjp7InR5cGUiOiJudW1iZXIifX19fSwicmVxdWlyZWQiOlsidHlwZSJdfX0sInJlcXVpcmVkIjpbImlucHV0Il19fX19",
+    "payment_required_decoded": {
+      "x402Version": 2,
+      "error": "Payment required",
+      "resource": {
+        "url": "https://x402-solvers.onrender.com/v1/cycles/probe",
+        "description": "Detect whether an arbitrage opportunity exists in a set of token exchange rates (multi-pool negative-cycle scan). Cheap boolean + magnitude signal for trading agents. POST a swap-rate graph, get back whether a profitable cycle exists and how large \u2014 without the path.",
+        "mimeType": "application/json",
+        "serviceName": "x402-solvers",
+        "tags": [
+          "defi",
+          "arbitrage",
+          "trading",
+          "signal"
+        ]
+      },
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "1000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0xA238AF2e66D9d7301F2D02932931851DdF900Dcd",
+          "maxTimeoutSeconds": 30,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ],
+      "extensions": {
+        "bazaar": {
+          "info": {
+            "input": {
+              "type": "http",
+              "bodyType": "json",
+              "body": {
+                "edges": [
+                  {
+                    "from": "USDC",
+                    "to": "WETH",
+                    "rate": 0.00031,
+                    "fee": 0.0005,
+                    "dex": "aerodrome"
+                  },
+                  {
+                    "from": "WETH",
+                    "to": "USDC",
+                    "rate": 3300,
+                    "fee": 0.0005,
+                    "dex": "uniswap"
+                  }
+                ]
+              },
+              "method": "POST"
+            },
+            "output": {
+              "type": "json",
+              "example": {
+                "tier": "probe",
+                "hasArbitrage": true,
+                "profitBucket": ">2%",
+                "hops": 3,
+                "nodesEvaluated": 3,
+                "edgesEvaluated": 3
+              }
+            }
+          },
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "http"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "POST"
+                    ]
+                  },
+                  "bodyType": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "form-data",
+                      "text"
+                    ]
+                  },
+                  "body": {
+                    "type": "object",
+                    "required": [
+                      "edges"
+                    ],
+                    "properties": {
+                      "edges": {
+                        "type": "array",
+                        "minItems": 1,
+                        "description": "Directed exchange-rate edges describing a token swap graph. Supply the rates you observed; the server makes no RPC calls of its own.",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to",
+                            "rate"
+                          ],
+                          "properties": {
+                            "from": {
+                              "type": "string",
+                              "description": "Source token symbol."
+                            },
+                            "to": {
+                              "type": "string",
+                              "description": "Destination token symbol."
+                            },
+                            "rate": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "Units of `to` per 1 unit of `from`, BEFORE fees."
+                            },
+                            "fee": {
+                              "type": "number",
+                              "minimum": 0,
+                              "exclusiveMaximum": 1,
+                              "description": "Fractional swap fee, e.g. 0.003 for 0.30%. Defaults to 0."
+                            },
+                            "pool": {
+                              "type": "string",
+                              "description": "Pool address; echoed back untouched."
+                            },
+                            "dex": {
+                              "type": "string",
+                              "description": "Venue label; echoed back untouched."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "method",
+                  "bodyType",
+                  "body"
+                ],
+                "additionalProperties": false
+              },
+              "output": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "example": {
+                    "type": "object",
+                    "description": "Fast arbitrage-existence signal for a token swap graph: whether a profitable negative cycle exists and roughly how big, WITHOUT revealing the cycle path (that is the report tier).",
+                    "properties": {
+                      "tier": {
+                        "const": "probe"
+                      },
+                      "hasArbitrage": {
+                        "type": "boolean",
+                        "description": "True if a profitable round-trip cycle exists."
+                      },
+                      "profitBucket": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "<=0.1%",
+                          "0.1-0.5%",
+                          "0.5-2%",
+                          ">2%"
+                        ],
+                        "description": "Coarse magnitude of the best cycle gross profit."
+                      },
+                      "hops": {
+                        "type": "number",
+                        "description": "Swaps in the detected cycle (0 if none)."
+                      },
+                      "nodesEvaluated": {
+                        "type": "number"
+                      },
+                      "edgesEvaluated": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "input"
+            ]
+          }
+        }
+      }
+    },
+    "body": "{}"
+  },
+  "solvers_report": {
+    "url": "https://x402-solvers.onrender.com/v1/cycles/report",
+    "method": "POST",
+    "status": 402,
+    "seconds": 0.32,
+    "content_type": "application/json; charset=utf-8",
+    "payment_required_raw": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly94NDAyLXNvbHZlcnMub25yZW5kZXIuY29tL3YxL2N5Y2xlcy9yZXBvcnQiLCJkZXNjcmlwdGlvbiI6IkZpbmQgYW5kIHJldHVybiB0aGUgZXhhY3QgYXJiaXRyYWdlIGN5Y2xlIGluIGEgc2V0IG9mIHRva2VuIGV4Y2hhbmdlIHJhdGVzOiB0aGUgdG9rZW4gbG9vcCwgZWFjaCBob3Agd2l0aCBwb3N0LWZlZSByYXRlLCBhbmQgZ3Jvc3MgdGhlb3JldGljYWwgcHJvZml0LiBNdWx0aS1wb29sIEJlbGxtYW4tRm9yZCBzY2FuIGZvciB0cmFkaW5nL0RlRmkgYWdlbnRzLiIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInNlcnZpY2VOYW1lIjoieDQwMi1zb2x2ZXJzIiwidGFncyI6WyJkZWZpIiwiYXJiaXRyYWdlIiwidHJhZGluZyIsImFuYWx5c2lzIl19LCJhY2NlcHRzIjpbeyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MyIsImFtb3VudCI6IjI1MDAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwicGF5VG8iOiIweEEyMzhBRjJlNjZEOWQ3MzAxRjJEMDI5MzI5MzE4NTFEZEY5MDBEY2QiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAsImV4dHJhIjp7Im5hbWUiOiJVU0QgQ29pbiIsInZlcnNpb24iOiIyIn19XSwiZXh0ZW5zaW9ucyI6eyJiYXphYXIiOnsiaW5mbyI6eyJpbnB1dCI6eyJ0eXBlIjoiaHR0cCIsImJvZHlUeXBlIjoianNvbiIsImJvZHkiOnsiZWRnZXMiOlt7ImZyb20iOiJVU0RDIiwidG8iOiJXRVRIIiwicmF0ZSI6MC4wMDAzMSwiZmVlIjowLjAwMDUsImRleCI6ImFlcm9kcm9tZSJ9LHsiZnJvbSI6IldFVEgiLCJ0byI6IlVTREMiLCJyYXRlIjozMzAwLCJmZWUiOjAuMDAwNSwiZGV4IjoidW5pc3dhcCJ9XX0sIm1ldGhvZCI6IlBPU1QifSwib3V0cHV0Ijp7InR5cGUiOiJqc29uIiwiZXhhbXBsZSI6eyJ0aWVyIjoicmVwb3J0IiwiaGFzQXJiaXRyYWdlIjp0cnVlLCJjeWNsZSI6WyJVU0RDIiwiV0VUSCIsIlVTREMiXSwicGF0aCI6W3siZnJvbSI6IlVTREMiLCJ0byI6IldFVEgiLCJyYXRlIjowLjAwMDMxLCJmZWUiOjAuMDAwNSwiZWZmZWN0aXZlUmF0ZSI6MC4wMDAzMDk4NDV9XSwiZ3Jvc3NSYXRpbyI6MS4wMjIzLCJwcm9maXRQY3QiOjIuMjMsImhvcHMiOjJ9fX0sInNjaGVtYSI6eyIkc2NoZW1hIjoiaHR0cHM6Ly9qc29uLXNjaGVtYS5vcmcvZHJhZnQvMjAyMC0xMi9zY2hlbWEiLCJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJpbnB1dCI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJ0eXBlIjp7InR5cGUiOiJzdHJpbmciLCJjb25zdCI6Imh0dHAifSwibWV0aG9kIjp7InR5cGUiOiJzdHJpbmciLCJlbnVtIjpbIlBPU1QiXX0sImJvZHlUeXBlIjp7InR5cGUiOiJzdHJpbmciLCJlbnVtIjpbImpzb24iLCJmb3JtLWRhdGEiLCJ0ZXh0Il19LCJib2R5Ijp7InR5cGUiOiJvYmplY3QiLCJyZXF1aXJlZCI6WyJlZGdlcyJdLCJwcm9wZXJ0aWVzIjp7ImVkZ2VzIjp7InR5cGUiOiJhcnJheSIsIm1pbkl0ZW1zIjoxLCJkZXNjcmlwdGlvbiI6IkRpcmVjdGVkIGV4Y2hhbmdlLXJhdGUgZWRnZXMgZGVzY3JpYmluZyBhIHRva2VuIHN3YXAgZ3JhcGguIFN1cHBseSB0aGUgcmF0ZXMgeW91IG9ic2VydmVkOyB0aGUgc2VydmVyIG1ha2VzIG5vIFJQQyBjYWxscyBvZiBpdHMgb3duLiIsIml0ZW1zIjp7InR5cGUiOiJvYmplY3QiLCJyZXF1aXJlZCI6WyJmcm9tIiwidG8iLCJyYXRlIl0sInByb3BlcnRpZXMiOnsiZnJvbSI6eyJ0eXBlIjoic3RyaW5nIiwiZGVzY3JpcHRpb24iOiJTb3VyY2UgdG9rZW4gc3ltYm9sLiJ9LCJ0byI6eyJ0eXBlIjoic3RyaW5nIiwiZGVzY3JpcHRpb24iOiJEZXN0aW5hdGlvbiB0b2tlbiBzeW1ib2wuIn0sInJhdGUiOnsidHlwZSI6Im51bWJlciIsImV4Y2x1c2l2ZU1pbmltdW0iOjAsImRlc2NyaXB0aW9uIjoiVW5pdHMgb2YgYHRvYCBwZXIgMSB1bml0IG9mIGBmcm9tYCwgQkVGT1JFIGZlZXMuIn0sImZlZSI6eyJ0eXBlIjoibnVtYmVyIiwibWluaW11bSI6MCwiZXhjbHVzaXZlTWF4aW11bSI6MSwiZGVzY3JpcHRpb24iOiJGcmFjdGlvbmFsIHN3YXAgZmVlLCBlLmcuIDAuMDAzIGZvciAwLjMwJS4gRGVmYXVsdHMgdG8gMC4ifSwicG9vbCI6eyJ0eXBlIjoic3RyaW5nIiwiZGVzY3JpcHRpb24iOiJQb29sIGFkZHJlc3M7IGVjaG9lZCBiYWNrIHVudG91Y2hlZC4ifSwiZGV4Ijp7InR5cGUiOiJzdHJpbmciLCJkZXNjcmlwdGlvbiI6IlZlbnVlIGxhYmVsOyBlY2hvZWQgYmFjayB1bnRvdWNoZWQuIn19fX19fX0sInJlcXVpcmVkIjpbInR5cGUiLCJtZXRob2QiLCJib2R5VHlwZSIsImJvZHkiXSwiYWRkaXRpb25hbFByb3BlcnRpZXMiOmZhbHNlfSwib3V0cHV0Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyJ9LCJleGFtcGxlIjp7InR5cGUiOiJvYmplY3QiLCJkZXNjcmlwdGlvbiI6IkZ1bGwgYXJiaXRyYWdlLWN5Y2xlIHJlcG9ydDogdGhlIGV4YWN0IHRva2VuIGxvb3AsIGVhY2ggaG9wIHdpdGggaXRzIGVmZmVjdGl2ZSBwb3N0LWZlZSByYXRlLCBhbmQgdGhlIGdyb3NzIHRoZW9yZXRpY2FsIHByb2ZpdCByYXRpby4gUHJlIGdhcywgc2xpcHBhZ2UgYW5kIE1FViBjb21wZXRpdGlvbi4iLCJwcm9wZXJ0aWVzIjp7InRpZXIiOnsiY29uc3QiOiJyZXBvcnQifSwiaGFzQXJiaXRyYWdlIjp7InR5cGUiOiJib29sZWFuIn0sImN5Y2xlIjp7InR5cGUiOiJhcnJheSIsIml0ZW1zIjp7InR5cGUiOiJzdHJpbmcifSwiZGVzY3JpcHRpb24iOiJUb2tlbiBzeW1ib2xzIGluIG9yZGVyOyBmaXJzdCA9PT0gbGFzdCwgY2xvc2luZyB0aGUgbG9vcC4ifSwicGF0aCI6eyJ0eXBlIjoiYXJyYXkiLCJkZXNjcmlwdGlvbiI6IkVkZ2VzIHRyYXZlcnNlZCwgaW4gb3JkZXIuIiwiaXRlbXMiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiZnJvbSI6eyJ0eXBlIjoic3RyaW5nIn0sInRvIjp7InR5cGUiOiJzdHJpbmcifSwicmF0ZSI6eyJ0eXBlIjoibnVtYmVyIn0sImZlZSI6eyJ0eXBlIjoibnVtYmVyIn0sImVmZmVjdGl2ZVJhdGUiOnsidHlwZSI6Im51bWJlciIsImRlc2NyaXB0aW9uIjoicmF0ZSAqICgxIC0gZmVlKS4ifSwicG9vbCI6eyJ0eXBlIjoic3RyaW5nIn0sImRleCI6eyJ0eXBlIjoic3RyaW5nIn19fX0sImdyb3NzUmF0aW8iOnsidHlwZSI6Im51bWJlciIsImRlc2NyaXB0aW9uIjoiUHJvZHVjdCBvZiBlZmZlY3RpdmUgcmF0ZXMgYXJvdW5kIHRoZSBsb29wLiA+MSBtZWFucyBwcm9maXQuIn0sInByb2ZpdFBjdCI6eyJ0eXBlIjoibnVtYmVyIiwiZGVzY3JpcHRpb24iOiIoZ3Jvc3NSYXRpbyAtIDEpICogMTAwLiJ9LCJob3BzIjp7InR5cGUiOiJudW1iZXIifSwibm9kZXNFdmFsdWF0ZWQiOnsidHlwZSI6Im51bWJlciJ9LCJlZGdlc0V2YWx1YXRlZCI6eyJ0eXBlIjoibnVtYmVyIn0sIm5vdGUiOnsidHlwZSI6InN0cmluZyJ9fX19LCJyZXF1aXJlZCI6WyJ0eXBlIl19fSwicmVxdWlyZWQiOlsiaW5wdXQiXX19fX0=",
+    "payment_required_decoded": {
+      "x402Version": 2,
+      "error": "Payment required",
+      "resource": {
+        "url": "https://x402-solvers.onrender.com/v1/cycles/report",
+        "description": "Find and return the exact arbitrage cycle in a set of token exchange rates: the token loop, each hop with post-fee rate, and gross theoretical profit. Multi-pool Bellman-Ford scan for trading/DeFi agents.",
+        "mimeType": "application/json",
+        "serviceName": "x402-solvers",
+        "tags": [
+          "defi",
+          "arbitrage",
+          "trading",
+          "analysis"
+        ]
+      },
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "250000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0xA238AF2e66D9d7301F2D02932931851DdF900Dcd",
+          "maxTimeoutSeconds": 30,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ],
+      "extensions": {
+        "bazaar": {
+          "info": {
+            "input": {
+              "type": "http",
+              "bodyType": "json",
+              "body": {
+                "edges": [
+                  {
+                    "from": "USDC",
+                    "to": "WETH",
+                    "rate": 0.00031,
+                    "fee": 0.0005,
+                    "dex": "aerodrome"
+                  },
+                  {
+                    "from": "WETH",
+                    "to": "USDC",
+                    "rate": 3300,
+                    "fee": 0.0005,
+                    "dex": "uniswap"
+                  }
+                ]
+              },
+              "method": "POST"
+            },
+            "output": {
+              "type": "json",
+              "example": {
+                "tier": "report",
+                "hasArbitrage": true,
+                "cycle": [
+                  "USDC",
+                  "WETH",
+                  "USDC"
+                ],
+                "path": [
+                  {
+                    "from": "USDC",
+                    "to": "WETH",
+                    "rate": 0.00031,
+                    "fee": 0.0005,
+                    "effectiveRate": 0.000309845
+                  }
+                ],
+                "grossRatio": 1.0223,
+                "profitPct": 2.23,
+                "hops": 2
+              }
+            }
+          },
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "http"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "POST"
+                    ]
+                  },
+                  "bodyType": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "form-data",
+                      "text"
+                    ]
+                  },
+                  "body": {
+                    "type": "object",
+                    "required": [
+                      "edges"
+                    ],
+                    "properties": {
+                      "edges": {
+                        "type": "array",
+                        "minItems": 1,
+                        "description": "Directed exchange-rate edges describing a token swap graph. Supply the rates you observed; the server makes no RPC calls of its own.",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to",
+                            "rate"
+                          ],
+                          "properties": {
+                            "from": {
+                              "type": "string",
+                              "description": "Source token symbol."
+                            },
+                            "to": {
+                              "type": "string",
+                              "description": "Destination token symbol."
+                            },
+                            "rate": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "Units of `to` per 1 unit of `from`, BEFORE fees."
+                            },
+                            "fee": {
+                              "type": "number",
+                              "minimum": 0,
+                              "exclusiveMaximum": 1,
+                              "description": "Fractional swap fee, e.g. 0.003 for 0.30%. Defaults to 0."
+                            },
+                            "pool": {
+                              "type": "string",
+                              "description": "Pool address; echoed back untouched."
+                            },
+                            "dex": {
+                              "type": "string",
+                              "description": "Venue label; echoed back untouched."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "method",
+                  "bodyType",
+                  "body"
+                ],
+                "additionalProperties": false
+              },
+              "output": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "example": {
+                    "type": "object",
+                    "description": "Full arbitrage-cycle report: the exact token loop, each hop with its effective post-fee rate, and the gross theoretical profit ratio. Pre gas, slippage and MEV competition.",
+                    "properties": {
+                      "tier": {
+                        "const": "report"
+                      },
+                      "hasArbitrage": {
+                        "type": "boolean"
+                      },
+                      "cycle": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Token symbols in order; first === last, closing the loop."
+                      },
+                      "path": {
+                        "type": "array",
+                        "description": "Edges traversed, in order.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "rate": {
+                              "type": "number"
+                            },
+                            "fee": {
+                              "type": "number"
+                            },
+                            "effectiveRate": {
+                              "type": "number",
+                              "description": "rate * (1 - fee)."
+                            },
+                            "pool": {
+                              "type": "string"
+                            },
+                            "dex": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "grossRatio": {
+                        "type": "number",
+                        "description": "Product of effective rates around the loop. >1 means profit."
+                      },
+                      "profitPct": {
+                        "type": "number",
+                        "description": "(grossRatio - 1) * 100."
+                      },
+                      "hops": {
+                        "type": "number"
+                      },
+                      "nodesEvaluated": {
+                        "type": "number"
+                      },
+                      "edgesEvaluated": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "input"
+            ]
+          }
+        }
+      }
+    },
+    "body": "{}"
+  },
+  "nansen_wbs": {
+    "url": "https://api.nansen.ai/api/v1/tgm/who-bought-sold",
+    "method": "POST",
+    "status": 402,
+    "seconds": 0.28,
+    "content_type": "application/json",
+    "payment_required_raw": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9hcGkubmFuc2VuLmFpL2FwaS92MS90Z20vd2hvLWJvdWdodC1zb2xkIiwiZGVzY3JpcHRpb24iOiJHZXQgXCJUb2tlbiBHb2QgTW9kZVwiIChUR00pIHdobyBib3VnaHQvc29sZCBkYXRhIiwibWltZVR5cGUiOiIifSwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJhc3NldCI6IjB4ODMzNTg5ZkNENmVEYjZFMDhmNGM3QzMyRDRmNzFiNTRiZEEwMjkxMyIsImFtb3VudCI6IjEwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJ2ZXJzaW9uIjoiMiJ9fSx7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NToxOTYiLCJhc3NldCI6IjB4Nzc5RGVkMGM5ZTEwMjIyMjVmOEUwNjMwYjM1YTliNTRiRTcxMzczNiIsImFtb3VudCI6IjEwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNE4oKuMCIsInZlcnNpb24iOiIxIn19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjU2IiwiYXNzZXQiOiIweGNFMjQ0MzlGMkQ5QzZhMjI4OUY3NDExMjBGRTIwMjI0OEI2NjY2NjYiLCJhbW91bnQiOiIxMDAwMDAwMDAwMDAwMDAwMCIsInBheVRvIjoiMHg5MzA1M2YxZTdBNWVGRURhNTMyRmU2OUNiYkU0M2NCRWMzQTBGMTNmIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVuaXRlZCBTdGFibGVzIiwidmVyc2lvbiI6IjEiLCJhc3NldFRyYW5zZmVyTWV0aG9kIjoiZWlwMzAwOSIsInNpZ25lckFkZHJlc3MiOiIweDM0RjdhNjYxMTYwNzgwQ2UxMzQ2ZTZEN0I5NkQyYkUyNDQ1OTA4OTkifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6NTYiLCJhc3NldCI6IjB4OGQwZDAwMGVlNDQ5NDhmYzk4YzliOThhNGZhNDkyMTQ3NmYwOGIwZCIsImFtb3VudCI6IjEwMDAwMDAwMDAwMDAwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiV29ybGQgTGliZXJ0eSBGaW5hbmNpYWwgVVNEIiwidmVyc2lvbiI6IjEiLCJhc3NldFRyYW5zZmVyTWV0aG9kIjoiZWlwMzAwOSIsInNpZ25lckFkZHJlc3MiOiIweDM0RjdhNjYxMTYwNzgwQ2UxMzQ2ZTZEN0I5NkQyYkUyNDQ1OTA4OTkifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6NTYiLCJhc3NldCI6IjB4NTVkMzk4MzI2Zjk5MDU5ZkY3NzU0ODUyNDY5OTkwMjdCMzE5Nzk1NSIsImFtb3VudCI6IjEwMDAwMDAwMDAwMDAwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVGV0aGVyIFVTRCIsInZlcnNpb24iOiIxIiwiYXNzZXRUcmFuc2Zlck1ldGhvZCI6InBlcm1pdDItZXhhY3QiLCJzaWduZXJBZGRyZXNzIjoiMHgzNEY3YTY2MTE2MDc4MENlMTM0NmU2RDdCOTZEMmJFMjQ0NTkwODk5Iiwic3BlbmRlckFkZHJlc3MiOiIweDMwMzhmN2FjM2I0RDFhM2ZlODg2QmRDQjVjRDAxZTlmNkJEZDg2MzMifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6NTYiLCJhc3NldCI6IjB4OEFDNzZhNTFjYzk1MGQ5ODIyRDY4YjgzZkUxQWQ5N0IzMkNkNTgwZCIsImFtb3VudCI6IjEwMDAwMDAwMDAwMDAwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJ2ZXJzaW9uIjoiMSIsImFzc2V0VHJhbnNmZXJNZXRob2QiOiJwZXJtaXQyLWV4YWN0Iiwic2lnbmVyQWRkcmVzcyI6IjB4MzRGN2E2NjExNjA3ODBDZTEzNDZlNkQ3Qjk2RDJiRTI0NDU5MDg5OSIsInNwZW5kZXJBZGRyZXNzIjoiMHgzMDM4ZjdhYzNiNEQxYTNmZTg4NkJkQ0I1Y0QwMWU5ZjZCRGQ4NjMzIn19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjE0MyIsImFzc2V0IjoiMHg3NTQ3MDRCYzA1OUY4QzY3MDEyZkVkNjlCQzhBMzI3YTVhYWZiNjAzIiwiYW1vdW50IjoiMTAwMDAiLCJwYXlUbyI6IjB4OTMwNTNmMWU3QTVlRkVEYTUzMkZlNjlDYmJFNDNjQkVjM0EwRjEzZiIsIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsImV4dHJhIjp7Im5hbWUiOiJVU0RDIiwidmVyc2lvbiI6IjIifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJzb2xhbmE6NWV5a3Q0VXNGdjhQOE5KZFRSRXBZMXZ6cUtxWkt2ZHAiLCJhc3NldCI6IkVQakZXZGQ1QXVmcVNTcWVNMnFOMXh6eWJhcEM4RzR3RUdHa1p3eVREdDF2IiwiYW1vdW50IjoiMTAwMDAiLCJwYXlUbyI6Iko3WnZKRXNwdndQMW9SeFFaN21ZbU5tVDIyTlRtM0dXcTN0N0hFYnZQWll4IiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsiZmVlUGF5ZXIiOiJDak5GVGp2QmhiSkpkMkI1ZVBQTUhSTHgxRUxacGE4ZHdRZ0dMNzI3ZUt3dyJ9fV0sImV4dGVuc2lvbnMiOnsiYmF6YWFyIjp7ImluZm8iOnsiaW5wdXQiOnsidHlwZSI6Imh0dHAiLCJib2R5VHlwZSI6Impzb24iLCJib2R5Ijp7ImNoYWluIjoic29sYW5hIiwidG9rZW5fYWRkcmVzcyI6IjJ6TU1oY1ZRRVhEdGRFNnZzRlM3UzdENW9Vb2RmSkhFOHZkMWduQm91YXV2IiwiZGF0ZSI6eyJmcm9tIjoiMjAyNS0wNS0wMVQwMDowMDowMFoiLCJ0byI6IjIwMjUtMDUtMDNUMjM6NTk6NTlaIn0sImZpbHRlcnMiOnsiaW5jbHVkZV9zbWFydF9tb25leV9sYWJlbHMiOlsiV2hhbGUiLCJTbWFydCBUcmFkZXIiXSwidHJhZGVfdm9sdW1lX3VzZCI6eyJtaW4iOjF9fX0sIm1ldGhvZCI6IlBPU1QifSwib3V0cHV0Ijp7InR5cGUiOiJqc29uIiwiZXhhbXBsZSI6eyJkYXRhIjpbXSwicGFnaW5hdGlvbiI6e319fX0sInNjaGVtYSI6eyIkc2NoZW1hIjoiaHR0cHM6Ly9qc29uLXNjaGVtYS5vcmcvZHJhZnQvMjAyMC0xMi9zY2hlbWEiLCJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJpbnB1dCI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJ0eXBlIjp7InR5cGUiOiJzdHJpbmciLCJjb25zdCI6Imh0dHAifSwibWV0aG9kIjp7InR5cGUiOiJzdHJpbmciLCJlbnVtIjpbIlBPU1QiLCJQVVQiLCJQQVRDSCJdfSwiYm9keVR5cGUiOnsidHlwZSI6InN0cmluZyIsImVudW0iOlsianNvbiIsImZvcm0tZGF0YSIsInRleHQiXX0sImJvZHkiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiY2hhaW4iOnsidHlwZSI6InN0cmluZyJ9LCJ0b2tlbl9hZGRyZXNzIjp7InR5cGUiOiJzdHJpbmcifSwiYnV5X29yX3NlbGwiOnsidHlwZSI6InN0cmluZyJ9LCJkYXRlIjp7InR5cGUiOiJvYmplY3QifSwicGFnaW5hdGlvbiI6eyJ0eXBlIjoib2JqZWN0In0sImZpbHRlcnMiOnsidHlwZSI6Im9iamVjdCJ9LCJvcmRlcl9ieSI6eyJ0eXBlIjoiYXJyYXkifX0sInJlcXVpcmVkIjpbImNoYWluIiwidG9rZW5fYWRkcmVzcyJdfX0sInJlcXVpcmVkIjpbInR5cGUiLCJtZXRob2QiLCJib2R5VHlwZSIsImJvZHkiXSwiYWRkaXRpb25hbFByb3BlcnRpZXMiOmZhbHNlfSwib3V0cHV0Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyJ9LCJleGFtcGxlIjp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImRhdGEiOnsidHlwZSI6ImFycmF5IiwiaXRlbXMiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiYWRkcmVzcyI6eyJ0eXBlIjoic3RyaW5nIn0sImFkZHJlc3NfbGFiZWwiOnsidHlwZSI6InN0cmluZyJ9LCJib3VnaHRfdG9rZW5fdm9sdW1lIjp7InR5cGUiOiJudW1iZXIifSwic29sZF90b2tlbl92b2x1bWUiOnsidHlwZSI6Im51bWJlciJ9LCJ0b2tlbl90cmFkZV92b2x1bWUiOnsidHlwZSI6Im51bWJlciJ9LCJib3VnaHRfdm9sdW1lX3VzZCI6eyJ0eXBlIjoibnVtYmVyIn0sInNvbGRfdm9sdW1lX3VzZCI6eyJ0eXBlIjoibnVtYmVyIn0sInRyYWRlX3ZvbHVtZV91c2QiOnsidHlwZSI6Im51bWJlciJ9LCJuZXRfdG9rZW5fdm9sdW1lIjp7InR5cGUiOiJudW1iZXIifSwibmV0X3ZvbHVtZV91c2QiOnsidHlwZSI6Im51bWJlciJ9fSwicmVxdWlyZWQiOlsiYWRkcmVzcyJdfX0sInBhZ2luYXRpb24iOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsicGFnZSI6eyJ0eXBlIjoiaW50ZWdlciJ9LCJwZXJfcGFnZSI6eyJ0eXBlIjoiaW50ZWdlciJ9LCJpc19sYXN0X3BhZ2UiOnsidHlwZSI6ImJvb2xlYW4ifX19fSwicmVxdWlyZWQiOlsiZGF0YSIsInBhZ2luYXRpb24iXX19LCJyZXF1aXJlZCI6WyJ0eXBlIl19fSwicmVxdWlyZWQiOlsiaW5wdXQiXX19fX0=",
+    "payment_required_decoded": {
+      "x402Version": 2,
+      "error": "Payment required",
+      "resource": {
+        "url": "https://api.nansen.ai/api/v1/tgm/who-bought-sold",
+        "description": "Get \"Token God Mode\" (TGM) who bought/sold data",
+        "mimeType": ""
+      },
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "amount": "10000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:196",
+          "asset": "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
+          "amount": "10000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD\u20ae0",
+            "version": "1"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "United Stables",
+            "version": "1",
+            "assetTransferMethod": "eip3009",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "World Liberty Financial USD",
+            "version": "1",
+            "assetTransferMethod": "eip3009",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x55d398326f99059fF775485246999027B3197955",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "Tether USD",
+            "version": "1",
+            "assetTransferMethod": "permit2-exact",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899",
+            "spenderAddress": "0x3038f7ac3b4D1a3fe886BdCB5cD01e9f6BDd8633"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "1",
+            "assetTransferMethod": "permit2-exact",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899",
+            "spenderAddress": "0x3038f7ac3b4D1a3fe886BdCB5cD01e9f6BDd8633"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:143",
+          "asset": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+          "amount": "10000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "amount": "10000",
+          "payTo": "J7ZvJEspvwP1oRxQZ7mYmNmT22NTm3GWq3t7HEbvPZYx",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+          }
+        }
+      ],
+      "extensions": {
+        "bazaar": {
+          "info": {
+            "input": {
+              "type": "http",
+              "bodyType": "json",
+              "body": {
+                "chain": "solana",
+                "token_address": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+                "date": {
+                  "from": "2025-05-01T00:00:00Z",
+                  "to": "2025-05-03T23:59:59Z"
+                },
+                "filters": {
+                  "include_smart_money_labels": [
+                    "Whale",
+                    "Smart Trader"
+                  ],
+                  "trade_volume_usd": {
+                    "min": 1
+                  }
+                }
+              },
+              "method": "POST"
+            },
+            "output": {
+              "type": "json",
+              "example": {
+                "data": [],
+                "pagination": {}
+              }
+            }
+          },
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "http"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "POST",
+                      "PUT",
+                      "PATCH"
+                    ]
+                  },
+                  "bodyType": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "form-data",
+                      "text"
+                    ]
+                  },
+                  "body": {
+                    "type": "object",
+                    "properties": {
+                      "chain": {
+                        "type": "string"
+                      },
+                      "token_address": {
+                        "type": "string"
+                      },
+                      "buy_or_sell": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "object"
+                      },
+                      "pagination": {
+                        "type": "object"
+                      },
+                      "filters": {
+                        "type": "object"
+                      },
+                      "order_by": {
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "chain",
+                      "token_address"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "method",
+                  "bodyType",
+                  "body"
+                ],
+                "additionalProperties": false
+              },
+              "output": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "example": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string"
+                            },
+                            "address_label": {
+                              "type": "string"
+                            },
+                            "bought_token_volume": {
+                              "type": "number"
+                            },
+                            "sold_token_volume": {
+                              "type": "number"
+                            },
+                            "token_trade_volume": {
+                              "type": "number"
+                            },
+                            "bought_volume_usd": {
+                              "type": "number"
+                            },
+                            "sold_volume_usd": {
+                              "type": "number"
+                            },
+                            "trade_volume_usd": {
+                              "type": "number"
+                            },
+                            "net_token_volume": {
+                              "type": "number"
+                            },
+                            "net_volume_usd": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "address"
+                          ]
+                        }
+                      },
+                      "pagination": {
+                        "type": "object",
+                        "properties": {
+                          "page": {
+                            "type": "integer"
+                          },
+                          "per_page": {
+                            "type": "integer"
+                          },
+                          "is_last_page": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "data",
+                      "pagination"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "input"
+            ]
+          }
+        }
+      }
+    },
+    "body": "{\"x402Version\":2,\"error\":\"Payment required\",\"resource\":{\"url\":\"https://api.nansen.ai/api/v1/tgm/who-bought-sold\",\"description\":\"Get \\\"Token God Mode\\\" (TGM) who bought/sold data\",\"mimeType\":\"\"},\"accepts\":[{\"scheme\":\"exact\",\"network\":\"eip155:8453\",\"asset\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"amount\":\"10000\",\"payTo\":\"0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f\",\"maxTimeoutSeconds\":300,\"extra"
+  },
+  "nansen_netflow": {
+    "url": "https://api.nansen.ai/api/v1/smart-money/netflow",
+    "method": "POST",
+    "status": 402,
+    "seconds": 0.25,
+    "content_type": "application/json",
+    "payment_required_raw": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9hcGkubmFuc2VuLmFpL2FwaS92MS9zbWFydC1tb25leS9uZXRmbG93IiwiZGVzY3JpcHRpb24iOiJHZXQgU21hcnQgTW9uZXkgTmV0ZmxvdyBEYXRhIiwibWltZVR5cGUiOiIifSwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJhc3NldCI6IjB4ODMzNTg5ZkNENmVEYjZFMDhmNGM3QzMyRDRmNzFiNTRiZEEwMjkxMyIsImFtb3VudCI6IjUwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJ2ZXJzaW9uIjoiMiJ9fSx7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NToxOTYiLCJhc3NldCI6IjB4Nzc5RGVkMGM5ZTEwMjIyMjVmOEUwNjMwYjM1YTliNTRiRTcxMzczNiIsImFtb3VudCI6IjUwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNE4oKuMCIsInZlcnNpb24iOiIxIn19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjU2IiwiYXNzZXQiOiIweGNFMjQ0MzlGMkQ5QzZhMjI4OUY3NDExMjBGRTIwMjI0OEI2NjY2NjYiLCJhbW91bnQiOiI1MDAwMDAwMDAwMDAwMDAwMCIsInBheVRvIjoiMHg5MzA1M2YxZTdBNWVGRURhNTMyRmU2OUNiYkU0M2NCRWMzQTBGMTNmIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVuaXRlZCBTdGFibGVzIiwidmVyc2lvbiI6IjEiLCJhc3NldFRyYW5zZmVyTWV0aG9kIjoiZWlwMzAwOSIsInNpZ25lckFkZHJlc3MiOiIweDM0RjdhNjYxMTYwNzgwQ2UxMzQ2ZTZEN0I5NkQyYkUyNDQ1OTA4OTkifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6NTYiLCJhc3NldCI6IjB4OGQwZDAwMGVlNDQ5NDhmYzk4YzliOThhNGZhNDkyMTQ3NmYwOGIwZCIsImFtb3VudCI6IjUwMDAwMDAwMDAwMDAwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiV29ybGQgTGliZXJ0eSBGaW5hbmNpYWwgVVNEIiwidmVyc2lvbiI6IjEiLCJhc3NldFRyYW5zZmVyTWV0aG9kIjoiZWlwMzAwOSIsInNpZ25lckFkZHJlc3MiOiIweDM0RjdhNjYxMTYwNzgwQ2UxMzQ2ZTZEN0I5NkQyYkUyNDQ1OTA4OTkifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6NTYiLCJhc3NldCI6IjB4NTVkMzk4MzI2Zjk5MDU5ZkY3NzU0ODUyNDY5OTkwMjdCMzE5Nzk1NSIsImFtb3VudCI6IjUwMDAwMDAwMDAwMDAwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVGV0aGVyIFVTRCIsInZlcnNpb24iOiIxIiwiYXNzZXRUcmFuc2Zlck1ldGhvZCI6InBlcm1pdDItZXhhY3QiLCJzaWduZXJBZGRyZXNzIjoiMHgzNEY3YTY2MTE2MDc4MENlMTM0NmU2RDdCOTZEMmJFMjQ0NTkwODk5Iiwic3BlbmRlckFkZHJlc3MiOiIweDMwMzhmN2FjM2I0RDFhM2ZlODg2QmRDQjVjRDAxZTlmNkJEZDg2MzMifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6NTYiLCJhc3NldCI6IjB4OEFDNzZhNTFjYzk1MGQ5ODIyRDY4YjgzZkUxQWQ5N0IzMkNkNTgwZCIsImFtb3VudCI6IjUwMDAwMDAwMDAwMDAwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJ2ZXJzaW9uIjoiMSIsImFzc2V0VHJhbnNmZXJNZXRob2QiOiJwZXJtaXQyLWV4YWN0Iiwic2lnbmVyQWRkcmVzcyI6IjB4MzRGN2E2NjExNjA3ODBDZTEzNDZlNkQ3Qjk2RDJiRTI0NDU5MDg5OSIsInNwZW5kZXJBZGRyZXNzIjoiMHgzMDM4ZjdhYzNiNEQxYTNmZTg4NkJkQ0I1Y0QwMWU5ZjZCRGQ4NjMzIn19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjE0MyIsImFzc2V0IjoiMHg3NTQ3MDRCYzA1OUY4QzY3MDEyZkVkNjlCQzhBMzI3YTVhYWZiNjAzIiwiYW1vdW50IjoiNTAwMDAiLCJwYXlUbyI6IjB4OTMwNTNmMWU3QTVlRkVEYTUzMkZlNjlDYmJFNDNjQkVjM0EwRjEzZiIsIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsImV4dHJhIjp7Im5hbWUiOiJVU0RDIiwidmVyc2lvbiI6IjIifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJzb2xhbmE6NWV5a3Q0VXNGdjhQOE5KZFRSRXBZMXZ6cUtxWkt2ZHAiLCJhc3NldCI6IkVQakZXZGQ1QXVmcVNTcWVNMnFOMXh6eWJhcEM4RzR3RUdHa1p3eVREdDF2IiwiYW1vdW50IjoiNTAwMDAiLCJwYXlUbyI6Iko3WnZKRXNwdndQMW9SeFFaN21ZbU5tVDIyTlRtM0dXcTN0N0hFYnZQWll4IiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsiZmVlUGF5ZXIiOiJDak5GVGp2QmhiSkpkMkI1ZVBQTUhSTHgxRUxacGE4ZHdRZ0dMNzI3ZUt3dyJ9fV0sImV4dGVuc2lvbnMiOnsiYmF6YWFyIjp7ImluZm8iOnsiaW5wdXQiOnsidHlwZSI6Imh0dHAiLCJib2R5VHlwZSI6Impzb24iLCJib2R5Ijp7ImNoYWlucyI6WyJldGhlcmV1bSIsInNvbGFuYSJdLCJmaWx0ZXJzIjp7ImV4Y2x1ZGVfc21hcnRfbW9uZXlfbGFiZWxzIjpbIjMwRCBTbWFydCBUcmFkZXIiXSwiaW5jbHVkZV9uYXRpdmVfdG9rZW5zIjpmYWxzZSwiaW5jbHVkZV9zbWFydF9tb25leV9sYWJlbHMiOlsiU21hcnQgVHJhZGVyIl0sImluY2x1ZGVfc3RhYmxlY29pbnMiOmZhbHNlfSwib3JkZXJfYnkiOlt7ImRpcmVjdGlvbiI6IkRFU0MiLCJmaWVsZCI6Im5ldF9mbG93XzI0aF91c2QifV19LCJtZXRob2QiOiJQT1NUIn0sIm91dHB1dCI6eyJ0eXBlIjoianNvbiIsImV4YW1wbGUiOnsiZGF0YSI6W10sInBhZ2luYXRpb24iOnt9fX19LCJzY2hlbWEiOnsiJHNjaGVtYSI6Imh0dHBzOi8vanNvbi1zY2hlbWEub3JnL2RyYWZ0LzIwMjAtMTIvc2NoZW1hIiwidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiaW5wdXQiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIiwiY29uc3QiOiJodHRwIn0sIm1ldGhvZCI6eyJ0eXBlIjoic3RyaW5nIiwiZW51bSI6WyJQT1NUIiwiUFVUIiwiUEFUQ0giXX0sImJvZHlUeXBlIjp7InR5cGUiOiJzdHJpbmciLCJlbnVtIjpbImpzb24iLCJmb3JtLWRhdGEiLCJ0ZXh0Il19LCJib2R5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImNoYWlucyI6eyJ0eXBlIjoiYXJyYXkifSwiZmlsdGVycyI6eyJ0eXBlIjoib2JqZWN0In0sInByZW1pdW1fbGFiZWxzIjp7InR5cGUiOiJib29sZWFuIn0sInBhZ2luYXRpb24iOnsidHlwZSI6Im9iamVjdCJ9LCJvcmRlcl9ieSI6eyJ0eXBlIjoiYXJyYXkifX0sInJlcXVpcmVkIjpbImNoYWlucyJdfX0sInJlcXVpcmVkIjpbInR5cGUiLCJtZXRob2QiLCJib2R5VHlwZSIsImJvZHkiXSwiYWRkaXRpb25hbFByb3BlcnRpZXMiOmZhbHNlfSwib3V0cHV0Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyJ9LCJleGFtcGxlIjp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImRhdGEiOnsidHlwZSI6ImFycmF5IiwiaXRlbXMiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsidG9rZW5fYWRkcmVzcyI6eyJ0eXBlIjoic3RyaW5nIn0sInRva2VuX3N5bWJvbCI6eyJ0eXBlIjoic3RyaW5nIn0sIm5ldF9mbG93XzFoX3VzZCI6eyJ0eXBlIjoibnVtYmVyIn0sIm5ldF9mbG93XzI0aF91c2QiOnsidHlwZSI6Im51bWJlciJ9LCJuZXRfZmxvd183ZF91c2QiOnsidHlwZSI6Im51bWJlciJ9LCJuZXRfZmxvd18zMGRfdXNkIjp7InR5cGUiOiJudW1iZXIifSwiY2hhaW4iOnsidHlwZSI6InN0cmluZyJ9LCJ0b2tlbl9zZWN0b3JzIjp7InR5cGUiOiJhcnJheSJ9LCJ0cmFkZXJfY291bnQiOnsidHlwZSI6ImludGVnZXIifSwidG9rZW5fYWdlX2RheXMiOnsidHlwZSI6ImludGVnZXIifSwibWFya2V0X2NhcF91c2QiOnsidHlwZSI6Im51bWJlciJ9fSwicmVxdWlyZWQiOlsidG9rZW5fYWRkcmVzcyIsInRva2VuX3N5bWJvbCIsIm5ldF9mbG93XzFoX3VzZCIsIm5ldF9mbG93XzI0aF91c2QiLCJuZXRfZmxvd183ZF91c2QiLCJuZXRfZmxvd18zMGRfdXNkIiwiY2hhaW4iLCJ0b2tlbl9zZWN0b3JzIiwidHJhZGVyX2NvdW50IiwidG9rZW5fYWdlX2RheXMiXX19LCJwYWdpbmF0aW9uIjp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InBhZ2UiOnsidHlwZSI6ImludGVnZXIifSwicGVyX3BhZ2UiOnsidHlwZSI6ImludGVnZXIifSwiaXNfbGFzdF9wYWdlIjp7InR5cGUiOiJib29sZWFuIn19fX0sInJlcXVpcmVkIjpbImRhdGEiLCJwYWdpbmF0aW9uIl19fSwicmVxdWlyZWQiOlsidHlwZSJdfX0sInJlcXVpcmVkIjpbImlucHV0Il19fX19",
+    "payment_required_decoded": {
+      "x402Version": 2,
+      "error": "Payment required",
+      "resource": {
+        "url": "https://api.nansen.ai/api/v1/smart-money/netflow",
+        "description": "Get Smart Money Netflow Data",
+        "mimeType": ""
+      },
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "amount": "50000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:196",
+          "asset": "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
+          "amount": "50000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD\u20ae0",
+            "version": "1"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+          "amount": "50000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "United Stables",
+            "version": "1",
+            "assetTransferMethod": "eip3009",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+          "amount": "50000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "World Liberty Financial USD",
+            "version": "1",
+            "assetTransferMethod": "eip3009",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x55d398326f99059fF775485246999027B3197955",
+          "amount": "50000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "Tether USD",
+            "version": "1",
+            "assetTransferMethod": "permit2-exact",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899",
+            "spenderAddress": "0x3038f7ac3b4D1a3fe886BdCB5cD01e9f6BDd8633"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+          "amount": "50000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "1",
+            "assetTransferMethod": "permit2-exact",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899",
+            "spenderAddress": "0x3038f7ac3b4D1a3fe886BdCB5cD01e9f6BDd8633"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:143",
+          "asset": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+          "amount": "50000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "amount": "50000",
+          "payTo": "J7ZvJEspvwP1oRxQZ7mYmNmT22NTm3GWq3t7HEbvPZYx",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+          }
+        }
+      ],
+      "extensions": {
+        "bazaar": {
+          "info": {
+            "input": {
+              "type": "http",
+              "bodyType": "json",
+              "body": {
+                "chains": [
+                  "ethereum",
+                  "solana"
+                ],
+                "filters": {
+                  "exclude_smart_money_labels": [
+                    "30D Smart Trader"
+                  ],
+                  "include_native_tokens": false,
+                  "include_smart_money_labels": [
+                    "Smart Trader"
+                  ],
+                  "include_stablecoins": false
+                },
+                "order_by": [
+                  {
+                    "direction": "DESC",
+                    "field": "net_flow_24h_usd"
+                  }
+                ]
+              },
+              "method": "POST"
+            },
+            "output": {
+              "type": "json",
+              "example": {
+                "data": [],
+                "pagination": {}
+              }
+            }
+          },
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "http"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "POST",
+                      "PUT",
+                      "PATCH"
+                    ]
+                  },
+                  "bodyType": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "form-data",
+                      "text"
+                    ]
+                  },
+                  "body": {
+                    "type": "object",
+                    "properties": {
+                      "chains": {
+                        "type": "array"
+                      },
+                      "filters": {
+                        "type": "object"
+                      },
+                      "premium_labels": {
+                        "type": "boolean"
+                      },
+                      "pagination": {
+                        "type": "object"
+                      },
+                      "order_by": {
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "chains"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "method",
+                  "bodyType",
+                  "body"
+                ],
+                "additionalProperties": false
+              },
+              "output": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "example": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "token_address": {
+                              "type": "string"
+                            },
+                            "token_symbol": {
+                              "type": "string"
+                            },
+                            "net_flow_1h_usd": {
+                              "type": "number"
+                            },
+                            "net_flow_24h_usd": {
+                              "type": "number"
+                            },
+                            "net_flow_7d_usd": {
+                              "type": "number"
+                            },
+                            "net_flow_30d_usd": {
+                              "type": "number"
+                            },
+                            "chain": {
+                              "type": "string"
+                            },
+                            "token_sectors": {
+                              "type": "array"
+                            },
+                            "trader_count": {
+                              "type": "integer"
+                            },
+                            "token_age_days": {
+                              "type": "integer"
+                            },
+                            "market_cap_usd": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "token_address",
+                            "token_symbol",
+                            "net_flow_1h_usd",
+                            "net_flow_24h_usd",
+                            "net_flow_7d_usd",
+                            "net_flow_30d_usd",
+                            "chain",
+                            "token_sectors",
+                            "trader_count",
+                            "token_age_days"
+                          ]
+                        }
+                      },
+                      "pagination": {
+                        "type": "object",
+                        "properties": {
+                          "page": {
+                            "type": "integer"
+                          },
+                          "per_page": {
+                            "type": "integer"
+                          },
+                          "is_last_page": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "data",
+                      "pagination"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "input"
+            ]
+          }
+        }
+      }
+    },
+    "body": "{\"x402Version\":2,\"error\":\"Payment required\",\"resource\":{\"url\":\"https://api.nansen.ai/api/v1/smart-money/netflow\",\"description\":\"Get Smart Money Netflow Data\",\"mimeType\":\"\"},\"accepts\":[{\"scheme\":\"exact\",\"network\":\"eip155:8453\",\"asset\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"amount\":\"50000\",\"payTo\":\"0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f\",\"maxTimeoutSeconds\":300,\"extra\":{\"name\":\"USD Coin\","
+  },
+  "nansen_flows": {
+    "url": "https://api.nansen.ai/api/v1/tgm/flows",
+    "method": "POST",
+    "status": 402,
+    "seconds": 0.26,
+    "content_type": "application/json",
+    "payment_required_raw": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9hcGkubmFuc2VuLmFpL2FwaS92MS90Z20vZmxvd3MiLCJkZXNjcmlwdGlvbiI6IkdldCBcIlRva2VuIEdvZCBNb2RlXCIgKFRHTSkgZmxvd3MgZGF0YSIsIm1pbWVUeXBlIjoiIn0sImFjY2VwdHMiOlt7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NTo4NDUzIiwiYXNzZXQiOiIweDgzMzU4OWZDRDZlRGI2RTA4ZjRjN0MzMkQ0ZjcxYjU0YmRBMDI5MTMiLCJhbW91bnQiOiIxMDAwMCIsInBheVRvIjoiMHg5MzA1M2YxZTdBNWVGRURhNTMyRmU2OUNiYkU0M2NCRWMzQTBGMTNmIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTRCBDb2luIiwidmVyc2lvbiI6IjIifX0seyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6MTk2IiwiYXNzZXQiOiIweDc3OURlZDBjOWUxMDIyMjI1ZjhFMDYzMGIzNWE5YjU0YkU3MTM3MzYiLCJhbW91bnQiOiIxMDAwMCIsInBheVRvIjoiMHg5MzA1M2YxZTdBNWVGRURhNTMyRmU2OUNiYkU0M2NCRWMzQTBGMTNmIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTROKCrjAiLCJ2ZXJzaW9uIjoiMSJ9fSx7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NTo1NiIsImFzc2V0IjoiMHhjRTI0NDM5RjJEOUM2YTIyODlGNzQxMTIwRkUyMDIyNDhCNjY2NjY2IiwiYW1vdW50IjoiMTAwMDAwMDAwMDAwMDAwMDAiLCJwYXlUbyI6IjB4OTMwNTNmMWU3QTVlRkVEYTUzMkZlNjlDYmJFNDNjQkVjM0EwRjEzZiIsIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsImV4dHJhIjp7Im5hbWUiOiJVbml0ZWQgU3RhYmxlcyIsInZlcnNpb24iOiIxIiwiYXNzZXRUcmFuc2Zlck1ldGhvZCI6ImVpcDMwMDkiLCJzaWduZXJBZGRyZXNzIjoiMHgzNEY3YTY2MTE2MDc4MENlMTM0NmU2RDdCOTZEMmJFMjQ0NTkwODk5In19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjU2IiwiYXNzZXQiOiIweDhkMGQwMDBlZTQ0OTQ4ZmM5OGM5Yjk4YTRmYTQ5MjE0NzZmMDhiMGQiLCJhbW91bnQiOiIxMDAwMDAwMDAwMDAwMDAwMCIsInBheVRvIjoiMHg5MzA1M2YxZTdBNWVGRURhNTMyRmU2OUNiYkU0M2NCRWMzQTBGMTNmIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IldvcmxkIExpYmVydHkgRmluYW5jaWFsIFVTRCIsInZlcnNpb24iOiIxIiwiYXNzZXRUcmFuc2Zlck1ldGhvZCI6ImVpcDMwMDkiLCJzaWduZXJBZGRyZXNzIjoiMHgzNEY3YTY2MTE2MDc4MENlMTM0NmU2RDdCOTZEMmJFMjQ0NTkwODk5In19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjU2IiwiYXNzZXQiOiIweDU1ZDM5ODMyNmY5OTA1OWZGNzc1NDg1MjQ2OTk5MDI3QjMxOTc5NTUiLCJhbW91bnQiOiIxMDAwMDAwMDAwMDAwMDAwMCIsInBheVRvIjoiMHg5MzA1M2YxZTdBNWVGRURhNTMyRmU2OUNiYkU0M2NCRWMzQTBGMTNmIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlRldGhlciBVU0QiLCJ2ZXJzaW9uIjoiMSIsImFzc2V0VHJhbnNmZXJNZXRob2QiOiJwZXJtaXQyLWV4YWN0Iiwic2lnbmVyQWRkcmVzcyI6IjB4MzRGN2E2NjExNjA3ODBDZTEzNDZlNkQ3Qjk2RDJiRTI0NDU5MDg5OSIsInNwZW5kZXJBZGRyZXNzIjoiMHgzMDM4ZjdhYzNiNEQxYTNmZTg4NkJkQ0I1Y0QwMWU5ZjZCRGQ4NjMzIn19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjU2IiwiYXNzZXQiOiIweDhBQzc2YTUxY2M5NTBkOTgyMkQ2OGI4M2ZFMUFkOTdCMzJDZDU4MGQiLCJhbW91bnQiOiIxMDAwMDAwMDAwMDAwMDAwMCIsInBheVRvIjoiMHg5MzA1M2YxZTdBNWVGRURhNTMyRmU2OUNiYkU0M2NCRWMzQTBGMTNmIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTRCBDb2luIiwidmVyc2lvbiI6IjEiLCJhc3NldFRyYW5zZmVyTWV0aG9kIjoicGVybWl0Mi1leGFjdCIsInNpZ25lckFkZHJlc3MiOiIweDM0RjdhNjYxMTYwNzgwQ2UxMzQ2ZTZEN0I5NkQyYkUyNDQ1OTA4OTkiLCJzcGVuZGVyQWRkcmVzcyI6IjB4MzAzOGY3YWMzYjREMWEzZmU4ODZCZENCNWNEMDFlOWY2QkRkODYzMyJ9fSx7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NToxNDMiLCJhc3NldCI6IjB4NzU0NzA0QmMwNTlGOEM2NzAxMmZFZDY5QkM4QTMyN2E1YWFmYjYwMyIsImFtb3VudCI6IjEwMDAwIiwicGF5VG8iOiIweDkzMDUzZjFlN0E1ZUZFRGE1MzJGZTY5Q2JiRTQzY0JFYzNBMEYxM2YiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoic29sYW5hOjVleWt0NFVzRnY4UDhOSmRUUkVwWTF2enFLcVpLdmRwIiwiYXNzZXQiOiJFUGpGV2RkNUF1ZnFTU3FlTTJxTjF4enliYXBDOEc0d0VHR2tad3lURHQxdiIsImFtb3VudCI6IjEwMDAwIiwicGF5VG8iOiJKN1p2SkVzcHZ3UDFvUnhRWjdtWW1ObVQyMk5UbTNHV3EzdDdIRWJ2UFpZeCIsIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsImV4dHJhIjp7ImZlZVBheWVyIjoiQ2pORlRqdkJoYkpKZDJCNWVQUE1IUkx4MUVMWnBhOGR3UWdHTDcyN2VLd3cifX1dLCJleHRlbnNpb25zIjp7ImJhemFhciI6eyJpbmZvIjp7ImlucHV0Ijp7InR5cGUiOiJodHRwIiwiYm9keVR5cGUiOiJqc29uIiwiYm9keSI6eyJjaGFpbiI6InNvbGFuYSIsInRva2VuX2FkZHJlc3MiOiIyek1NaGNWUUVYRHRkRTZ2c0ZTN1M3RDVvVW9kZkpIRTh2ZDFnbkJvdWF1diIsImRhdGUiOnsiZnJvbSI6IjIwMjUtMDUtMDFUMDA6MDA6MDBaIiwidG8iOiIyMDI1LTA1LTAzVDIzOjU5OjU5WiJ9LCJsYWJlbCI6InNtYXJ0X21vbmV5IiwiZmlsdGVycyI6eyJwcmljZV91c2QiOnsibWF4IjoxMDAwLCJtaW4iOjAuMDF9LCJ2YWx1ZV91c2QiOnsibWluIjoxMDAwMH19fSwibWV0aG9kIjoiUE9TVCJ9LCJvdXRwdXQiOnsidHlwZSI6Impzb24iLCJleGFtcGxlIjp7ImRhdGEiOltdLCJwYWdpbmF0aW9uIjp7fX19fSwic2NoZW1hIjp7IiRzY2hlbWEiOiJodHRwczovL2pzb24tc2NoZW1hLm9yZy9kcmFmdC8yMDIwLTEyL3NjaGVtYSIsInR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImlucHV0Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyIsImNvbnN0IjoiaHR0cCJ9LCJtZXRob2QiOnsidHlwZSI6InN0cmluZyIsImVudW0iOlsiUE9TVCIsIlBVVCIsIlBBVENIIl19LCJib2R5VHlwZSI6eyJ0eXBlIjoic3RyaW5nIiwiZW51bSI6WyJqc29uIiwiZm9ybS1kYXRhIiwidGV4dCJdfSwiYm9keSI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJjaGFpbiI6eyJ0eXBlIjoic3RyaW5nIn0sInRva2VuX2FkZHJlc3MiOnsidHlwZSI6InN0cmluZyJ9LCJkYXRlIjp7InR5cGUiOiJvYmplY3QifSwibGFiZWwiOnsidHlwZSI6InN0cmluZyJ9LCJwYWdpbmF0aW9uIjp7InR5cGUiOiJvYmplY3QifSwiZmlsdGVycyI6eyJ0eXBlIjoib2JqZWN0In0sIm9yZGVyX2J5Ijp7InR5cGUiOiJhcnJheSJ9fSwicmVxdWlyZWQiOlsiY2hhaW4iLCJ0b2tlbl9hZGRyZXNzIl19fSwicmVxdWlyZWQiOlsidHlwZSIsIm1ldGhvZCIsImJvZHlUeXBlIiwiYm9keSJdLCJhZGRpdGlvbmFsUHJvcGVydGllcyI6ZmFsc2V9LCJvdXRwdXQiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sImV4YW1wbGUiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiZGF0YSI6eyJ0eXBlIjoiYXJyYXkiLCJpdGVtcyI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJkYXRlIjp7InR5cGUiOiJzdHJpbmcifSwiYnVja2V0X2VuZCI6eyJ0eXBlIjoic3RyaW5nIn0sImlzX2NvbXBsZXRlIjp7InR5cGUiOiJib29sZWFuIn0sInByaWNlX3VzZCI6eyJ0eXBlIjoibnVtYmVyIn0sInRva2VuX2Ftb3VudCI6eyJ0eXBlIjoibnVtYmVyIn0sInZhbHVlX3VzZCI6eyJ0eXBlIjoibnVtYmVyIn0sImhvbGRlcnNfY291bnQiOnsidHlwZSI6ImludGVnZXIifSwidG90YWxfaW5mbG93c19hbW91bnQiOnsidHlwZSI6Im51bWJlciJ9LCJ0b3RhbF9vdXRmbG93c19hbW91bnQiOnsidHlwZSI6Im51bWJlciJ9LCJ0b3RhbF9pbmZsb3dzX2NvdW50Ijp7InR5cGUiOiJudW1iZXIifSwidG90YWxfb3V0Zmxvd3NfY291bnQiOnsidHlwZSI6Im51bWJlciJ9LCJ0b3RhbF9pbmZsb3dzX2RleCI6eyJ0eXBlIjoibnVtYmVyIn0sInRvdGFsX291dGZsb3dzX2RleCI6eyJ0eXBlIjoibnVtYmVyIn0sInRvdGFsX2luZmxvd3NfY2V4Ijp7InR5cGUiOiJudW1iZXIifSwidG90YWxfb3V0Zmxvd3NfY2V4Ijp7InR5cGUiOiJudW1iZXIifX0sInJlcXVpcmVkIjpbImRhdGUiXX19LCJwYWdpbmF0aW9uIjp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InBhZ2UiOnsidHlwZSI6ImludGVnZXIifSwicGVyX3BhZ2UiOnsidHlwZSI6ImludGVnZXIifSwiaXNfbGFzdF9wYWdlIjp7InR5cGUiOiJib29sZWFuIn19fSwid2FybmluZ3MiOnsidHlwZSI6ImFycmF5IiwiaXRlbXMiOnsidHlwZSI6InN0cmluZyJ9fX0sInJlcXVpcmVkIjpbImRhdGEiLCJwYWdpbmF0aW9uIl19fSwicmVxdWlyZWQiOlsidHlwZSJdfX0sInJlcXVpcmVkIjpbImlucHV0Il19fX19",
+    "payment_required_decoded": {
+      "x402Version": 2,
+      "error": "Payment required",
+      "resource": {
+        "url": "https://api.nansen.ai/api/v1/tgm/flows",
+        "description": "Get \"Token God Mode\" (TGM) flows data",
+        "mimeType": ""
+      },
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "amount": "10000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:196",
+          "asset": "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
+          "amount": "10000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD\u20ae0",
+            "version": "1"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "United Stables",
+            "version": "1",
+            "assetTransferMethod": "eip3009",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "World Liberty Financial USD",
+            "version": "1",
+            "assetTransferMethod": "eip3009",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x55d398326f99059fF775485246999027B3197955",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "Tether USD",
+            "version": "1",
+            "assetTransferMethod": "permit2-exact",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899",
+            "spenderAddress": "0x3038f7ac3b4D1a3fe886BdCB5cD01e9f6BDd8633"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:56",
+          "asset": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+          "amount": "10000000000000000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "1",
+            "assetTransferMethod": "permit2-exact",
+            "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899",
+            "spenderAddress": "0x3038f7ac3b4D1a3fe886BdCB5cD01e9f6BDd8633"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "eip155:143",
+          "asset": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+          "amount": "10000",
+          "payTo": "0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2"
+          }
+        },
+        {
+          "scheme": "exact",
+          "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "amount": "10000",
+          "payTo": "J7ZvJEspvwP1oRxQZ7mYmNmT22NTm3GWq3t7HEbvPZYx",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+          }
+        }
+      ],
+      "extensions": {
+        "bazaar": {
+          "info": {
+            "input": {
+              "type": "http",
+              "bodyType": "json",
+              "body": {
+                "chain": "solana",
+                "token_address": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+                "date": {
+                  "from": "2025-05-01T00:00:00Z",
+                  "to": "2025-05-03T23:59:59Z"
+                },
+                "label": "smart_money",
+                "filters": {
+                  "price_usd": {
+                    "max": 1000,
+                    "min": 0.01
+                  },
+                  "value_usd": {
+                    "min": 10000
+                  }
+                }
+              },
+              "method": "POST"
+            },
+            "output": {
+              "type": "json",
+              "example": {
+                "data": [],
+                "pagination": {}
+              }
+            }
+          },
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "http"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "POST",
+                      "PUT",
+                      "PATCH"
+                    ]
+                  },
+                  "bodyType": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "form-data",
+                      "text"
+                    ]
+                  },
+                  "body": {
+                    "type": "object",
+                    "properties": {
+                      "chain": {
+                        "type": "string"
+                      },
+                      "token_address": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "object"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "pagination": {
+                        "type": "object"
+                      },
+                      "filters": {
+                        "type": "object"
+                      },
+                      "order_by": {
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "chain",
+                      "token_address"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "method",
+                  "bodyType",
+                  "body"
+                ],
+                "additionalProperties": false
+              },
+              "output": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "example": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string"
+                            },
+                            "bucket_end": {
+                              "type": "string"
+                            },
+                            "is_complete": {
+                              "type": "boolean"
+                            },
+                            "price_usd": {
+                              "type": "number"
+                            },
+                            "token_amount": {
+                              "type": "number"
+                            },
+                            "value_usd": {
+                              "type": "number"
+                            },
+                            "holders_count": {
+                              "type": "integer"
+                            },
+                            "total_inflows_amount": {
+                              "type": "number"
+                            },
+                            "total_outflows_amount": {
+                              "type": "number"
+                            },
+                            "total_inflows_count": {
+                              "type": "number"
+                            },
+                            "total_outflows_count": {
+                              "type": "number"
+                            },
+                            "total_inflows_dex": {
+                              "type": "number"
+                            },
+                            "total_outflows_dex": {
+                              "type": "number"
+                            },
+                            "total_inflows_cex": {
+                              "type": "number"
+                            },
+                            "total_outflows_cex": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "date"
+                          ]
+                        }
+                      },
+                      "pagination": {
+                        "type": "object",
+                        "properties": {
+                          "page": {
+                            "type": "integer"
+                          },
+                          "per_page": {
+                            "type": "integer"
+                          },
+                          "is_last_page": {
+                            "type": "boolean"
+                          }
+                        }
+                      },
+                      "warnings": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "data",
+                      "pagination"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "input"
+            ]
+          }
+        }
+      }
+    },
+    "body": "{\"x402Version\":2,\"error\":\"Payment required\",\"resource\":{\"url\":\"https://api.nansen.ai/api/v1/tgm/flows\",\"description\":\"Get \\\"Token God Mode\\\" (TGM) flows data\",\"mimeType\":\"\"},\"accepts\":[{\"scheme\":\"exact\",\"network\":\"eip155:8453\",\"asset\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"amount\":\"10000\",\"payTo\":\"0x93053f1e7A5eFEDa532Fe69CbbE43cBEc3A0F13f\",\"maxTimeoutSeconds\":300,\"extra\":{\"name\":\"USD Coin\""
+  }
+}
