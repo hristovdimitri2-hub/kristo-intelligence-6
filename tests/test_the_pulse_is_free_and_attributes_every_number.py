@@ -263,6 +263,46 @@ def test_an_unreadable_source_keeps_its_slot_in_the_market_section():
 
 # ── the two payabilities ──────────────────────────────────────────────────────
 
+def test_the_scan_coverage_caveat_is_its_own_headed_line():
+    """THE CAVEAT THE OWNER ASKED FOR, and it must not decay into a footnote.
+
+    Every "market" percentage published about x402 -- including the ones this project
+    quoted all week -- is a percentage of a SAMPLE, and the source says so in a field
+    almost nobody reads. A caveat under a table is a caveat that gets skipped.
+
+    Measured 17.12.2026: nsgoods' last full scan covered 27.9% of the index (50,723 of
+    182,004 resources). The document must state that, state that the rate is over the
+    SCAN rather than the catalogue, and give the complement.
+    """
+    d = doc()
+    cov = d["market"].get("scan_coverage_pct")
+    assert cov and cov.get("value") is not None, (
+        "the pulse no longer publishes scan coverage, so the caveat cannot be made")
+    md = open(PULSE_MD, encoding="utf-8").read()
+    assert "Read this before quoting any market percentage" in md, (
+        "the scan-coverage caveat is not its own headed line; a caveat inside a table "
+        "is a caveat that gets skipped")
+    assert "rate over a SCAN" in md, (
+        "the caveat does not say that the rate is over the scan rather than the index")
+    assert str(cov["value"]) in md, "the caveat does not quote the coverage figure"
+    # and the complement, so a reader knows how much was NOT reached
+    rest = round(100 - float(cov["value"]), 1)
+    assert str(rest) in md, (
+        "the caveat does not state the %s%% that was never reached, so it reads as a "
+        "minor caveat rather than a denominator problem" % rest)
+
+
+def test_the_delta_is_computed_against_a_previous_point_once_one_exists():
+    """The series is the product: with two points, `available` must be true."""
+    import os as _os
+    series = _os.path.join(ROOT, "docs", "PULSE_SERIES.jsonl")
+    lines = [l for l in open(series, encoding="utf-8") if l.strip()]
+    if len(lines) < 2:
+        pytest.skip("only one point in the series so far")
+    assert doc()["deltas"]["available"] is True, (
+        "the series has %d points and the delta still reports unavailable" % len(lines))
+
+
 def test_the_two_payability_figures_are_never_merged_into_one_number():
     """They measure different things and disagree by 22 points. Publishing one number
     would be publishing an incoherence."""

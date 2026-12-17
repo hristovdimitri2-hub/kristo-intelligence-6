@@ -3785,3 +3785,77 @@ whole buyer-side record is published at /pulse under `measured.our_ledger`.
 **Note on cost and what it asks of the owner:** *eight letters, no cost, nothing to paste.
 They go from the project mailbox with the owner's standing permission for project
 correspondence. The one that cannot go by mail is x402apis, and that one is a GitHub issue.*
+
+
+## BB. The eight who measure us — SENT 17.12.2026, six of eight, and the two that are not correspondents
+
+**Status: sent. Recorded here with what was sent, to whom, and what could not be sent.**
+
+| who | address | sent | how the address was established |
+|---|---|---|---|
+| `x402station` | `hello@x402station.io` | **17.12** | found on their `/about`; domain has MX (improvmx) |
+| `CipherHouse` | `cipherhouse@ratingplay.cc` | **17.12** | found on their classifier page; MX via Cloudflare |
+| `dfmarketintel` | `hello@df-data-agent.app` | **17.12** | found on their homepage; MX via Zoho |
+| `Agent Economy Report` | `contact@agenteconomy.report` | **17.12** | found on their `/s/about`; MX via purelymail |
+| `SentinelOracle` | `support@glimind.com` | **17.12** | found on their `/about`; MX via Cloudflare |
+| `x402apis` | — | **17.12, GitHub issue #3** | **no address can work**; see below |
+| `mcptry` | — | **not sent, and there is nothing to send to** | **a registry MIRROR, not a correspondent** |
+| `mcpbeat` | — | **not sent, and there is nothing to send to** | **403 to us; a registry mirror** |
+
+**Every MX record was checked BEFORE sending** — *this project has paid for that lesson twice:
+`ernest@nolimbsfighting.com` rejected seven messages that were all reported "accepted", and
+`x402apis`' own outgoing subdomain has no MX at all.* **All six domains accept mail; the
+sender reported all five accepted, and the mailbox was read back with no new bounce.**
+
+### The two that are not correspondents, and this is the day's second correction
+
+**`mcptry` and `mcpbeat` are mirrors of the OFFICIAL MCP REGISTRY, not publishers with a
+mailbox.** *mcptry's own page says so: "Every listing comes from the official MCP Registry.
+We connect to each remote server on a schedule and publish what happened."* **So the
+relationship with them is not a letter — it is a correct registry entry, and we have one.**
+
+**AND THIS IS WHERE I WAS WRONG FIRST, in the exact shape this project keeps recording.**
+*I searched `mcptry.com/servers/<our host>` , got a **200** containing "Server not found", and
+concluded we were absent.* **Both halves were wrong:**
+
+* **mcptry keys its pages by the REGISTRY NAME, not the host.** *The real page is*
+  `mcptry.com/servers/io.github.hristovdimitri2-hub/kristo-intelligence`, *and it says:*
+  **"Kristo Intelligence MCP server… Working · 285 ms… x402 · $0.25… v6.3.2… GitHub
+  verified".**
+* **the refusal was a 200 with "Server not found" inside the body** — *the shape that fools a
+  crawler, and it fooled me.* **A 200 that means "not found" is a finding about their site;
+  reading it as our absence was a finding about my search.**
+
+**And the registry entry itself is correct, verified:** *22 versions of
+`io.github.hristovdimitri2-hub/kristo-intelligence`; **v6.3.2 is `isLatest: true`**, published
+1.12, with `websiteUrl` = our host and two remotes (`/mcp` streamable-http and `/mcp/sse`).*
+**`glimind`/SentinelOracle lists us too**, under the same registry key.
+
+### The x402apis issue, and why it is the best of the eight
+
+**Their letter cannot be replied to** — *it arrives from `mail@mail.x402apis.com`, a subdomain
+with no MX and no A records; the reply to `hello@x402apis.com` also bounced on 16.12 22:57;
+their site publishes no address (`/about` and `/contact` are 404).* **So the GitHub
+organisation is the only channel, and issues are open on all six repositories.**
+
+**Opened as `x402apis/x402-api-registry#3`**, in the shape their two existing issues use —
+*which matters, because a request somebody can act on is not the same as a letter in a
+queue.* **It carries two things:**
+
+1. **the claim cannot complete, and our side is measured correct** — *32 bytes, exact body,
+  no redirect* — *so it asks what their checker receives and whether the comparison is
+  byte-for-byte or after `.strip()`;*
+2. **and the question that matters more:** ***"you count 46 paid calls to us over 30 days and
+  we cannot produce that number ourselves — of those, how many are from distinct payer
+  addresses, and how many paid you more than once?"*** **That is a cut of the data only they
+  can make, because we see only our own side of each payment.**
+
+**And it is the first message to x402apis that can be received at all.**
+
+### What is owed
+
+* **read the mailbox back** for replies and bounces — *the sender's "accepted" is not delivery;*
+* **`mcptry` and `mcpbeat` are closed as correspondents** and recorded as mirrors, so the next
+  session does not search for their email a second time;
+* **the six letters carry the pulse as the reason to write**, so a reply that engages with the
+  pulse is the outcome to look for.
