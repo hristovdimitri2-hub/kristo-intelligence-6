@@ -1,6 +1,6 @@
 # The x402 Pulse — 2026-12-17
 
-**Built 2026-12-17T18:35:39Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
+**Built 2026-12-17T19:00:11Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
 
 **Free, and meant to be.** *Re-run `scripts/build_pulse.py` to reproduce every line; it is read-only on every source it reads.*
 
@@ -14,7 +14,7 @@
 | scan coverage of the index | 27.9% | nsgoods | 2026-12-13T19:39:49 |
 | median observed price | $0.005 | nsgoods | 2026-12-13T19:39:49 |
 | resource rows in the CDP Bazaar | 1,000 | CDP Bazaar | 2026-12-17 |
-| distinct hosts in the Bazaar | 581 | CDP Bazaar | 2026-12-17 |
+| distinct hosts in the Bazaar | 579 | CDP Bazaar | 2026-12-17 |
 
 ### Read this before quoting any market percentage below
 
@@ -47,13 +47,25 @@
 
 **A correction they published about themselves, carried here because it is the same defect class this project keeps finding:** *their window math assumed 2 s blocks until 6 Dec, so figures published before then covered ~3 days, not 30*
 
+### The one payer figure that a seller cannot see
+
+**30.3% of classified payer addresses are *operator test* — payers whose public Base USDC funding traces back to the seller they pay.** *(their definition; 833 of 2,750 classified addresses, as of 2026-12-17 09:06:32 UTC)*
+
+*The same sample, all four classes:* **169 agent · 833 operator test · 17 human** — *so the addresses that look human are 17 of 2,750, which is a different order of magnitude from every other class.*
+
+*Their own words for why it matters:* **"Seller-side counts such as settlements, paying wallets or 'organic' filters see these payers as customers, because nothing in the payment itself says otherwise."**
+
+**This is the dimension our own payer record does not have.** *That record classifies a payer by how widely it SENDS; this asks who FUNDED it. A payer funded by the seller it pays is an operator test on every seller-side measure, however narrowly it sends — the two tests are independent, and a seller cannot run this one from its own ledger.*
+
+**Added on their recommendation** — *they read our letter, verified the two figures we quoted of theirs, and named this as the line that answers the organic question most directly.* **Their confound is carried with it:** *exchanges, x402 facilitators and high-volume routers fund many unrelated users, so a shared funder of that kind is recorded on the payer as a confound and never moves it into operator test or script on its own.*
+
 ## 3. Our place
 
-*Computed from the field above at 2026-12-17T18:35:39Z. A null is ABSENT, which is not the same as being last.*
+*Computed from the field above at 2026-12-17T19:00:11Z. A null is ABSENT, which is not the same as being last.*
 
 * **x402 Trust:** **not on the graded board** — *absent from the graded board.*
-* **CDP Bazaar:** **2 rows** listed of 1,000 resources from 581 distinct hosts (**0.2%**).
-  * Our listed paths: `/api/arb/opportunities`, `/api/sales`
+* **CDP Bazaar:** **1 rows** listed of 1,000 resources from 579 distinct hosts (**0.1%**).
+  * Our listed paths: `/api/sales`
 * **Price:** our floor is **$0.005** against a market median of **$0.005** — *at or below the median.*
 * **As others rate us:** *Agent Economy reports **$0.15 settled (14d)** and **0 organic paying agents** of **6 paying wallets** — *the same conclusion our own chain read reached independently, from the other side.*
 * Their rating for us: **CC**.
@@ -62,7 +74,10 @@
 
 *Against the pulse of 2026-12-17:*
 
-*Nothing measurable moved since the previous run.*
+| what | was | now | change |
+|---|---|---|---|
+| `field.bazaar_distinct_hosts` | 581 | 579 | -2 |
+| `field.us.bazaar_rows` | 2 | 1 | -1 |
 
 *The series is the product: this document is regenerated daily and each run appends one point.*
 
