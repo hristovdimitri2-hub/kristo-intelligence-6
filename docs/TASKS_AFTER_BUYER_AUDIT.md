@@ -5,6 +5,52 @@
 
 ---
 
+## TIER 0 — THE PULSE (added 17.12.2026, second instruction of the day)
+
+### 0. One document a day, built from everyone who already measures this market
+
+**The owner's reasoning, and it is the point of the item:** *"the six fixes from the last audit
+were correct and changed nothing measurable, because they fixed how we look instead of creating
+something new."* **The pulse is the something new.**
+
+**✅ BUILT AND LIVE 17.12.2026.** *`scripts/build_pulse.py` → `docs/PULSE.md`, `docs/PULSE.json`,
+`docs/PULSE_SERIES.jsonl`, served FREE at `/pulse`, `/pulse.json`, `/api/v1/pulse`,
+`/api/v1/pulse.json` (verified live: HTTP 200, 9 of 9 sources readable).*
+
+**The four sections the brief asked for:** *market size · payer concentration · OUR PLACE · the
+day's deltas.* **Nine sources, all readable on the first run:** *nsgoods (the catalogue index and
+the weekly payability scan), the CDP Bazaar, x402 Trust, x402apis, CipherHouse, Agent Economy,
+Obols, the payability report, and our own ledger.*
+
+**Each of the brief's five rules is ENFORCED rather than intended:**
+
+| rule | how |
+|---|---|
+| every number carries its source and its date | the guard walks every figure and refuses one without `source`/`as_of`/`method` |
+| our place is COMPUTED, never typed | no `our_*` key may be assigned a bare literal — **and that guard was proved RED on the exact mutation it was written for** |
+| published free on a stable path | four paths, all in `X402_FREE_ENDPOINTS`, none in the paid set, each asserted |
+| daily, and the series is the product | `PULSE_SERIES.jsonl`, one append per run, a 05:40 UTC cron with `concurrency` |
+| an unreadable source is reported, not omitted | every source emits a health row; a null must say whether it is `absent` or `unreadable` |
+
+**AND TWO DEFECTS WERE FOUND BY RUNNING IT RATHER THAN READING IT:**
+* the route answered **500** with `NameError: name 'app' is not defined` — *a blueprint has no
+  module-level Flask instance; fixed with `current_app`;*
+* the **first CI run of the guard died at collection** with `ModuleNotFoundError: No module named
+  'flask'`, because the workflow installed only `pytest`. *A guard that cannot be collected is a
+  guard that is not running — the same class as the note in `ci.yml` that a check which does not
+  run is believed.*
+
+**What the first day measured:** *182,004 resources across 6,274 hosts, **but the last full scan
+covered 27.9% of the index** — so published "market rates" are rates over a scan, not over the
+catalogue. Median price **$0.005**, which is exactly our floor. The Bazaar's 1,000 rows come from
+581 hosts and **the largest single host holds 1.7%**, so the catalogue is long-tailed. And we are
+**not on x402 Trust's graded board**, with 2 Bazaar rows of 1,000.*
+
+**⚠️ OWED: the second run, which is what produces a real delta.** *Today's two points are both
+today, so the series says `no previous pulse` and is honest about it.*
+
+---
+
 ## TIER 1 — the first impression (it happens before the buyer pays)
 
 ### 1. The cold start: the first paid call took 15.56 s, the next ones 2.5 s
