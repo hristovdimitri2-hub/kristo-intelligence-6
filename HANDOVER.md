@@ -22570,3 +22570,108 @@ first thing next, ahead of the price, the route and the label.**
 session, its state and how long its statement has run — *the figure that would settle whether a producer holds
 the connection*) and `scripts/db_probe.py` (one trivial query, to separate "the query is wrong" from "the
 channel is broken"). **Both are read-only and both currently fail the same way, which is itself the evidence.**
+
+### 57. 17.12.2026 — a new directory lists us, Agent Economy answers with numbers, and three of my own defects
+
+**THE DAY IN ONE LINE:** *an external directory listed us and we claimed it, an external rating answered our
+correction with better data than we had, and three defects of my own were caught by guards rather than by me.*
+
+#### 57a. `x402apis.com` lists us, and the claim is the first listing we can correct ourselves
+
+**They found us through our OpenAPI document** — *"you're getting this because it's the contact address in
+kristo-intelligence-api.onrender.com's OpenAPI document"* — and their page reads:
+
+```
+14 endpoints (14 healthy, 0 down) · $0.005 to $0.25 · 100% uptime from 210 checks
+PAID CALLS, 30 DAYS: 46 (settled through Coinbase CDP, per the x402 Bazaar)
+Listed since 2026-12-09 · Claimed by its provider: no
+```
+
+**The 46 is a number we could not produce ourselves**, and it is *higher* than our own ledger (34 payments in
+December) because it counts what the Bazaar settled rather than what our code recorded. **A listing that can
+be claimed is the first surface we would not have to email to correct** — *and every listing defect fixed in
+the past two weeks was fixed by asking somebody else.*
+
+**The claim is unresolved and it is theirs to fix, not ours:**
+
+* **Option 1 (DNS TXT at `_x402apis.<host>`) is impossible for us** — *the host is on `onrender.com` and we do
+  not control that zone.*
+* **Option 2 (a file) is satisfied and verified:** `/.well-known/x402apis.txt` → **200, 32 bytes, body exactly
+  `44puwvQtnnsfeYjiEBmk-KxTyBJnU26b`, no redirect.**
+* **Their checker says "doesn't contain your token" anyway.** *Three rounds of fixing our side ended with the
+  same message while an independent fetch returns exactly what the page asks for.*
+* **And their letter cannot be replied to:** *it comes from `mail@mail.x402apis.com`, and that subdomain has
+  **no MX and no A records** — it sends and cannot receive. Their site publishes no address either (`/about`
+  and `/contact` are 404).* **The reply went to `hello@x402apis.com`**, which resolves through Cloudflare
+  Email Routing and can receive. *Every reader who replies to their letter gets a bounce.*
+
+#### 57b. Agent Economy Report answered our correction with data better than ours
+
+**Our letter asked whether "$0 settled/14d" meant organic-only. Their answer, in full:**
+
+* **It was a ROUNDING in the email text, not an organic-only figure.** *"For your service on 16 December it is
+  **$0.26**, which is what your page shows as 'Real settlement (14d)'; the email rounded it to whole dollars.
+  **Emails and lists now show cents below $10.**"* — **they changed it because we asked.**
+* **They see MORE than we do:** *"25 transfers from **9 wallets** to 0xB4Fc…C844, totalling **$1.01**; excluding
+  the declared transfer to 0x5f6d ($0.75), **$0.26**."* **They offered the list.**
+* **AND THE FINDING THAT HURTS:** *"the three wallets you mention are not organic either: **0xeda6…d776 and
+  0xa19f…accc paid 235 and 266 different wallets in one day**, 0xb614…1410 paid 90."* **Our most active payer —
+  eight payments, four days, last one today at 03:20 — is a SWEEPER, not a customer. It never was.**
+* **The one organic payer they count for us: `0x7722…5e4a`**, which paid **$0.005 on 2 December** and has paid
+  at most 29 wallets a day since. **One payment. Five cents.**
+* **Their rule:** *organic = paid two or more services in the index, never paid 30+ different wallets in one
+  day ("sweeper"), and is not a one-day swarm wallet.* **Methodology: `agenteconomy.report/s/methodology`.**
+* **And the sentence worth keeping:** *"So we agree on who is not a customer; the only difference lies just
+  below our dividing line."*
+
+#### 57c. A warning about my own method, from the thread I had not read
+
+**`x402-foundation/x402#4367`** — *"Buyer-side measurements from 25,011 paid x402 calls"* — spent 16.12 on one
+defect, and it is the defect in the joins I wrote by hand:
+
+* *"They are other payments that match payer, recipient and amount inside the same half-minute, **which is
+  exactly the shape a time-window search cannot separate**."*
+* **Their fix: the `AuthorizationUsed` nonce — exact, not temporal.**
+
+**So the rule: when asking "who paid us", use `scripts/inbound_traffic_audit.py`, which joins on `tx_hash` and
+`block_number` — not an ad-hoc join on timestamps.** *My own time-window joins were the weak ones.*
+
+#### 57d. What was built, and what it is worth
+
+* **`/api/arb/opportunities` now names the tokenised equities.** *Tokenised stocks trade mainly on Aerodrome,
+  which is a Base DEX, and this route already read Base DEX spreads — so the pairs were in the data and only
+  the name was missing.* **The join is by symbol, a row the registry does not hold is left untouched, and a
+  labelled row carries `equity_universe_as_of`.** *A miss is never a guess, and a label without its universe
+  date is a claim that cannot be checked.*
+* **The registry** (`data/tokenized_equities.json`): eight contracts, verified on DEXScreener, with real
+  volume — **NVDAc 9.4M USD a day, SPCXc 8.3M.** *`listed_on` is the date THIS registry verified the contract,
+  not the date Base listed it, and `issuer` is null because Coinbase issues some and third parties others.*
+* **`/.well-known/x402apis.txt`** — the claim file, and the neighbour test that proves the edit did not eat
+  the PayCheck route beside it.
+
+#### 57e. Three defects of mine, all the same shape, all caught by guards
+
+| defect | what the guard said |
+|---|---|
+| **the receiver typed into a letter by hand** — `…D2BA…` where EIP-55 has `…D2ba…` | `test_every_published_address_is_checksummed` |
+| **`bump_suite_count --write` also updates `discovery.py`**, and the commit staged only the documents | four tests on `[2055, 2055, 2052, 2055]` |
+| **the claim file served 33 bytes** — the token plus a newline — **answering a 32-byte check** | *their* checker, and my own test could not: it asserted `.strip()`, which passes either way |
+
+**The pattern is one reflex: reproducing what is on screen instead of reading from the source that holds it.**
+*This is the same entry as the Cyrillic twice this week, and the same entry the project already had from an
+earlier session: "I wrote the address by hand in two sections instead of reading it from the one place it
+lives."* **The guards caught all three. The reflex has not changed yet.**
+
+#### 57f. The idea, and the one question that blocks three things
+
+**The idea, from 16.12 and now with numbers behind it:** *every instrument on this rail grades the SELLER —
+x402 Trust, SealKeeper, 402reviews, Lumière, CipherHouse, dfmarketintel, the payability report — and none
+grades the BUYER.* **We are the only party that sees the payer from the inside**, and we already have
+`payer_class`, `distinct_agents_challenged` (501) and `distinct_agents_delivered` (163). *A portable
+reputation for the payer is a thing only a seller can build and a thing that compounds.*
+
+**And §56 still stands: three blocked items are one missing piece** — *a working way to run a periodic job.*
+The audit script cannot read our ledger, the cheap tier cannot be warmed, and the producers cannot be moved
+out, all for the same reason. **The narrow question is still: why did a Render job that returned a full
+payload at 09:25 on 16.12 return nothing at 10:05, while the service read the same database with `ready:
+true` throughout?**
