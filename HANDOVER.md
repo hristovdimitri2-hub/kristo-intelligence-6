@@ -23129,3 +23129,121 @@ went to the right place and the METRIC was measuring a different mechanism.** *B
 failure this repository keeps naming — "when a value exists in two places, read the one that
 is SET" — in its measurement form: **choose the instrument that moves when the cause moves,
 not the one that happens to have a number already.**
+
+
+### 62. 17.12.2026 (fourth session) — THE PULSE, and the four things it settled
+
+**THE DAY IN ONE LINE:** *the owner asked for something NEW rather than another correction,
+and building the pulse answered three open questions as a side effect — including whether
+AgentCore is a list we are absent from (it is not a list we can be in) and whether the
+market's two payability figures contradict each other (they measure different things).*
+
+#### 62a. What was built
+
+**`scripts/build_pulse.py` → `docs/PULSE.md`, `docs/PULSE.json`, `docs/PULSE_SERIES.jsonl`,
+served free at `/pulse`, `/pulse.json`, `/api/v1/pulse`, `/api/v1/pulse.json`.**
+
+**One document, four sections, built from the public data of everyone who already measures
+this market:** *market size · payer concentration · our place · the day's deltas.*
+**Nine sources, all nine readable on the first run:** *nsgoods (the catalogue index and the
+weekly payability scan), the CDP Bazaar, x402 Trust, x402apis, CipherHouse, Agent Economy,
+Obols, the payability report, and our own ledger.*
+
+**Built to the brief's five rules, each enforced rather than intended:**
+
+| rule | how it is enforced |
+|---|---|
+| every number carries its source and its date | the builder returns `{value, source, as_of, method}` and **the guard test walks every figure in the document and refuses one without them** |
+| our place is COMPUTED, never typed | `our_place()` derives ranks from the assembled field; **no `our_*` key may be assigned a bare literal, and that guard was proved RED on the exact mutation it was written for** |
+| published free on a stable path | four paths, all in `X402_FREE_ENDPOINTS`, none in the paid set, each asserted |
+| daily, and the series is the product | `PULSE_SERIES.jsonl`, one append per run; a GH Actions cron at 05:40 UTC with `concurrency` so two runs cannot write one day twice |
+| an unreadable source is reported, not omitted | every source emits a health row; a null must declare whether it is `absent` or `unreadable` |
+
+**AND THE GUARD FOUND A DEFECT IN MY OWN WRITING, which is the part worth recording.**
+*The first typed-rank guard looked for `our_rank = <digits>` and **missed the mutation it
+was written for** — `scripts/_prove_pulse_guards.py` inserted `"our_rank": 4, # TYPED:
+figure(...)` and the suite stayed green.* **So the rule was rewritten as what it actually
+is: no `our_*` key may be assigned a bare number or a bare string anywhere in the builder.**
+*Proved again: 2 failed with the mutation, 14 passed without it.*
+
+**AND ONE REAL BUG CAUGHT BY RUNNING IT RATHER THAN READING IT:** *the route answered **500**
+with `NameError: name 'app' is not defined`, because a blueprint has no module-level Flask
+instance.* **Fixed with `current_app`.** *A route that nothing calls is the exact failure
+this project's notes warn about, and this one was found only because the local route check
+ran it before the commit.*
+
+#### 62b. What the pulse measured on its first day
+
+```
+market       182,004 resources across 6,274 hosts (nsgoods index, scan 2026-12-13)
+             last full scan covered 27.9% of the index — so "market rates" are
+             rates over a SCAN, not over the catalogue
+median price $0.005 (nsgoods) — our floor is $0.005, so we are AT the median
+Bazaar       1,000 rows from 581 distinct hosts; the largest single host holds 1.7%
+             → the catalogue is long-tailed, not concentrated
+payers       2,750 classified addresses, 62.9% behaving like scripts (CipherHouse)
+ours         NOT on x402 Trust's graded board; 2 Bazaar rows of 1,000 (0.2%)
+             Agent Economy: $0.15 settled (14d), 0 organic of 6 paying wallets, rating CC
+```
+
+#### 62c. THE TWO PAYABILITIES ARE NOT IN CONTRADICTION, and the pulse says so with both denominators
+
+**A contradiction had been sitting unexamined in this repository.** *nsgoods reports
+**97.2%** payable; our own `x402check` measured **24.5% of 400 Coinbase-catalogue endpoints
+as not payable as listed**.* **Read from each source's own words, they are different tests:**
+
+* **nsgoods' `payable`** = *"Reachable + well-formed 402 + (Solana) destination-ATA
+  existence"* — **STRUCTURAL**: does the endpoint answer correctly.
+* **`x402check`** = can it actually be **PAID** as listed — **FUNCTIONAL**.
+
+**An endpoint can answer a perfect 402 and still be unpayable** — *a wrong `payTo`, an asset
+the facilitator does not settle, an expired facilitator.* **The structural test cannot see
+any of those, and the functional test cannot see the rest of the catalogue.** *Publishing
+one number would have been publishing an incoherence, so the pulse prints both with their
+denominators, and `test_the_two_payability_figures_are_never_merged_into_one_number` keeps
+them apart.**
+
+#### 62d. TASK 3, AND TWO OF THE THREE LISTS ARE ANSWERED
+
+**vAPI-Network — NOT a listing, a CODE registry, and the answer is a named one.**
+*PR #240 was merged on 17.12 and added `packages/sources/src/x402pilot.ts`: an 831-line
+TypeScript adapter that queries a discovery service and verifies its Ed25519 JWKS
+attestations.* **So the registry accepts SOURCES, and being in it means shipping an adapter,
+not submitting a URL.** *The existing set is `bazaar`, `x402scan`, `x402pilot`, `local-file`
+and `vapi-registry`.* **The honest reading: this is a real door and it opens onto a code
+contribution, which is a task with a different cost from the one the list implied.**
+
+**AWS AgentCore — WE ARE ABSENT, AND ABSENT IS THE ONLY POSSIBLE STATE.**
+*The record had this UNCHECKED and asked "can a seller our size list at all?"* **The answer
+is that there is no public third-party catalogue to be in:** *"Registry — a centralized
+catalog for discovering and managing agents, MCP servers, tools, skills and custom resources
+**across your organization**... a governed workflow for publishing, reviewing, and approving
+resources."* **That is an INTERNAL registry an organization fills with its OWN resources.**
+**The public channel is AWS Marketplace, which needs seller registration (legal entity, tax,
+banking) — and that is the owner's decision, not a listing we omitted.**
+
+**AND THE x402 RELEVANCE IS REAL BUT DIFFERENT, WHICH IS THE USEFUL PART:** *AgentCore
+Payments "integrates with ... **any x402-compatible or MPP-compatible endpoint**", and agents
+pay through Coinbase CDP and Privy wallets.* **So the integration that matters is not a
+listing — it is that our 402 is payable by an AgentCore agent, and that is a CONFORMANCE
+property we can test rather than a form we can fill.** *We already hold three independent
+conformance results: Lumière PayCheck **A, 100/100, "proceed"**; x402 Doctor **payable 3/3
+days**; Optitransfer **72 of 72 checks, nine routes**.* **That is the answer to AgentCore,
+and it is better than a listing would have been.**
+
+**Xona** — *the letter is sent (§AY), and `xona.ai` is a different company: **an AI interior
+design tool**. The Xona in our records is `xona_agent`, on Incentiv, reached at
+`contact@xona-agent.com` via the `xona-labs` organisation. **Recorded because searching the
+name returns the wrong company, which is how a list entry becomes a dead end.***
+
+#### 62e. What is owed from this
+
+1. **The pulse must run once more to produce a real DELTA.** *Today's run is the baseline and
+   says so; the second run is what makes the series a product.*
+2. **The eight letters (§BA) are drafted and not sent.** *They carry the pulse as the reason
+   and the question is one line: what do you see that we do not?*
+3. **vAPI-Network is a code contribution**, not a submission — *recorded as a task with its
+   real cost.*
+4. **TIER 3.7 is still untouched**: *the $0.005 cached verdict across five surfaces.*
+5. **And the owner's four items** — *Render workers (one field), x402apis via a GitHub issue,
+   the Agent Economy list, CipherHouse.*

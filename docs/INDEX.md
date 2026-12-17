@@ -67,7 +67,7 @@ answering on 15 paths**, and the two counts are both true.*
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 23,132 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 23,250 lines |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
@@ -187,7 +187,7 @@ answering on 15 paths**, and the two counts are both true.*
 | `integrations/dashboard_store.py` | ~5200 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~5100 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 2083 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 2098 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the

@@ -657,6 +657,19 @@ X402_FREE_ENDPOINTS = {
     # and took it as "our reading, not a published number", and KG-NINJA is building a pre-payment
     # gate that needs the same thing. It is a public good here and a credential there.
     "/api/v1/refusal-census",
+    # THE PULSE. A daily document assembled from the public data of everyone who measures
+    # this market, and FREE because that is the whole point of it: it is a SHOP WINDOW, and
+    # a shop window with a door charge is not a shop window.
+    #
+    # The owner's instruction of 17.12.2026: *"six fixes from the last audit were correct
+    # and changed nothing measurable, because they fixed how we look instead of creating
+    # something new."* This is the something new, and the reason it must not be priced is
+    # the reason a directory listing must not be: **the document's value is that strangers
+    # read it and write to us, and a paywall would stop exactly that.**
+    #
+    # Three paths, one document: `/pulse` for a human, `/api/v1/pulse` for a machine, and
+    # `.json` for a client that wants the bytes without content negotiation.
+    "/pulse", "/pulse.json", "/api/v1/pulse", "/api/v1/pulse.json",
 }
 
 # ── Logging ────────────────────────────────────────────────────────────────

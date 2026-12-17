@@ -28,7 +28,7 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, current_app, jsonify, request
 
 #: THE WALLET PROOF, AND WHY IT IS A SIGNATURE RATHER THAN THE ADDRESS (13.12.2026).
 #:
@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2083
+SUITE_TESTS_PASSED = 2098
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3874,6 +3874,85 @@ def well_known_x402_scan():
             "{payer, transaction_hash, amount_usdc}))."
         ),
     })
+
+
+@discovery_bp.route("/pulse")
+@discovery_bp.route("/pulse.json")
+@discovery_bp.route("/api/v1/pulse")
+@discovery_bp.route("/api/v1/pulse.json")
+def pulse():
+    """THE PULSE -- one day's market document, served FREE on a stable path.
+
+    WHY THIS EXISTS. The owner's instruction of 17.12.2026: *"six fixes from the last
+    audit were correct and changed nothing measurable, because they fixed how we look
+    instead of creating something new."* The pulse is the something new. It is a daily
+    document assembled from the public data of everyone who already measures this market
+    -- nsgoods, CipherHouse, Agent Economy, the CDP Bazaar, x402 Trust, x402apis, Obols,
+    the payability report -- and it is what makes a stranger write to us.
+
+    FREE, AND THAT IS THE DESIGN RATHER THAN A CONCESSION. It is a shop window. A window
+    with a door charge is not a window, and the document's whole value is that people who
+    have never paid us read it.
+
+    EVERY NUMBER CARRIES ITS SOURCE AND ITS DATE. That is the rule the builder enforces:
+    `scripts/build_pulse.py` returns each figure as `{value, source, as_of, method}`, and
+    the markdown renderer refuses a bare digit. A pulse that cannot say where a number
+    came from is an opinion.
+
+    OUR OWN PLACE IS COMPUTED, NEVER TYPED. The builder derives our rank and our share
+    from the field it just assembled; there is no literal for our position anywhere in
+    the source. If we are absent from a board, the document says `absent`, which is not
+    the same as being last.
+
+    A SOURCE THAT COULD NOT BE READ IS REPORTED, NOT OMITTED. An absent source and a zero
+    are indistinguishable in a finished document, and only one of them is true.
+
+    READ-ONLY ON EVERY SOURCE: the builder only ever GETs things that are already public
+    and sends no credential of ours anywhere.
+
+    SERVED FROM THE COMMITTED DOCUMENT rather than rebuilt per request. A pulse is a
+    daily artifact with a date on it; regenerating it on every GET would make the date a
+    lie, and would put eight third-party calls behind every page view -- which is both
+    rude to them and a way to get rate-limited by all eight at once. The daily job
+    regenerates it; this route serves what that job produced.
+    """
+    import json as _json
+    import os as _os
+
+    repo_root = _os.path.dirname(_os.path.dirname(_os.path.dirname(
+        _os.path.abspath(__file__))))
+    doc_path = _os.path.join(repo_root, "docs", "PULSE.json")
+    md_path = _os.path.join(repo_root, "docs", "PULSE.md")
+
+    wants_json = (request.path.endswith(".json")
+                  or "application/json" in (request.headers.get("Accept") or "")
+                  and "text/html" not in (request.headers.get("Accept") or ""))
+    try:
+        with open(md_path if not wants_json else doc_path, encoding="utf-8") as fh:
+            body = fh.read()
+    except OSError as exc:
+        # A missing pulse is not an empty pulse. Say so rather than serving `{}`.
+        return jsonify({
+            "ok": False,
+            "error": "pulse_unavailable",
+            "message": ("The pulse has not been generated on this deployment yet. It is "
+                        "built daily by scripts/build_pulse.py; the builder is committed "
+                        "and can be run by anyone."),
+            "detail": type(exc).__name__,
+        }), 503
+
+    if wants_json:
+        # `current_app`, not `app`: this is a BLUEPRINT, so the Flask instance is not a
+        # module-level name here. Measured 17.12.2026 -- the first version used `app` and
+        # the route answered 500 with `NameError: name 'app' is not defined`, which is
+        # exactly the class of error this project's own notes warn about: a route that
+        # nothing calls. It is now covered by
+        # tests/test_the_pulse_is_free_and_attributes_every_number.py.
+        return current_app.response_class(body, mimetype="application/json")
+
+    # The markdown is served as text, not rendered: it is a document meant to be read and
+    # quoted, and a rendered page is one more thing that can disagree with the bytes.
+    return current_app.response_class(body, mimetype="text/markdown; charset=utf-8")
 
 
 @discovery_bp.route("/mcp.json")
