@@ -23247,3 +23247,166 @@ name returns the wrong company, which is how a list entry becomes a dead end.***
 4. **TIER 3.7 is still untouched**: *the $0.005 cached verdict across five surfaces.*
 5. **And the owner's four items** — *Render workers (one field), x402apis via a GitHub issue,
    the Agent Economy list, CipherHouse.*
+
+
+### 63. 17.12.2026 (fifth session) — the eight letters were sent, and two of the eight are not correspondents
+
+**THE DAY IN ONE LINE:** *the owner said send them yourself, and doing it found that the
+list of "eight who measure us" contains six correspondents and two registry mirrors — and
+that I had already mis-read one of those mirrors as our absence.*
+
+#### 63a. Sent, with every address verified first
+
+**Five by mail, one as a GitHub issue, and two that have no address to send to:**
+
+| who | address | how it was established |
+|---|---|---|
+| `x402station` | `hello@x402station.io` | their `/about`; MX via improvmx |
+| `CipherHouse` | `cipherhouse@ratingplay.cc` | their classifier page; MX via Cloudflare |
+| `dfmarketintel` | `hello@df-data-agent.app` | their homepage; MX via Zoho |
+| `Agent Economy Report` | `contact@agenteconomy.report` | their `/s/about`; MX via purelymail |
+| `SentinelOracle` | `support@glimind.com` | their `/about`; MX via Cloudflare |
+| `x402apis` | **GitHub issue #3** | no address can work — see 63c |
+| `mcptry` | **nothing to send to** | a registry MIRROR, not a correspondent |
+| `mcpbeat` | **nothing to send to** | 403 to us; a registry mirror |
+
+**EVERY MX RECORD WAS CHECKED BEFORE SENDING, and that is not a formality here.** *This
+project has paid for it twice: `ernest@nolimbsfighting.com` rejected seven messages that were
+all reported "accepted", and x402apis' own outgoing subdomain has no MX at all.* **All six
+domains resolve MX; all five were accepted by the sender; the mailbox was read back and
+**no new bounce arrived** — only the old x402apis one from 16.12.*
+
+#### 63b. TWO OF THE EIGHT ARE MIRRORS, AND I HAD ALREADY MIS-READ ONE
+
+**`mcptry` says it itself:** *"Every listing comes from the official MCP Registry. We connect
+to each remote server on a schedule and publish what happened."* **So the relationship with
+it is not a letter — it is a correct registry entry, and we have one.**
+
+**AND THIS IS WHERE I WAS WRONG FIRST, in the shape this project keeps recording.** *I
+searched `mcptry.com/servers/<our host>`, received a **200** containing "Server not found" as
+text, and concluded we were absent from mcptry.* **Both halves were wrong:**
+
+* **mcptry keys its pages by the REGISTRY NAME, not the host.** *The real page is
+  `mcptry.com/servers/io.github.hristovdimitri2-hub/kristo-intelligence`, and it reads:*
+  **"Kristo Intelligence MCP server … Working · 285 ms … x402 · $0.25 … v6.3.2 … GitHub
+  verified".**
+* **the refusal was a 200 whose BODY said "Server not found"** — *the shape that fools a
+  crawler, and it fooled me.* **A 200 that means "not found" is a finding about their site.
+  Reading it as our absence was a finding about my search, and I very nearly wrote it into a
+  report as theirs.**
+
+**AND THE REGISTRY ENTRY ITSELF IS CORRECT, verified rather than assumed:** *22 versions of
+`io.github.hristovdimitri2-hub/kristo-intelligence`; **v6.3.2 is `isLatest: true`**, published
+1.12, `websiteUrl` = our host, two remotes (`/mcp` streamable-http and `/mcp/sse`).*
+**`glimind`/SentinelOracle lists us too, under the same registry key.**
+
+#### 63c. x402apis is reached, and the issue is the best of the eight messages
+
+**Their letter cannot be replied to** — *it arrives from `mail@mail.x402apis.com`, a subdomain
+with no MX and no A records; the reply to `hello@x402apis.com` also bounced on 16.12 22:57;
+their site publishes no address (`/about` and `/contact` are both 404).* **The GitHub
+organisation is the only channel and issues are open on all six repositories.**
+
+**Opened as `x402apis/x402-api-registry#3`, in the shape their two existing issues already
+use** — *a Service heading, URLs, what is available, prices — because a request somebody can
+act on is not a letter in a queue.* **It carries two things:**
+
+1. **the claim cannot complete and our side is measured correct** — *32 bytes, exact body, no
+   redirect* — *so it asks what their checker receives, and whether the comparison is
+   byte-for-byte or after `.strip()`;*
+2. **the question that matters more:** ***"you count 46 paid calls to us over 30 days and we
+   cannot produce that number ourselves — of those, how many are from distinct payer
+   addresses, and how many paid you more than once?"*** **Only they can make that cut, because
+   we see one side of each payment.**
+
+#### 63d. TASK 2 — AN AGENTCORE AGENT CAN PAY US, PROVEN LINK BY LINK
+
+**The question was never "get listed".** *AgentCore Registry is **internal to an
+organization** — "a centralized catalog … across your organization" — so there is no public
+catalogue to be absent from; the public channel is AWS Marketplace, a seller registration and
+the owner's decision.* **The checkable property is whether an agent of the kind AgentCore
+Payments describes can pay one of our routes, and it decomposes into five links.**
+
+**All seven shape properties of our live 402 PASS, measured against the challenge itself:**
+*scheme `exact`; network `eip155:8453`; asset = USDC on Base; a well-formed `payTo`; the amount
+in atomic units; **the EIP-712 domain in `extra.name`/`extra.version`**; and a stated timeout.*
+
+**AND THE RAIL WAS TESTED RATHER THAN ASSERTED.** *An EIP-3009 authorization was signed
+against the live challenge — the same flow an embedded CDP or Privy wallet performs — and
+handed to the rail.* **The result, per link:**
+
+```
+1  challenge fetched and parsed            yes, we signed against it
+2  EIP-712 signature recovered             yes, or the refusal would differ
+3  payer identified                        yes, named in `reason`
+4  payment routed to the facilitator       yes, `payai:` prefix in the reason
+5  the FUNDS existed                       NO -- and it is NAMED, not pretended
+```
+
+**THE FIFTH LINK IS THE HONEST PART.** *The demo wallet holds $0.001515 against a $0.005
+route, so a SETTLED payment cannot be demonstrated from here without funding it.* **The test
+refused to run rather than fake it, and then ran the unfunded case instead — which is
+informative precisely because a route that CANNOT be paid fails at link 1 or 2: a 400 on an
+unreadable payload, an HTML error page, or a 402 loop.** *Ours reaches link 5 and answers
+`settlement_failed: payai:invalid_exact_evm_insufficient_balance`.*
+
+**AND THE REFUSAL FIX FROM THE MORNING IS CONFIRMED LIVE:** *the message now **leads** with
+"Your wallet does not hold enough USDC for this call" on both funding-short routes, where this
+morning it named four causes with the true one last.*
+
+**The one thing not yet done, named rather than hidden:** *a funded settlement on this rail
+from a wallet of the CDP/Privy kind.* **The buyer test on 17.12 settled five times from a
+plain EIP-3009 signer, which is the same signing flow; what funding would add is the
+confirmation that a CDP-issued authorization specifically settles, and that needs about
+$0.05 in the demo wallet.**
+
+#### 63f. TASK 4a ANSWERED — it is `--threads`, not `--workers`, and the burst says so
+
+**The task file said the 15.56 s "was queue waiting: 30 requests to `/mcp` in 1.5 seconds
+against one worker. It is one field in Render."** *Both halves are right and the field is not
+the one that phrasing implies.*
+
+**THE CONFIGURATION, READ FROM THE RENDER API RATHER THAN FROM THE REPOSITORY** — *because
+the repository has `DEPLOYMENT.md` and a `Procfile` and neither is what runs:*
+`plan=starter`, `numInstances=1`,
+`gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120 main:app`.
+
+**AND THE BURST, MEASURED PER SECOND FROM `request_log`:**
+
+```
+07:21:25   11 requests
+07:21:26   14 requests      <- 14 in ONE SECOND against --threads 8
+07:21:27    5 requests
+
+a normal minute on this host: busiest second = 3 requests, mean 1.3
+the 30 /mcp rows arrive with inter-arrival gaps of 3.6 ms, 2.5 ms, 1.4 ms, 0.8 ms ...
+```
+
+**So the ceiling is 8 concurrent handlers, 14 arrived inside one second, and the excess
+waited on a THREAD.** *The sub-millisecond inter-arrival gaps are the signature: those
+requests are not spaced by the network, they are queued internally and logged as they
+complete.*
+
+**WHY THIS IS NOT PEDANTRY: `--workers` ON THIS APP MULTIPLIES THE BACKGROUND THREADS.**
+*`_start_background_threads` starts a blockchain monitor, an arb radar, a dashboard scan, a
+keep-alive and more, and each gunicorn worker would run its own set — 3 workers is 3
+blockchain monitors against one RPC budget.* **The flag `KRISTO_DISABLE_BACKGROUND_THREADS`
+exists precisely because a second process doubles all of that.** *So the cheap change and the
+expensive one are not interchangeable, and the measurement says the cheap one is the right
+one first.*
+
+**WHAT IS PROPOSED:** *`--threads 16`, which is a start-command edit and costs nothing.*
+**WHAT IS THE OWNER'S DECISION:** *instances or plan tier, which is money.* **And what is NOT
+claimed:** *that the queue explains all 15.56 s — only that this is the first cause found with
+a number rather than a plausible story, and that 14-against-8 is over-subscription rather than
+a theory.*
+
+#### 63e. What is owed from this session
+
+1. **Read the mailbox back again tomorrow** — *the sender's "accepted" is not delivery, and a
+   reply to any of the six is the outcome the letters were sent for.*
+2. **`mcptry` and `mcpbeat` are closed as correspondents** and recorded as registry mirrors,
+   so no future session searches for an address that does not exist.
+3. **The pulse's second point**, and the 27.9% scan-coverage caveat as its own line.
+4. **Funding the demo wallet** if the CDP-rail confirmation is wanted — *about $0.05.*
+5. **The owner's four:** *Render workers, the $0.005 route, Agent Economy's list, CipherHouse.*

@@ -773,6 +773,36 @@ def render_markdown(doc: dict) -> str:
     A("| distinct hosts in the Bazaar | %s | CDP Bazaar | %s |"
       % (_v(baz.get("distinct_hosts")), doc["date"]))
     A("")
+    # ── THE CAVEAT, AS ITS OWN HEADED LINE, BECAUSE NOBODY ELSE PUBLISHES IT ────
+    #
+    # The owner asked for this on 17.12.2026, and the reason is worth stating: every
+    # "market" percentage published about x402 -- including the ones this project quoted
+    # all week -- is a percentage of a SAMPLE, and the source that produces them says so
+    # in a field almost nobody reads. A caveat under a table is a caveat that gets
+    # skipped; a caveat with its own heading is one a reader cannot miss.
+    cov = ns.get("scan_coverage_pct") or {}
+    if cov.get("value") is not None:
+        pct = float(cov["value"])
+        rest = round(100 - pct, 1)
+        A("### Read this before quoting any market percentage below")
+        A("")
+        A("**Every rate in this document that comes from nsgoods is a rate over a SCAN, "
+          "not over the catalogue.** *Their last full scan covered **%s%%** of the index "
+          "\u2014 **%s of %s resources** \u2014 and their own `/health` states both numbers "
+          "beside each other.*"
+          % (_v(cov), _v(ns.get("scanned_resources")), _v(ns.get("indexed_resources"))))
+        A("")
+        A("*That matters because the shape of a scan is not the shape of the index: a "
+          "scanner that reaches %s%% of hosts preferentially reaches the hosts that "
+          "ANSWER. **So a high scan coverage and a high payability rate are partly the "
+          "same fact** \u2014 reachable hosts get scanned, and scanned hosts get counted "
+          "\u2014 and neither number says anything about the %s%% nobody reached.*"
+          % (_v(cov), _v({"value": rest})))
+        A("")
+        A("**Nobody else publishes this caveat**, and it applies to every market figure "
+          "quoted in this ecosystem \u2014 including the ones this project itself used "
+          "before it started measuring for itself.")
+        A("")
     if doc["market"].get("largest_host_share_pct") is not None:
         A("**Concentration of the catalogue:** *the largest single host holds **%s%%** of "
           "the %s rows returned.*"
