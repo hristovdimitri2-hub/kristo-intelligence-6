@@ -76,11 +76,39 @@ a SETTLED CANARY, and no alias has one. `tests/test_the_aliases_are_published_an
 (5 tests) asserts both halves, because "publish the aliases" becomes "claim proven demand" if the second
 half is lost.*
 
-**Still owed — the two numbers, AFTER the deploy:**
-* **Bazaar 3 → 8.** *The same measurement that produced "3 of 1,000".*
-* **CDP search: the 11-of-20 baseline at `main.py:255` → more.**
-**The guard is unchanged:** *if the Bazaar count rises and no new external payer appears in the window,
-**discovery was never the constraint**, and the direction changes.*
+**⚠️ MEASURED AFTER THE DEPLOY, 17.12.2026, AND THE PREDICTION FAILED — WHICH IS THE USEFUL RESULT.**
+*The aliases **are** published: verified live, **5/5 on both** `/.well-known/x402` and
+`/.well-known/x402.json`. And the Bazaar went the **wrong way**.*
+
+```
+/.well-known/x402         5/5 aliases   <- the fix worked
+/.well-known/x402.json    5/5 aliases   <- the fix worked
+CDP Bazaar                2 of our routes (was 3), aliases 0/5
+```
+
+**WHY, AND THE TIMESTAMP SETTLES IT.** *Each Bazaar row carries `lastUpdated`; ours read
+`2026-12-12T18:14:42` and `2026-12-07T14:00:28` — **settlement times, not deploy times**.*
+**So the Bazaar does not read our well-known document at all: it indexes what a paying
+client ECHOES at settlement**, *which is what `main.py:3761-3766` already says in its own
+words ("the catalogue is populated by the settled payload").* **A route enters that
+catalogue only by being PAID once, so no amount of publishing can list it.**
+
+**THE INSTRUMENT WAS WRONG, NOT THE IDEA.** *"Bazaar 3 → 8" cannot measure whether
+publishing the aliases worked, because the Bazaar is downstream of PAYMENT. It was chosen
+because it had a baseline, and the baseline was a coincidence rather than a mechanism.*
+**Worse, the guard was untestable as written:** *"if the Bazaar count rises and no new
+external payer appears"* — **the count cannot rise without a new payment, so both halves
+were the same event.** *A metric that moves only when the outcome already happened cannot
+test whether the cause worked.*
+
+**WHAT CAN MEASURE IT, and it is owed:** *the **CDP search baseline of 11 of 20
+buyer-intent words** at `main.py:255-278`.* **That search reads descriptions and tags —
+exactly what changed — and does not depend on anyone having paid.**
+
+**AND ONE REAL TASK FOLLOWS FROM 61a, stated as a decision rather than slipped in:**
+*if the Bazaar is populated by settled payloads, the way to list the aliases is to PAY one
+— our own gas wallet, recorded as proving plumbing and not demand, exactly as
+`ROUTE_CANARIES` already does for `/api/v1/endpoint-demand`.* **Cost about $0.05.**
 
 ### 4. When a buyer cannot pay, we blame the wrong thing
 

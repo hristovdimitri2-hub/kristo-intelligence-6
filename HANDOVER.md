@@ -23056,3 +23056,76 @@ infrastructure, not a customer"*, *and it passed again once restored.*
    first buyer-side instrument on this rail, every other one grades the seller, and a
    seller is the only party that can see a payer from the inside.* **It is also the only
    version of this that will still be true when the number improves.**
+
+
+### 61. 17.12.2026 (third session, continued) — the Bazaar count went DOWN, and that answers TIER 2.3
+
+**THE FINDING:** *the prediction was Bazaar 3 → 8. Measured after the deploy: **2**.* **The
+aliases are published on both well-known paths — verified 5/5 on each — and the Bazaar
+lists 0 of them.** *So the number that was supposed to prove the idea instead disproved
+the model behind it, which is the outcome the guard was written for.*
+
+```
+/.well-known/x402         5/5 aliases   <- the fix worked
+/.well-known/x402.json    5/5 aliases   <- the fix worked
+CDP Bazaar                2 of our routes (was 3), aliases 0/5
+```
+
+#### 61a. Why, and the timestamp settles it
+
+**Each Bazaar row carries `lastUpdated`, and ours read `2026-12-12T18:14:42` and
+`2026-12-07T14:00:28`.** *Those are **settlement times**, not deploy times.*
+
+**So the Bazaar does not index our well-known document at all.** *It indexes what a paying
+client ECHOES at settlement — which is what the `bazaar` extension is for, and what
+`main.py:3761-3766` already said in its own words: "the catalogue is populated by the
+settled payload".* **A route can therefore enter that catalogue only by being PAID once,
+and no amount of publishing can list a route that has never settled.**
+
+**THE THESIS WON AND THE ANTITHESIS WAS TESTED:** *the alternative was a refresh lag, in
+which case the count would return on its own.* **A listing timestamped to a settlement
+rather than to a deploy is client-driven, and it is not a lag.** *The missing third route
+is not late; it has simply not been paid since the extension changed.*
+
+#### 61b. What this does to the TIER 2.3 idea
+
+**The idea is not wrong; its INSTRUMENT was. And the correction is worth more than the
+test would have been.**
+
+* **"Bazaar 3 → 8" cannot measure whether publishing the aliases worked**, because the
+  Bazaar is downstream of PAYMENT, not of publication. *It was chosen as the metric
+  precisely because it had a baseline — and the baseline was a coincidence, not a
+  mechanism.*
+* **The number that can measure it was already in the plan and is unaffected:** *the CDP
+  search baseline of **11 of 20 buyer-intent words**, recorded at `main.py:255-278`.*
+  *That search reads descriptions and tags, which is exactly what changed, and it does not
+  depend on anyone having paid.*
+* **And the guard now reads more sharply than it was written:** *"if the Bazaar count rises
+  and no new external payer appears, discovery was never the constraint"* **is untestable
+  as stated, because the Bazaar count cannot rise without a new payment. The two halves
+  were the same event.** *That is the error worth recording: a metric that moves only when
+  the outcome already happened cannot test whether the cause worked.*
+
+#### 61c. What was published anyway, and why it still stands
+
+**Both well-known documents name all five aliases, verified live: 5/5 on each.** *That
+remains correct and remains the point — a crawler that reads `/.well-known/x402` (x402scan,
+x402 Doctor, the Bazaar's own discovery pass) now sees the buyer's words, and the five
+routes are priced and derived from `X402_PATH_ALIASES`.* **What changed is only the claim
+about which surface would reward it.**
+
+* **The honest position:** *the aliases are published and their effect is UNMEASURED.*
+  **The instrument that can measure it is the CDP search count, and it is owed.**
+* **And one thing that follows from 61a, which is a real task:** *if the Bazaar is populated
+  by settled payloads, then the way to list the aliases is to PAY one — our own gas wallet,
+  recorded as proving plumbing and not demand, exactly as `ROUTE_CANARIES` already does for
+  `/api/v1/endpoint-demand`.* **That is a deliberate action with a cost of about $0.05 and
+  it should be taken as a decision rather than slipped in.**
+
+#### 61d. Recorded because it is the same error as §59f, one day apart
+
+**§59f: the aliases went into the wrong array, and a guard caught it.** **§61: the aliases
+went to the right place and the METRIC was measuring a different mechanism.** *Both are the
+failure this repository keeps naming — "when a value exists in two places, read the one that
+is SET" — in its measurement form: **choose the instrument that moves when the cause moves,
+not the one that happens to have a number already.**
