@@ -165,7 +165,43 @@ and we already have `payer_class`, `distinct_agents_challenged` (501) and `disti
 **The first step is not a new product — it is publishing what we already know, in a shape another seller can
 add to.**
 
-**Done when:** *the first record exists and is public, with a method a third party can reproduce.*
+**✅ THE FIRST RECORD EXISTS, 17.12.2026 — and it says we have no customers.**
+*`scripts/buyer_reputation.py` → `docs/BUYER_REPUTATION.json`.* **Two halves that can
+disagree, which is the point:** the seller's own ledger, and an independent chain read
+(`eth_getLogs` on USDC by `from` topic, deduped by `(tx_hash, log_index)`, with
+`eth_getCode` for whether the address is a contract). *A third party with any Base RPC
+endpoint can repeat both.*
+
+**WHAT IT MEASURED:**
+
+```
+window 17.11-17.12   83 settlements, 12 payers, $2.065
+                     of which 2 payers and $1.730 are OURS
+external             10 payers, $0.335
+all time             193 settlements, 19 payers, $3.084, 15 routes
+```
+
+**0 OF 10 EXTERNAL PAYERS ARE ORGANIC** by the only clause the record can see. *Nine sent
+USDC to between 193 and 1,644 distinct receivers in 30 days; the tenth is a CONTRACT.*
+
+**AND THE PAYER A THIRD PARTY NAMED AS OUR CUSTOMER IS THE WIDEST SENDER OF ALL.**
+*`Agent Economy Report` called `0x7722…5e4a` our one organic payer ("$0.005 on 2
+December, at most 29 wallets a day since"). Measured over 30 days: **853 distinct
+receivers**.* **The antithesis was tested rather than assumed:** *953 raw logs, 953
+unique, **0 duplicates**, so it is not a chunking artefact; `eth_getCode` returns `0x`, so
+it is an EOA and not a router forwarding for others; and their per-day figure and this
+window total can both be true, so the disagreement is narrower than it looked.*
+
+**THE RECORD FOUND ONE DEFECT IN ITSELF AND A GUARD NOW CATCHES IT:** *the first version
+called a CONTRACT a `narrow_sender` — the organic class — on 24 receivers.
+`classify()` now takes `is_contract`.* **`tests/test_the_buyer_record_does_not_flatter_us.py`
+(5 tests) pins the scoping, and was proved RED by relabelling the contract as an organic
+payer before it was trusted.**
+
+**What this changes:** *the honest answer to "would the buyer pay a second time" is now a
+number, and it is no. The problem was never that we cannot count our buyers.* **And the
+record is the instrument TIER 2.3's discovery experiment was missing — a new payer
+would be an eleventh address, visible on the next run.**
 
 ---
 
