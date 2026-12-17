@@ -22893,6 +22893,41 @@ after checking whether the bounce was Cloudflare-side, or posted as an issue on
 `x402apis/x402-api-registry`, which is the repository whose subject is the registry that
 lists us.* **Recorded rather than sent: the task file's instruction was to look first.**
 
+#### 59f. The aliases went into the wrong array first, and a guard was right to refuse
+
+**Recorded because the first attempt shipped into a test run and failed, and the failure
+is the more useful half of this item.**
+
+**WHAT I DID:** published the five aliases by appending them to `resources[]` and
+`endpoints[]` in `/.well-known/x402`. *The reasoning looked sound: those are the arrays
+the directories actually parse, and a new top-level key would be read by nobody —
+which is the defect being fixed.*
+
+**WHAT THE GUARD SAID:** `test_discovery_document_matches_the_live_402` —
+*"one product must not appear twice"*. **And it was right.** *An alias IS the canonical
+route under a second name. That is the same rule as "one product, one card", and the
+same defect as the arbitrage payload returning eight trades as twenty rows — a shape
+this project has now paid for three times.* **The first attempt satisfied the buyer's
+finding by breaking an invariant, which is the trade this repository exists to refuse.**
+
+**SO THE ALIASES GET THEIR OWN ARRAY.** *`resources[]`/`endpoints[]` stay the PRODUCT
+list (9 canonical) and `aliases[]` carries the five second names, each with `canonical`
+pointing at the route it fronts and its own copy of `accepts[]` priced from the
+canonical route.* **They are findable by a search that walks the document, and they are
+not counted as products.** *Both halves are pinned: the existing guard keeps them out
+of `endpoints[]`, and `test_the_aliases_are_published_and_still_not_products` keeps them
+published in `aliases[]`.*
+
+**AND THE SAME SHAPE APPEARED TWICE IN ONE DAY, WHICH IS THE PART WORTH KEEPING.**
+*`/.well-known/x402.json` and `/.well-known/x402` have SEPARATE builders. I edited the
+first, verified it, and reported the aliases published — while the file the directories
+actually crawl, and the one the buyer's "9" came from, was still at zero.* **The
+second surface was found only by mapping which builder serves which path, after the
+live document showed keys that did not match what I had written.**
+*Two well-known paths, two builders, one of them forgotten: the same "when a value
+exists in two places, read the one that is SET" that `AGENTS.md` already records, in a
+new costume.*
+
 #### 59e. What is owed from this session
 
 1. **Re-measure the two numbers for TIER 2.3 after the deploy** — *Bazaar 3 → 8, and the
