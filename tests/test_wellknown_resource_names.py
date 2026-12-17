@@ -21,7 +21,7 @@ def client(monkeypatch):
     return main.app.test_client()
 
 
-EXPECTED_PATHS = [
+EXPECTED_CANONICAL_PATHS = [
     "/api/stats",
     "/api/sales",
     "/api/bot-status",
@@ -40,13 +40,28 @@ EXPECTED_PATHS = [
     "/api/v1/endpoint-demand",
 ]
 
+#: THE FIVE ALIASES LIVE IN A SEPARATE `aliases[]` ARRAY, NOT IN THIS LIST, AND THAT
+#: WAS A GUARD'S DECISION RATHER THAN MINE. The first attempt at publishing them
+#: (17.12.2026) appended them to `resources[]`, and
+#: `test_discovery_document_matches_the_live_402` refused it: *"one product must not
+#: appear twice"* -- an alias IS the canonical route under a second name, which is the
+#: same rule as "one product, one card" and the same defect as a payload returning
+#: eight trades as twenty rows. **The first attempt satisfied the buyer's finding by
+#: breaking the invariant, and the guard caught it.** So `resources[]`/`endpoints[]`
+#: stay the PRODUCT list and the five aliases are published in `aliases[]`, where they
+#: are findable without being counted twice. `test_the_aliases_are_published_and_
+#: still_not_products` pins both halves.
+EXPECTED_PATHS = EXPECTED_CANONICAL_PATHS
+
 
 def test_resources_are_named_objects(client):
     r = client.get("/.well-known/x402")
     assert r.status_code == 200
     data = r.get_json()
     resources = data["resources"]
-    assert len(resources) == 9, f"expected 8 resources: {resources}"
+    assert len(resources) == len(EXPECTED_PATHS), (
+        "expected %d resources, got %d: %s"
+        % (len(EXPECTED_PATHS), len(resources), [x.get("url") for x in resources]))
     for res in resources:
         assert isinstance(res, dict), f"resource must be an object: {res!r}"
         assert set(res) >= {"url", "name", "description"}, res

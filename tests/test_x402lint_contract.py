@@ -218,7 +218,15 @@ def test_the_well_known_file_carries_parseable_endpoints(client):
 
 
 def test_the_well_known_endpoints_agree_with_the_paywall(client):
-    """The static file must not advertise a price the 402 does not charge."""
+    """The static file must not advertise a price the 402 does not charge.
+
+    This covers `endpoints[]`, which is the PRODUCT list -- the aliases are published
+    in `aliases[]` instead (see the guard in
+    `test_discovery_document_matches_the_live_402`), and they carry their own copy of
+    `accepts[]`. So both arrays are checked, and the alias copy is checked against the
+    CANONICAL route's price, because that is where an alias resolves its price from
+    (`main.py:240-245`).
+    """
     import main
 
     data = client.get("/.well-known/x402").get_json()
@@ -229,6 +237,21 @@ def test_the_well_known_endpoints_agree_with_the_paywall(client):
         assert int(endpoint["accepts"][0]["amount"]) == expected, (
             "%s advertises %s atomic units, the paywall charges %s"
             % (path, endpoint["accepts"][0]["amount"], expected))
+
+    aliases = data.get("aliases") or []
+    assert len(aliases) == len(main.X402_PATH_ALIASES), (
+        "the well-known publishes %d of %d aliases; they exist to be found and an "
+        "unpublished one is unreachable by the search it was written for"
+        % (len(aliases), len(main.X402_PATH_ALIASES)))
+    for entry in aliases:
+        path = "/" + entry["url"].split("://", 1)[1].split("/", 1)[1]
+        canonical = main.X402_PATH_ALIASES[path]
+        expected = int(round(float(main.X402_PRICE_MAP[canonical]) * 1_000_000))
+        assert int(entry["accepts"][0]["amount"]) == expected, (
+            "alias %s advertises %s atomic units; its canonical route %s charges %s"
+            % (path, entry["accepts"][0]["amount"], canonical, expected))
+        assert entry["canonical"].endswith(canonical), (
+            "alias %s does not name the route it fronts" % path)
 
 
 # ── P5: HEAD must not settle ─────────────────────────────────────────────────

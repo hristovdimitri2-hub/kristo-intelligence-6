@@ -3794,10 +3794,70 @@ def well_known_x402_scan():
                 "extra": dict(X402_TOKEN_DOMAIN_EXTRA),
             }],
         })
+
+    # ── THE FIVE ALIASES, AND WHY THEY GET THEIR OWN ARRAY ──────────────────────
+    #
+    # Measured 17.12.2026 from the buyer's position: **0 of 6 surfaces named any of
+    # the five aliases**, and this file is the one directories actually crawl --
+    # x402scan probes it on registration, x402 Doctor reads its names, and the
+    # Bazaar's discovery pass reads `endpoints[]`.
+    #
+    # `/.well-known/x402.json` (built by `main._build_x402_discovery`) gained an
+    # `aliases[]` block first and that was HALF the job: the two well-known paths have
+    # separate builders, so publishing on one left this one at zero.
+    #
+    # WHY NOT APPEND THEM TO `resources[]`/`endpoints[]`, which was the first attempt.
+    # An existing guard refused it and was right:
+    # `test_discovery_document_matches_the_live_402` asserts that one product must not
+    # appear twice, because an alias IS the canonical route under a second name. That
+    # rule is the same one as "one product, one card" and the same defect as a payload
+    # returning eight trades as twenty rows. **The first attempt satisfied the finding
+    # by breaking the invariant.** So the aliases are published as their own array:
+    # findable by a search that walks the document, and not counted as products.
+    #
+    # DERIVED from X402_PATH_ALIASES and priced from X402_PRICE_MAP, so an alias added
+    # to the map appears here and a canonical route that leaves the price map takes its
+    # alias with it. Each entry names the route it fronts, so a reader can always get
+    # back to the product.
+    from main import X402_PATH_ALIASES as _ALIASES
+
+    _aliases_out = []
+    for _alias, _canonical in sorted(_ALIASES.items()):
+        _price = X402_PRICE_MAP.get(_canonical)
+        if _price is None:
+            continue  # a dangling alias is named by the suite; never priced by guess
+        _alias_name = next((r["name"] for r in _resources
+                            if r["url"] == base_url + _canonical), "Kristo")
+        _aliases_out.append({
+            "url": base_url + _alias,
+            "canonical": base_url + _canonical,
+            "method": "GET",
+            "name": _alias_name,
+            "description": ("A second name for %s -- the same handler at the same "
+                            "price. Published because a buyer searches by the word "
+                            "rather than by the path." % _canonical),
+            "accepts": [{
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": str(int(round(float(_price) * 1_000_000))),
+                "payTo": X402_RECEIVER_ADDRESS,
+                "asset": X402_USDC_CONTRACT,
+                "maxTimeoutSeconds": 60,
+                "extra": dict(X402_TOKEN_DOMAIN_EXTRA),
+            }],
+        })
     return jsonify({
         "version": 1,
         "resources": _resources,
         "endpoints": _endpoints,
+        # Not products: the same products under the names buyers search for.
+        "aliases": _aliases_out,
+        "aliases_note": (
+            "The %d entries in aliases[] are second names for resources already "
+            "listed above -- the same handler at the same price, and deliberately "
+            "NOT duplicated into resources[]/endpoints[], because one product must "
+            "not appear twice. They are published because a search matches the "
+            "buyer's word, not the path." % len(_aliases_out)),
         "ownershipProofs": [X402_OWNERSHIP_PROOF],
         # The price line is GENERATED from the price map (see the top of this
         # module) and states a per-route range: an external agent (Circadian,
