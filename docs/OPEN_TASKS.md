@@ -13,7 +13,7 @@ so it is the first thing touched when a task closes, and `HANDOVER.md` afterward
 a finding this project can act on — it is a claim from somewhere else, and reconciling two pictures
 cost more time on 03.12.2026 than any defect that day.
 
-Last rebuilt: **2026-12-09.**
+Last rebuilt: **2026-12-17.**
 
 ---
 
@@ -69,6 +69,45 @@ failure exactly: *"the exit — sell something — is the only task that does no
    because the old verdict already said *"these figures are a floor"* and a buyer could still read
    every number without meeting the sentence. **Nothing here is left to do. The exit is the re-test
    402reviews has already offered, and their seeding pays per call.**
+
+### TIER 2b — THE BUYER'S POSITION, opened 17.12.2026, and it outranks the product work
+
+**The owner's instruction of 16.12:** *"I want him, that is us, to become the buyers and to look at what we
+are building through a buyer's eyes, not a seller's. We have to invert the logic so that we can discover
+our own errors."* **It was done literally: a real wallet, a real balance, five settled calls, $0.021
+spent.** *The full account is `docs/BUYER_REPORT.md`; `HANDOVER.md` §58 is the record.* **Five defects,
+all measured, none of them visible from inside** — and the first three are cheap to fix and are on the
+path to a first paying stranger.
+
+5. **STATE THE CATALOGUE SIZE ONCE, and derive every surface from it.** *Measured 17.12: the running
+   service charges on **17 paths**; `/.well-known/x402` names **9**; `openapi.json` names **12**;
+   `docs/INDEX.md` says **8**; x402 Trust says **23**. **A seller that cannot count its own routes cannot
+   be trusted by a buyer who counts.***
+6. **PUBLISH THE FIVE ALIASES.** *`X402_PATH_ALIASES` (`main.py:232`) registers five buyer-worded aliases,
+   and `main.py:255-278` records that CDP search ranks by the buyer's words, not the path. **Measured
+   17.12: 0 of 6 surfaces name any of the five** — not `/.well-known/x402`, not `openapi.json`, not the MCP
+   manifest, not the storefront, not the Bazaar, which holds 3 of our 17 paths and all three are
+   canonical.* **The winning vocabulary was written and published nowhere a search can read it.**
+   **The change is checkable and both numbers already exist:** *Bazaar route count **3 → 8**, and the CDP
+   search baseline of **11 of 20 buyer-intent words** already recorded at `main.py:255`.* **The guard,
+   stated before the run:** *if the Bazaar count rises and no new external payer appears in the window,
+   discovery was never the constraint and the direction changes.*
+7. **WARM THE FIRST CALL.** *Measured 17.12: the **first** paid call to `/api/stats` took **15.56 s**;
+   three repeats of the same route in the same minute took **2.52–2.74 s**.* **The seller calls it a cold
+   container; the buyer calls it the only impression it will get** — *and our Trust row publishes **a 1257
+   ms average latency**, so the expectation is set at 1.3 s and delivered at 15.6 s, **a factor of twelve,
+   on the first purchase**.* **This adds a fourth reason to the item §56 already blocks on one missing periodic job,
+   and it is the only one with a revenue number attached.**
+8. **FIX THE REFUSAL WHEN THE BUYER CANNOT PAY.** *Controlled test, wallet short by $0.003485: **HTTP
+   401**, `error: invalid_standard_payment`, and a message naming **four** causes — signature,
+   amount/receiver, expiry, balance — **with the true one last**; only the machine-readable `reason`
+   (`payai:invalid_exact_evm_insufficient_balance`) says which.* **401 means "not authenticated"; the
+   truth is "cannot afford", and an agent's retry logic reads the status.** *The string comes from the
+   facilitator, but we choose the status and we choose to forward it unedited.*
+   **AND `GET /mcp` IS CHARGED $0.005 WHILE `POST /mcp` IS FREE** — *the handshake is free on purpose,
+   but the default probe an agent sends first is a GET, and no surface says which method is which.*
+9. **PUT THE PRICE BAND IN THE MACHINE-READABLE SPEC**, as `api.nansen.ai` does. *A band on a human
+   leaderboard page is not read by the agent doing the buying.*
 
 ### TIER 3 — the product, and it is the only number nobody else has published
 

@@ -64,10 +64,17 @@ BINARY = {
 # harder for the only reader it has. **Anything that is a repository document stays
 # English; anything that is a message TO the owner is Bulgarian, which is the same
 # split the reports follow.**
+# AND `docs/PROMPT_FOR_NEXT_SESSION.md` BELONGS TO THE SAME CATEGORY, ADDED 17.12.2026.
+# It is not a description of the project; it is the message the owner pastes into the next
+# conversation, and it is written in his language because he is its reader. Committed at
+# 2af1b6d without an exemption, which made this audit the only red check on that commit.
+# The distinction is the one already recorded above: a repository document is English, a
+# message TO the owner is Bulgarian. The prompt is the second kind.
 OWNER_FACING_GENERATED = {
     "docs/AP2_RADAR.md",
     "docs/DRAFTS_for_owner/OWNER_STEPS.md",
     "docs/DRAFTS_for_owner/note_to_notorious_dev.md",
+    "docs/PROMPT_FOR_NEXT_SESSION.md",
 }
 
 

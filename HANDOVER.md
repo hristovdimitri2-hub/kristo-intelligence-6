@@ -22675,3 +22675,98 @@ The audit script cannot read our ledger, the cheap tier cannot be warmed, and th
 out, all for the same reason. **The narrow question is still: why did a Render job that returned a full
 payload at 09:25 on 16.12 return nothing at 10:05, while the service read the same database with `ready:
 true` throughout?**
+
+### 58. 17.12.2026 — the buyer's position, taken literally, and five defects the seller could not see
+
+**THE DAY IN ONE LINE:** *the owner asked to invert the logic and become the buyer, and doing it for real —
+a wallet, a balance, five settled calls — found more in one morning than a week of measuring from inside.*
+
+**The full account is `docs/BUYER_REPORT.md`.** *What follows is the record of what changed and what it
+cost, not a second telling.*
+
+#### 58a. What was done, and it was not a metaphor
+
+**A real wallet (`0xE50c…5763`, from `secrets/demo_private_key.txt`) bought from the live service on Base.**
+**Five paid calls, $0.021 spent, all settled on chain:** `/api/stats` three times at $0.005,
+`/api/v1/whale-alerts` once at $0.01, and the balance measured before and after —
+**$0.031515 → $0.001515, exactly $0.015 for the four settled calls.** *Delivery is not the defect; every
+call was served.*
+
+**The journey from nothing:** *found in the **CDP Bazaar** (3 of our routes, among 1,000 items from 580
+sellers), **absent from all three x402 Trust pages** (`/leaderboard`, `/providers`, `/cheapest` — the
+string `kristo-intelligence` occurs 0 times), and **present but unranked** at
+`/provider/kristo-intelligence-api.onrender.com`, reachable only by guessing the URL.*
+
+#### 58b. Five defects, and none of them is visible from inside
+
+**1. THE FIRST CALL IS SIX TIMES SLOWER THAN EVERY LATER ONE.** *15.56 s on the first paid call,
+2.5–2.7 s on three repeats of the same route in the same minute.* **The seller calls this a cold
+container; the buyer calls it the only impression it will get.** *And our own Trust row publishes
+**1257 ms** average latency, so the expectation is set at 1.3 s and delivered at 15.6 s — **a factor of
+twelve, on the first purchase.***
+
+**2. WE PUBLISH FOUR DIFFERENT SIZES FOR OUR OWN CATALOGUE.** *`main.py` charges on **17 paths**
+(measured this session); `/.well-known/x402` names 9; `openapi.json` names 12; `docs/INDEX.md` says 8;
+x402 Trust says **23**.* **A seller that cannot count its own routes cannot be trusted by a buyer who
+counts.**
+
+**3. FIVE WORKING ROUTES ARE PUBLISHED NOWHERE.** *`X402_PATH_ALIASES` (`main.py:232`) registers five
+deliberate buyer-worded aliases, and `main.py:255-278` records exactly why: CDP ranks a listing by the
+buyer's words, not the path. **Measured today: 0 of 6 surfaces name any of the five** — not
+`/.well-known/x402`, not `openapi.json`, not the MCP manifest, not the storefront, not the Bazaar.*
+**The winning vocabulary was written and then published nowhere a search can read it.**
+
+**4. WHEN THE BUYER CANNOT PAY, WE BLAME THE WRONG THING.** *Controlled test with the wallet short by
+$0.003485: **HTTP 401**, `error: invalid_standard_payment`, `reason:
+settlement_failed: payai:invalid_exact_evm_insufficient_balance`, and a message naming **four** causes —
+signature, amount/receiver, expiry, balance — **with the true one last**.* **401 means "not
+authenticated"; the truth is "cannot afford". An agent's retry logic reads the status, and the status
+sends it to check its signature.** *The `reason` field is correct and is the field no human reads.*
+
+**5. `GET /mcp` IS CHARGED $0.005 WHILE `POST /mcp` IS FREE.** *The handshake is free on purpose; the
+default probe an agent sends first is a GET, and no surface says which method is which.*
+
+#### 58c. The competitor, and the honest comparison
+
+**`x402-solvers.onrender.com` is the closest analogue to our arbitrage line and it is 5–10× cheaper
+($0.001).** *Also probed: `api.nansen.ai`, 8 Bazaar routes, 68 in its well-known.* **What they do better,
+measured: Nansen states its price band **inside the machine-readable `/.well-known/x402`** — where the
+buying agent reads it — while ours is on a human leaderboard page no agent reads; both ship a structured
+free door at discovery time; solvers' 402 is spec-clean where Nansen leaves `mimeType` empty.**
+**What we do better, measured: our per-endpoint prose is the best of the three** — *data, cadence, units,
+and the profit figure hedged as "an upper bound". Nansen's whole listing is 14 words.*
+**And the trap that stops a buyer buying from solvers is the mirror of ours:** *its POST-only paid routes
+return an HTML 404 under GET, with no payment header, so the first probe says the service is dead.*
+
+#### 58d. The one idea, stated so it can fail
+
+**Publish the five aliases on the surfaces search reads, and measure two numbers that already exist:**
+* **Bazaar route count: 3 → 8.** *The same measurement that produced "3 of 1,000" today.*
+* **CDP search hits: 11 of 20 words → more.** *`main.py:255` already recorded the baseline of 11, and the
+  same 20 buyer-intent queries can be re-run unchanged.*
+**THE GUARD, STATED BEFORE THE RUN:** *if the Bazaar count rises and no new external payer appears in the
+window, then discovery was never the constraint — which is what §57b's data already suggested — and the
+honest conclusion is that a market with a median of two calls a month does not reward being found more
+often.* **A test that can fail is the only kind worth running.**
+
+#### 58e. The red CI, fixed, and its cause was mine
+
+**`2af1b6d` was the only red commit, and this audit was its only failing check** — `Document language
+(English)`, 2 annotations, **a full day red**. *The cause was `docs/PROMPT_FOR_NEXT_SESSION.md`, committed
+the day before as the prompt for this conversation.* **It is Bulgarian because the owner is its reader —
+the same category as `docs/AP2_RADAR.md` and `docs/DRAFTS_for_owner/`, which were already exempt.** *It was
+committed without being added to `OWNER_FACING_GENERATED`, so the rule and the file disagreed.*
+**Fixed in `scripts/doc_language_audit.py`, and the failure was reproduced before the fix and the pass
+after it:** *exit 1 naming one file, then exit 0 with that file listed as exempt.* **The distinction the
+existing comment already draws is the one that was missed: a repository document is English, a message TO
+the owner is Bulgarian. The prompt is the second kind.**
+
+#### 58f. What is owed from this, in order
+
+1. **State the catalogue size once and derive every surface from it** — *17 paths today; 9, 12, 8 and 23
+   published.*
+2. **Publish the five aliases** — §58d.
+3. **Warm the first call.** *The 15.6 s vs 2.5 s gap adds a fourth reason to the item §56 already blocks,
+   and it is the one with a revenue number on it.*
+4. **Fix the refusal.** *Correct status, true cause first.*
+5. **Put the price band in the machine-readable spec**, as Nansen does.
