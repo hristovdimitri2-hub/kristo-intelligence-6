@@ -79,6 +79,36 @@ spent.** *The full account is `docs/BUYER_REPORT.md`; `HANDOVER.md` §58 is the 
 all measured, none of them visible from inside** — and the first three are cheap to fix and are on the
 path to a first paying stranger.
 
+**STATUS 17.12.2026, LATER THE SAME DAY — items 5, 6, 8 and 9 are DONE and item 7 is
+CLOSED WITH A NUMBER.** *`HANDOVER.md` §59 is the record; each fix carries a test that was
+**proved red before it was trusted.*** **The full detail is in
+`docs/TASKS_AFTER_BUYER_AUDIT.md`, which is the live list for this work.**
+
+* **5 — done.** *The four numbers came from three structures and two were never wrong:
+  `X402_PRICE_MAP` is the product list (10) and `X402_PATH_ALIASES` the same products
+  under a second name (5), giving 15 charged paths. **`docs/INDEX.md` was the defect** —
+  it said 8, listed an ALIAS as a product, and omitted the census, endpoint-demand and
+  `/mcp`.* `tests/test_the_catalogue_has_one_size.py` holds INDEX equal to the SOURCE.
+* **6 — done, and it took two attempts.** *The aliases are published in `aliases[]` on
+  **both** well-known paths — which have SEPARATE builders, and the first fix reached
+  only one of them.* **The first attempt appended them to `resources[]` and a guard
+  refused it: "one product must not appear twice".** *That guard was right and the
+  episode is recorded as §59f.* **The two numbers after the deploy are still owed:**
+  *Bazaar 3 → 8, and the CDP search baseline of 11 of 20.*
+* **7 — closed with a number rather than a fix, which is what it asked for.** *All three
+  named hypotheses are refuted: the keep-alive runs (593,419 `/health` rows in 30 days),
+  the interval is fine, and **the longest gap with no inbound request in 24 h is 5.31
+  seconds** against a ~900 s sleep threshold.* **The 15.56 s was QUEUEING, not startup** —
+  *`CoinbaseBazaarDiscovery/1.0` issued 30 requests to `/mcp` inside ~1.5 s, and there is
+  one worker.* **The lever is the worker count or a burst limit, not the keep-alive.**
+* **8 — done.** *`_payment_rejection_message` leads with the true cause; the test asserts
+  **which cause comes first**, not merely that balance is mentioned.* **The status code is
+  still 401 and that is recorded rather than changed** — *it moves a contract other
+  clients read.*
+* **9 — answered.** *"Both charged or neither" was the wrong choice: GET must answer 402
+  for Coinbase's validator and POST must answer a tool result because it IS the transport.
+  **The defect was that a buyer could not TELL**, so the rule is now in the document.*
+
 5. **STATE THE CATALOGUE SIZE ONCE, and derive every surface from it.** *Measured 17.12: the running
    service charges on **17 paths**; `/.well-known/x402` names **9**; `openapi.json` names **12**;
    `docs/INDEX.md` says **8**; x402 Trust says **23**. **A seller that cannot count its own routes cannot
