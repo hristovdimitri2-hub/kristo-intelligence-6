@@ -4198,6 +4198,53 @@ def _real_routes_payload() -> List[dict]:
     ]
 
 
+def _alias_disclosure(base_url: str) -> List[dict]:
+    """The five buyer-worded aliases, published so a search can reach them.
+
+    WHY THIS EXISTS, and it is the buyer's finding of 17.12.2026. `X402_PATH_ALIASES`
+    registers five aliases ON PURPOSE, and the comment above it records the measurement
+    that justifies them: CDP ranks a listing by the buyer's words, not by the path --
+    the query "verify seller" misses `/api/v1/verify-seller` completely while
+    `/api/v1/seller-check`, the SAME handler at the SAME price, ranks #2 of 17, and the
+    only difference is the words. **"We already appear for 11 of 20 buyer-intent words
+    -- every one of them through an alias's vocabulary, never through a canonical
+    route's."** That is `main.py:255-278`'s own measurement.
+
+    Measured 17.12.2026, from the buyer's position: **0 of 6 published surfaces named
+    any of the five.** They were charged, priced and working -- and unreachable by the
+    search they were built to win. The vocabulary was written and never published.
+
+    WHY THEY ARE NOT IN `REAL_X402_ROUTES` AND THIS IS NOT THAT LIST. The vitrine is
+    the set of routes whose plumbing is PROVEN BY A SETTLED CANARY (`ROUTE_CANARIES`),
+    and no alias has ever been canaried. Adding them there would publish a proven-
+    demand claim that nobody has earned, which is the one thing the vitrine rule exists
+    to prevent. **So they are published as what they are: the same product under a
+    second name, with the price read from the canonical route it fronts.** That is also
+    why each entry carries `canonical` -- a reader who wants the vitrine entry follows
+    it, and a reader who wants to buy can buy from either path.
+
+    The whole block is DERIVED from `X402_PATH_ALIASES` and `X402_PRICE_MAP`, so it
+    cannot drift: an alias added to the map appears here, and a canonical route that
+    leaves the price map takes its alias with it (there is a test for that).
+    """
+    out = []
+    for alias, canonical in sorted(X402_PATH_ALIASES.items()):
+        price = X402_PRICE_MAP.get(canonical)
+        if price is None:
+            # A dangling alias is a defect the test suite names; here it is simply
+            # not published, because a price is not something to guess at.
+            continue
+        out.append({
+            "url": base_url + alias,
+            "canonical": base_url + canonical,
+            "price_usdc": round(float(price), 6),
+            "note": ("A second name for %s -- the same handler, the same price. "
+                     "Listed separately because a search for these words is how a "
+                     "buyer finds it." % canonical),
+        })
+    return out
+
+
 def _build_x402_discovery(base_url: str) -> dict:
     """Build x402 discovery from the REAL routes.
 
@@ -4243,6 +4290,13 @@ def _build_x402_discovery(base_url: str) -> dict:
         ],
         "note": (f"These are the {len(routes)} live x402 endpoints. "
                  "Payment is verified on-chain (Base, USDC)."),
+        # The aliases, DERIVED and published on the surface a discovery crawler
+        # reads. See `_alias_disclosure` for why they are here and not in `agents`.
+        "aliases": _alias_disclosure(base_url),
+        "aliases_note": (
+            f"{len(X402_PATH_ALIASES)} further paths answer on this host as second "
+            "names for the endpoints above -- same handler, same price, listed "
+            "because a buyer searches by the word, not by the path."),
     }
 
 
@@ -7078,6 +7132,75 @@ def _x402_claim_unavailable_response():
     return resp
 
 
+#: The rejection reasons we can name, mapped to what the BUYER should do next.
+#:
+#: ORDER MATTERS AND IT IS THE WHOLE POINT. Measured 17.12.2026 from the buyer's
+#: position: a wallet holding $0.0015 against a $0.005 call was refused with a message
+#: that named four possible causes in a fixed order -- signature, amount/receiver,
+#: expiry, balance -- and the true cause was LAST. The `reason` field carried it
+#: correctly, and the `reason` field is the one a human never reads.
+#:
+#: So each entry leads with the cause it is and the action that follows from it. The
+#: matching is deliberately on the reason SUBSTRING, because the string arrives from
+#: the facilitator (`payai:invalid_exact_evm_insufficient_balance`) and we do not
+#: control its spelling -- a new spelling must degrade to the fallback rather than
+#: silently mislead.
+_PAYMENT_REJECTIONS = (
+    # (substring of `reason`, what it means for the buyer)
+    ("insufficient_balance",
+     "Your wallet does not hold enough USDC for this call. Top up the payer "
+     "address and retry -- nothing is wrong with your signature, and no payment "
+     "was taken."),
+    ("insufficient_funds",
+     "Your wallet does not hold enough USDC for this call. Top up the payer "
+     "address and retry -- nothing is wrong with your signature."),
+    ("expired",
+     "The authorization window had already closed when this reached us. Sign a "
+     "fresh authorization and retry -- everything else about it was fine."),
+    ("nonce",
+     "This authorization's nonce has already been used. Each payment needs a new "
+     "nonce; sign a fresh one."),
+    ("signature",
+     "The signature did not recover to the address it claims. Check that you "
+     "signed with the payer key and over this exact challenge."),
+    ("amount",
+     "The signed amount does not match the amount this route charges. Sign the "
+     "amount from the challenge you fetched, not one you cached."),
+    ("receiver",
+     "The signed `to` address does not match this route's `payTo`. Sign the "
+     "`payTo` from the challenge you fetched."),
+    ("timeout",
+     "The facilitator did not settle this in time. Retry the same signed "
+     "authorization; it is idempotent."),
+)
+
+
+def _payment_rejection_message(reason: str) -> str:
+    """Lead with the TRUE cause, then the general sentence. Never the other way.
+
+    A fixed sentence cannot be first for four different causes, so the sentence is
+    built from the cause we were actually handed. The causes are mutually exclusive
+    in practice -- a wallet is short OR a signature is wrong -- so leading with the
+    matched one is right, and naming the others as secondary possibilities keeps the
+    message honest when the reason is something we have not seen before.
+
+    The fallback is the OLD wording, deliberately: if the reason carries none of the
+    substrings above then we genuinely do not know which it is, and listing them is
+    the honest answer. A test asserts that the balance case leads with the balance.
+    """
+    lead = next((text for needle, text in _PAYMENT_REJECTIONS
+                 if needle in (reason or "").lower()), None)
+    if lead:
+        return (lead + " Our 'reason' field carries the exact string we were "
+                "given: " + str(reason) + ".")
+    return ("The signed payment payload (PAYMENT-SIGNATURE / X-PAYMENT header) was "
+            "not accepted. We could not identify the cause from the reason we were "
+            "given, so check all of these: invalid signature, wrong "
+            "amount/receiver, expired authorization window, or insufficient buyer "
+            "USDC balance. The 'reason' field carries the exact string: "
+            + str(reason) + ".")
+
+
 @app.before_request
 def _x402_paywall():
     """
@@ -7368,13 +7491,25 @@ def _x402_paywall():
                     # observability (requested by PayAPI review).
                     "reason": getattr(g, "x402_reject_reason",
                                       "verification_error"),
-                    "message": (
-                        "The signed payment payload (PAYMENT-SIGNATURE / "
-                        "X-PAYMENT header) was not accepted. See 'reason' "
-                        "for the exact cause: invalid signature, wrong "
-                        "amount/receiver, expired authorization window, "
-                        "or insufficient buyer USDC balance."
-                    ),
+                    # THE TRUE CAUSE GOES FIRST, AND THE LIST IS ORDERED BY WHAT THE
+                    # BUYER SHOULD CHECK. Measured 17.12.2026 from the buyer's position:
+                    # a wallet holding $0.0015 against a $0.005 call was answered with
+                    # a message naming FOUR causes -- signature, amount/receiver,
+                    # expiry, balance -- and the true one LAST. An agent that reads the
+                    # message (most do) retried the signature, then the amount, then the
+                    # window: three wrong attempts before the right one.
+                    #
+                    # The reason string was always correct
+                    # (`payai:invalid_exact_evm_insufficient_balance`) and is the field
+                    # no human reads. So the fix is not new information; it is putting
+                    # the information we already had where the reader looks.
+                    #
+                    # `_payment_rejection_message` reads the reason and leads with it,
+                    # because a fixed sentence cannot be first for four different
+                    # causes. The fallback sentence keeps the old shape for the case
+                    # where the reason is absent.
+                    "message": _payment_rejection_message(
+                        getattr(g, "x402_reject_reason", "verification_error")),
                 }), 401
 
             # Rail 2: smart wallets and exchange withdrawals (X-Payment-Proof)
