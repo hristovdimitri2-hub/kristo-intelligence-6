@@ -3550,3 +3550,144 @@ is a sampler by my rule and would not be a customer by any rule I would write. I
 excludes exactly the wallets I exclude, then our numbers should agree and yours should not be zero, and
 that is worth five minutes of one of our days to settle.
 ```
+
+## AX. x402apis — the file is verifiably correct, so what does your checker see? (17.12.2026)
+
+**To:** `mail@mail.x402apis.com` — replying to the listing letter, whose claim page reports
+*"File: /.well-known/x402apis.txt doesn't contain your token."*
+
+**Why a letter rather than another attempt:** *three rounds of fixing our side have all ended with the same
+message, while an independent fetch of the file returns exactly what the page asks for.* **The remaining
+variable is what their checker receives, and only they can see it.**
+
+**Subject:** `Re: Kristo DEX arbitrage is listed on x402apis — the claim file checks out here`
+
+```
+Thank you for the listing, and for the claim flow — a listing we can correct ourselves is worth more
+than one we have to email about.
+
+The claim is failing with "doesn't contain your token", and I would like to know what your checker
+receives, because from here the file is exactly what the page asks for:
+
+  GET https://kristo-intelligence-api.onrender.com/.well-known/x402apis.txt
+  -> 200
+  -> 32 bytes
+  -> body exactly: 44puwvQtnnsfeYjiEBmk-KxTyBJnU26b
+  -> no redirect, Content-Type text/plain
+
+That was measured from a machine that is not the service, after the deploy that fixed it. The first
+attempt genuinely was wrong -- the file served the token followed by a newline, 33 bytes answering a
+32-byte check -- and that is fixed and verified.
+
+Two things would settle it:
+
+1. What status, length and body did your check receive? If it got a 33-byte body, your edge is caching
+   an answer from before the deploy; if it got a 404, something differs between your fetch and mine; if
+   it got the right 32 bytes and still failed, the comparison is doing something I cannot see.
+2. Option 1 is not available to us at all: the TXT record would go at
+   _x402apis.kristo-intelligence-api.onrender.com, or on the parent _x402apis.onrender.com, and we do
+   not control onrender.com's zone. So Option 2 is the only route we can satisfy, which is why I would
+   like to make it work rather than switch.
+
+If it helps, the file is served by a route in our repository and the commit that made it 32 bytes is
+public, so you can see the change and its reason rather than taking my word for it.
+
+Happy to test anything you want to suggest.
+```
+
+## AY. Xona — the provider page throws, and the Merchant form has no field for us (17.12.2026)
+
+**To:** `contact@xona-agent.com` — the address on their GitHub organisation (`xona-labs`).
+
+**Why a letter:** *the bug is theirs to fix and takes them a minute; the question is whether an x402 seller on
+Base can be a customer of theirs at all, and only they can answer it.* **We already signed up and looked.**
+
+**Subject:** `xona-agent.com/dashboard/provider — client-side exception, and a question about x402 sellers on Base`
+
+```
+Two things, one a bug and one a question, from somebody who signed up yesterday to see whether we could
+sell through you.
+
+The bug: /dashboard/provider answers "Application error: a client-side exception has occurred while
+loading xona-agent.com". The section exists, the sidebar under EARN links to it, and it does not render.
+It may be that an account with no provider record is what it does not expect; either way it is a dead end
+for a new seller, which is the one visitor that page exists for.
+
+The question: I read the Merchant form when it loaded once, and it asks for an OpenAI-compatible
+endpoint, an API key for it, and a Solana payout address. That fits an inference provider exactly and it
+does not fit us at all. We sell x402-paid data: an agent calls an endpoint, gets HTTP 402, signs an
+EIP-3009 authorization in USDC on Base, and the call is served -- no key, no account, no signup, which
+is the same "no key, no account" bar your own market keeps quoting. Our receiver is on Base, so a
+Solana-only payout is not a field we can fill.
+
+I ask because your Resources page lists four categories and one of them is "token data and AI trading
+signals for cryptocurrencies and tokenized stocks (xStocks, Robinhood)" -- which is close to what we do.
+So: is selling an x402 service on Base through Xona planned, and if so is there a shape for it that does
+not need an API key or a Solana wallet?
+
+What we are, so you can check rather than take my word: kristo-intelligence-api.onrender.com, fourteen
+listed endpoints from $0.005 to $0.25, 100% uptime over thirty days as measured by x402apis, and we have
+been settled through the Coinbase CDP facilitator. We are also on the x402 Foundation's domain-discovery
+working group, so if the answer is "not yet, but here is what we would need", that is a useful answer
+too.
+```
+
+
+## AZ. Agent Economy Report — yes, please send the 25 transfers, and here is our own read of the same window (17.12.2026)
+
+**To:** `contact@agenteconomy.report` — replying to their answer of 16.12 11:35, which closed the
+correction and offered the list: *"Our read of the window (2 to 15 December, UTC) has 25 transfers from 9
+wallets to 0xB4Fc…C844, totalling $1.01… **They offered the list.**"*
+
+**Why a letter and not just an acceptance:** *they answered a question about their method with better data
+than we had, and the useful next step is not "thank you" — it is to put our own independent read of the
+same window beside theirs, so the two can be compared line by line.* **We now have one.**
+
+**What changed since their letter, and it is the reason this is worth sending today:** *their one organic
+payer for us, `0x7722…5e4a`, was measured on chain this morning over a 30-day window and **sent USDC to 853
+distinct receivers**.* **That is not a contradiction of their figure** — *"at most 29 wallets a day" permits
+853 in thirty days* — **but it does mean the one wallet we differ on is classified by a per-day rule and we
+have been reading it as a window total.** *If their list is per-transfer with timestamps, the per-day
+question can be answered exactly rather than inferred, and that is a number both of us can check.*
+
+**Subject:** `Re: Rating action: kristo-intelligence-api.onrender.com upgrade (CC -> CCC)`
+
+```
+Thank you — both answers were useful, and the second one is the reason I am writing.
+
+You are right that "$0 settled/14d" was rounding rather than an organic-only figure, and I have corrected
+my own note of it. Your read of the window — 25 transfers from 9 wallets, $1.01, $0.26 excluding the
+declared $0.75 to 0x5f6d — I am not disputing.
+
+Yes, please send the list. Two reasons, and the second is the one that matters to me.
+
+First, it settles who is a customer. We agree that 0xeda6…d776 and 0xa19f…accc are not: you have them at
+235 and 266 wallets in one day and our own read agrees they are sweepers. So the disagreement is exactly
+one wallet, and a list of 25 rows with timestamps ends it in a minute.
+
+Second, and this is what I would actually like to check. Your rule is per-day ("never paid 30+ different
+wallets in one day"), and my own read has been a 30-DAY TOTAL, which is a different question. This morning
+I measured 0x7722…5e4a over 30 days through eth_getLogs on USDC by the `from` topic: 953 Transfer logs,
+953 unique after deduping by (tx_hash, log_index), to 853 distinct receivers. It is an EOA — eth_getCode
+returns 0x — so those payouts are that wallet's own and not a router forwarding for others.
+
+853 over 30 days and "at most 29 a day" are both possible, so I am not claiming you are wrong. But it means
+the one payer we differ on sits under a line that is drawn per day and was being read by me per month. If
+your list carries timestamps, I can compute the per-day maximum exactly, and then we are comparing the same
+number instead of two adjacent ones.
+
+If it is useful in the other direction, I am happy to send our per-transfer rows for the same window,
+including the columns you would need to re-derive your own figures: tx hash, block, timestamp, payer,
+route, amount, and whether the response was delivered. That is 25 rows or fewer and it is the same data
+your read is built from, so a difference would be locatable rather than arguable.
+
+One thing I owe you in the same spirit: my own classification has a defect I found this morning. I was
+calling a wallet a "narrow sender" on 24 receivers, and eth_getCode then showed it is a CONTRACT — so
+"how many receivers did it pay" was describing a relayer and not a customer. It is published as
+contract_or_relayer now. I mention it because if your index has any address of that shape, the same
+correction probably applies to it.
+```
+
+**Note on cost and what it asks of the owner:** *the letter asks for a list and offers ours in return. It
+requests nothing else and costs nothing. If they answer, we will have — for the first time — a figure from
+an external source that can be compared with ours row by row, and about the **buyer** rather than about us.*

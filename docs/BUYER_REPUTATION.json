@@ -1,0 +1,653 @@
+{
+ "schema_version": "1.0",
+ "what_this_is": "A buyer-side record: what the payers of ONE x402 seller look like, from the seller's own ledger and from an independent on-chain read any third party can repeat. Every other public instrument on this rail grades the seller; this is the first that grades the buyer, and it is published because a seller is the only party that sees a payer from the inside.",
+ "seller": "kristo-intelligence-api.onrender.com",
+ "window_days": 30,
+ "window": {
+  "first": "2026-11-17T05:51:36.450949+00:00",
+  "last": "2026-12-17T07:24:36.008033+00:00",
+  "settlements": 83,
+  "distinct_payers": 12
+ },
+ "all_time": [
+  {
+   "settlements": 193,
+   "payers": 19,
+   "usdc": 3.0839999999999903,
+   "routes": 15
+  }
+ ],
+ "authors_excluded": {
+  "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844": "our receiver (current payTo)",
+  "0xd4cda900839c0fed4374ee37ea0dbe8e4c6fd08f": "our receiver (retired payTo)",
+  "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74": "our gas wallet",
+  "0xe50c5212e8211639c49276da190e248b83935763": "our buyer-test wallet"
+ },
+ "authors_excluded_note": "These addresses are the seller's own and are published so a reader can subtract them. A reputation record that counts its own author as a buyer is the flattery this exists to avoid.",
+ "method": {
+  "ledger_half": "payment_guards rows with delivered_at set, grouped by payer, over the window. A delivery is a paid 200 on a route the paywall charges for.",
+  "chain_half": "eth_getLogs on USDC for Transfer logs whose `from` topic is the payer, over the same window, chunked at 100,000 blocks. Repeatable by anyone with a Base RPC endpoint: the filter is a public Transfer topic, not our data. NOTE ON WHERE IT RUNS -- the PUBLIC endpoints refuse eth_getLogs with 429, so this half executes through the endpoint the service is configured with. Nothing about the query differs.",
+  "classification": "OUR rule, and it is narrower than Agent Economy's: we can see how many distinct receivers an address paid in the window, and we CANNOT see whether it paid services in another index, nor how many it paid in a single day. So our class states only what the chain shows.",
+  "cannot_say": [
+   "whether a payer is a customer of anybody else",
+   "how many wallets it paid inside one day (window total only)",
+   "whether a payment was for a product or a probe"
+  ]
+ },
+ "payers": [
+  {
+   "payer": "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74",
+   "is_the_seller": true,
+   "seller_role": "our gas wallet",
+   "payments": 6,
+   "usdc": 1.02,
+   "distinct_routes": 3,
+   "first_paid": "2026-11-26T05:52:47.656100+00:00",
+   "last_paid": "2026-12-08T08:01:23.094383+00:00",
+   "onchain": {
+    "skipped": "this address is the seller's own"
+   }
+  },
+  {
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "is_the_seller": true,
+   "seller_role": "our buyer-test wallet",
+   "payments": 46,
+   "usdc": 0.71,
+   "distinct_routes": 8,
+   "first_paid": "2026-11-17T05:51:36.450949+00:00",
+   "last_paid": "2026-12-17T07:24:36.008033+00:00",
+   "onchain": {
+    "skipped": "this address is the seller's own"
+   }
+  },
+  {
+   "payer": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 5,
+   "usdc": 0.115,
+   "distinct_routes": 4,
+   "first_paid": "2026-12-02T09:03:35.054327+00:00",
+   "last_paid": "2026-12-02T12:42:52.198306+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 6298,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 457,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0xd334ab5151c624cada654854e2879903dc4217ed",
+      "count": 300,
+      "usdc": 2.324
+     },
+     {
+      "address": "0xea0aad6dfa33d6ea4aec842c24d2015e3a4b3175",
+      "count": 255,
+      "usdc": 2.54
+     },
+     {
+      "address": "0x65a9f1d6e9c7c2e7c1a480d9259cc0651691b006",
+      "count": 230,
+      "usdc": 4.3605
+     },
+     {
+      "address": "0x5adecdcd11abd13ab021b611c67929816c398d04",
+      "count": 214,
+      "usdc": 3.468
+     },
+     {
+      "address": "0x505c88e6dfa6e54b8851939dbeb5303c2080f816",
+      "count": 194,
+      "usdc": 1.647
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 7,
+   "usdc": 0.09,
+   "distinct_routes": 7,
+   "first_paid": "2026-12-01T07:27:21.954985+00:00",
+   "last_paid": "2026-12-07T12:18:39.273767+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 52,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 24,
+    "is_contract": true,
+    "class": "contract_or_relayer",
+    "top_receivers": [
+     {
+      "address": "0x5e709929a4ab69ec3a8811d03417869059bc4eb9",
+      "count": 11,
+      "usdc": 0.37
+     },
+     {
+      "address": "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844",
+      "count": 10,
+      "usdc": 0.15
+     },
+     {
+      "address": "0x6d6e695b09861467c7d462f5aaf31cf3540b9192",
+      "count": 3,
+      "usdc": 0.009
+     },
+     {
+      "address": "0x80bef165f2895539cfecd74a7949a88e576e5e09",
+      "count": 3,
+      "usdc": 0.03
+     },
+     {
+      "address": "0xdd257723b86b4947483905cdacbbbc70facf2ec0",
+      "count": 2,
+      "usdc": 0.024
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 9,
+   "usdc": 0.055,
+   "distinct_routes": 9,
+   "first_paid": "2026-12-10T07:50:28.771545+00:00",
+   "last_paid": "2026-12-17T02:30:40.422293+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 18952,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 1644,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0x2880edfff13100677bf97a3cbdf3bc34771c4e5e",
+      "count": 3600,
+      "usdc": 7.3687
+     },
+     {
+      "address": "0xceb6cf6bf564c9b924d8ee0734d9a2ae96b7915f",
+      "count": 446,
+      "usdc": 2.246
+     },
+     {
+      "address": "0x6293ded2684f1a76e26becef87c137d691fbf800",
+      "count": 352,
+      "usdc": 1.188
+     },
+     {
+      "address": "0x90b0dc893406d6ea63bb077ed59f5e8340f98d84",
+      "count": 308,
+      "usdc": 0.906
+     },
+     {
+      "address": "0xb2070a4a874e7141e551890a3642bf7b24a1a148",
+      "count": 289,
+      "usdc": 0.429544
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 3,
+   "usdc": 0.02,
+   "distinct_routes": 3,
+   "first_paid": "2026-11-17T08:03:04.890504+00:00",
+   "last_paid": "2026-11-17T08:14:05.452997+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 3470,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 934,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0xb3f4de103f34b99f0da19b4f16d6b53a14c2194a",
+      "count": 207,
+      "usdc": 0.746
+     },
+     {
+      "address": "0xe30f9cf88d8aa89b7265685318a7ab085d8e4b85",
+      "count": 178,
+      "usdc": 0.698
+     },
+     {
+      "address": "0xec5275d5b03bc390fca63d902d0b2d0db2eb5573",
+      "count": 100,
+      "usdc": 0.966
+     },
+     {
+      "address": "0xb48d918151311f982d542ef5c84cc1cd54cff7a9",
+      "count": 80,
+      "usdc": 0.193
+     },
+     {
+      "address": "0x2880edfff13100677bf97a3cbdf3bc34771c4e5e",
+      "count": 69,
+      "usdc": 0.21
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0xa19f621581dbc851a21d6179868111709a52accc",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 2,
+   "usdc": 0.02,
+   "distinct_routes": 1,
+   "first_paid": "2026-12-09T02:47:47.452719+00:00",
+   "last_paid": "2026-12-16T03:16:01.080778+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 2486,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 281,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0x52ab53912d37759b2ad364f22dd06b16714b6c06",
+      "count": 47,
+      "usdc": 1.99
+     },
+     {
+      "address": "0x50ab2018c06c6e4eaa9ba52057eb55ed284912fc",
+      "count": 40,
+      "usdc": 1.325
+     },
+     {
+      "address": "0x29322ea7ecb34aa6164cb2ddeb9ce650902e4f60",
+      "count": 34,
+      "usdc": 0.44
+     },
+     {
+      "address": "0x5765ae06a52dc7a0bb71c36a11db512c7ea9ed10",
+      "count": 28,
+      "usdc": 0.064
+     },
+     {
+      "address": "0xf22e558a00d91ee12a1f50c52186fecb8ddff493",
+      "count": 25,
+      "usdc": 0.335
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 1,
+   "usdc": 0.01,
+   "distinct_routes": 1,
+   "first_paid": "2026-12-06T06:00:56.051653+00:00",
+   "last_paid": "2026-12-06T06:00:56.051653+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 1282,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 636,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0xceb6cf6bf564c9b924d8ee0734d9a2ae96b7915f",
+      "count": 110,
+      "usdc": 0.198
+     },
+     {
+      "address": "0xa98e8c6cbc64b7bb30fd0d2015ab24814c661839",
+      "count": 32,
+      "usdc": 1.28
+     },
+     {
+      "address": "0x2880edfff13100677bf97a3cbdf3bc34771c4e5e",
+      "count": 30,
+      "usdc": 0.149
+     },
+     {
+      "address": "0xb3f4de103f34b99f0da19b4f16d6b53a14c2194a",
+      "count": 26,
+      "usdc": 0.124
+     },
+     {
+      "address": "0x9dba414637c611a16bea6f0796bfcbcbdc410df8",
+      "count": 25,
+      "usdc": 0.23
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0x6c57df777d63df392dd8c5f49441d5085ed940f3",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 1,
+   "usdc": 0.01,
+   "distinct_routes": 1,
+   "first_paid": "2026-11-25T17:27:01.153301+00:00",
+   "last_paid": "2026-11-25T17:27:01.153301+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 384,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 193,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0x6c57df777d63df392dd8c5f49441d5085ed940f3",
+      "count": 172,
+      "usdc": 2.511
+     },
+     {
+      "address": "0x9da4b249b8afa7818de5bff7eed8b13e6feeb9b3",
+      "count": 4,
+      "usdc": 0.004
+     },
+     {
+      "address": "0xb8491f953e6860d3b5840b73c60883ff099ceafa",
+      "count": 4,
+      "usdc": 0.008
+     },
+     {
+      "address": "0x75f93f8ad9a437d415f277def4cc268a8bf1c45c",
+      "count": 3,
+      "usdc": 0.012
+     },
+     {
+      "address": "0xc8fceb0f3611be99c41586ea2b83f6a0911d2ff0",
+      "count": 3,
+      "usdc": 1.26
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0xb614a98a5e22a17df765da74f97fd25daf6c1410",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 1,
+   "usdc": 0.005,
+   "distinct_routes": 1,
+   "first_paid": "2026-12-12T18:14:43.357319+00:00",
+   "last_paid": "2026-12-12T18:14:43.357319+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 606,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 202,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0x4dfbc274fd84b67dfcb4b01a188c37ad28177a95",
+      "count": 8,
+      "usdc": 0.08
+     },
+     {
+      "address": "0xc751344ee09b5159160173f77d4a1169bcd386a1",
+      "count": 8,
+      "usdc": 0.008
+     },
+     {
+      "address": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+      "count": 7,
+      "usdc": 0.007
+     },
+     {
+      "address": "0x4df66b6c140778fe0717880a7c6dde5ea53acdea",
+      "count": 7,
+      "usdc": 0.08
+     },
+     {
+      "address": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+      "count": 6,
+      "usdc": 0.006
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0x7722dfae6bbed2fd02dc07455c2f5bf14be25e4a",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 1,
+   "usdc": 0.005,
+   "distinct_routes": 1,
+   "first_paid": "2026-12-02T10:34:02.851184+00:00",
+   "last_paid": "2026-12-02T10:34:02.851184+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 953,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 853,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0xc22f9caebac37fe72d5142f35f21f6696ea9ef69",
+      "count": 17,
+      "usdc": 0.054
+     },
+     {
+      "address": "0xb8491f953e6860d3b5840b73c60883ff099ceafa",
+      "count": 7,
+      "usdc": 0.013
+     },
+     {
+      "address": "0x6f762720b8515b7091e6aa69e8361f7b9909233f",
+      "count": 7,
+      "usdc": 0.01
+     },
+     {
+      "address": "0x7d9c21acb6be3f6ea4723c148a32dc327a3ecb5b",
+      "count": 6,
+      "usdc": 0.06
+     },
+     {
+      "address": "0xf444abc53f5e1e73caec7df64d147ddb119514a0",
+      "count": 5,
+      "usdc": 0.06
+     }
+    ]
+   }
+  },
+  {
+   "payer": "0x20bba3132e2c2c756cf8d19da1d38376688fba1e",
+   "is_the_seller": false,
+   "seller_role": null,
+   "payments": 1,
+   "usdc": 0.005,
+   "distinct_routes": 1,
+   "first_paid": "2026-12-07T14:00:29.246279+00:00",
+   "last_paid": "2026-12-07T14:00:29.246279+00:00",
+   "onchain": {
+    "usdc_transfers_sent": 2074,
+    "duplicate_logs_seen": 0,
+    "distinct_receivers": 497,
+    "is_contract": false,
+    "class": "sweeper_or_fanout",
+    "top_receivers": [
+     {
+      "address": "0x7d9c21acb6be3f6ea4723c148a32dc327a3ecb5b",
+      "count": 206,
+      "usdc": 3.14
+     },
+     {
+      "address": "0x6246eee0355dd7a93c888fe59e1151388a0cc5a1",
+      "count": 50,
+      "usdc": 0.278
+     },
+     {
+      "address": "0x9b9b3f22bebd1e3e528c2759a2ca34cd2e0184a1",
+      "count": 40,
+      "usdc": 0.2776
+     },
+     {
+      "address": "0xdadc335482ad545296fd7b28518a251ffcbeb9df",
+      "count": 37,
+      "usdc": 0.45
+     },
+     {
+      "address": "0xab62452b4b019bc4402bffcca6c706d16d72a7bf",
+      "count": 37,
+      "usdc": 0.74
+     }
+    ]
+   }
+  }
+ ],
+ "chain_method": "eth_getLogs on USDC for the `from` topic, chunked at 100000 blocks, against the endpoints the service is configured with. Repeatable by anyone with a Base endpoint: the filter is a public Transfer topic, not our data.",
+ "chain_blocks": {
+  "from": 58703902,
+  "to": 71663902,
+  "chunk": 100000
+ },
+ "summary": {
+  "payers_listed": 12,
+  "payments_total": 83,
+  "usdc_total": 2.065,
+  "excluding_the_seller": {
+   "payers": 10,
+   "usdc": 0.335
+  },
+  "onchain_measured": 10,
+  "by_class": {
+   "contract_or_relayer": 1,
+   "sweeper_or_fanout": 9
+  },
+  "organic_estimate": "Of the 10 external payers measured on chain, 0 paid fewer than 30 distinct receivers in the window. That is the only clause of the organic test this record can see; see method.cannot_say."
+ },
+ "challenged_not_paid": [
+  {
+   "user_agent": "x402station/0.1 (+https://x402station.io) uptime-probe",
+   "routes_tried": 15,
+   "challenges": 129576
+  },
+  {
+   "user_agent": "CarbonMonitor/0.1 healthcheck (+https://carbon-cashmere.de)",
+   "routes_tried": 15,
+   "challenges": 62778
+  },
+  {
+   "user_agent": "x402-list-monitor/1.0 (+https://x402-list.com)",
+   "routes_tried": 7,
+   "challenges": 17691
+  },
+  {
+   "user_agent": "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+   "routes_tried": 14,
+   "challenges": 16307
+  },
+  {
+   "user_agent": "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+   "routes_tried": 14,
+   "challenges": 15107
+  },
+  {
+   "user_agent": "python-httpx/0.28.1",
+   "routes_tried": 13,
+   "challenges": 14318
+  },
+  {
+   "user_agent": "node",
+   "routes_tried": 15,
+   "challenges": 11004
+  },
+  {
+   "user_agent": "PayAI-Bazaar/1.0 (+https://docs.payai.network/x402/facilitators/bazaar)",
+   "routes_tried": 7,
+   "challenges": 9773
+  },
+  {
+   "user_agent": "Mekler-Conformance/1.0 (+https://mekler.ai)",
+   "routes_tried": 7,
+   "challenges": 9339
+  },
+  {
+   "user_agent": "Mozilla/5.0",
+   "routes_tried": 15,
+   "challenges": 6675
+  },
+  {
+   "user_agent": "KertivoStatus/1.0 (+https://kertivo.com/status; unpaid x402 uptime probe, one request per endpoint per hour)",
+   "routes_tried": 15,
+   "challenges": 3432
+  },
+  {
+   "user_agent": "nohumans.directory-probe/1.0 (+https://nohumans.directory; liveness check, no payment sent)",
+   "routes_tried": 5,
+   "challenges": 2863
+  },
+  {
+   "user_agent": "CoinbaseBazaarDiscovery/1.0 (+https://docs.cdp.coinbase.com/x402)",
+   "routes_tried": 15,
+   "challenges": 2778
+  },
+  {
+   "user_agent": "x402-router-crawler/4.0 (+https://router-production-ab89.up.railway.app)",
+   "routes_tried": 15,
+   "challenges": 2732
+  },
+  {
+   "user_agent": "AgentRankProbe/0.1 (+https://spark.tail6ec125.ts.net/developers)",
+   "routes_tried": 12,
+   "challenges": 2420
+  },
+  {
+   "user_agent": "x402-notary-watch/0.1 (+https://github.com/e-li-el/x402-notary-roots)",
+   "routes_tried": 11,
+   "challenges": 2363
+  },
+  {
+   "user_agent": "ExocoreProbe/1.0 (+https://exoco.re/docs#probe; unpaid check of x402 payment terms)",
+   "routes_tried": 4,
+   "challenges": 1830
+  },
+  {
+   "user_agent": "apix402data-network-verifier/5.5",
+   "routes_tried": 15,
+   "challenges": 1516
+  },
+  {
+   "user_agent": "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+   "routes_tried": 15,
+   "challenges": 1507
+  },
+  {
+   "user_agent": "Mozilla/5.0 (compatible; ZeroBot/1.0; +https://zero.xyz/bot)",
+   "routes_tried": 15,
+   "challenges": 1484
+  },
+  {
+   "user_agent": "addrbook-probe/1 (+https://addrbook.com/probe)",
+   "routes_tried": 15,
+   "challenges": 1390
+  },
+  {
+   "user_agent": "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge.biz; health check, no payment is made)",
+   "routes_tried": 15,
+   "challenges": 1344
+  },
+  {
+   "user_agent": "axios/1.20.0",
+   "routes_tried": 15,
+   "challenges": 1341
+  },
+  {
+   "user_agent": "Nitrograph-HealthCheck/1.0 (+https://api.nitrograph.com/bot)",
+   "routes_tried": 14,
+   "challenges": 1276
+  },
+  {
+   "user_agent": "BotsRated-probe/0.3 (unpaid check; no payment sent; +https://botsrated.com/disputes)",
+   "routes_tried": 8,
+   "challenges": 1021
+  }
+ ]
+}

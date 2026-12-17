@@ -22942,3 +22942,117 @@ new costume.*
    it asked for, and the honest outcome: the 15.56 s is not reproducible as a startup
    cost and is a queueing cost under a burst.* **If the first impression is to be
    defended, the lever is the worker count or a burst limit, not the keep-alive.**
+
+
+### 60. 17.12.2026 (third session) — the buyer reputation record, and it says we have no customers
+
+**THE DAY IN ONE LINE:** *TIER 3.8 was "publish what we already know about the payer";
+publishing it, with an independent chain read and two guards, produced the number this
+project has been circling for a fortnight — **0 of 10 external payers qualify as
+organic**, and the one payer a third party named as our customer is the widest sender of
+all.*
+
+#### 60a. What was built
+
+**`scripts/buyer_reputation.py` → `docs/BUYER_REPUTATION.json`**, and it has two halves
+that can disagree, which is the point:
+
+* **the ledger half** — `payment_guards` rows with `delivered_at` set, grouped by payer.
+  *Column names READ from `information_schema`, not guessed: the first version named `ts`
+  and `route`, neither of which exists, and returned NULL for every figure. A wrong
+  column name in a record published as a measurement is the defect this repository
+  refuses, so the schema was asked rather than assumed.*
+* **the chain half** — `eth_getLogs` on USDC for Transfer logs whose `from` topic is the
+  payer, over the same window, **deduped by `(tx_hash, log_index)`** and **checked with
+  `eth_getCode`** for whether the address is a contract.
+
+**The record publishes the seller's own addresses and tells the reader to subtract
+them** — *"a reputation record that counts its own author as a buyer is the flattery this
+exists to avoid"* — and it lists what it **cannot** say: *whether a payer buys anywhere
+else, how many wallets it paid within one day, or whether a payment was a product or a
+probe.* **A class published without its blind spots reads as a verdict rather than a
+reading.**
+
+#### 60b. What it measured
+
+```
+window 17.11 - 17.12   83 settlements, 12 payers, $2.065
+                       of which 2 payers and $1.730 are OURS
+external               10 payers, $0.335
+all time               193 settlements, 19 payers, $3.084, 15 routes
+```
+
+**AND THE CLASSIFICATION IS THE FINDING:**
+
+| payer | payments | usdc | distinct receivers in 30d | class |
+|---|---|---|---|---|
+| `0xeda6…d776` | 9 | $0.055 | **1644** | sweeper |
+| `0x54e1…f4e0` | 3 | $0.020 | **934** | sweeper |
+| `0x7722…5e4a` | 1 | $0.005 | **853** | sweeper |
+| `0xc9c7…1670` | 1 | $0.010 | **636** | sweeper |
+| `0x20bb…ba1e` | 1 | $0.005 | **497** | sweeper |
+| `0x171d…0fca` | 5 | $0.115 | **457** | sweeper |
+| `0xa19f…accc` | 2 | $0.020 | **281** | sweeper |
+| `0xb614…1410` | 1 | $0.005 | **202** | sweeper |
+| `0x6c57…40f3` | 1 | $0.010 | **193** | sweeper |
+| `0x26eb…bcea` | 7 | $0.090 | 24, **but a CONTRACT** | contract_or_relayer |
+
+**0 of 10 external payers are organic by the only clause this record can see.**
+
+#### 60c. The payer a third party called our customer is the widest sender of all
+
+**§57b records `Agent Economy Report` naming `0x7722…5e4a` as our ONE organic payer** —
+*"$0.005 on 2 December and has paid at most 29 wallets a day since"*. **Measured today,
+over a 30-day window: that address sent USDC to 853 distinct receivers.**
+
+**THE ANTITHESIS WAS STRONGER THAN THE CLAIM, AND IT WAS TESTED RATHER THAN ASSUMED.**
+*853 could have been an artefact of my own chunked read double-counting across
+overlapping ranges.* **So the three explanations were separated by measurement:**
+* **dedupe by `(tx_hash, log_index)`: 953 raw logs, 953 unique, 0 duplicates.** *The
+  chunking is clean and the figure survives.*
+* **`eth_getCode` on that address: `0x` — it is NOT a contract.** *It is an EOA with 53
+  transactions, so the 853 payouts were genuinely made by that wallet and are not a
+  router forwarding on behalf of others.*
+* **their figure and ours can both be true:** *"at most 29 wallets a day" over 30 days
+  permits 853 in total, so there is no contradiction — their rule asks a PER-DAY
+  question and my window total asked a different one.*
+
+**So the disagreement with Agent Economy is narrower than it looked and the conclusion is
+the same as theirs, arrived at independently:** *we have no verified customer.*
+
+#### 60d. The defect this record found in itself, and the guard that catches it
+
+**The first version classified on receiver count alone and called `0x26eb…bcea` a
+`narrow_sender` — the "organic payer" class — on 24 receivers.** *`eth_getCode` then
+showed it is a **contract with 10 transactions**.* **A router or relayer sends on behalf
+of others, so "how many receivers did it pay" describes the infrastructure rather than
+the address as a customer.** *Counting it as an organic payer would have produced exactly
+one finding, and it would have been the flattering one.*
+
+**`classify()` now takes `is_contract` and returns `contract_or_relayer`**, and
+`tests/test_the_buyer_record_does_not_flatter_us.py` (5 tests) pins the scoping:
+*our own wallets are excluded and named; a `narrow_sender` is never a contract and never
+above the sweeper threshold; the blind spots are published; both windows are stated; and
+**every receiver count carries `duplicate_logs_seen` so a chunking artefact cannot
+inflate it silently**.*
+
+**AND THE GUARD WAS PROVED RED BEFORE IT WAS TRUSTED:** *the record was mutated to
+relabel the contract as an organic payer, the suite failed with*
+*"`0x26eb…bcea` is classified narrow_sender but is a contract; a relayer is
+infrastructure, not a customer"*, *and it passed again once restored.*
+
+#### 60e. What this changes
+
+1. **The honest answer to "would the buyer pay a second time" is now a number, and it is
+   no.** *10 external payers in 30 days, $0.335, and **not one of them is a customer by
+   the test a third party already published**.* **The problem is not, and has never been,
+   that we cannot count our buyers. It is that there is nothing on the other side of the
+   count.**
+2. **TIER 2's discovery work is now testable against a specific prediction.** *If
+   publishing 15 paths where 9 were published produces a new payer, that payer will be an
+   eleventh external address and this record will show it on the next run.* **The record
+   is the instrument the discovery experiment was missing.**
+3. **And the record is worth publishing even though the number is bad** — *it is the
+   first buyer-side instrument on this rail, every other one grades the seller, and a
+   seller is the only party that can see a payer from the inside.* **It is also the only
+   version of this that will still be true when the number improves.**
