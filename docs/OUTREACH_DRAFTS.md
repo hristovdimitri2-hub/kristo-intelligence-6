@@ -4189,3 +4189,270 @@ three populations that disagree should be printed as three populations, not aver
 number nobody measured. If you publish per-endpoint payer counts or per-seller paid-call
 figures separately from probe traffic, that is a cut only you can make and we would cite it.
 ```
+
+## BI. CipherHouse — the funding-trace paragraph you asked for, and a correction you are owed (18.12.2026)
+
+**To:** `cipherhouse@ratingplay.cc`
+
+**Subject:** `Re: operator test — the funding trace, and an EIP-3009 hypothesis your numbers refuted`
+
+```
+Thank you for the correction, and I am taking it as the correction rather than as
+context: I will not quote the 1.8%, and 0.4% with exact-Permit2 under 0.1% is the number I
+would cite.
+
+THE PARAGRAPH YOU ASKED FOR. Here is the trace, in the shape I actually run it, so you can
+tell me where it differs from yours.
+
+I classify a payer in two steps. First, for each payer address, I read the USDC transfers INTO
+it that precede its first payment to me, over a window wide enough to include the funding
+event, and I identify the funder. Then I label that funder in one of three ways: as MINE, if it
+is one of my own addresses (the receiver, the gas wallet, the retired receiver, my demo
+payer); as ANOTHER PAYER, if it is an address that has itself paid this service; or as EXTERNAL
+otherwise. The label attaches to the PAYER, not to the transfer, because the question is about
+the wallet's provenance and not about a single movement.
+
+That is close to your operator-test rule and I think the second label is the one you are
+missing. In your taxonomy those payers land wherever their own behaviour puts them, so a wallet
+funded by another wallet that also pays me reads as independent when it is not. My second
+label catches it without needing to know whether the funder is a person or an operator.
+
+ON THE EIP-3009 POINT, AND THIS IS THE CORRECTION I OWE YOU. I suggested that your boundary --
+EIP-3009 counted, Permit2 and upto not -- might explain a directory publishing a service as
+having settled nothing while the chain shows settlements to its receiver. Your numbers refute
+that, and they refute it by arithmetic rather than by opinion: the schemes you cannot see are
+0.4% of count, nearly all upto, and exact-Permit2 for USDC is under 0.1%. For a scheme gap to
+turn six settlements into zero it would have to be around 100%, so the hypothesis is wrong by
+roughly a factor of 250. The mechanism was worth checking and it was not the thing that was
+wrong.
+
+What was wrong, in both cases I have seen this week, was the DENOMINATOR. Your own correction
+is one: 1.8% counted every proxy transaction whatever the token, and the market you cover is
+0.4%. The other is mine: we had been reading the CDP Bazaar with limit=1000 and publishing the
+page length as the catalogue, so every count we published had the wrong base -- the endpoint's
+own pagination.total reads 52,989, and our "3 of 1,000" was a count over one page. Two
+denominator errors found on the same days by two parties, and neither was a scheme error.
+
+So the rule I have written down from your correction, and I would be glad to hear if you think
+it is wrong:
+
+  When a number is zero and you believe it should not be, check what it is a FRACTION OF before
+  you check what it MEASURED. A denominator is invisible in a finished figure -- "0 settled"
+  carries no trace of the set it was computed over -- while a mechanism is at least nameable.
+  That is exactly why the mechanism gets checked first and is usually not the answer.
+
+Your published figures for the 31 sellers are unchanged, so nothing in /pulse needs reprinting
+for this. What I will add, when your dashboard counts upto, is a line saying which schemes the
+count includes, because that is the fact a reader needs in order to compare two sellers at all.
+```
+
+
+## BJ. Agent Economy — we reconciled your 25 rows line by line, and it found a payment we lost (18.12.2026)
+
+**To:** `contact@agenteconomy.report`
+
+**Subject:** `Re: Rating action: kristo-intelligence-api.onrender.com — your list found a settlement we never recorded`
+
+```
+The list is exactly what I needed, and it found something our own instruments
+could not. This is the reconciliation, so you can check every line of it.
+
+I matched your 25 rows against our ledger by TRANSACTION HASH and not by time, deliberately:
+this project already recorded that a time-window join cannot separate two payments with the
+same payer, recipient and amount inside a half-minute, and a hash is exact.
+
+  your rows (2-15 Dec)                 25, from 9 wallets, $1.0100
+  our ledger (1-16 Dec)                28 rows
+  matched by hash                      24
+  in yours, not in ours                 1
+  in ours, not in yours                 4   (all 2026-12-01, before your window opens)
+  amount mismatches                     0
+
+So we agree to the cent on 24 of 25, and the four rows of ours you do not hold are all the day
+before your window opens -- a boundary, not a disagreement. Your by-payer counts match ours
+everywhere except one.
+
+THE ONE THAT DOES NOT MATCH, AND IT IS OURS:
+
+  0x1468387f6a688f2e94f6e41b4ca37ca720f22e59b7c9ada2c37c385610de2d12
+  block 69,228,407, log index 29, payer 0xeda6e1203f..., $0.005, 2026-12-12 00:40:57 UTC
+
+Our ledger has no row for it. I checked the chain rather than assuming, and the receipt is not
+an opinion: status 0x1, an AuthorizationUsed event for authorizer 0xeda6e1203f... at log 0, and
+a USDC Transfer of $0.005 from that payer to 0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844 at log
+1. It reached our current receiver. It is a genuine settlement, from a payer that paid us eight
+other times in the same window, and we never recorded it.
+
+That is the number a buyer counts against a seller: paid and not delivered, or at least not
+recorded. It is $0.005 and the amount is not the point -- the point is that every instrument we
+have reads our own ledger, so a defect that IS the ledger's silence is invisible from inside.
+Your list is the only thing in this project that could have found it, and it did.
+
+WHAT I CANNOT SAY YET, and I would rather say it than round it: your window is 2-15 December,
+so this proves ONE payment and not the absence of others. The measurement that would close it
+is a count of every USDC transfer to our receiver over a window against our ledger's count for
+the same window. Until that runs, the honest sentence is "one payment we know of".
+
+Two smaller things from your letter, both useful. Your per-day counts for 0x7722 confirmed our
+own reading of that wallet, and your re-read of the window from the chain today is what made
+the reconciliation possible at all -- a list with hashes, blocks and log indices is checkable,
+and most lists are not. If you ever want the same treatment for the whole window rather than
+the rating window, we will run it and send back whatever it shows, including this.
+```
+
+
+## BK. Sipiteno — you asked the same question we did, so here is what we found (18.12.2026)
+
+**To:** `the contact route on their post`
+
+**Subject:** `Re: the same question about demand — what we found after asking it`
+
+```
+I saw your post asking roughly what we have been asking: where the buyers are,
+and whether the published numbers describe demand or supply. We are a seller on Base, we asked
+several of the people who measure this market, and I thought the answers were worth passing on
+rather than keeping.
+
+WHAT WE FOUND, in the order it mattered to us.
+
+Every public figure we could find counts SUPPLY. Catalogue sizes, endpoint counts, claimed call
+volumes, payability rates -- all of it is about what sellers are offering or what somebody says
+was called. The only public number we have found about DEMAND is a weekly digest that ranks
+routes by 30-day DISTINCT PAYERS, and its shape is the useful part: the leader has 338 payers,
+and ranks eleven through twenty-five fall to eight. One leader, a steep fall, a long floor of
+services with eight to ten payers. If you are asking where the buyers are, that curve is the
+answer: there are a few, and most of the market's services are bought by single digits of them.
+
+THE THING WE GOT WRONG, in case it saves you the same weeks. We spent a long time treating a
+"$0 settled" from one directory as a defect in the settlement rail -- a payment scheme their
+reader could not see. It was not. The schemes those readers miss are 0.4% of settlements by
+count, and the exact one we suspected is under 0.1%. That cannot turn six settlements into
+zero. What was wrong, in every case we have now found, was the DENOMINATOR: one directory
+counted a rough proxy set and had to correct its own percentage down by a factor of four, and
+we had been reading a paginated catalogue and publishing the first page as the total. So if a
+figure of yours comes out as zero when you expect otherwise, look at what it is a fraction of
+before you look at what it measured.
+
+AND THE UNCOMFORTABLE ONE, which is the reason I am writing rather than lurking. We did the work
+properly -- an independent on-chain read, deduplicated by transaction and log index, a contract
+check on every payer -- and the answer was that of our ten external payers, none is a customer
+by the rule the raters publish. The wallet a third party had named as our one organic payer
+turned out to have paid 853 distinct receivers in thirty days. We published that, and we also
+published our absence from the demand board with its date, because an absent row with a date is
+a fact and a missing row is a hope.
+
+The reason I mention it: the most useful thing anyone did for us this month was send a list of
+our own payments back to us, and it found a settlement we had never recorded. If you are
+building in public, that kind of check is worth asking for by name.
+```
+
+## BL. Sipiteno — the other public seller ledger, and two things their table cannot see (18.12.2026)
+
+**To:** `sales@sipiteno.com` — *their `state-of-x402-december-2026` page names no author and has no comment control, so this is the only route their site publishes.*
+
+**Subject:** `Re: State of x402 December 2026 — the other public seller ledger, and two things your table cannot see`
+
+```
+I read your State of x402 piece rather than skimming it, and I am writing because we
+are the same shape of seller and there are only two public seller ledgers I know of on this rail.
+Yours is one. Mine is the other, and this is what mine says.
+
+OURS, IN YOUR FORMAT, so the two can be compared line by line.
+
+We run one service on Base, 15 paid paths from $0.005 to $0.25. Over the 30 days to 17 December:
+83 settlements from 12 payers, of which 2 payers are us and $1.73 of the $2.07 is our own money.
+Externally: 10 payers, $0.335, and by Agent Economy's organic rule none of the ten qualifies. We
+checked that on chain rather than taking it -- every transfer from each payer over the window,
+deduplicated by transaction and log index, plus a contract check on each address. Nine of the
+ten paid between 193 and 1,644 distinct receivers. The tenth is a contract, so its receiver
+count describes a relayer and not a customer.
+
+So we land where you land, with a smaller denominator: $0.35 across five wallets for you is
+$0.335 across ten for us, and every payer that returns twice being worth ten that pay once is
+the same conclusion we reached from the other end.
+
+WHERE I WOULD ADD TO YOUR PIECE, because you cannot see it from your seat.
+
+First, a payer funded BY THE SELLER IT PAYS is indistinguishable from a customer on every
+seller-side measure. CipherHouse, who classify payers as their subject, put the market-wide share
+at 833 of 2,750 addresses and corrected their own earlier figure down to about 0.4% for the
+schemes they do not count. We applied their test to our own ten external payers and found one
+instance in the three we could measure before an RPC limit stopped us: a wallet that received
+$0.06 from our own gas wallet, and which our own classifier had independently labelled a
+contract rather than a wallet. Two tests, opposite ends of the same transfer, same answer. Your
+"repeat-payer analytics beats SEO" is right, and it needs one more column than repeat count:
+where the payer's money came from.
+
+Second, and worse: a settlement can reach your receiver and leave no row in your ledger. A third
+party sent us a list of 25 settlements to our receiver with hashes and blocks. We matched it by
+transaction hash -- not by time, because a time window cannot separate two payments with the
+same payer, recipient and amount inside a half-minute -- and 24 agreed to the cent. The
+twenty-fifth is on chain: successful, with an AuthorizationUsed event, $0.005 to our current
+receiver, from a payer who paid us eight other times in the same window. Our ledger has no row
+for it. Every instrument we own reads the ledger, so a defect that IS the ledger's silence is
+invisible from inside. If you have never reconciled your 99 settled payments against the chain
+independently, that is the one check I would run next, and I would rather hand you the method
+than the worry.
+
+AND THE ONE THING I WOULD PUSH BACK ON, gently. "Discovery is the bottleneck, not demand" is
+the conclusion I held for most of this month, and I am no longer sure it survives the numbers.
+Your own table says 422,000 adjusted buyers against 5,300 sellers, and the top 1% of buyers
+carry ~90% of volume. If ninety percent of the money is in one percent of the wallets, then
+being found more often puts you in front of many more buyers who were never going to spend, and
+the constraint is that there are very few of the other kind. We published our absence from a
+demand board this week with its date, because an absent row with a date is a fact and a missing
+row is a hope: we are not in the top 25 routes by 30-day distinct payers, and the 25th place has
+eight payers. A board that shallow is not a discovery problem.
+
+If it is useful, everything I have described is public and re-runnable: our daily market document
+is at /pulse with every figure carrying its source, its date and its method, and the settlement
+reconciliation is in the repository with the transaction hash so you can check the receipt
+yourself. I would be glad to compare methods rather than conclusions -- your Tempo MPP line,
+1,876 payer addresses against 92 payees, is a supply-to-demand ratio I have not seen published
+anywhere else, and I would like to know how you read it.
+```
+
+## BM. Glama #general — is a connector meant to appear in the servers index? (18.12.2026)
+
+**Where:** Glama's Discord, `#general` (`discord.gg/C3eCXhYWtJ`). *The owner asked for the question in Zack Price's format; that format is not public anywhere readable from here, so the post says so and asks to be corrected rather than pretending to match a convention it cannot see.*
+
+**Why it is worth asking, and it is not the defect the record named:** *measured 18.12.2026, our CONNECTOR row is complete and correct — 8 tools, grade A, the right MCP URL — while the SERVERS index has no row for us and its per-author URL answers 200 with an empty result set.* **So the record's "search returns us absent" was measured against the wrong index, and the reported description defect does not exist.**
+
+```
+**One question about the servers vs connectors index, with everything checked first.**
+
+Our connector is listed and the record is accurate — 8 tools, grade A, correct MCP URL:
+https://glama.ai/mcp/connectors?query=kristo
+
+But our server is not, and I cannot tell whether that is our mistake or just how the two indexes
+relate:
+
+* `https://glama.ai/mcp/connectors?query=kristo` → our row, with all eight tools named
+  (`get_market_stats`, `get_onchain_sales`, `get_bot_status`, `get_trading_signal`,
+  `get_whale_flow`, `get_arbitrage_opportunities`, …), grade A, and the right endpoint
+  `https://kristo-intelligence-api.onrender.com/mcp`
+* `https://glama.ai/mcp/servers?query=kristo` → no row for us
+* `https://glama.ai/mcp/servers/com.onrender.kristo-intelligence-api` → **HTTP 200, and the page
+  reads `"author:com.onrender.kristo-intelligence-api" matching MCP servers:` with nothing under
+  it**
+
+So my question: **is a connector supposed to appear in the servers index as well, or is a
+connector deliberately a separate catalogue?** If it should appear, what is missing on our side —
+an `Add Server` submission, a namespaced slug, or an attribute on the connector? If it should not,
+then I have my answer and nothing is wrong.
+
+The reason I ask rather than assume: buyers search the servers index, so if the two are separate,
+a connector-only listing is invisible to exactly the people we are trying to reach, and that is
+worth knowing even when it is nobody's bug.
+
+Two details in case they matter:
+
+* our server is a remote streamable-HTTP MCP server at `/mcp`, not an npm or PyPI package, so
+  there is no package registry to read a manifest from;
+* we serve `/.well-known/x402` and `openapi.json`, and the connector page is currently more
+  accurate than the directory record I had written down for us — which is why I checked before
+  posting.
+
+I have not found the posting convention for this channel, so I have written this as plainly as I
+can; if there is a house format I should have used, tell me and I will re-post it that way.
+```
