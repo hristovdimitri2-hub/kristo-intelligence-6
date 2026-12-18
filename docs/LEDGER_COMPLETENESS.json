@@ -5,7 +5,7 @@
  "method": {
   "chain": "eth_getLogs on USDC on Base, topics [Transfer, null, <receiver>], over blocks 51595461..71973214, deduped by (tx_hash, log_index) -- never by tx alone, because one transaction can carry several transfers.",
   "receivers": [
-   "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844",
+   "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844",
    "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
   ],
   "retired_receiver_note": "0xd4cdA900...d08f is ours, rotated on 10.11.2026. It is read because a payment to the old address in the window is still a payment to us.",
@@ -32,7 +32,7 @@
    "payer": "0xe50c5212e8211639c49276da190e248b83935763",
    "usdc": 0.003,
    "block": 58258074,
-   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+   "to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
   },
   {
    "tx_hash": "0x0f057d307b63227800950ab99dfa15a81b82910819aa67cb8d898162426589f3",
@@ -46,35 +46,35 @@
    "payer": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
    "usdc": 0.005,
    "block": 69228407,
-   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+   "to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
   },
   {
    "tx_hash": "0x16edb0609246a935e5f612a8d7f32015e1abdbb09d7a5c76d5811a01bbb65354",
    "payer": "0xe50c5212e8211639c49276da190e248b83935763",
    "usdc": 0.01,
    "block": 64758390,
-   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+   "to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
   },
   {
    "tx_hash": "0x1fc605e4ff02a66450d1269144081d9e32e071a900c89c201ee8f54a93d1acb0",
    "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
    "usdc": 0.05,
    "block": 64598423,
-   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+   "to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
   },
   {
    "tx_hash": "0x2b8a37e182d929a86a875735173df36534b0a133d9b087a7bde8124e8ce5cd1d",
    "payer": "0xe50c5212e8211639c49276da190e248b83935763",
    "usdc": 0.003,
    "block": 58257778,
-   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+   "to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
   },
   {
    "tx_hash": "0x32211169dc4e8a0c092c025ea291aee9c8f4eb26e5a3e489bae9661108cc83f4",
    "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
    "usdc": 0.005,
    "block": 64598425,
-   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+   "to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
   },
   {
    "tx_hash": "0x34485446277b4630d7740f35827d71e4097518956c91813b896c3c29064f045b",
@@ -116,7 +116,7 @@
    "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
    "usdc": 0.005,
    "block": 64598423,
-   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+   "to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844"
   },
   {
    "tx_hash": "0x81d91c26b913394b09a35424ababb4f4019b56fc4e7886d53d50b369b7d1447a",

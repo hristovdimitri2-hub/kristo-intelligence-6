@@ -24252,6 +24252,85 @@ EXIT=1
 **It finds the same row Agent Economy found, from the other direction, in one command** — *and it
 would have found it on the day it happened.*
 
+#### 68f. THE MECHANISM — three causes, and the guard wrote down which one applied
+
+**THE DIAGNOSIS IS NOT "A BUG". IT IS THREE DISTINCT MECHANISMS, AND IN EVERY CASE THE SYSTEM KNEW
+AND LOGGED IT.** *The ledger is empty anyway, which is the finding: the information existed and did
+not reach the table.*
+
+**THE FIRST THING THE SCHEMA CHANGED.** *I had planned to answer this from `request_log`, and
+**`request_log` has NO `tx_hash`** — it cannot be joined to a settlement at all.* **Two other tables
+carry one directly:**
+
+```
+payment_attempts  257 rows   settled 150 · rejected 58 · settle_failed 49
+guard_events      241 rows   waited_and_accepted 108 · c1_replay 67 · value_check_unverified 40 ·
+                             value_check_rejected 6 · c2_settlement_in_flight 6 ·
+                             c2_insufficient_confirmations 5 · verifier_rejected_signal 3 ·
+                             c2_receipt_status_refused 2 · node_lagging_rejected 2 ·
+                             c1_recovery_admitted 1 · c1_nonce_adopted 1
+```
+
+**And for the twenty gaps:** *6 have a `payment_attempts` row, 9 have a `guard_events` row, and
+**11 have neither**.*
+
+**MECHANISM 1 — THE CONFIRMATIONS RACE.** *Events: `c2_insufficient_confirmations`,
+`c2_settlement_in_flight`, `node_lagging_rejected`.*
+
+```
+block 58257778 vs head 58257780; need 5 confirmations
+block 58258074 not yet deep enough on our node
+block 52300573 still ahead of head
+```
+
+**The payment settled and our own guard refused to accept it for lack of confirmations.** *The
+control shows acceptance: `waited_and_accepted — block 71973214 vs head 71973216; after a 0.4s wait
+head…`* **So the guard CAN wait. In these cases it did not wait long enough, or the node was behind
+and it gave up.**
+
+**MECHANISM 2 — THE DURABLE CLAIM REFUSED A SETTLEMENT ALREADY RECORDED.** *`c1_replay`, 67
+occurrences, the largest non-acceptance kind: "durable payment_guards claim refused (settlement
+already spent)".*
+
+**AND THIS IS THE ONE THAT CHANGES THE ARITHMETIC.** *Four gaps carry the SAME
+`payment_attempts.ts` — **2026-12-01T07:27:40** — and the same "settlement already spent".* **That is
+ONE settlement, not four.** *Four endpoints paid inside nine seconds by one payer; the guard recorded
+the first and refused the rest.* **So a single payment produced one ledger row and four chain
+transfers — which means the chain count is not the settlement count, and my "twenty gaps" overstates
+the loss by counting transfers where the rail counted a claim.**
+
+**MECHANISM 3 — A FAILED RECEIPT, REFUSED FAIL-CLOSED.** *`c2_receipt_status_refused`:
+"receipt.status=0 — fail-closed (a5, as the code writes it with a Cyrillic a)".* **`status=0` means the transaction REVERTED, and a reverted
+transfer moves no USDC** — *so these are not lost payments.* **But it raises a question about our own
+instrumentation:** *`eth_getLogs` returns logs from successful transactions only, so a log cannot come
+from a `status=0` transaction.* **The resolution is that the event's `tx_hash` may be the payment the
+guard was CHECKING rather than the transfer it saw** — *and that is stated as open rather than
+guessed.*
+
+#### 68g. WHAT THIS DOES TO THE TWENTY
+
+**IT IS NOT TWENTY LOST PAYMENTS.** *The guard's own events explain most of them as REFUSALS rather
+than losses: confirmations races, one payment counted as several transfers, and reverted
+transactions the guard correctly declined.* **The honest sentence is "twenty chain transfers with no
+ledger row, of which the mechanisms are known for nine and absent for eleven".**
+
+**AND THE ELEVEN WITH NEITHER ARE THE REAL CANDIDATES — but ten of them are OURS:**
+
+| | |
+|---|---|
+| `0x1468387f…` **$0.005** | **the payer Agent Economy's list is about — the one real external loss** |
+| 10 others, $0.037 total | **OUR OWN DEMO WALLET**, clustered in October and November |
+
+**SO THE FINDING THAT SURVIVES EVERY CORRECTION IS THE ONE THAT MATTERS MOST:** *one external
+payment reached us and was never recorded, and it is the one a third party's list found.* **The
+other nineteen are our own instrumentation, and they say something different — that our demo
+payments were not recorded either, which is a book defect rather than a delivery failure.**
+
+**AND THE NEXT QUESTION IS NARROW NOW:** *for the eleven with neither an attempt nor an event, did
+the request reach the application at all?* *That is answerable from `request_log` by path and time —
+which is exactly what that table IS keyed on, and why the absence of `tx_hash` in it stopped mattering
+the moment the question was asked properly.*
+
 #### 68d. What is NOT established, and it is the next measurement
 
 **NOT WHY.** *The candidates are a guard that never started, a delivery that failed before the write,
