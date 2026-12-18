@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "date": "2026-12-18",
- "measured_at": "2026-12-18T15:09:11Z",
+ "measured_at": "2026-12-18T19:13:29Z",
  "what_this_is": "A daily pulse over the x402 market on Base, assembled from the public data of everyone who already measures it. Every figure names its source and the date that source reported. Nothing here is typed by hand: our own position is computed from the field, and a source that could not be read is reported as unreadable rather than omitted.",
  "publisher": "kristo-intelligence-api.onrender.com",
  "free": true,
@@ -13,7 +13,7 @@
    "source_url": null,
    "as_of": "2026-12-13T19:39:49",
    "method": "index_total_resources from /health",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "catalogue_hosts": {
    "value": 6274,
@@ -21,7 +21,7 @@
    "source_url": null,
    "as_of": "2026-12-13T19:39:49",
    "method": "index_total_hosts from /health",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "scanned_last_full": {
    "value": 50723,
@@ -29,7 +29,7 @@
    "source_url": null,
    "as_of": "2026-12-13T19:39:49",
    "method": "last_full_resources from /health",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "scan_coverage_pct": {
    "value": 27.9,
@@ -37,7 +37,7 @@
    "source_url": null,
    "as_of": "2026-12-13T19:39:49",
    "method": "50723 of 182004 indexed resources -- the rate is over the SCAN, not the index",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "structural_payability_pct": {
    "value": 97.2,
@@ -45,7 +45,7 @@
    "source_url": null,
    "as_of": "2026-12-13T19:39:49",
    "method": "49295 / 50723",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "median_price_usdc": {
    "value": 0.005,
@@ -53,25 +53,25 @@
    "source_url": null,
    "as_of": "2026-12-13T19:39:49",
    "method": "median_price_usdc from /health",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "bazaar_rows": {
-   "value": 52510,
+   "value": 53002,
    "source": "CDP Bazaar",
    "source_url": null,
-   "as_of": "2026-12-18T15:09:11Z",
+   "as_of": "2026-12-18T19:13:29Z",
    "method": "items[] across every page walked",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "bazaar_distinct_hosts": {
-   "value": 3913,
+   "value": 3918,
    "source": "CDP Bazaar",
    "source_url": null,
-   "as_of": "2026-12-18T15:09:11Z",
+   "as_of": "2026-12-18T19:13:29Z",
    "method": "distinct hostnames across the WHOLE catalogue",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
-  "largest_host_share_pct": 3.73
+  "largest_host_share_pct": 3.69
  },
  "payer_concentration": {
   "script_share_of_payers_pct": {
@@ -80,7 +80,7 @@
    "source_url": null,
    "as_of": "2026-12-18 12:27:39 UTC",
    "method": "the page's own sentence: share behaving like scripts",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "classified_payer_addresses": {
    "value": 2760,
@@ -88,20 +88,20 @@
    "source_url": null,
    "as_of": "2026-12-18 12:27:39 UTC",
    "method": "the denominator in that sentence",
-   "measured_at": "2026-12-18T15:09:11Z"
+   "measured_at": "2026-12-18T19:13:29Z"
   },
   "cipherhouse_data_as_of": "2026-12-18 12:27:39 UTC",
   "their_known_correction": "their window math assumed 2 s blocks until 6 Dec, so figures published before then covered ~3 days, not 30",
   "host_concentration": {
-   "distinct_hosts": 3913,
-   "top_10_rows": 9619,
-   "top_10_share_pct": 18.32,
+   "distinct_hosts": 3918,
+   "top_10_rows": 9622,
+   "top_10_share_pct": 18.15,
    "source": "CDP Bazaar"
   },
   "note": "payer concentration is CipherHouse's subject and catalogue concentration is the Bazaar's; the two are different questions and are kept apart rather than blended into one index"
  },
  "our_place": {
-  "computed_at": "2026-12-18T15:09:11Z",
+  "computed_at": "2026-12-18T19:13:29Z",
   "rule": "ranks below are derived from the field each source publishes. A rank of null means our host is ABSENT from that source, which is not the same as being last.",
   "x402_trust": {
    "present": false,
@@ -115,10 +115,10 @@
   },
   "cdp_bazaar": {
    "rows": 17,
-   "rows_of_hosts": 3913,
+   "rows_of_hosts": 3918,
    "share_of_rows_pct": 0.032,
    "largest_single_host_rows": 1958,
-   "note": "the field is long-tailed: the largest single host holds 1958 of 52510 rows"
+   "note": "the field is long-tailed: the largest single host holds 1958 of 53002 rows"
   },
   "price": {
    "market_median_usdc": 0.005,
@@ -130,17 +130,17 @@
  "deltas": {
   "available": true,
   "previous_date": "2026-12-18",
-  "previous_measured_at": "2026-12-18T14:54:16Z",
+  "previous_measured_at": "2026-12-18T19:09:13Z",
   "moved": {
    "field.bazaar_rows_returned": {
-    "from": 52524,
-    "to": 52510,
-    "change": -14
+    "from": 52950,
+    "to": 53002,
+    "change": 52
    },
    "field.bazaar_distinct_hosts": {
-    "from": 3912,
-    "to": 3913,
-    "change": 1
+    "from": 3919,
+    "to": 3918,
+    "change": -1
    }
   }
  },
@@ -237,7 +237,7 @@
     "source_url": null,
     "as_of": "2026-12-13T19:39:49",
     "method": "index_total_resources from /health",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "indexed_hosts": {
     "value": 6274,
@@ -245,7 +245,7 @@
     "source_url": null,
     "as_of": "2026-12-13T19:39:49",
     "method": "index_total_hosts from /health",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "scanned_resources": {
     "value": 50723,
@@ -253,7 +253,7 @@
     "source_url": null,
     "as_of": "2026-12-13T19:39:49",
     "method": "last_full_resources from /health",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "structurally_payable": {
     "value": 49295,
@@ -261,7 +261,7 @@
     "source_url": null,
     "as_of": "2026-12-13T19:39:49",
     "method": "last_full_payable -- reachable + a well-formed 402 (+ Solana ATA)",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "A STRUCTURAL test: does the endpoint answer correctly. It is NOT the same measurement as whether an endpoint can actually be paid, and the two must never be averaged. See payability_definitions."
    },
    "median_price_usdc": {
@@ -270,7 +270,7 @@
     "source_url": null,
     "as_of": "2026-12-13T19:39:49",
     "method": "median_price_usdc from /health",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "structural_payability_pct": {
     "value": 97.2,
@@ -278,7 +278,7 @@
     "source_url": null,
     "as_of": "2026-12-13T19:39:49",
     "method": "49295 / 50723",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "scan_coverage_pct": {
     "value": 27.9,
@@ -286,42 +286,51 @@
     "source_url": null,
     "as_of": "2026-12-13T19:39:49",
     "method": "50723 of 182004 indexed resources -- the rate is over the SCAN, not the index",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    }
   },
   "cdp_bazaar": {
    "catalogue_total": {
-    "value": 52510,
+    "value": 53104,
     "source": "CDP Bazaar",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "pagination.total -- the whole catalogue, not a page",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "This is the denominator every earlier figure in this project got wrong, because `limit=1000` is a PAGE SIZE."
    },
    "pages_walked": {
-    "value": 53,
+    "value": 54,
     "source": "CDP Bazaar",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "limit=1000, offset stepped",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "rows_returned": {
-    "value": 52510,
+    "value": 53002,
     "source": "CDP Bazaar",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "items[] across every page walked",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
+   },
+   "walk_complete": {
+    "value": false,
+    "source": "CDP Bazaar",
+    "source_url": null,
+    "as_of": "2026-12-18T19:13:29Z",
+    "method": "COMPUTED: rows returned equal pagination.total, so the walk covered the whole catalogue rather than part of it",
+    "measured_at": "2026-12-18T19:13:29Z",
+    "note": "if this is False, `rows_returned`, `distinct_hosts` and every share computed over the walk are counts over PART of the catalogue and must not be published as the whole. Measured 18.12.2026: 52,950 walked of 52,977 published -- the shortfall of a live list paged by numeric offset, not a dead page; the catalogue total is still theirs"
    },
    "distinct_hosts": {
-    "value": 3913,
+    "value": 3918,
     "source": "CDP Bazaar",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "distinct hostnames across the WHOLE catalogue",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "top_hosts": [
     {
@@ -338,19 +347,19 @@
     },
     {
      "host": "research.halowerk.com",
-     "rows": 960
+     "rows": 945
     },
     {
      "host": "daten.halowerk.com",
-     "rows": 906
+     "rows": 904
     },
     {
      "host": "api.magentlab.com",
-     "rows": 800
+     "rows": 815
     },
     {
      "host": "x402.aispace.bot",
-     "rows": 722
+     "rows": 727
     },
     {
      "host": "taiwan-business-day-live.wuryan529.workers.dev",
@@ -366,11 +375,7 @@
     },
     {
      "host": "handel.halowerk.com",
-     "rows": 530
-    },
-    {
-     "host": "paket.halowerk.com",
-     "rows": 505
+     "rows": 529
     },
     {
      "host": "ort.halowerk.com",
@@ -378,20 +383,24 @@
     },
     {
      "host": "text.halowerk.com",
-     "rows": 490
+     "rows": 494
     },
     {
-     "host": "finanz.halowerk.com",
-     "rows": 482
+     "host": "paket.halowerk.com",
+     "rows": 488
+    },
+    {
+     "host": "boternity.com",
+     "rows": 462
     }
    ],
    "our_rows": {
     "value": 17,
     "source": "CDP Bazaar",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "rows whose resource URL contains our host",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "our_paths": [
     "/api/arb/opportunities",
@@ -413,85 +422,85 @@
     "/mcp#verify_seller_receiver"
    ],
    "duplicate_resources": {
-    "value": 18,
+    "value": 12,
     "source": "CDP Bazaar",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "resource strings appearing on more than one row",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "a catalogue row is theirs to remove; we can only report it. Measured 18.12.2026: exactly one duplicate of ours, /api/stats, whose two rows share a millisecond-identical lastUpdated -- one listing written twice."
    },
    "duplicates_detail": {}
   },
   "x402station": {
-   "generated_at": "2026-12-18T14:19:18.709Z",
+   "generated_at": "2026-12-18T19:04:08.451Z",
    "methodology_version": "v0.1",
    "method": "Cross-check of CDP Bazaar 30-day usage aggregates (calls, unique payers, last-called) against independent 10-minute HTTP probes. 'wash_suspect' = claimed volume >=1000 calls with <=2 unique payers, >=20k calls per payer, or recent payments recorded against an endpoint that answers no valid x402 handshake. Plausibility heuristic over public aggregates — not proof of wash trading; we cannot see wallet linkage. Full write-up: wash-methodology v0.1.",
    "source_url": "https://x402station.io/reports/wash-adjusted.json",
    "cdp_synced_endpoints": {
-    "value": 54903,
+    "value": 55156,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.cdp_synced_endpoints from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "claimed_calls_30d": {
-    "value": 5022463,
+    "value": 5021768,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.claimed_calls_30d from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "usage_from_two_or_fewer_payers": {
-    "value": 49975,
+    "value": 49896,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.usage_from_two_or_fewer_payers from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "wash_suspect_endpoints": {
     "value": 28,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.wash_suspect_endpoints from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "their method: Cross-check of CDP Bazaar 30-day usage aggregates (calls, unique payers, last-called) against independent 10-minute HTTP probes. 'wash_suspect' = claimed volume >=1000 calls with <=2 unique payers, >="
    },
    "wash_suspect_share_of_claimed_calls_pct": {
     "value": 3.4,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.wash_suspect_share_of_claimed_calls_pct from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "organic_evidence_endpoints": {
-    "value": 54753,
+    "value": 54654,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.organic_evidence_endpoints from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "organic_evidence_calls_30d": {
-    "value": 4850940,
+    "value": 4850245,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.organic_evidence_calls_30d from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "paid_but_probe_dead_endpoints": {
-    "value": 1745,
+    "value": 2426,
     "source": "x402station (wash-adjusted v0.1)",
     "source_url": null,
-    "as_of": "2026-12-18T14:19:18.709Z",
+    "as_of": "2026-12-18T19:04:08.451Z",
     "method": "headline.paid_but_probe_dead_endpoints from their free aggregate",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    }
   },
   "x402apis": {
@@ -499,44 +508,54 @@
     "value": true,
     "source": "x402apis",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "HTTP 200 on /",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "endpoints_stated": {
-    "value": "130,856",
+    "value": 131419,
     "source": "x402apis",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
-    "method": "regex '([\\\\d,]+)\\\\s+endpoints' against the rendered page",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "as_of": "no date published",
+    "method": "regex '([\\\\d,]+)\\\\s+endpoints' against the rendered homepage",
+    "measured_at": "2026-12-18T19:13:29Z",
+    "note": "the source publishes no as_of date for its own counts, so 'no date published' is stated rather than left blank; the figure is LIVE on their page and this is their value at the hour we read it"
+   },
+   "providers_stated": {
+    "value": 4976,
+    "source": "x402apis",
+    "source_url": null,
+    "as_of": "no date published",
+    "method": "regex '([\\\\d,]+)\\\\s+providers' against the rendered homepage",
+    "measured_at": "2026-12-18T19:13:29Z",
+    "note": "the source publishes no as_of date for its own counts, so 'no date published' is stated rather than left blank; the figure is LIVE on their page and this is their value at the hour we read it"
    },
    "names_us": {
     "value": false,
     "source": "x402apis",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "our host appears in the page source",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    }
   },
   "populations": {
    "x402apis_endpoints": {
-    "value": 130856,
+    "value": 131419,
     "source": "x402apis",
     "source_url": null,
     "as_of": "no date published",
     "method": "the count rendered on x402apis.com's homepage; it publishes no catalogue API",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "a CLAIMED population: x402apis aggregates the CDP Bazaar, providers' OpenAPI documents and x402-list.com, so it is larger than the Bazaar because it merges sources rather than because it is a bigger market. THEIR PAGE CARRIES NO as_of DATE, so 'no date published' is stated rather than left blank: a figure whose age is unknown is a weaker figure, and the reader deserves to know which kind they are looking at"
    },
    "x402apis_providers": {
-    "value": 4965,
+    "value": 4976,
     "source": "x402apis",
     "source_url": null,
     "as_of": "no date published",
     "method": "the provider count rendered beside it",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "x402apis_paid_calls_30d_millions": {
     "value": 4.9,
@@ -544,7 +563,7 @@
     "source_url": null,
     "as_of": "no date published",
     "method": "RENDERED AS MILLIONS by them; carried at their precision, not converted",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "_note_bazaar": "the CDP Bazaar's own total is in measured.cdp_bazaar.catalogue_total, from pagination.total",
    "_note_x402station": "x402station's claimed-call total is in measured.x402station.claimed_calls_30d"
@@ -556,7 +575,7 @@
     "source_url": null,
     "as_of": "2026-12-18",
     "method": "CSV rows",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "series_from": "2026-08-02",
    "series_to": "2026-12-18",
@@ -567,7 +586,7 @@
     "source_url": null,
     "as_of": "2026-12-18",
     "method": "hosts on the newest row",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "paid_calls_30d": {
     "value": 5055527,
@@ -575,7 +594,7 @@
     "source_url": null,
     "as_of": "2026-12-18",
     "method": "paid_calls_30d on the newest row",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "hosts_change_30d": {
     "value": 1342,
@@ -583,7 +602,7 @@
     "source_url": null,
     "as_of": "2026-12-18",
     "method": "hosts minus the row 30 days earlier",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "paid_calls_30d_change_pct": {
     "value": 132.6,
@@ -591,13 +610,13 @@
     "source_url": null,
     "as_of": "2026-12-18",
     "method": "per cent change against the row 30 days earlier",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "not_carried": {
     "resources": "steps by up to 95% between consecutive days while calls move by 0.1%; a rule change, not a market event",
     "payers_30d": "steps -30% on 2026-12-08, the same day as a resources step, so it shares the instability"
    },
-   "cross_check": "their paid_calls_30d and x402station's claimed calls agree to 0.34% from two independent sources, which is the first real agreement on a market total in this document"
+   "cross_check": "their paid_calls_30d and x402station's claimed calls are two independent 30-day totals, and the first real agreement on a market total in this document. The GAP between them is COMPUTED at each run in `measured.cross_checks.calls_30d_gap_pct` and rendered from there, never typed: measured 18.12.2026 it read 0.65% on one reading and 0.34% on an earlier reading of the same day, because both sources keep moving"
   },
   "obols_digest": {
    "digest_date": "2026-12-18",
@@ -611,7 +630,7 @@
     "source_url": null,
     "as_of": "Thu, 17 Dec 2026 22:39:25 -0800 (PST)",
     "method": "numbered rows",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "top_25": [
     {
@@ -771,7 +790,7 @@
     "source_url": null,
     "as_of": "Thu, 17 Dec 2026 22:39:25 -0800 (PST)",
     "method": "rank 1: X Pay",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "floor_of_top_25": {
     "value": 8,
@@ -779,14 +798,14 @@
     "source_url": null,
     "as_of": "Thu, 17 Dec 2026 22:39:25 -0800 (PST)",
     "method": "the smallest distinct-payer count inside the 25",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "we_are_listed": {
     "value": false,
     "source": "Obols Demand Digest",
     "as_of": "Thu, 17 Dec 2026 22:39:25 -0800 (PST)",
     "method": "our host or brand string searched in the captured digest; a TRUE here would mean we appear in the top 25 by distinct payers",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "MEASURED ABSENCE, not an opinion. We are not in the top 25 by 30-day distinct payers as of this digest. An absent row with a date is a fact where a missing row is a hope."
    },
    "our_absence_recorded": "2026-12-18: not in the top 25 by 30-day distinct payers"
@@ -796,17 +815,17 @@
     "value": 100,
     "source": "x402 Trust",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "<tr> rows with a numeric rank cell",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "hosts_stated": {
     "value": 402,
     "source": "x402 Trust",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "the count printed on the board",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "top": [
     {
@@ -860,33 +879,33 @@
     },
     {
      "rank": 8,
+     "host": "world-clock-jef4rd.jefriardi-88.workers.dev",
+     "grade": "A",
+     "score": 88.2,
+     "endpoints": 1
+    },
+    {
+     "rank": 9,
      "host": "intel.hugen.tokyo",
      "grade": "A",
      "score": 88.1,
      "endpoints": 5
     },
     {
-     "rank": 9,
+     "rank": 10,
      "host": "signal.keelbase.io",
      "grade": "A",
      "score": 88.0,
      "endpoints": 1
-    },
-    {
-     "rank": 10,
-     "host": "defi.hugen.tokyo",
-     "grade": "A",
-     "score": 88.0,
-     "endpoints": 26
     }
    ],
    "our_rank": {
     "value": null,
     "source": "x402 Trust",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "COMPUTED: the rank of a row whose host is ours, or absent if we are not on the board",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "absent": true,
     "absent_means": "we are NOT on the graded board -- this is ABSENCE, not last place and not a missing measurement",
     "note": "we are NOT on the graded board -- this is ABSENCE, not last place and not a missing measurement"
@@ -895,9 +914,9 @@
     "value": null,
     "source": "x402 Trust",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "COMPUTED from the same row",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "absent": true,
     "absent_means": "no score, because there is no row for us on the graded board",
     "note": "no score, because there is no row for us on the graded board"
@@ -906,9 +925,9 @@
     "value": true,
     "source": "x402 Trust",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "GET /provider/<host> -- whether a per-provider page exists at all, which is a different question from whether the board ranks us",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "a provider page can exist while the board omits the host: measured 17.12.2026, our page carries 23 endpoints and a grade while the leaderboard does not list us"
    }
   },
@@ -920,7 +939,7 @@
     "source_url": null,
     "as_of": "2026-12-18 12:27:39 UTC",
     "method": "the page's own sentence: share behaving like scripts",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "classified_addresses": {
     "value": 2760,
@@ -928,7 +947,7 @@
     "source_url": null,
     "as_of": "2026-12-18 12:27:39 UTC",
     "method": "the denominator in that sentence",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "block_sample": "147,559",
    "payer_classes": {
@@ -938,7 +957,7 @@
      "source_url": null,
      "as_of": "2026-12-18 12:27:39 UTC",
      "method": "the four-class line on their dashboard",
-     "measured_at": "2026-12-18T15:09:11Z"
+     "measured_at": "2026-12-18T19:13:29Z"
     },
     "operator_test": {
      "value": 837,
@@ -946,7 +965,7 @@
      "source_url": null,
      "as_of": "2026-12-18 12:27:39 UTC",
      "method": "payers whose funding traces to the seller's operator",
-     "measured_at": "2026-12-18T15:09:11Z"
+     "measured_at": "2026-12-18T19:13:29Z"
     },
     "human": {
      "value": 18,
@@ -954,7 +973,7 @@
      "source_url": null,
      "as_of": "2026-12-18 12:27:39 UTC",
      "method": "of the same sample",
-     "measured_at": "2026-12-18T15:09:11Z"
+     "measured_at": "2026-12-18T19:13:29Z"
     }
    },
    "classified_of_sampled": {
@@ -964,7 +983,7 @@
      "source_url": null,
      "as_of": "2026-12-18 12:27:39 UTC",
      "method": "classified payer addresses in their sample",
-     "measured_at": "2026-12-18T15:09:11Z"
+     "measured_at": "2026-12-18T19:13:29Z"
     },
     "sampled": {
      "value": 4634,
@@ -972,7 +991,7 @@
      "source_url": null,
      "as_of": "2026-12-18 12:27:39 UTC",
      "method": "payer addresses sampled, classified or not",
-     "measured_at": "2026-12-18T15:09:11Z"
+     "measured_at": "2026-12-18T19:13:29Z"
     }
    },
    "operator_test_pct": {
@@ -981,7 +1000,7 @@
     "source_url": null,
     "as_of": "2026-12-18 12:27:39 UTC",
     "method": "837 operator test of 2760 classified payer addresses",
-    "measured_at": "2026-12-18T15:09:11Z",
+    "measured_at": "2026-12-18T19:13:29Z",
     "note": "operator test = a payer whose public Base USDC funding traces to the seller's operator. COMPUTED here from their two published counts, and both are kept so the rate cannot travel without its denominator. Definition and confound are on their dashboard."
    },
    "known_correction": "their window math assumed 2 s blocks until 6 Dec, so figures published before then covered ~3 days, not 30"
@@ -991,33 +1010,33 @@
     "value": 0.16,
     "source": "Agent Economy",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "'Real settlement (14d)' on our own page",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "our_organic_payers": {
     "value": 0,
     "source": "Agent Economy",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "the organic count on our page",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "our_paying_wallets": {
     "value": 6,
     "source": "Agent Economy",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "the denominator on the same page",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "our_rating": {
     "value": "CC",
     "source": "Agent Economy",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "the rating letter on our page",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "actions_page": {
     "mentions_of_upgrade": 3287,
@@ -1032,11 +1051,11 @@
     "value": 9,
     "source": "Obols shop",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:44Z",
+    "as_of": "2026-12-18T19:17:12Z",
     "method": "products[] length from the JSON catalogue",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
-   "their_as_of": "2026-12-18T15:09:44Z",
+   "their_as_of": "2026-12-18T19:17:12Z",
    "product_names": [
     "x402 Route Heat: per-route payment-gap snapshot from the sho",
     "Current Base mainnet gas price + ETH/USD + the estimated USD",
@@ -1050,9 +1069,9 @@
     "value": true,
     "source": "x402.nsgoods.org",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "HTTP 200 on /",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "publishes": "a weekly payability report over the x402 catalogue, plus a signed proof index"
   },
@@ -1061,33 +1080,44 @@
     "value": "ok",
     "source": "our service",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "GET /health",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "database_ready": {
     "value": true,
     "source": "our service",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "database.ready from /health",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "our_products": {
     "value": 10,
     "source": "our service",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "resources[] length in /.well-known/x402",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
    },
    "our_aliases": {
     "value": 5,
     "source": "our service",
     "source_url": null,
-    "as_of": "2026-12-18T15:09:11Z",
+    "as_of": "2026-12-18T19:13:29Z",
     "method": "aliases[] length in /.well-known/x402",
-    "measured_at": "2026-12-18T15:09:11Z"
+    "measured_at": "2026-12-18T19:13:29Z"
+   }
+  },
+  "cross_checks": {
+   "calls_30d_gap_pct": {
+    "value": 0.67,
+    "source": "x402station vs Agent Economy catalog-daily",
+    "source_url": null,
+    "as_of": "2026-12-18T19:04:08",
+    "method": "COMPUTED: |Agent Economy paid_calls_30d - x402station claimed_calls_30d| / Agent Economy's total",
+    "measured_at": "2026-12-18T19:13:29Z",
+    "note": "the two totals are kept separate and are NEVER summed or averaged: Agent Economy 5055527 for the day 2026-12-18, x402station 5021768 generated 2026-12-18T19:04:08. This is the gap between two populations, not a population"
    }
   }
  }

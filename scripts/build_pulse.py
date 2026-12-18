@@ -184,7 +184,11 @@ def src_bazaar():
     """
     rows, total, pages = [], None, 0
     offset = 0
-    while offset <= 60000:
+    # THE WALK IS DRIVEN BY `pagination.total`, NOT BY A PAGE COUNT WE GUESSED, and the cap
+    # exists only so a source that never short-pages cannot loop forever. Measured 18.12.2026:
+    # total 52,897, i.e. 53 pages at limit=1000. *A cap below the catalogue's own total would
+    # silently publish part of it as the whole -- the page-size defect, one size larger.*
+    while pages < 400 and (total is None or offset < total):
         st, body = get("https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources"
                        "?limit=1000&offset=%d" % offset)
         if st != 200:
@@ -226,6 +230,22 @@ def src_bazaar():
         "pages_walked": figure(pages, "CDP Bazaar", NOW, "limit=1000, offset stepped"),
         "rows_returned": figure(len(rows), "CDP Bazaar", NOW,
                                 "items[] across every page walked"),
+        # AND WHETHER THE WALK ACTUALLY COVERED THE CATALOGUE, COMPUTED RATHER THAN ASSUMED.
+        # A walk can come back short for three reasons and only the first is a failure of ours:
+        # a DNS drop on page 40, a page that never short-pages, OR -- measured on 18.12.2026,
+        # the run below -- **the catalogue changing while it is being paged**: the walk read
+        # 52,950 rows under a `pagination.total` of 52,977, a 27-row shortfall on a live list
+        # that moved under a numeric offset. *An incomplete walk and a small catalogue return
+        # the same number, and only one of them means what "all pages" says.*
+        "walk_complete": figure(
+            bool(total is not None and rows and len(rows) == total), "CDP Bazaar", NOW,
+            "COMPUTED: rows returned equal pagination.total, so the walk covered the whole "
+            "catalogue rather than part of it",
+            note=("if this is False, `rows_returned`, `distinct_hosts` and every share "
+                  "computed over the walk are counts over PART of the catalogue and must "
+                  "not be published as the whole. Measured 18.12.2026: 52,950 walked of "
+                  "52,977 published -- the shortfall of a live list paged by numeric "
+                  "offset, not a dead page; the catalogue total is still theirs")),
         "distinct_hosts": figure(len(hosts), "CDP Bazaar", NOW,
                                  "distinct hostnames across the WHOLE catalogue"),
         "top_hosts": sorted(({"host": h, "rows": n} for h, n in hosts.items()),
@@ -297,19 +317,40 @@ def src_trust():
 
 
 def src_x402apis():
-    """A DIRECTORY THAT LISTS US, with a paid-call count we cannot produce ourselves."""
+    """A MERGED CLAIMED CATALOGUE THAT LISTS US, and the first of the three populations.
+
+    WHAT IT IS, and it is why it is named as a POPULATION rather than as "the market":
+    x402apis aggregates the CDP Bazaar, providers' own OpenAPI documents and x402-list.com,
+    so its endpoint count is larger than the Bazaar's because it MERGES sources, not because
+    the market is bigger. **Measured 18.12.2026, reading both of its own renderings:**
+    `https://x402apis.com/index.md` reads **131,417 endpoints from 4,976 providers** while
+    the homepage HTML read **131,415 endpoints from the same 4,976 providers** in the same
+    hour -- *the count is live, and two renderings of one page differed by two.*
+
+    **IT PUBLISHES NO as_of DATE FOR ANY OF THESE COUNTS.** So every figure below carries
+    `as_of = "no date published"` rather than a timestamp of ours: our read time is
+    `measured_at`, which `figure()` always adds, and the source's own date is UNKNOWN. *A
+    figure whose age is unknown is a weaker figure, and the document says which kind this is
+    instead of leaving the field blank, where it would read as fresh.*
+    """
     st, body = get("https://x402apis.com/")
     if st != 200:
         return unreadable("x402apis", "HTTP %s" % st)
     txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
     out = {"reachable": figure(True, "x402apis", NOW, "HTTP 200 on /")}
-    for label, probe in [("endpoints_stated", r"([\d,]+)\s+endpoints"),
-                         ("paid_calls_30d", r"([\d,]+)\s+paid calls"),
-                         ("uptime_pct", r"([\d.]+)%\s+uptime")]:
+    no_date = ("the source publishes no as_of date for its own counts, so 'no date "
+               "published' is stated rather than left blank; the figure is LIVE on their "
+               "page and this is their value at the hour we read it")
+    for label, probe, cast in [("endpoints_stated", r"([\d,]+)\s+endpoints", int),
+                               ("providers_stated", r"([\d,]+)\s+providers", int),
+                               ("paid_calls_30d", r"([\d,]+)\s+paid calls", int),
+                               ("uptime_pct", r"([\d.]+)%\s+uptime", float)]:
         m = re.search(probe, txt, re.I)
         if m:
-            out[label] = figure(m.group(1), "x402apis", NOW,
-                                "regex %r against the rendered page" % probe)
+            out[label] = figure(cast(m.group(1).replace(",", "")), "x402apis",
+                                "no date published",
+                                "regex %r against the rendered homepage" % probe,
+                                note=no_date)
     # Is OUR row on the page? A directory that lists us is a source about us.
     out["names_us"] = figure(bool(re.search(re.escape(OUR_HOST), body, re.I)),
                              "x402apis", NOW, "our host appears in the page source")
@@ -466,11 +507,17 @@ def src_x402station():
     WHY IT IS THE MOST IMPORTANT THIRD-PARTY SOURCE IN THIS DOCUMENT. Every other figure
     here counts what the catalogues CLAIM. This one cross-checks those claims against
     independent HTTP probes and states a wash-suspect share -- and its headline is the
-    single most useful sentence anybody has published about this market:
+    single most useful sentence anybody has published about this market. **Measured
+    18.12.2026, their aggregate generated 2026-12-18T14:19:18Z at methodology v0.1:**
 
-        5,038,580 claimed calls over 30 days
-        50,021 endpoints whose usage comes from TWO OR FEWER payers
-        only 27 endpoints wash-suspect, but 3.3% of claimed calls
+        5,022,463 claimed calls over 30 days
+        49,975 endpoints whose usage comes from TWO OR FEWER payers
+        only 28 endpoints wash-suspect, but 3.4% of claimed calls
+
+    **Those are a measurement at an instant, not constants, and the same day proves it:** the
+    same file read earlier on 18.12.2026 carried 5,038,580 claimed calls, 50,021 two-or-fewer
+    -payer endpoints and 27 wash-suspect at 3.3%. *So nothing below is typed -- every figure is
+    read from the file at the moment of the run and dated with the file's own `generated_at`.*
 
     **Their own method string is carried verbatim**, because the pulse's rule is that a
     number without its method is an opinion -- and because their method says what it cannot
@@ -733,11 +780,14 @@ def src_populations():
     is X', but 'THIS population is X'."*
 
     The pulse was quoting the CDP Bazaar's row count and calling it the market. It is one of
-    at least three catalogues, and they do not agree because they are not the same thing:
+    at least three catalogues, and they do not agree because they are not the same thing.
+    **All three MEASURED 18.12.2026, each from its own page:**
 
-        x402apis         128,626 endpoints from 4,951 providers   (its own homepage, counted)
-        CDP Bazaar        52,989 rows                              (pagination.total)
-        x402station     5,038,580 claimed calls over 30 days       (wash-adjusted.json)
+        x402apis        131,415 endpoints from 4,976 providers    (homepage HTML; its own
+                                                                  /index.md read 131,417)
+        CDP Bazaar       52,897 rows                               (pagination.total)
+        x402station   5,022,463 claimed calls over 30 days         (wash-adjusted.json,
+                                                                    generated 14:19:18Z)
 
     *A market-size sentence that names one catalogue and says "the market" is the same defect
     as quoting one page of a paginated list, one size larger.* So this source collects the
@@ -815,8 +865,12 @@ def src_agent_economy_series():
     and the document says which and why rather than quietly taking the convenient pair.
 
     THE CROSS-CHECK THIS ENABLES, and it is the first of its kind here: their
-    `paid_calls_30d` is 5,055,527 and x402station counts 5,038,580 claimed calls -- **0.34%
-    apart from two independent sources.** That agreement is worth more than either number.
+    `paid_calls_30d` and x402station's `claimed_calls_30d` are two independent 30-day totals,
+    and the gap between them is small. **Measured 18.12.2026: 5,055,527 against 5,022,463 --
+    0.65% apart.** *Earlier the same day both read differently (5,038,580 from x402station)
+    and the gap was 0.34%, which is exactly why the percentage below is COMPUTED at each run
+    rather than typed: two totals written down once will disagree with themselves by the
+    afternoon.* That agreement is worth more than either number.
     """
     st, body = get("https://agenteconomy.report/s/data/catalog-daily.csv")
     if st != 200:
@@ -860,9 +914,13 @@ def src_agent_economy_series():
             "payers_30d": ("steps -30% on 2026-12-08, the same day as a resources step, so it "
                            "shares the instability"),
         },
-        "cross_check": ("their paid_calls_30d and x402station's claimed calls agree to 0.34% "
-                        "from two independent sources, which is the first real agreement on a "
-                        "market total in this document"),
+        "cross_check": ("their paid_calls_30d and x402station's claimed calls are two "
+                        "independent 30-day totals, and the first real agreement on a market "
+                        "total in this document. The GAP between them is COMPUTED at each run "
+                        "in `measured.cross_checks.calls_30d_gap_pct` and rendered from there, "
+                        "never typed: measured 18.12.2026 it read 0.65% on one reading and "
+                        "0.34% on an earlier reading of the same day, because both sources "
+                        "keep moving"),
     }
     return out
 
@@ -951,6 +1009,40 @@ def src_obols_digest():
     return out
 
 
+def cross_checks(measured: dict) -> dict:
+    """Where two INDEPENDENT sources agree or disagree, COMPUTED rather than typed.
+
+    WHY THIS EXISTS, and it is the same defect as a typed page count one size smaller. The
+    pulse compares Agent Economy's `paid_calls_30d` with x402station's `claimed_calls_30d` --
+    two 30-day market totals from sources that share no method -- and it used to print the gap
+    as the typed string **"0.34% apart"**. Both totals move during the day: on 18.12.2026
+    x402station read 5,038,580 earlier and 5,022,463 later, against Agent Economy's 5,055,527,
+    so the same sentence was 0.34% in the morning and **0.65%** in the evening. *A typed
+    percentage of agreement is a claim that becomes false while the document sits there.*
+
+    So the gap is computed here from the two published totals at every run, and the rendered
+    sentence reads it. It is a COMPARISON of two named populations, never a blend of them: the
+    two totals stay separate in the document and this figure carries both in its note.
+    """
+    ws = ((measured.get("x402station") or {}).get("claimed_calls_30d") or {}).get("value")
+    ae = ((measured.get("agent_economy_series") or {}).get("paid_calls_30d") or {}).get("value")
+    if not ws or not ae:
+        return {}
+    ws_at = str((measured.get("x402station") or {}).get("generated_at"))
+    ae_to = str((measured.get("agent_economy_series") or {}).get("series_to"))
+    return {
+        "calls_30d_gap_pct": figure(
+            round(100.0 * abs(ae - ws) / ae, 2),
+            "x402station vs Agent Economy catalog-daily", ws_at[:19],
+            "COMPUTED: |Agent Economy paid_calls_30d - x402station claimed_calls_30d| / "
+            "Agent Economy's total",
+            note=("the two totals are kept separate and are NEVER summed or averaged: Agent "
+                  "Economy %s for the day %s, x402station %s generated %s. This is the gap "
+                  "between two populations, not a population"
+                  % (ae, ae_to, ws, ws_at[:19]))),
+    }
+
+
 def collect() -> dict:
     measured, failures = {}, {}
     for name, fn in SOURCES.items():
@@ -962,6 +1054,12 @@ def collect() -> dict:
     return measured, failures
 
 
+#: THIRTEEN distinct sources, each read once per run, and the count printed by `main()` is
+#: `len(SOURCES)` -- so a key listed twice here would not be read twice, it would silently
+#: shadow its twin. **`x402apis` was listed twice until 18.12.2026**, which never duplicated a
+#: request and never inflated the reported count, but made this literal read as fourteen
+#: sources while thirteen were read. *A list that looks longer than the work it does is the
+#: cheapest kind of wrong.*
 SOURCES = {
     "nsgoods": src_nsgoods,
     "cdp_bazaar": src_bazaar,
@@ -971,7 +1069,6 @@ SOURCES = {
     "agent_economy_series": src_agent_economy_series,
     "obols_digest": src_obols_digest,
     "x402_trust": src_trust,
-    "x402apis": src_x402apis,
     "cipherhouse": src_cipherhouse,
     "agent_economy": src_agenteconomy,
     "obols": src_obols,
@@ -999,6 +1096,10 @@ def previous_point() -> dict | None:
 
 def build() -> dict:
     measured, failures = collect()
+    # THE CROSS-CHECKS ARE COMPUTED AFTER COLLECTION, because they need two sources at once.
+    # *A comparison that is only possible with both numbers in hand must be computed where both
+    # are in hand, or it gets typed -- and a typed one is wrong by the next run.*
+    measured["cross_checks"] = cross_checks(measured)
     prev = previous_point()
     doc = {
         "schema_version": "1.0",
@@ -1155,26 +1256,46 @@ def render_markdown(doc: dict) -> str:
     # because they are not the same thing. A sum would be a fourth number nobody measured.
     pop = m.get("populations") or {}
     ws = m.get("x402station") or {}
+    # The three dates come from the three FIGURES, not from this line: x402apis publishes no
+    # date at all and its figure says so in words, the Bazaar's total is a count we made at
+    # THIS run, and x402station dates its own aggregate with `generated_at`.
+    pop_dates = {
+        "x402apis": str((pop.get("x402apis_endpoints") or {}).get("as_of")),
+        "bazaar": str((baz.get("catalogue_total") or {}).get("as_of"))[:19],
+        "x402station": str((ws.get("claimed_calls_30d") or {}).get("as_of"))[:19],
+    }
+    walked_all = (baz.get("walk_complete") or {}).get("value") is True
     if not pop.get("unreadable") and pop.get("x402apis_endpoints"):
         A("### Three populations, three counts — and they are not interchangeable")
         A("")
-        A("| population | count | what it counts | source |")
-        A("|---|---|---|---|")
+        A("| population | count | what it counts | source | as of |")
+        A("|---|---|---|---|---|")
         A("| x402apis | **%s endpoints** from %s providers | a MERGED claimed catalogue — the "
-          "Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage |"
-          % (_v(pop.get("x402apis_endpoints")), _v(pop.get("x402apis_providers"))))
+          "Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage | %s |"
+          % (_v(pop.get("x402apis_endpoints")), _v(pop.get("x402apis_providers")),
+             pop_dates["x402apis"]))
         A("| CDP Bazaar | **%s rows** | one facilitator's discovery catalogue | CDP Bazaar "
-          "`pagination.total` |" % _v(baz.get("catalogue_total")))
+          "`pagination.total` | %s |"
+          % (_v(baz.get("catalogue_total")), pop_dates["bazaar"]))
         A("| x402station | **%s claimed calls** over 30 days | CALLS, not endpoints, "
-          "cross-checked against probes | x402station wash-adjusted |"
-          % _v(ws.get("claimed_calls_30d")))
+          "cross-checked against probes | x402station wash-adjusted | %s |"
+          % (_v(ws.get("claimed_calls_30d")), pop_dates["x402station"]))
         A("")
-        A("**These are not three estimates of one quantity.** *x402apis is larger than the "
-          "Bazaar because it MERGES sources, not because the market is bigger; x402station "
-          "counts calls rather than listings, so its number cannot be compared with either "
-          "count above.* **This document will not add them, average them, or call any one of "
-          "them \"the market\".**")
+        A("**They are three DIFFERENT populations, and a sum of them would be a fourth number "
+          "nobody measured.** *They are not three estimates of one quantity: x402apis is larger "
+          "than the Bazaar because it MERGES sources, not because the market is bigger; "
+          "x402station counts calls rather than listings, so its number cannot be compared with "
+          "either count above.* **This document will not add them, average them, or call any "
+          "one of them \"the market\".**")
         A("")
+        if pop_dates["x402apis"].lower().startswith("no date"):
+            A("*And the dates do not match, which is the second reason not to blend them:* "
+              "**x402apis publishes no date at all** — *its two counts are live text on its own "
+              "page and it states no as_of anywhere, so the document says **no date published** "
+              "rather than leaving the cell empty, because an empty cell reads as fresh* — "
+              "while the Bazaar was counted at %s by this run and x402station dates its own "
+              "aggregate to %s." % (pop_dates["bazaar"], pop_dates["x402station"]))
+            A("")
     A("*Every figure below names the population it describes.*")
     A("")
     A("| what | value | source | as of |")
@@ -1191,8 +1312,9 @@ def render_markdown(doc: dict) -> str:
       % (_v(ns.get("median_price_usdc")), str((ns.get("median_price_usdc") or {}).get("as_of"))[:19]))
     A("| resources in the CDP Bazaar catalogue | %s | CDP Bazaar | %s |"
       % (_v(baz.get("catalogue_total")), doc["date"]))
-    A("| …of which we walked (all pages) | %s | CDP Bazaar | %s |"
-      % (_v(baz.get("rows_returned")), doc["date"]))
+    A("| …of which we walked (%s) | %s | CDP Bazaar | %s |"
+      % ("all pages" if walked_all else "PARTIAL — see below", _v(baz.get("rows_returned")),
+         doc["date"]))
     A("| distinct hosts in the Bazaar | %s | CDP Bazaar | %s |"
       % (_v(baz.get("distinct_hosts")), doc["date"]))
     A("")
@@ -1210,6 +1332,27 @@ def render_markdown(doc: dict) -> str:
           "a duplicated row, because 1,000 is a suspiciously round number to find.**"
           % _v(baz.get("catalogue_total")))
         A("")
+        # AND IF THE WALK DID NOT COVER THE CATALOGUE, SAY SO HERE RATHER THAN ABOVE A ROW THAT
+        # CLAIMS "all pages". *A partial walk and a small catalogue are the same number in a
+        # finished document, and only one of them is true.*
+        if not walked_all:
+            _r = (baz.get("rows_returned") or {}).get("value")
+            _t = (baz.get("catalogue_total") or {}).get("value")
+            A("**THIS RUN'S WALK WAS PARTIAL: %s rows of %s.** *Every figure derived from the "
+              "walk -- the rows walked, the distinct hosts, the largest host's share, our own "
+              "row count -- is a count over PART of the catalogue on this run and must not be "
+              "used as a denominator without saying so. The catalogue total itself still comes "
+              "from `pagination.total` and is unaffected; only the walk is short.*"
+              % (_v(baz.get("rows_returned")), _v(baz.get("catalogue_total"))))
+            if isinstance(_r, int) and isinstance(_t, int) and _t > _r:
+                A("")
+                A("*The measured shortfall is **%s rows**, and the likeliest cause is not a "
+                  "dead page but a LIVE list: this walk pages with `limit=1000` and a numeric "
+                  "`offset`, so a row added or removed between two pages shifts what a later "
+                  "offset returns. That is exactly why both numbers are printed here instead of "
+                  "one -- and why the walked count is never used as the catalogue's size.*"
+                  % _v({"value": _t - _r}))
+            A("")
     # ── THE CAVEAT, AS ITS OWN HEADED LINE, BECAUSE NOBODY ELSE PUBLISHES IT ────
     #
     # The owner asked for this on 17.12.2026, and the reason is worth stating: every
@@ -1362,9 +1505,23 @@ def render_markdown(doc: dict) -> str:
           "`paid_calls_30d` are smooth across every one of those days, so they are the two "
           "taken** — *and the choice is stated here rather than left to a reader to discover.*")
         A("")
-        A("**And it gives the first independent agreement on a market total in this document:** "
-          "*their `paid_calls_30d` and x402station's claimed calls are **0.34% apart**, from two "
-          "sources that do not share a method.*")
+        # THE AGREEMENT IS COMPUTED FROM THE TWO TOTALS, NOT TYPED. It used to read "0.34%
+        # apart" as a string, and on 18.12.2026 the same pair of sources measured 0.65% by the
+        # evening -- *a typed percentage of agreement is wrong by the next run, which is the
+        # defect this document exists to catch, in a sentence about agreement itself.*
+        xc = (m.get("cross_checks") or {}).get("calls_30d_gap_pct") or {}
+        if xc.get("value") is not None:
+            A("**And it gives the first independent agreement on a market total in this "
+              "document:** *their `paid_calls_30d` and x402station's claimed calls are "
+              "**%s%% apart**, COMPUTED from the two totals published above rather than typed "
+              "— two sources that do not share a method, compared and never blended.* "
+              "*(the gap as of %s; it is recomputed on every run because both totals move.)*"
+              % (_v(xc), str(xc.get("as_of"))[:19]))
+        else:
+            A("**And the cross-check between their `paid_calls_30d` and x402station's claimed "
+              "calls could NOT be computed on this run**, *because one of the two totals was "
+              "not read: an uncomputed comparison is stated rather than replaced by the last "
+              "one we had.*")
         A("")
     # ── THE DEMAND SIDE, WHICH IS THE ONLY PUBLIC ONE ───────────────────────────
     #
