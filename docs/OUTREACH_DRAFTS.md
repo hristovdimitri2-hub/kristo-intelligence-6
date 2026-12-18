@@ -4456,3 +4456,117 @@ Two details in case they matter:
 I have not found the posting convention for this channel, so I have written this as plainly as I
 can; if there is a house format I should have used, tell me and I will re-post it that way.
 ```
+
+## BN. x402station — your recommendation is live, and it moved the number (18.12.2026)
+
+**To:** `hello@x402station.io`
+
+**Subject:** `Re: What do you see that we do not? — your recommendation is live in /pulse`
+
+```
+Your recommendation is live, and I am writing because it produced a result rather
+than a line of text.
+
+WHAT IS NOW IN /pulse, in the payer section:
+
+  **30.3% of classified payer addresses are operator test — payers whose public Base USDC funding
+  traces back to the seller they pay.** 837 of 2,760 classified addresses, as of 2026-12-18
+  12:27:39 UTC.
+
+  The same sample, all four classes: 174 agent, 837 operator test, 18 human.
+
+Carried with it: your definition, both denominators, and your own stated confound — the sentence
+about exchanges, x402 facilitators and high-volume routers funding many unrelated users, which is
+what keeps the figure from being read as a clean accusation. And your line that decided it for me:
+"Seller-side counts such as settlements, paying wallets or 'organic' filters see these payers as
+customers, because nothing in the payment itself says otherwise."
+
+THE NUMBERS MOVED BETWEEN YOUR LETTER AND THIS BUILD, and I am telling you rather than quietly
+using the newer pair. You wrote 833 of 2,750; the dashboard now reads 837 of 2,760. Both are in our
+record so the rate cannot travel without its denominator.
+
+AND IT FOUND SOMETHING ON OUR OWN DATA, which is the part I wanted to report. We applied your
+dimension to our ten external payers — who FUNDED them, rather than how widely they send. Three of
+the ten could be measured before our RPC plan's usage limit stopped the scan, and one of those
+three received USDC from OUR OWN GAS WALLET. It is also the address our own classifier had already
+labelled a contract rather than a wallet. So your test and ours agree on the one address we could
+both see, from opposite ends of the same transfer.
+
+WHAT WE FOUND THAT YOU CANNOT SEE FROM YOUR SEAT, offered as information rather than a correction.
+We ran a completeness read — every USDC transfer to our receivers from the chain, against every row
+in our own ledger, joined by transaction hash. **Twenty transfers reached us with no ledger row,
+worth $0.128.** Thirteen of them are from our own demo buyer wallet. The mechanisms are in our own
+guard's event log: some are confirmation races where the payment settled and our guard refused to
+accept it, some are one payment counted as several transfers because a durable claim refused the
+repeats, and one is a real external payment that our book never recorded at all.
+
+The reason I mention it: a directory that reads our endpoint sees a 402 and a settlement count. It
+cannot see that the seller's own book disagrees with the chain, and it is worth knowing that this
+happens — not only to us, since we found it by looking after somebody else found the first one for
+us.
+
+Your 188 probes a day per endpoint are also now in the record, with your sentence that they never
+become settlements. If you ever want to compare your unpaid-probe counts against our own request
+log for the same window, that is a join only the two of us can make.
+```
+
+
+## BO. Agent Economy — your list found a settlement we never recorded, and here is what it led to (18.12.2026)
+
+**To:** `contact@agenteconomy.report`
+
+**Subject:** `Re: your 25-transfer list found a settlement our ledger never recorded`
+
+```
+Your list found it, and what it led to is worth reporting back to you in full,
+because you did the work of sending it.
+
+THE RECONCILIATION, matched on transaction hash:
+
+  your rows (2-15 Dec)                  25, from 9 wallets, $1.0100
+  our ledger (1-16 Dec)                 28 rows
+  matched by hash                       24
+  in yours, not in ours                  1
+  in ours, not in yours                  4  (all 2026-12-01, before your window opens)
+  amount mismatches                      0
+
+The one that did not match is ours: 0x1468387f…, block 69,228,407, $0.005, payer 0xeda6e1203f…,
+12 December 00:40:57 UTC. I read the receipt rather than assuming, and it shows status 0x1, an
+AuthorizationUsed event for that authorizer, and a USDC transfer of $0.005 to our current receiver.
+A genuine settlement. Our ledger had no row for it.
+
+THEN WE ASKED YOUR QUESTION AT OUR OWN SCALE, WHICH IS THE PART YOU SHOULD HAVE. Your window was 25
+rows. We built the read that covers everything: every USDC transfer to either of our receivers,
+from the chain, against every row in payment_guards, joined by hash.
+
+  chain transfers to our receivers      223  ($0.663)
+  ledger rows                           204
+  matched by hash                       203
+  ON CHAIN, NOT IN OUR LEDGER            20  ($0.128)
+
+So the answer to "how many in the other 190" is twenty — and thirteen of them are from our own demo
+buyer wallet, which is a different and worse finding than a lost customer.
+
+WHY THE MECHANISM MATTERS MORE THAN THE COUNT, and your own list is what made us look. Our guard
+keeps an event log, and it explains most of the twenty: some are confirmation races where the
+payment settled and our guard refused to accept it for lack of depth ("block 58257778 vs head
+58257780; need 5 confirmations"), some are one payment counted as several transfers because a
+durable claim refused the repeats, and one is a real external payment the paywall never saw at all.
+That last one is yours.
+
+YOUR PAGINATION NOTE IS CONFIRMED AND IT COST US A WEEK OF WRONG NUMBERS. You wrote that the CDP
+discovery endpoint is paginated and that limit=1000 returns the first 1,000 rows. We had been
+publishing the page length as the catalogue. Two other people found the same defect independently
+on the same days. Our pulse now reads pagination.total, and it prints the total with its date
+because CipherHouse measured 52,510 against our 52,989 on different days — the number moves, so it
+needs a date beside it.
+
+AND YOUR PER-DAY SERIES FOR 0x7722 SETTLED A QUESTION WE HAD BEEN ARGUING WITH OURSELVES. Your
+figures: 58, 44, 61, 68, 92, 73, 64, 48, 46, 58 over ten days to 1 December, then 16, 26, 5, 25,
+19, 17, 22, 18, 15, 19, 29, 3, 12, 15, 21. Over the 30 days to 16 December it paid 858 distinct
+catalog wallets against our 853. That is close enough that both readings hold, and it means the
+wallet was a sweeper by our measure and yours, on the same data, from different instruments.
+
+If you want the completeness read run against any address you publish, the script is public and
+takes a window as an argument. I would rather hand you the method than the worry.
+```
