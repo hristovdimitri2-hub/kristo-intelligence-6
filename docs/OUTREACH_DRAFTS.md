@@ -4091,3 +4091,101 @@ of payer addresses market-wide are funded by the seller they pay. A feed that me
 against settlements is measuring something none of those instruments can see, which is why we
 would rather build on it than around it.
 ```
+
+## BG. x402station — your recommendation is live, wash-adjusted is a source, and your duplicate is confirmed gone (18.12.2026)
+
+**To:** `hello@x402station.io`
+
+**Subject:** `Re: What do you see that we do not? — your recommendation is live in our pulse`
+
+```
+Two days on, and three things happened because of your reply. This is what they
+were, so you can see what your answer produced rather than just that it arrived.
+
+YOUR RECOMMENDATION IS NOW IN OUR DAILY DOCUMENT. You wrote that if we added one line to the
+payer section, the operator-test share is the one that answers the organic question most
+directly. It is there, in its own labelled block, with your figures, your definition, your
+two denominators and your own stated confound -- the sentence about exchanges and
+high-volume routers funding unrelated users, which is the part that keeps the number from
+being over-read. Your four classes are printed as you publish them: 169 agent, 833 operator
+test, 17 human of 2,750.
+
+And it landed on our own data, which is why we are telling you. We applied your dimension to
+our ten external payers -- who funded them rather than how widely they send. Three of the ten
+could be measured before our RPC plan's usage limit stopped the scan, and one of those three
+received USDC from OUR OWN GAS WALLET. It is also the address our own classifier had already
+flagged as a contract rather than a wallet. So your test and ours agree on the one address we
+could both see, from opposite ends of the same transfer.
+
+WASH-ADJUSTED.JSON IS NOW A SOURCE IN THE PULSE, with the attribution you would expect: your
+generated_at, your methodology version, and your method string printed verbatim -- including
+the sentence where it says what it cannot do ("not proof of wash trading; we cannot see wallet
+linkage"), because a figure published without its limits is the thing we are trying to stop
+doing. We take the aggregates only; the per-endpoint scores stay behind your paid endpoints
+and nothing there is bought or inferred. Two of your figures are the most useful sentences we
+have seen about this market: 50,021 of 54,994 endpoints with claimed usage from two or fewer
+payers, and 27 wash-suspect endpoints touching 3.3% of claimed calls.
+
+YOUR DUPLICATE REPORT IS CONFIRMED FIXED, and hunting it found a defect of ours. You named
+/mcp#get_bot_status#get_bot_status. Across all 52,989 rows of the CDP Bazaar, every one of our
+eight MCP tools now carries exactly one fragment and no tool name sits under more than one
+key. What the search turned up instead was that WE had been reading that endpoint with
+limit=1000 and publishing the page length as the catalogue -- so every "3 of 1,000" and "2 of
+1,000" we have ever published was a count over one page of a paginated list. Your report is
+indirectly responsible for finding it, because 1,000 is a suspiciously round number to find
+while hunting duplicates. One duplicate IS real and it is not an MCP tool: /api/stats appears
+twice, byte-identical including a millisecond-identical lastUpdated. We cannot remove a row
+from somebody else's catalogue, so it is reported rather than fixed.
+
+ONE THING WE ARE STILL ASKING FOR, and it is the same ask as last time, now with more behind
+it. Our inside view is who PAID; your outside view is who CALLED. Those two, joined, would
+turn "unique payers" from a count into a test. We have published our half: /pulse carries a
+measured block with our ledger and an independent chain read, and every figure names its
+source and date. If you ever want to join them, the offer stands and the method is public.
+```
+
+
+## BH. x402apis — the token is now a value, and here is why it was not (18.12.2026)
+
+**To:** `support@ax1.vc`
+
+**Subject:** `Re: Kristo DEX arbitrage is listed on x402apis — the token is now an env value`
+
+```
+Your diagnosis was right and the root cause turned out to be ours, which is worth
+one paragraph before the fix.
+
+WHY WE COULD NOT SIMPLY REPLACE IT. The token was a STRING LITERAL in our source, so changing
+it needed a code change and a deploy rather than a value. That is the actual reason three
+rounds went by on the file, the caching and the trailing newline: we were looking for a defect
+in what we served, and the defect was that a value nobody could change had been typed into
+code. We have fixed our side of that: the file now reads the token from an environment
+variable, so replacing it is one field and no deploy. The old literal is kept only as a
+fallback and is documented in the source as the wrong token, so the next reader does not
+assume a 200 means the claim works.
+
+THE BROWSER STEP IS NOT OURS TO TAKE, and this is the honest part. Claim tokens are bound to
+the signed-in account and to the host, so a session that is not your signed-in browser cannot
+obtain the one issued to hristovdimitri2-hub. We have named the exact steps for the account
+holder -- sign in, open the claim page, copy the token under the file option, set it as
+X402APIS_CLAIM_TOKEN, click Verify -- and it will be done. We are telling you rather than
+guessing at it because you were told a wrong thing by us for three rounds and you answered
+with the right diagnosis anyway.
+
+ONE SMALL DEFECT ON YOUR SIDE, offered as information rather than a request. The claim page's
+message is "File: /.well-known/x402apis.txt doesn't contain your token." That sentence is true
+and it points at the FILE. The actual cause was that the file contains a token, correctly and
+verifiably -- just not the one issued to this account. A message like "this file contains a
+valid token, but not the one issued to your account for this host" would have sent us to the
+right place on day one. You asked for nothing, so we are not asking for anything; we are
+returning the courtesy.
+
+AND ONE THING WE CAN GIVE YOU, since you count something we cannot. Your listings page says
+4.9M paid calls over 30 days and 128,632 endpoints from 4,951 providers, while the CDP Bazaar
+holds 52,989 rows -- so your catalogue is larger than the Bazaar's because it merges sources,
+and we now say exactly that in our daily pulse rather than quoting one catalogue and calling
+it the market. We also publish a wash-adjusted cross-check from x402station beside it, because
+three populations that disagree should be printed as three populations, not averaged into one
+number nobody measured. If you publish per-endpoint payer counts or per-seller paid-call
+figures separately from probe traffic, that is a cut only you can make and we would cite it.
+```
