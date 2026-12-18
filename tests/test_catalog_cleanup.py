@@ -46,6 +46,11 @@ REAL_ENDPOINTS = {
     # REAL_X402_ROUTES says so — because the discovery document is built from that list and a paid
     # route absent from it is a route no client can find.
     "/api/v1/endpoint-demand",
+    # THE CHEAP TIER (18.12.2026): the cached verdict at $0.005, promoted with its canary
+    # still to run — the same precedent as endpoint-demand above, and for the same reason: a
+    # paid route absent from the vitrine is a route no catalogue can list. The promotion note
+    # in REAL_X402_ROUTES says out loud that no canary has settled.
+    "/api/v1/verify-seller/cached",
 }
 
 
@@ -73,7 +78,14 @@ def test_discovery_lists_exactly_the_real_routes(client):
     assert resp.status_code == 200
     payload = resp.get_json()
     agents = payload["agents"]
-    assert len(agents) == 9
+    # THE COUNT IS DERIVED, NOT TYPED. It read a literal 9 and had to be edited on 18.12.2026
+    # when the cheap tier made it 10 -- *a test that has to be edited every time the catalogue
+    # grows is a test measuring its own arithmetic rather than the code's.* REAL_ENDPOINTS above
+    # is still the hand-written list, and that is deliberate: a route appearing without anybody
+    # writing it down is what this test exists to catch.
+    assert len(agents) == len(REAL_ENDPOINTS), (
+        "the discovery document lists %d routes and the expected set holds %d"
+        % (len(agents), len(REAL_ENDPOINTS)))
     assert {a["endpoint"] for a in agents} == REAL_ENDPOINTS
     assert all(a["method"] == "GET" for a in agents)
     _assert_no_sku_leak(resp.get_data(as_text=True), "x402.json")

@@ -331,12 +331,33 @@ def test_readme_advertises_the_free_sample_of_every_paid_route(client):
 
 
 def test_readme_does_not_quote_a_retired_phantom_price():
-    """The exact strings that kept coming back must never return."""
+    """The exact strings that kept coming back must never return -- narrowed on 18.12.2026,
+    and the narrowint is the point rather than a concession.
+
+    HISTORY, so this is not loosened by accident: `$0.05` survived four cleanups as a phantom
+    price on routes that charged something else, so it was banned outright -- correct while no
+    route charged it.
+
+    ON 18.12.2026 A ROUTE DOES CHARGE IT: `/api/v1/verify-seller`, at exactly $0.05. The
+    README's price table is already checked against `X402_PRICE_MAP` by
+    `test_readme_prices_match_the_live_price_map`, so the flat ban now forbids a TRUE sentence.
+
+    **The fix is not to delete the guard -- it is to keep it against the SHAPES that were
+    wrong and let the table be governed by the test that compares it to the source.** *A guard
+    that forbids a true statement trains the next reader to delete the guard.*
+    """
     text = README.read_text(encoding="utf-8")
-    for banned in (r"\$0\.05", r"\$0\.10", r"0\.05\s*USDC",
+    for banned in (r"\$0\.10", r"0\.05\s*USDC",
                    r"1 free call", r"first call is free"):
         assert not re.search(banned, text, re.I), (
             "README.md revived the phantom string %s" % banned)
+    # $0.05 is now a REAL price, and only for the route that charges it.
+    for m in re.finditer(r"^\|\s*`GET ([^`]+)`\s*\|\s*([\d.]+)\s*\|\s*$", text, re.M):
+        path, value = m.group(1), float(m.group(2))
+        if value == 0.05:
+            assert path == "/api/v1/verify-seller", (
+                "README.md prices %s at $0.05; that figure belongs only to "
+                "/api/v1/verify-seller" % path)
 
 
 # ── The machine-readable specs are how agents find us ───────────────────────

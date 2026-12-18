@@ -41,7 +41,11 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
     # Flow, promoted after its paid canary (tx 0xc30268e3…4cce03), the
     # seller-verification route added 07.11, and the $0.25 demand census,
     # promoted 26.11 after its own canary settled (tx 0x4293b30c…0ac97).
-    assert len(payload["agents"]) == 9
+    # ...and the cheap tier, promoted 18.12 with its canary still to run.
+    # THE COUNT IS THE VITRINE'S, not a literal: it moved 9 -> 10 on 18.12.2026 and *a count
+    # that must be edited whenever a product is added measures the test, not the code.*
+    import main as _main
+    assert len(payload["agents"]) == len(_main.REAL_X402_ROUTES)
     assert all("/playground" not in str(agent["endpoint"]) for agent in payload["agents"])
     assert {agent["endpoint"] for agent in payload["agents"]} == {
         "/api/v1/signal", "/api/stats", "/api/arb/opportunities",
@@ -49,6 +53,9 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
         "/api/v1/verify-seller", "/api/v1/demand-census",
         # 07.12.2026: the endpoint demand measurement, promoted with its canary still to run.
         "/api/v1/endpoint-demand",
+        # 18.12.2026: the cheap tier, promoted the same way and for the same reason -- a paid
+        # route absent from the discovery document is a route no client can find.
+        "/api/v1/verify-seller/cached",
     }
 
     first = client.post(
