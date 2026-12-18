@@ -8,6 +8,25 @@ have**.*
 
 ---
 
+## ALREADY DONE — the owner did these on the morning of 18.12, do not re-issue them
+
+**1. `x402apis` — CLAIMED.** *The owner signed in as `hristovdimitri2-hub`, copied the token from Option 2,
+set it as `X402APIS_CLAIM_TOKEN` in Render, and the page now reads:*
+
+> **"You've claimed this host (verified by file). Your account"**
+
+*All fourteen endpoints are claimed, which means the listing is now one we can correct ourselves — the first
+such surface this project has. **The three earlier attempts failed because the token was a text literal in
+`main.py` and could not be changed without a deploy; it is an environment value now.***
+
+**2. `CipherHouse` — POSTED, BOTH WAYS.** *The reply went by email to `cipherhouse@ratingplay.cc` and as a
+comment under their case study on `r/x402`.* **And it was posted with the corrected second paragraph:** *the
+draft's original claim — "none of the six was funded from my own addresses" — was already false by the time
+it was pasted, because our own measurement had found one payer funded with $0.06 from our gas wallet.*
+**That correction is the reason the reply landed: they answered it and improved our wording.**
+
+---
+
 ## 1. THE COMPLETENESS OF THE LEDGER — this is the first task
 
 **THE DEFECT, MEASURED.** *Agent Economy published 25 transfers with hashes and blocks for 2–15 December. We
@@ -74,21 +93,18 @@ address.*
 **The measurement that decides:** *an unpaid storm that SIGNS but does not call the facilitator.* **If that
 storm is fast, the facilitator is the bottleneck; if it is slow, signing is.**
 
-## 5. THE OWNER'S STEP
-
-**`x402apis`:** *sign in as `hristovdimitri2-hub` → the claim page → copy the token under "Option 2: a file"
-→ set it as `X402APIS_CLAIM_TOKEN` in Render → Verify.* **One claim covers all fourteen endpoints.**
-
-## 6. REPLIES THAT ARE OWED
+## 5. REPLIES THAT ARE OWED
 
 * **`Sipiteno`** — *they published their own ledger (628 endpoints, 99 settlements from 5 external wallets,
   $0.35) and answered the question we asked rather than asking it.* **We sent ours in their format; if they
   reply, it is a peer conversation worth having.**
-* **`CipherHouse`** — *they accepted our funding-trace paragraph and improved it: "operator test says the
-  money leads to the SELLER; yours says two payers may not be INDEPENDENT." Different questions.* **They
-  measured it: 85 of 3,848 payers (2%), 24 already operator test, 61 labelled by their own behaviour.**
 * **`x402station`** — *their recommendation is a live block in the pulse with their four classes and their
   confound.* **Check whether that block exists.**
+* **`CipherHouse`** — *already answered once and improved our wording; nothing is owed unless they write
+  again.*
+* **`Agent Economy Report`** — *they published the 25 transfers and we reconciled them; **the one row that
+  did not match is ours, which is what task 1 is about.** They have earned being told the outcome, since
+  their list is what found it.*
 
 ---
 
