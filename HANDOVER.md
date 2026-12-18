@@ -24076,6 +24076,52 @@ because a test failed.*
 > and the floor must be near. **Only a test that checks BOTH can tell you which one you forgot** —
 > and this guard does check both, which is why the failure was one line and not a wrong document.*
 
+#### 67h. CIPHERHOUSE ADOPTED THE LABEL — and they stated it better than we did
+
+**Their reply of 18.12, on their own 11 December run:**
+
+> *"Of 3,848 payers we had traced, 85 (about 2%) received USDC from another payer of the same
+> service. 24 of those already sit in operator test. The other 61 carry whatever label their own
+> behaviour gave them, as you said. I wouldn't move those 61 into operator test. That label says
+> the money traces to the seller, while yours says two payers may not be independent. It fits
+> better as a correction to 'how many separate payers', and that is where we'd use it. It isn't on
+> the dashboard today."*
+
+**THIS IS THE FIRST TIME A RATER HAS ADOPTED A MEASURE WE PROPOSED, AND THE USEFUL PART IS THEIR
+WORDING RATHER THAN THE ADOPTION.** *They declined to merge it into `operator test`, and they gave
+the reason:*
+
+* **`operator test` is about PROVENANCE** — *the money traces to the seller;*
+* **our second label is about INDEPENDENCE** — *two payers may not be independent even when
+  neither traces to the seller.*
+
+**Those are different questions, and a payer can fail the second while passing the first.** *We had
+described the mechanism ("read the transfers into each payer before its first payment"); they
+described the EFFECT, and the effect is what a reader needs.* **So our own classifier should adopt
+their sentence and not ours.**
+
+**AND THEY FILED IT WHERE IT BELONGS: "a correction to how many separate payers."** *That is the
+fourth denominator correction of this week, after their own 1.8% → 0.4%, the Bazaar's
+`pagination.total`, and the two-numbers-one-paragraph floor in §67g.* **The count was never wrong;
+the base it was counted over was.**
+
+**AND THEIR SCHEME SPLIT REFUTES OUR HYPOTHESIS HARDER THAN THE PERCENTAGE DID.** *The 31 seller
+addresses they publish, 18 Nov – 18 Dec:*
+
+```
+EIP-3009 through listed facilitators (counted)   ~7.08M transfers
+Permit2 (x402 exact proxy or canonical)               0
+upto (all submitted by Coinbase CDP)             7,843 transfers, $233.76, 56 senders, 3 sellers
+EIP-3009 through unlisted submitters              ~621 transfers, ~$11
+```
+
+**Permit2 is ZERO, not small.** *The scheme we suspected is not merely rare in their data — it is
+absent.* **§67a said the hypothesis was wrong by a factor of 250; this says it was wrong in kind.**
+
+**NO REPLY IS OWED.** *They asked nothing, and "thank you" is not a letter.* **What is owed is the
+change to our own wording, which is recorded here so the next session applies it rather than
+re-deriving it.**
+
 #### 67e. What is owed
 
 1. **The completeness read:** *every USDC transfer to our receiver over a window counted from the
