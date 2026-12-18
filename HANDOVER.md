@@ -23873,3 +23873,118 @@ compare the COUNT against our ledger's count for the same window — a chain rea
    surface looked healthy.***
 3. **And the reply to Agent Economy carries all of it**, because they did the work of sending the
    list and the finding is theirs as much as ours.
+
+
+### 67. 18.12.2026 (third session, continued) — the refutation, the peers, and Glama was never broken
+
+**THE DAY IN ONE LINE:** *our own EIP-3009 hypothesis was refuted by somebody else's correction,
+two peers turned out to be publishing their own ledgers in public, and Glama's record — which
+this project had written down as defective — is accurate.*
+
+#### 67a. THE EIP-3009 HYPOTHESIS IS REFUTED, AND THE DENOMINATOR WAS THE BUG
+
+**WHAT WE BELIEVED.** *A directory published our service as having settled "$0 over fourteen
+days" while the chain shows six settlements to our receiver in that window.* **The hypothesis —
+mine, and one I put to CipherHouse in writing — was that their reader counts only EIP-3009, so
+Permit2 and upto payments are invisible and "settled: nothing" and "seen: nothing" produce the
+same output.**
+
+**CIPHERHOUSE'S OWN CORRECTION REFUTES IT, and they refuted their own earlier figure in the same
+message:** *"The 1.8% counted every transaction through the Permit2 and upto proxies, whatever
+token moved and whoever submitted it. Most of those were not USDC. For the market we actually
+cover, Base USDC settled by the facilitators on our list, the share we were not counting is
+roughly **0.4% by count**, nearly all of it upto. … **exact-Permit2 is the x402 scheme we still
+leave out for USDC, and in the same sample it was well under 0.1%.**"*
+
+**THE ARITHMETIC, AND IT IS NOT CLOSE:** *for a scheme gap to turn six settlements into zero it
+would have to be around 100%. It is 0.4% and under 0.1%. **The hypothesis is wrong by roughly a
+factor of 250**, and it is refuted by a number rather than by an opinion.*
+
+**WHY THIS IS A FINDING AND NOT A FAILURE.** *The instinct was to check the MECHANISM, and the
+mechanism was worth checking. It was simply not what was wrong.* **What was wrong, in both cases
+found this week, was the DENOMINATOR:** *CipherHouse withdrew 1.8% for 0.4% — a correction to
+their own base — and the CDP Bazaar's `pagination.total` showed that every catalogue count this
+project had published was over one page.*
+
+**THE RULE, RECORDED SO THE NEXT SESSION DOES NOT RE-DERIVE THE HYPOTHESIS:**
+
+> **When a number is zero and you believe it should not be, check what it is a FRACTION OF
+> before you check what it MEASURED.** *A denominator is invisible in a finished figure — "0
+> settled" carries no trace of the set it was computed over — while a mechanism is at least
+> nameable. That is exactly why the mechanism gets checked first and is usually not the answer.*
+
+#### 67b. TWO PEERS PUBLISH THEIR OWN LEDGERS, AND ONE OF THEM IS THE SAME SHAPE AS US
+
+**Sipiteno** (`sipiteno.com`) *publishes "State of x402: December 2026" with a dated table and
+named sources — Visa + Artemis April 2026 data, and **their own ledger**.* **Their seller seat,
+in their words:** *628 machine-payable endpoints at $0.002, **99 settled payments from 5 unique
+external payer wallets, $0.35 total**, with 6 of their 12 most-paid endpoints showing repeat
+payers.* **And their conclusion: "Discovery is the bottleneck, not demand."**
+
+**THE COMPARISON, and we are the same shape at a smaller denominator:** *their 99 payments /
+$0.35 / 5 wallets against our 83 settlements / $0.31 external / 10 wallets.* **So this project's
+private conclusion — small dollars, few payers, repeat payers worth ten of the rest — is
+somebody else's published conclusion too, reached independently.**
+
+**And we pushed back on the one claim we could not confirm from our own data:** *"if ninety
+percent of the money is in one percent of the wallets, then being found more often puts you in
+front of many more buyers who were never going to spend."* **Our absence from the demand board,
+with its date, is cited as the evidence — a board whose 25th place is eight payers is not a
+discovery problem.**
+
+**AND THE OBJECT WE SENT THEM IS THE ONE THIS PROJECT NOW HAS TWO OF:** *their ledger and ours
+are, as far as we can tell, the only two public seller ledgers on this rail, and the reply hands
+over both findings they cannot have — a payer funded by the seller it pays, and a settlement
+that reached a receiver with no ledger row.*
+
+#### 67c. GLAMA WAS NEVER BROKEN, AND THE RECORD WAS WRONG IN BOTH DIRECTIONS
+
+**THE RECORD SAID TWO THINGS, and both are wrong:**
+
+* *"connector listed, ownership verified, TDQS A"* — **TRUE, and the record is accurate:**
+  *`glama.ai/mcp/connectors?query=kristo` returns our row with **eight tools named one by one**,
+  grade **A**, the right endpoint `https://kristo-intelligence-api.onrender.com/mcp`, and the
+  right description.* **The reported defect — "describes 3 tools where 8 are live, and a price
+  that omits the $0.25 census" — does not appear on this record.** *HANDOVER 21762 recorded it as
+  "reported rather than measured" because Glama's API needed a key; the public page did not, and
+  it was never read.*
+* *"search returns us ABSENT of 25 for `defi` and `signals`"* — **measured against the SERVERS
+  index.** *We are absent from it because our record is a CONNECTOR.* **Searching the right index
+  finds us immediately.**
+
+**AND THE TRAP THAT PRODUCED IT, WHICH IS NOW THE THIRD OF ITS KIND:** *`glama.ai/mcp/servers/<any
+of our slugs>` answers **HTTP 200** whose content is `"author:… matching MCP servers:"` **with no
+rows under it.*** **A 200 with an empty result set looks identical to a listing.** *mcptry did
+exactly this on 17.12 ("Server not found" inside a 200), and Glama does it here.* **The rule that
+falls out: when a page reports absence, check that you searched the index the record is IN.**
+
+**AND IT CHANGES THE QUESTION TO THEM.** *There is nothing to correct, so the question is the one
+that matters commercially:* **is a connector meant to appear in the servers index as well, or is
+it a separate catalogue?** *Buyers search servers, so if the two are separate, a connector-only
+listing is invisible to exactly the people we want — and that is worth knowing even when it is
+nobody's bug.* **Asked in their Discord `#general`, and the post says plainly that the house
+format was not findable from here rather than imitating a convention it cannot see.**
+
+#### 67d. The replies sent, all four
+
+* **BI CipherHouse** — *the funding-trace paragraph they asked for, in the shape actually run:*
+  **read the transfers INTO each payer before its first payment, label the funder as mine, as
+  another payer, or as external, and attach the label to the PAYER and not the transfer.**
+  *And the correction we owed them: our EIP-3009 hypothesis, refuted by their numbers, with the
+  factor of 250 and the rule above.*
+* **BJ Agent Economy** — *the row-by-row reconciliation, including the one settlement we lost,
+  with the hash so they can check the receipt themselves.*
+* **BK Sipiteno** — *answered under their post's subject, in their format, with our ledger beside
+  theirs and the two findings they cannot have.*
+* **BL Glama** — *the connector URL they asked for and the servers-vs-connectors question.*
+
+#### 67e. What is owed
+
+1. **The completeness read:** *every USDC transfer to our receiver over a window counted from the
+   chain against `payment_guards` for the same window.* **One payment is proven; whether it is
+   the only one is not.**
+2. **The mechanism of the lost settlement** — *a guard that never started, a delivery that failed
+   before the write, or a write that failed silently.*
+3. **The owner's browser step** for the x402apis claim.
+4. **CipherHouse's next release**, when they count upto — *the pulse should then say which
+   schemes its counts include.*
