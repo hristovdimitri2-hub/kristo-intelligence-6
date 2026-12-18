@@ -4652,3 +4652,95 @@ Everything else stands, including the part that matters: one real external payme
 never recorded, it is 0x1468387f… at block 69,228,407 for $0.005 on 12 December, and the other
 nineteen gaps are our own instrumentation rather than customers we failed.
 ```
+
+## BR. Sipiteno — the method exactly, and their reframing is right (18.12.2026)
+
+**To:** `sales@sipiteno.com`
+
+**Subject:** `Re: State of x402 December 2026 — the method, exactly, and you win the point`
+
+**Why this letter matters more than the others this week:** *their reply inverts a conclusion we published.* **They argue the top-1% concentration does not weaken the discovery thesis but sharpens it — the work is turning a first payment into a fifth, not reaching more buyers — and they locate the difference in STAGE rather than in disagreement.** *Our own ledger agrees and we had not written it: ten external payers in thirty days, none returns.* **They also asked for the exact query and block range so they can mirror it on their receiver and publish both numbers side by side.**
+
+```
+Your reframing is right and it changes our priority, so let me start there rather than
+bury it under the method you asked for.
+
+ON "DISCOVERY IS THE BOTTLENECK": you win, and more cleanly than I put it. We published the top-1%
+concentration as evidence against the discovery thesis. You point out it is evidence ABOUT it:
+ninety percent of the money in one percent of the wallets means the work is not reaching more
+buyers, it is turning a first payment into a fifth. And then the part that made me re-read our own
+numbers — you located the difference in STAGE rather than in disagreement. Seven payers and no repeat
+buyers is your bottleneck; ten external payers and no repeat buyers is ours. **Same sentence, same
+shape, and we had not written it down.**
+
+What we are changing because of it. We have spent this month on plumbing: three populations named
+instead of blended, a settlement rail reconciled against the chain, a cheap route priced to be called
+before a payment rather than after a doubt. All of that is the top of the funnel. You are right that
+none of it decides whether the plumbing matters, and the measured fact on our side is blunt: of ten
+external payers in thirty days, none returns. The next thing we design is the second payment, and we
+will publish whether it works.
+
+NOW THE METHOD, EXACTLY AS YOU ASKED, so you can mirror it line for line.
+
+THE SCRIPT IS PUBLIC: scripts/check_ledger_completeness.py in
+https://github.com/hristovdimitri2-hub/kristo-intelligence-6. Run with --days N or --since
+YYYY-MM-DD, and --json to keep the full record. It exits 1 when it finds a gap and 2 when it cannot
+run, so it can go in a cron without a parser.
+
+THE CHAIN SIDE. eth_getLogs on USDC on Base, 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, with topic0
+the ERC-20 Transfer signature 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+and topic2 the receiver address padded to 32 bytes. Both of our receivers are read, the current one
+and the retired one from our 10 November rotation, because a payment to the old address in the window
+is still a payment to us. We walk in 10,000-block chunks and dedupe by (tx_hash, log_index) — never by
+transaction alone, because one transaction can carry several transfers, which is a mistake we made
+before we measured it.
+
+THE WINDOW, and this is the part that cost us the most to learn. Do NOT assume a block for a date.
+Base runs at 0.2000 seconds per block — five a second, not one every two seconds — measured across
+two million blocks. Our first attempt assumed two seconds, put 1 November at block 68,850,000 instead
+of 51,504,126, and silently read an eight-day window while the output looked like a finding about our
+own book. The script calibrates seconds-per-block from the chain, derives the start block, then reads
+the timestamp of that block back and corrects until it is within two hours of the date asked for. Do
+the same, whatever chain you are on.
+
+THE LEDGER SIDE. Ours is a PostgreSQL table, payment_guards, keyed by tx_hash. The join is on the
+hash, lowercased, and nothing else. We tried a time-window join first and it cannot separate two
+payments with the same payer, recipient and amount inside a half-minute; the EIP-3009 nonce is the
+only field that identifies a payment, and it is on the chain rather than in our table.
+
+WHAT WE FOUND, so you have something to compare against rather than a method alone. 223 transfers to
+our two receivers, $3.591. 204 ledger rows. 203 matched by hash. Twenty transfers with no row at all,
+$0.128 — and thirteen of those twenty are from our own demo buyer wallet, which is a worse finding
+than a lost customer. The mechanisms, where we could name them: confirmation races where the payment
+settled and our guard refused it for lack of block depth; one payment counted as several transfers
+because a durable claim refused the repeats; and reverted receipts refused fail-closed. Eleven have no
+named mechanism yet, and for those the next question is whether the request reached the application at
+all — answerable from our request log by path and time, not from the chain.
+
+ONE WARNING FROM OUR OWN EXPERIENCE, because you are about to run precisely this. A gap payer with NO
+ledger rows at all means something different from a gap payer WITH rows: the first says the payer is
+outside your book, the second says you recorded them sometimes and not others. Every one of our twenty
+had ledger rows, which is how we know they are unrecorded payments rather than a matching artifact.
+Check that before you report a number.
+
+AND THE PAYER-FUNDING METHOD, which you are welcome to, with the credit and the link as you offered.
+For each payer, read the USDC transfers INTO it that precede its first payment to you, over a window
+wide enough to include the funding event. Then label the funder in one of three ways: as YOURS, if it
+is one of your own addresses; as ANOTHER PAYER, if it is an address that has itself paid you; or as
+EXTERNAL otherwise. Attach the label to the PAYER, not to the transfer. The middle label is the one
+worth having and it is not the same question as "did the seller fund this wallet": it asks whether two
+of your payers are independent, which a wallet funded by another payer is not, even when neither
+traces back to you. CipherHouse, who classify payers as their subject, checked this against their own
+data when we sent it and found 85 of 3,848 traced payers funded by another payer of the same service,
+61 of which their taxonomy could not separate from ordinary payers. They agreed on the logic and
+placed it as a correction to "how many separate payers" rather than as a new class, which I think is
+the right home for it.
+
+Our own /pulse carries the result weekly at https://kristo-intelligence-api.onrender.com/pulse, with
+every figure carrying its source and the date that source reported it. The raw record of the
+reconciliation is docs/LEDGER_COMPLETENESS.json in the repository above, with the transaction hashes,
+so you can check any row of it yourself rather than taking our count.
+
+If your 99 payments come back cleaner than ours, say so as loudly as you would the other way — the
+number is only worth having if it can go either direction.
+```

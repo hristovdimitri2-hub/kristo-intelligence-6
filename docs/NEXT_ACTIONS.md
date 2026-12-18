@@ -966,3 +966,32 @@ that was not featured, and the letter says so.
 **not** deduplicate, so a retry after a timeout signs a new authorization and pays again — the
 exact failure class from `x402-foundation/x402#4367`. An entry that documents its own sharp edge
 is a better entry than one that leaves it for a reviewer to find with their own money.
+
+
+## The scheduled-notification probe: RESOLVED, and deleted (18.12.2026)
+
+**Row 91 recorded the probe as inconclusive** — *"the scheduled-notification probe did NOT fire at its
+14:48 UTC cron … So the probe is inconclusive."* **It is now conclusive, and the answer is yes.**
+
+**What was being tested, in the probe's own words:** *the label/census alarm rests on one sentence —
+"a red scheduled run sends mail to the inbox every session reads first".* **GitHub's rule is that a
+scheduled failure notifies whoever last changed the cron, which is documentation rather than something
+the mailbox could show**, so the only way to close the link was to fire a scheduled workflow that fails
+on purpose and watch the inbox.
+
+**MEASURED 18.12.2026: the mail arrives.** *The mailbox holds
+`[hristovdimitri2-hub/kristo-intelligence-6] Run failed: Scheduled notification probe`, several of
+them — 11 December, 18 December, and more.* **So the alarm's last unverified link is closed: a
+scheduled workflow that fails does reach this inbox.**
+
+**And the probe's own header said what to do next:** *"TEMPORARY. DELETE AFTER THE RESULT IS
+RECORDED."* **It has been deleted.** *Seven consecutive red runs looked exactly like a broken workflow
+on every dashboard we have, and a deliberate red light is indistinguishable from a broken one — which
+is precisely the state the owner's rule warns about: a workflow that falls over is a workflow nobody
+trusts.*
+
+**One correction to how it was read.** *A first check of this mailbox by substring returned zero probe
+notices and concluded the question was still open.* **The subject is MIME-encoded and the header-only
+fetch came back empty.** *A second search, decoding properly, found fifty "Run failed" notices since 12
+December including several for the probe.* **When a search returns nothing, check the search before
+believing the absence.**

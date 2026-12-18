@@ -24479,3 +24479,96 @@ blocks**, which is a query rather than a chain read and is the next thing to run
 **AND NOT WHETHER TWENTY IS ALL OF THEM.** *The read covers blocks 223..203 — the period the ledger
 itself spans — with 0 RPC chunk failures counted rather than ignored.* *Those failures are gaps in
 the READ, and a gap in a read is not an absence.*
+
+
+### 69. 18.12.2026 (fourth session, closed) — the probe answered, and two of my own pushes were red
+
+#### 69a. THE SCHEDULED NOTIFICATION PROBE HAS ANSWERED ITS QUESTION AND IS DELETED
+
+**It failed seven consecutive runs (13-18 December) and that was THE POINT.** *Its own header:*
+
+> *"TEMPORARY. DELETE AFTER THE RESULT IS RECORDED. … this fires on a schedule alone and fails on
+> purpose, to see whether the mail arrives. It deliberately has NO `push` trigger: a workflow that ran
+> on push and failed would attach a failing check to the commit and block Render's `checksPass`
+> deploy gate, which is a real cost for a probe."*
+
+**THE QUESTION WAS: does a SCHEDULED workflow failure notify the inbox every session reads first?**
+*The alarm's whole case rested on that one sentence, and GitHub's rule is that a failure notifies
+whoever last changed the cron — which is documentation rather than something the mailbox could show.*
+
+**THE ANSWER, MEASURED: YES.** *The mailbox holds `[hristovdimitri2-hub/kristo-intelligence-6] Run
+failed: Scheduled notification probe`, and several of them — 11 December, 18 December, and more.*
+**So the alarm's last unverified link is closed: a scheduled failure does reach the inbox.**
+
+**AND THE LESSON IS ABOUT THE PROBE ITSELF, NOT ABOUT THE MAIL.** *Seven red runs looked exactly like a
+broken workflow on every dashboard we have.* **A deliberate red light is indistinguishable from a
+broken one**, and the owner's rule — *"a workflow that falls over is a workflow nobody trusts"* — was
+being violated by our own experiment. *It has done its job, so it is deleted, which is what its header
+instructed and what a probe that never ends is for.*
+
+**AND MY FIRST CHECK OF IT WAS WRONG.** *I searched the mailbox by substring and got zero notices, then
+concluded the question was still open.* **The subject is MIME-encoded and the header-only fetch came
+back empty** — *the digest had shown the notices all along.* *Second search, decoding properly: fifty
+"Run failed" notices since 12 December, several of them the probe.* **The rule this adds: when a search
+returns nothing, check the search before believing the absence.**
+
+#### 69b. TWO OF MY PUSHES WERE RED, AND I ONLY EVER CHECKED THE LAST ONE
+
+**MEASURED: seven commits in the last twenty-five have a FAILED CI run.** *Two are mine:*
+
+| commit | what failed | how it was fixed |
+|---|---|---|
+| `f759ff8` | the INDEX staleness floor was **576** below `HANDOVER.md`; the guard allows **500** | fixed in `86041e5` |
+| `cb60e90` | the receiver's **EIP-55 checksum** was wrong by one character (`…AeD2BaE94…` for `…AeD2baE94…`) in the new completeness record, in eight places | fixed in the commit after |
+
+**BOTH WERE CAUGHT BY GUARDS, AND BOTH WERE FIXED IN A LATER COMMIT — WHICH MEANS THE BRANCH WAS RED
+IN BETWEEN.** **And I did not know, because my habit was to check CI on the commit I had just pushed
+and treat that as the state of the branch.** *The mailbox knew: `Run failed: CI - main` for `cb60e90`
+was sitting in the inbox I read at the start of this session.*
+
+**WHY THIS IS THE SAME DEFECT AS EVERYTHING ELSE THIS SESSION, ONE LEVEL UP.** *Every guard in this
+repository exists to stop a number being typed instead of read.* **My CI check was itself a typed
+assumption — "the last one was green, so the branch is green" — instead of a reading of the branch.**
+*The measurement that replaces it is one API call per commit, and it is now written down.*
+
+**AND THE FIVE OTHERS ARE NOT MINE.** *`71d8ab0`, `1b54914`, `31a1e86`, `0708d44` and `ec080c0` come
+from a concurrent session, and `ec080c0` failed on **the writer guard I added hours earlier** —
+`test_the_writer_reports_no_drift` — because that commit hand-edited the `docs/INDEX.md` floor to
+"over 24 000 lines" instead of running `scripts/bump_index_linecount.py`.* **That is the guard doing
+exactly its job on its first real customer, and it is worth recording that it worked rather than only
+that the push was red.**
+
+#### 69c. SIPITENO REPLIED, AND THEIR LETTER INVERTS A CONCLUSION WE PUBLISHED
+
+**Their reply, 18 December, from Maryan Kondratyuk.** *It is the most useful strategic finding anyone
+has sent us, and the reason is that it does not disagree with our data — it disagrees with what we
+concluded from it:*
+
+> *"Top 1% of buyers carrying ~90% of volume doesn't kill the discovery thesis, it sharpens it. It
+> means the game isn't finding more buyers, it's turning first payments into fifth payments. We wrote
+> 'discovery is the bottleneck' because it was OUR bottleneck at our stage: 7 payers, no repeat buyers
+> yet. You're describing the game at your stage. **Different stage, different bottleneck.** Your data
+> says: **stop optimizing for new wallets, start engineering repeat purchases.** That's the more
+> valuable lesson and I'm taking it."*
+
+**AND OUR OWN LEDGER AGREES WITH THEM, WHICH IS THE PART WE HAD NOT SAID:** *ten external payers in
+thirty days, and none returns.* **We published the concentration as evidence AGAINST the discovery
+thesis; they read the same numbers as evidence FOR it, with the bottleneck located one step later.**
+
+**THREE THINGS THEY GAVE US:**
+  * **they are running our reconciliation on their own 99 settled payments**, hash by hash, "no trust
+    in our own logs", and *"I'll publish the miss rate either way"* — **which is a peer testing our
+    method on their book, and the first time that has happened**;
+  * **they will add "where did the payer's money come from" as a column**, using our method, *"credit
+    to you, link to your /pulse doc"*;
+  * **and they asked for the exact query and block range**, so they can mirror it: *"Two sellers, same
+    method, published side by side. That's how this rail gets an honest denominator."*
+
+**AND WE SENT ALL THREE BACK**, including the window arithmetic that cost us the most to learn — *Base
+runs at 0.2000 s/block, so a guessed block for a date silently reads the wrong window* — **and the
+warning that a gap payer with NO ledger rows means something different from one with rows.**
+
+**AND THE PRIORITY CHANGES.** *Everything in this session's task list is the top of the funnel:
+populations named, the rail reconciled, a cheap route priced to be called before a payment.* **Their
+sentence is the one that decides whether any of it matters, and the next thing to design is the second
+payment rather than the first.**
