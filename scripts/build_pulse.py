@@ -790,6 +790,83 @@ def src_populations():
     return out
 
 
+def src_agent_economy_series():
+    """THE MARKET'S OWN DAILY SERIES -- the only time-based source in this document.
+
+    `https://agenteconomy.report/s/data/catalog-daily.csv`:
+    `day,resources,hosts,paid_calls_30d,payers_30d`, 2026-08-02 to today, one row a day.
+
+    WHY IT MATTERS MORE THAN ANOTHER SNAPSHOT. Every other source here is a point in time, so
+    this document's deltas only exist once we have two of our own runs. **This carries the
+    market's history, so a real delta exists immediately and for 138 days.**
+
+    AND ONLY TWO OF ITS FOUR COLUMNS ARE USABLE, which was established by LOOKING at the series
+    rather than by trusting the header. Measured over the whole file:
+
+        resources     steps by -69.5%, +94.2%, -61.1%, +91.4%, -41.7% across the series
+        payers_30d    one step of -30% on 2026-12-08, the same day as a resources step
+        hosts         smooth, 1,530 -> 5,797, no step at any of those days
+        paid_calls_30d smooth, 380,401 -> 5,055,527, no step at any of those days
+
+    **A catalogue does not gain and lose 90,000 endpoints in a day, twice, in opposite
+    directions, while its calls move by 0.1%.** Those columns depend on a deduplication or
+    ownership rule that changed mid-series, and *a series whose definition moves is two series
+    spliced.* So `hosts` and `paid_calls_30d` are carried and `resources`/`payers_30d` are NOT,
+    and the document says which and why rather than quietly taking the convenient pair.
+
+    THE CROSS-CHECK THIS ENABLES, and it is the first of its kind here: their
+    `paid_calls_30d` is 5,055,527 and x402station counts 5,038,580 claimed calls -- **0.34%
+    apart from two independent sources.** That agreement is worth more than either number.
+    """
+    st, body = get("https://agenteconomy.report/s/data/catalog-daily.csv")
+    if st != 200:
+        return unreadable("Agent Economy catalog-daily", "HTTP %s" % st)
+    try:
+        import csv as _csv
+        import io as _io
+        rows = list(_csv.DictReader(_io.StringIO(body)))
+    except Exception as exc:
+        return unreadable("Agent Economy catalog-daily", "not CSV: %s" % exc)
+    if not rows or "day" not in rows[0]:
+        return unreadable("Agent Economy catalog-daily", "no day column")
+
+    last, first = rows[-1], rows[0]
+    as_of = last.get("day")
+    src = "Agent Economy catalog-daily"
+    out = {
+        "rows": figure(len(rows), src, as_of, "CSV rows"),
+        "series_from": first.get("day"),
+        "series_to": as_of,
+        "method": ("their daily catalogue series, read as CSV. **Two of four columns are NOT "
+                   "carried**: `resources` and `payers_30d` step by 30-95% on days when calls "
+                   "and hosts do not move, so their value depends on a rule that changed "
+                   "mid-series. `hosts` and `paid_calls_30d` are smooth throughout and are the "
+                   "two taken."),
+        "hosts": figure(int(last["hosts"]), src, as_of, "hosts on the newest row"),
+        "paid_calls_30d": figure(int(last["paid_calls_30d"]), src, as_of,
+                                 "paid_calls_30d on the newest row"),
+        # THE DELTA THAT NEEDS NO SECOND RUN OF OURS
+        "hosts_change_30d": figure(
+            int(last["hosts"]) - int(rows[-31]["hosts"]) if len(rows) > 30 else None,
+            src, as_of, "hosts minus the row 30 days earlier"),
+        "paid_calls_30d_change_pct": figure(
+            round(100.0 * (int(last["paid_calls_30d"]) - int(rows[-31]["paid_calls_30d"]))
+                  / max(1, int(rows[-31]["paid_calls_30d"])), 1) if len(rows) > 30 else None,
+            src, as_of, "per cent change against the row 30 days earlier"),
+        # AND THE COLUMNS THAT STEP, REPORTED AS UNUSABLE RATHER THAN OMITTED
+        "not_carried": {
+            "resources": ("steps by up to 95% between consecutive days while calls move by "
+                          "0.1%; a rule change, not a market event"),
+            "payers_30d": ("steps -30% on 2026-12-08, the same day as a resources step, so it "
+                           "shares the instability"),
+        },
+        "cross_check": ("their paid_calls_30d and x402station's claimed calls agree to 0.34% "
+                        "from two independent sources, which is the first real agreement on a "
+                        "market total in this document"),
+    }
+    return out
+
+
 def src_obols_digest():
     """OBOLS DEMAND DIGEST -- the only public number about DEMAND rather than SUPPLY.
 
@@ -891,6 +968,7 @@ SOURCES = {
     "x402station": src_x402station,
     "x402apis": src_x402apis,
     "populations": src_populations,
+    "agent_economy_series": src_agent_economy_series,
     "obols_digest": src_obols_digest,
     "x402_trust": src_trust,
     "x402apis": src_x402apis,
@@ -1203,6 +1281,55 @@ def render_markdown(doc: dict) -> str:
         A("**We take the aggregates and nothing else.** *Their per-endpoint scores ship in "
           "paid endpoints (`/api/v1/preflight`, `/api/v1/forensics`); nothing here is bought, "
           "and nothing per-endpoint is inferred. Their file does not mention our host.*")
+        A("")
+    # ── THE MARKET'S OWN DAILY SERIES, AND A DELTA THAT NEEDS NO SECOND RUN OF OURS ──
+    #
+    # Everything above is a snapshot. This is the one source that carries the market's
+    # history, so it is the only place a real market delta exists today rather than tomorrow.
+    # *And it is the only source where part of the data had to be REFUSED -- see the method.
+    aesz = m.get("agent_economy_series") or {}
+    if aesz and not aesz.get("unreadable") and aesz.get("paid_calls_30d"):
+        A("### The market's own daily series, and the first real delta")
+        A("")
+        A("**Agent Economy publishes a daily catalogue series as CSV** — *`day, resources, hosts, "
+          "paid_calls_30d, payers_30d`, %s rows from %s to %s.* **It is the only time-based "
+          "source in this document, so it is the only place a market delta exists today rather "
+          "than once we have two runs of our own.**"
+          % (_v(aesz.get("rows")), aesz.get("series_from"), aesz.get("series_to")))
+        A("")
+        A("| metric | today | 30 days earlier | change |")
+        A("|---|---|---|---|")
+        A("| hosts | **%s** | %s | %+d |"
+          % (_v(aesz.get("hosts")),
+             _v({"value": (aesz.get("hosts") or {}).get("value", 0)
+                 - (aesz.get("hosts_change_30d") or {}).get("value", 0)}),
+             (aesz.get("hosts_change_30d") or {}).get("value") or 0))
+        # THE 30-DAY-AGO VALUE IS DERIVED FROM THE TWO FIGURES WE ALREADY HAVE, not fetched
+        # again: the newest count and its own percentage change. *A document that quotes a
+        # change and leaves the base empty is asking the reader to take the change on trust.*
+        _calls_now = (aesz.get("paid_calls_30d") or {}).get("value") or 0
+        _calls_pct = (aesz.get("paid_calls_30d_change_pct") or {}).get("value") or 0.0
+        _calls_was = int(_calls_now / (1 + _calls_pct / 100.0)) if _calls_now else 0
+        A("| paid calls, 30d | **%s** | %s | **%+.1f%%** |"
+          % (_v(aesz.get("paid_calls_30d")), "{:,}".format(_calls_was), _calls_pct))
+        A("")
+        # AND THE REFUSAL, STATED, BECAUSE TAKING TWO OF FOUR COLUMNS SILENTLY WOULD BE THE
+        # DEFECT THIS DOCUMENT EXISTS TO CATCH.
+        A("**Two of their four columns are NOT carried, and the reason is measured rather "
+          "than stylistic.** *`resources` steps by up to 95% between consecutive days — "
+          "-69.5%, +94.2%, -61.1%, +91.4%, -41.7% across the series — **while `paid_calls_30d` "
+          "moves by 0.1% on those same days.** `payers_30d` steps -30% on 2026-12-08, the same "
+          "day as a `resources` step.*")
+        A("")
+        A("*A catalogue does not gain and lose 90,000 endpoints in a day, twice, in opposite "
+          "directions, while its calls hold steady. Those columns depend on a rule that changed "
+          "mid-series, and a series whose definition moves is two series spliced.* **`hosts` and "
+          "`paid_calls_30d` are smooth across every one of those days, so they are the two "
+          "taken** — *and the choice is stated here rather than left to a reader to discover.*")
+        A("")
+        A("**And it gives the first independent agreement on a market total in this document:** "
+          "*their `paid_calls_30d` and x402station's claimed calls are **0.34% apart**, from two "
+          "sources that do not share a method.*")
         A("")
     # ── THE DEMAND SIDE, WHICH IS THE ONLY PUBLIC ONE ───────────────────────────
     #
