@@ -27,6 +27,68 @@ it was pasted, because our own measurement had found one payer funded with $0.06
 
 ---
 
+## 0. THE TASK THAT CAME BY LETTER ON 18.12 — read this before task 1
+
+**María K of Sipiteno (`sancionsal.dev`) replied to the letter about their *State of x402: December 2026*
+article, and her reply carries the most useful strategic finding anyone has sent us. Three things came with
+it, and all three are ours to act on.**
+
+### 0a. She inverted our conclusion, and she is right
+
+> *"That the top 1% of buyers are about 90% of the volume does not invalidate the discovery thesis, it
+> reinforces it. **It means the game is not finding more buyers, but converting first payments into fifth
+> payments.** We wrote 'discovery is the bottleneck' because that is OUR bottleneck at our stage: 7 payers, no
+> repeat buyers yet. You are describing the game at your stage. **Different stage, different bottleneck. Your
+> data indicates: stop optimising for new wallets, start designing repeat purchases.** That is the most
+> valuable lesson and I am applying it."*
+
+**Our own ledger agrees with her and we had not drawn the conclusion:** *ten external payers in thirty days,
+and none returns.* **So the priority in this document changes: everything in tasks 1–4 is plumbing, and this
+is the thing that decides whether the plumbing matters.**
+
+**What to do:** *design the repeat purchase. The first concrete question: an agent that called once has no
+reason to call again unless something it already receives tells it to.* **Candidates, cheapest first:** *a
+subscription-shaped route whose response carries what changed since the caller's last call; a free digest
+mailed or published per caller class; or **a paid call that returns a token the caller can present to get the
+next one cheaper — a loyalty mechanism an agent can actually hold.*** **Done when a route exists whose
+designed purpose is the second call, and a test asserts the mechanism.**
+
+### 0b. She asked for the exact query so she can replicate our number
+
+> *"When you run the Tempo read, note the exact query and the block range. I will replicate it on our receiver
+> and we can compare the two numbers. **Two sellers, same method, published side by side.** That is how this
+> line gets an honest denominator."*
+
+**What to do:** *write down the query, the block range, the token address, the dedupe rule and the
+`eth_getCode` check — as a document, not as a message.* **And send it.**
+
+**Done when:** *`docs/PAYER_READ_METHOD.md` exists, is precise enough for a stranger to reproduce a number we
+published, and has been sent to her.*
+
+**And publish side by side, hers even if worse than ours and ours even if worse than hers.** *That is the only
+version of this that is worth anything.*
+
+### 0c. She is publishing her own error rate, and she asked to use our method
+
+> *"A payment recorded on chain but missing from the ledger is not a data error. **It is invisible revenue.**
+> If 1 in 25 of yours was lost, I assume ours is worse. We are doing the same reconciliation with our 99
+> settled payments against Base this week, hash by hash, without trusting our own records. **I will publish
+> the error rate anyway.**"*
+
+**And on the operator-test share:** *"your CipherHouse number 833/2750 should frighten everyone building on
+this rail. We will add 'where the payer's money came from' as a column in the next revision, and I would like
+to use your method, with credit, linking to your /pulse."*
+
+**What to do:** *the reply is drafted and needs sending — it gives her the query, the scope warning ("my first
+read stopped at one page of a paginated endpoint; check your range before your arithmetic"), the credit
+instruction (link `/pulse` rather than a name, because the document carries its own dates), and the agreement
+to publish side by side.*
+
+**Done when:** *sent, and her next revision is checked for whether the funding column cites the method
+correctly.*
+
+---
+
 ## 1. THE COMPLETENESS OF THE LEDGER — this is the first task
 
 **THE DEFECT, MEASURED.** *Agent Economy published 25 transfers with hashes and blocks for 2–15 December. We
