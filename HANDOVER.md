@@ -24374,6 +24374,68 @@ EIP-3009 authorization is an EIP-712 signature with no network, no gas and no fa
 nothing is sent, nothing settles and nothing is spent. *That is what makes this measurement free to
 run whenever the question comes back.*
 
+#### 68i. CIPHERHOUSE CORRECTED OUR RULE, AND THEIR VERSION IS BETTER
+
+**WHAT WE HAD WRITTEN, after their first correction:** *"When a number is zero and you believe it
+should not be, check what it is a FRACTION OF before you check what it MEASURED."*
+
+**THEIR REPLY OF 18.12, and they are right:**
+
+> *"On your rule, I'd change one word. A wrong denominator distorts a share, but it can't turn six
+> settlements into zero. **A false zero comes from scope**: which addresses, dates, tokens, schemes or
+> pages were read. So for a zero I'd check scope first, and for an odd percentage the denominator.
+> Your Bazaar case is scope too, one page read as the catalogue."*
+
+**AND OUR OWN BAZAAR CASE PROVES IT.** *We read `limit=1000` and published the page length as the
+catalogue.* **That is not a denominator error — it is a SCOPE error: we read one page and called it
+the set.** *A denominator is the base a share is computed over; scope is WHICH THINGS WERE READ AT
+ALL. Getting the scope wrong does not distort a share, it replaces the population.*
+
+**THE CORRECTED RULE, AND IT IS THEIRS:**
+
+> **For a ZERO, check SCOPE first: which addresses, dates, tokens, schemes or pages were read.**
+> **For an odd PERCENTAGE, check the DENOMINATOR.**
+> *A wrong denominator distorts a share; a wrong scope produces a zero.*
+
+**AND WE HAVE A WORKED EXAMPLE OF EACH FROM THIS WEEK, which is why the distinction is worth
+keeping rather than collapsing:**
+
+| case | which error | what it produced |
+|---|---|---|
+| CipherHouse's own 1.8% → 0.4% | **denominator** — every proxy transaction whatever the token | *a distorted share, corrected down* |
+| our Bazaar `limit=1000` | **scope** — one page read as the catalogue | *a wrong population in every count* |
+| our block arithmetic on 18.12 | **scope** — I read 11–18 December believing it was 1 November | *"188 unexplained ledger rows" that were my own* |
+| CipherHouse's 52,510 vs our 52,989 | **neither** — the number genuinely moves | *needs a date, not a correction* |
+
+**THE THIRD ROW IS THE ONE THAT MAKES THIS WORTH WRITING DOWN.** *I read the wrong dates, and the
+output looked exactly like a finding about our ledger.* **Scope errors are invisible in a finished
+figure for the same reason denominators are** — *and they are more dangerous, because a scope error
+can produce a number that looks like a discovery.*
+
+#### 68j. THE SCHEME LINE IS NOW IN THE PULSE, AND A MISREADING OF OURS CAUSED IT
+
+**CIPHERHOUSE QUOTED OUR OWN DOCUMENT BACK AT US WITH THEIR NUMBERS IN IT:** *"the build your /pulse
+already shows (18 Dec, 12:27 UTC) includes it: 394 of 90,202 sampled payments."*
+
+**MEASURED: NO BUILD OF OURS CARRIES THOSE NUMBERS.** *Not the live document, not `docs/PULSE.json`,
+not `docs/PULSE.md`, not any commit that day.* **They are CipherHouse's, quoted in a sentence that
+reads as if they were ours.**
+
+**AND THE SENTENCE WAS AVAILABLE TO WRITE BECAUSE OUR DOCUMENT NEVER SAYS WHICH PAYMENT SCHEMES OUR
+OWN SETTLEMENT COUNTS INCLUDE.** *A reader comparing our figures with a rater's cannot tell whether
+the two are counting the same thing.* **So the pulse now prints it:**
+
+| who | what their settlement counts include |
+|---|---|
+| **our ledger** | **EIP-3009 only** — the rail our own 402 uses |
+| CipherHouse | **EIP-3009 and `upto`, not exact-Permit2** (their method 2.1.0, since 18 Dec 2026) |
+
+**AND THEIR OWN LINE CLOSES THE QUESTION:** *"Any 'settled $0' figure should say which schemes it
+reads."* **Two of the three scheme corrections of this week came from them correcting themselves**
+— *1.8% → 0.4%, and "we count upto since 2.1.0"* — **which is worth recording as the reason to keep
+quoting a source with its date rather than its number.** *A figure quoted without its method is a
+figure that will be wrong within a week, and theirs moved twice in two days.*
+
 #### 68d. What is NOT established, and it is the next measurement
 
 **NOT WHY.** *The candidates are a guard that never started, a delivery that failed before the write,
