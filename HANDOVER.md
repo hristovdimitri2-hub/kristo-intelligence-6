@@ -24331,6 +24331,49 @@ the request reach the application at all?* *That is answerable from `request_log
 which is exactly what that table IS keyed on, and why the absence of `tx_hash` in it stopped mattering
 the moment the question was asked properly.*
 
+#### 68h. TASK 4 — THE PAID PATH, DECIDED. The shared wait is the facilitator, not our process
+
+**THE MEASUREMENT THE OWNER ASKED FOR:** *"an unpaid burst that SIGNS but does not call the
+facilitator."* **Three arms, so the comparison is controlled rather than asserted:**
+
+```
+payer: 0xE50c5212e8211639C49276dA190E248B83935763   (the wallet the paid bench uses)
+
+ARM A  one signature, quiet              0.0130 s   (fastest 0.0120, slowest 0.0155, n=5)
+ARM B  24 signatures CONCURRENTLY        0.30 s WALL   fastest 0.026 s, median 0.206 s
+ARM C  CONTROL: 24 unpaid GETs           0.86 s WALL   fastest 0.468 s, median 0.593 s
+```
+
+**AND THE ANSWER IS NOT AMBIGUOUS.** *Signing 24 EIP-3009 authorizations concurrently completes in
+**0.30 seconds of wall time** — faster than the 24 unpaid GETs that carry no signature at all.*
+
+**SO THE PAID PATH'S 7.26 s FLOOR IS NOT OUR SIGNATURE PATH.** *The hypothesis was that 24 calls
+from one wallet might serialise in our own process, on the GIL or a lock.* **It does not: our
+process signs 24 authorizations in less time than it serves 24 unpaid requests.**
+
+**THE SHARED WAIT IS THEREFORE DOWNSTREAM — THE FACILITATOR.** *24 settlement attempts from one
+payer address, and the floor rises 3.6x above quiet, which is the signature of a serialised or
+rate-limited external dependency.* **And the control makes the size of it explicit:** *HTTP alone
+costs 0.468 s for the fastest of 24; the paid path's fastest was **7.26 s** — **15x the control**.*
+
+**WHAT THIS DOES NOT YET SAY.** *It does not prove PayAI serialises per address, and it does not
+distinguish "one payer address" from "one facilitator endpoint".* **The measurement that would:**
+*the same 24-signature burst sent to the facilitator from **two different payer wallets**, half
+each.* *If the wall time halves, the serialisation is per address; if it does not, it is per
+endpoint.*
+
+**AND THE HONEST FRAMING OF THE ORIGINAL QUESTION:** *the owner asked "did `--threads 16` help, and
+is the first call under three seconds?"* **The answer is now two answers:**
+  * **yes, it helped** — the unpaid path absorbs 40 concurrent in 0.99 s;
+  * **the first PAID call is 2.02 s when quiet, which is under three seconds**, *and 7.26 s at best
+    under a 24-burst, which is over it — and the burst cost is not something more threads can fix,
+    because it is not ours.*
+
+**`scripts/bench_signing_vs_settling.py` is the repeatable form**, and it signs **locally**: an
+EIP-3009 authorization is an EIP-712 signature with no network, no gas and no facilitator, so
+nothing is sent, nothing settles and nothing is spent. *That is what makes this measurement free to
+run whenever the question comes back.*
+
 #### 68d. What is NOT established, and it is the next measurement
 
 **NOT WHY.** *The candidates are a guard that never started, a delivery that failed before the write,
