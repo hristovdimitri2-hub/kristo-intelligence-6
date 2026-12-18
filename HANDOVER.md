@@ -23978,6 +23978,104 @@ format was not findable from here rather than imitating a convention it cannot s
   theirs and the two findings they cannot have.*
 * **BL Glama** — *the connector URL they asked for and the servers-vs-connectors question.*
 
+#### 67f. THE `f759ff8` CI FAILURE — what is known, what is not, and two wrong guesses
+
+**The owner's instruction:** *"the Daily pulse FAILED on 17 Dec — check why; a workflow that falls
+over is a workflow nobody trusts."* **Both pulse failures are diagnosed and fixed (§65). This is a
+different failure, on CI, and its diagnosis is not complete.**
+
+**WHAT IS KNOWN, measured rather than argued:**
+
+* **CI failed on `f759ff8` with the "Test suite" job red, at its "Run the suite" step.** *The other
+  four jobs passed — secret scan, document language, dated claims, and the label windows.*
+* **The job log is not readable from outside.** *`HTTP 401` on the logs endpoint: GitHub requires
+  admin rights for job logs, which `ci.yml`'s own comment already records as the reason it tees
+  pytest output into annotations.* **So the failing test cannot be named from here, and this
+  document will not guess a name it cannot support.**
+* **The next commit's CI is green and the current tree passes the full suite** (2106 passed before
+  this session's last edits, and the four offline checks are green).
+
+**WHAT THE COMMIT DID:** *it added `tests/test_the_lost_settlement_stays_recorded.py` (+5 tests) and
+edited `README.md`, `discovery.py` and `docs/INDEX.md` — the four sites that publish the suite
+size.* **And the published count moved 2118 → 2123 on that commit, by hand.**
+
+**TWO GUESSES THAT WERE WRONG, recorded because reaching them was the work and discarding them is
+the method:**
+
+1. *"the secret scan flagged my new `_recon_chain.py`"* — **refuted: the secret scan job passed on
+   that run.**
+2. *"INDEX quoted 23,876 lines for HANDOVER and the file had 23,875"* — **refuted by measuring
+   both at that revision: they are equal.** *And the measurement that produced the false version
+   was itself wrong: `git show > file` under PowerShell writes UTF-16, so reading it as UTF-8
+   doubles the line count. **That is the environment trap the prompt warns about, and it caught me
+   while diagnosing a CI failure caused by not reading a value from its source.***
+
+**WHAT REMAINED, AND IS NOW ANSWERED — see §67g.** *The guess above was wrong too. The failing
+assertion was the staleness FLOOR in the same paragraph, not the count; re-running that commit's
+suite from a clean worktree named it in eight minutes.* **`bump_suite_count.py --check` passes at
+`f759ff8` (`2123 → 2123 ok`), so the count was never the defect — and the reflex to suspect it was
+the same reflex that would have found the floor sooner.**
+
+**AND THE RULE THIS LEAVES, which is worth more than the diagnosis would have been:**
+
+> **A number that must equal a value in another file has to be COMPUTED from that file in the same
+> change.** *The suite size has a writer and drifted anyway when the writer was not used; the
+> HANDOVER length has no writer at all, and the INDEX floor has to be moved by hand whenever the
+> record grows — which it was, twice, during this session.*
+
+#### 67g. THE `f759ff8` FAILURE, DIAGNOSED — and it was a stale floor, not a wrong count
+
+**The measurement that settled it, which I should have reached for before guessing twice:** *the
+failing test does not need GitHub's job log at all, it needs the COMMIT.*
+
+```
+git worktree add --detach <tmp> f759ff8
+python -m pytest -q -rs
+```
+
+**That reproduces CI's answer exactly, and the answer is:**
+
+```
+tests/test_index_is_not_stale.py:60
+E   AssertionError: the threshold is 576 lines below the file; it is meant to be a floor,
+    not a snapshot
+E   assert (23876 - 23300) <= 500
+1 failed, 2105 passed, 17 skipped
+```
+
+**SO THE FAILING ASSERTION WAS THE 500-LINE FLOOR, NOT THE EXACT COUNT.** *`docs/INDEX.md` said
+HANDOVER was 23,876 lines — **and it was right** — while the staleness floor it also carries still
+read "over 23 300 lines". 23,876 − 23,300 = **576**, and the guard requires the floor to sit within
+**500** of the file. **The guard's own words: "it is meant to be a floor, not a snapshot."***
+
+**AND THE OTHER FOUR JOBS PASSED, WHICH THE RE-RUN CONFIRMS:** *document language `0`, dated claims
+`0`, suite count `2123 → 2123 ok`.* **Only the floor was stale.**
+
+**WHY IT HAPPENED, and it is the same shape as everything else this session:** *§66 was appended to
+HANDOVER and the INDEX line count was updated with it — but the FLOOR is a second number in the
+same paragraph, and it was not moved.* **Two numbers describing one file, and only one of them was
+updated.** *This session then moved that floor twice more by hand, and each time it was moved only
+because a test failed.*
+
+**THE THREE GUESSES, IN ORDER, AND WHAT REFUTED EACH:**
+
+1. *the secret scan flagged my new script* — **refuted: that job passed on the run.**
+2. *INDEX quoted 23,876 and the file had 23,875, off by one on an exact-equality assertion* —
+   **refuted: both measured 23,876.** *And the measurement that produced the false version was
+   itself wrong: `git show > file` under PowerShell writes UTF-16, so reading it as UTF-8 doubles
+   the line count — **the environment trap the prompt warns about, and it caught me while
+   diagnosing a failure caused by not reading a value from its source.***
+3. *the published suite count was moved by hand instead of by its writer* — **not the cause here,
+   and `bump_suite_count.py --check` passes at that commit (`2123 → 2123 ok`).** *The habit it
+   names is real and the same habit caused this failure, one file over.*
+
+**THE RULE, NOW EARNED RATHER THAN ASSERTED:**
+
+> **When two numbers in one paragraph describe one file, they move together or one of them is
+> already wrong.** *A floor and a count are not the same kind of number: the count must be exact
+> and the floor must be near. **Only a test that checks BOTH can tell you which one you forgot** —
+> and this guard does check both, which is why the failure was one line and not a wrong document.*
+
 #### 67e. What is owed
 
 1. **The completeness read:** *every USDC transfer to our receiver over a window counted from the
