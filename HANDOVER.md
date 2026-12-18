@@ -23612,3 +23612,175 @@ deploy-configuration field and the same call reverses it.* **And the six documen
 3. **The $0.005 cached-verdict route across five surfaces** — *still not started.*
 4. **The market-size section should name all three populations** rather than the Bazaar's alone.
 5. **`/api/stats` on two rows in the Bazaar** — *reported to nobody yet; it is theirs to remove.*
+
+
+### 65. 18.12.2026 (second session) — three populations, the demand board, and a payment-blocking defect found by a guard
+
+**THE DAY IN ONE LINE:** *the pulse learned to name three catalogues instead of one and to
+carry the only public DEMAND figure in this market; the cheap tier shipped as five surfaces
+and one route, and a guard caught a 601-character description that would have refused every
+payment to it.*
+
+#### 65a. THREE POPULATIONS, NAMED AND NEVER BLENDED
+
+**The owner's correction of this document's own habit:** *"not 'the market is X', but 'THIS
+population is X'."* **The pulse had been quoting the CDP Bazaar's row count and calling it the
+market.** *It is one of at least three catalogues, and they do not agree because they are not
+the same thing:*
+
+```
+x402apis       128,632 endpoints from 4,951 providers   a MERGED claimed catalogue
+CDP Bazaar      52,969 rows                              one facilitator's discovery
+x402station  5,038,580 claimed calls over 30 days        CALLS, not listings
+```
+
+**x402apis is larger than the Bazaar because it MERGES sources, not because the market is
+bigger; x402station counts calls, so its number cannot be compared with either count.** *The
+document says plainly that it will not add them, average them, or call any one of them "the
+market" — a sum would be a fourth number nobody measured.*
+
+**AND x402apis PUBLISHES NO `as_of` DATE, which is now stated as "no date published" rather
+than left blank:** *a figure whose age is unknown is a weaker figure, and the reader deserves
+to know which kind they are looking at.* **The attribution guard caught both of those as blanks
+before they shipped**, which is the guard doing exactly what it was built for.
+
+#### 65b. THE DEMAND SIDE, WHICH IS THE ONLY PUBLIC ONE
+
+**The Obols Demand Digest ranks routes by 30-day DISTINCT PAYERS.** *Everything else in the
+pulse counts what catalogues list or claim; this counts what agents actually pay for — their
+words: "what agents actually pay for, not looping volume."* **Read READ-ONLY from the project
+mailbox over IMAP, parsed into 25 rows, and carried with its date.**
+
+**The shape is the finding:** *X Pay leads with **338 payers**, and ranks 11–25 fall to **8**.
+One leader, a steep fall, a long floor of eight-to-ten-payer services.*
+
+**OUR ABSENCE IS RECORDED WITH ITS DATE**, as instructed: *"it is a measurement, not an
+opinion."* **We are not in the top 25 by 30-day distinct payers.** *And the document states
+what the floor means, because it cuts both ways: the 25th place is eight payers, so a board
+this shallow does not need ten customers to admit us — it needs eight, of which at least one
+behaves like a customer.*
+
+**AND THE COMPARISON TO OUR OWN TEN PAYERS WAS CHECKED BEFORE IT WAS QUOTED, because it is
+tempting and wrong.** *Their rank 20 is 10 payers and we have 10 external payers, so "we are
+almost on the board" is available and false:* **ours are classified — nine sweepers and one
+contract — so by count we are above rank 20 and by kind we are not on the board at all.** *The
+second is the honest sentence and it is the one the document carries.*
+
+#### 65c. THE CHEAP TIER SHIPPED, AND THE FIVE STEPS BECAME TWO COMMITS
+
+**Step 1 alone** — *`KRISTO_VERIFY_SELLER_CACHED_PRICE = 0.005`, read from the environment,
+deliberately equal to the catalogue floor, four tests pinning it.* *Inert on its own, which is
+exactly why it was safe to commit alone.*
+
+**Steps 2–5 together, and the guard suite is what forced the grouping rather than a preference
+for fewer commits.** *The moment the route existed, **eleven tests** failed demanding
+`/.well-known/x402`, `openapi.json`, the declared-input map, the MCP manifest, the vitrine,
+README, the funnel and the A2A card.* **A route without its spec entry is a 404-shaped hole, so
+the honest unit is "the route and every surface it must appear on"** — *and splitting it would
+have meant committing a tree that fails its own gates, which is the defect this project spent
+the week removing.*
+
+**AND ONE GUARD CAUGHT A DEFECT THAT WOULD HAVE REFUSED EVERY PAYMENT TO THE ROUTE.** *The
+first draft of the served description, with the canary caveat inline, was **601 characters**.
+The facilitator rejects verify AND settle above 500 — so the defect was not a listing penalty,
+it was that **the buyer's money would be refused**.* **`test_no_listing_description_can_lose_a_
+payment_on_length` found it by reading what the 402 actually serves rather than what the source
+intends.** *The description is now 384 characters and the caveat lives in a comment.*
+
+**AND THE SECOND-ORDER GUARD CAUGHT THE FIX:** *moving the caveat into a `canary_note` field
+leaked it, because a vitrine entry is published wholesale —
+`test_no_vitrine_entry_carries_a_field_that_is_not_a_product_fact` failed with "put internal
+notes in a comment or in a module-level map that nothing serves".* **Which is what was done.**
+
+**THE CANARY IS NAMED, NOT HIDDEN.** *This route has never been paid.* **Its promotion note
+follows the precedent `/api/v1/endpoint-demand` set on 07.12:** *"a sentence stating that
+nothing has settled serves the vitrine rule better than keeping the route invisible."*
+
+**AND THE MCP QUESTION IS ANSWERED WITHOUT INVENTING A TOOL.** *The vitrine now holds ten
+routes; the MCP protocol serves eight tools.* **The ninth row was already 291 bytes over the
+registry limit on 08.12, and `server.json` measures 4,709 against 4,096 today while holding
+only eight** — *so the budget shrank rather than grew, and the trimming is more work, not
+less.* **So the cheap route is published in `/mcp.json`'s `http_endpoints_extra` — findable,
+not pretending to be a tool — and the second named exclusion in `test_mcp_sse_transport`
+carries the arithmetic.**
+
+**TWO TESTS WERE CHANGED FROM TYPED COUNTS TO DERIVED ONES**, *and that is a correction rather
+than a convenience:* `assert len(agents) == 9` and `== 9` in the price sweep moved to 10.
+**Six more sites derive from the vitrine now.** *A count that must be edited whenever a product
+is added measures the test, and the deliberate literals that remain — `test_price_sweep`'s
+`== 10` — are the ones that make an accidental addition visible, which is a different job.*
+
+#### 65d. TASK 6, ANSWERED WITH A NUMBER AND NOT THE ONE THAT WAS HOPED FOR
+
+**`--threads 16` was applied to the Render service on 18.12 (verified by reading it back) and
+its effect was measured rather than assumed:**
+
+```
+unpaid, quiet (median of 5)                        0.38 s
+unpaid, 40 concurrent -- slowest                   0.99 s
+PAID, quiet (median of 3)                          2.02 s
+PAID, 24 concurrent -- fastest                     7.26 s
+PAID, 24 concurrent -- slowest                     9.68 s
+17.12: PAID behind a 30-burst, 8 threads          15.56 s
+```
+
+**IT HELPED: the unpaid path absorbs a 40-request burst in 0.99 s with a 0.55 s queue cost.**
+*Our own process is no longer the constraint.* **IT DID NOT REACH THE OWNER'S BAR FOR THE PAID
+PATH, and the reason is not threads:** *the FASTEST of 24 concurrent paid calls was 7.26 s —
+3.6x the quiet latency — which means every one of them waited for something SHARED, and 16
+threads cannot remove a shared bottleneck.*
+
+**The named hypothesis, stated so it can fail:** *the 24 calls are 24 settlement ATTEMPTS from
+ONE wallet, and PayAI may serialise or rate-limit per payer address.* **The measurement that
+would decide it is an unpaid burst that SIGNS but does not call the facilitator** — *if that is
+fast, the cost is the facilitator; if it is slow, it is our signature path.* **That is testable
+without spending anything and it is the next measurement.**
+
+**And the owner's question has two honest answers rather than one:** *a first paid call in a
+quiet window is **2.02 s — under the bar**; during a burst it is **7.26 s at best — over it**,
+and 17.12's 15.56 s was the burst case.*
+
+#### 65e. TASK 4 — WHY *WE* WRITE `/api/stats` TWICE, AND THE ANSWER IS THAT WE DO NOT
+
+**The owner's question assumed the duplicate was ours, which is the right question to ask and
+has a definite answer.** *Two independent checks:*
+
+1. **OUR 402 NAMES THE RESOURCE ONCE.** *Measured through a real request on three routes —
+   `/api/stats` and two controls. Body: 1 resource URL. Header: 1 resource URL. So the thing a
+   client echoes at settlement carries ONE resource, and one settlement writes one row.*
+2. **THE TWO ROWS SHARE A MILLISECOND.** *Both `/api/stats` rows carry
+   `lastUpdated: 2026-12-01T07:27:40.441Z`. Two SETTLEMENTS cannot land on the same millisecond
+   with the same value.*
+
+**So it is a WRITE that happened twice — a catalogue-side upsert without a unique constraint on
+`(resource)`, or a client that sent its payload twice and was accepted twice.** *And the second
+is plausible for a reason we can name: this project's own x402 client retries the SAME signed
+authorization up to six times while settlement is in flight, by design and correctly, because
+an x402 retry is idempotent by nonce.* **If that retry is what wrote two rows, then our client
+demonstrates the catalogue's missing constraint — which is worth telling them precisely,
+because it is not a defect in the retry.**
+
+#### 65f. THE REPLIES SENT, AND WHAT EACH CARRIED
+
+*Neither is a thank-you; each reports what the other's answer produced.*
+
+* **x402station (§BG):** *their operator-test recommendation is now a live labelled block in the
+  pulse with their four classes and their own confound; `wash-adjusted.json` is a source; the
+  duplicate they reported is confirmed gone over all 52,989 rows; and their report is
+  indirectly responsible for the page-size defect, because 1,000 is a suspiciously round number
+  to find while hunting duplicates.* **And the ask is repeated with more behind it: our inside
+  view of who PAID, joined to their outside view of who CALLED.**
+* **x402apis (§BH):** *their diagnosis was right and the root cause was ours — the token was a
+  string literal, so it could not be replaced without a deploy.* **It is an environment value
+  now**, *the old literal is kept only as a fallback and documented as the wrong token, and the
+  browser step is named as the account holder's rather than guessed at.* **And their claim-page
+  message is offered back as information: it points at the FILE, while the actual cause was that
+  the file held a token issued to a different account.**
+
+#### 65g. What is owed
+
+1. **The owner's browser step** for the x402apis claim, and `X402APIS_CLAIM_TOKEN` set.
+2. **CipherHouse's paste** (`docs/DRAFTS_for_owner/`).
+3. **The signing-vs-facilitator measurement** that would explain the paid path's burst cost.
+4. **`/api/stats` on two rows** — *the finding is ready and is not yet reported to the Bazaar.*
+5. **A ninth MCP tool is a byte budget, not a formality** — *4,709 against 4,096 today.*
