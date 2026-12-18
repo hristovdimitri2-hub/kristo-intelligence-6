@@ -23464,3 +23464,151 @@ landed on the one address our own test had already thrown out.** *That is a smal
 is the right one — the test agrees with us where we can both see, and it is the test that would
 have caught us if we had been wrong.*
 
+
+
+### 64. 18.12.2026 — the duplicates were already fixed, the page size was not, and the token was never the file
+
+**THE DAY IN ONE LINE:** *three tasks were "fix what a third party reported" and every one of
+them turned out to be a different defect from the one named — including one of ours that had
+been in every figure we published for a month.*
+
+#### 64a. TASK 1 — the MCP duplicates x402station reported are GONE, and searching for them found a worse defect
+
+**Their report was accurate and it named the exact form:** *"Several MCP tools appear twice in
+the catalogs, once with the tool name repeated in the URL fragment (for example
+`/mcp#get_bot_status` and `/mcp#get_bot_status#get_bot_status`)."*
+
+**MEASURED AGAINST THE WHOLE CATALOGUE, not the first page — which was itself the finding:**
+
+```
+CDP Bazaar pagination.total            52,989 rows
+pages walked with limit=1000&offset   53
+our rows                              18
+MCP tools carrying ONE fragment        8 of 8
+MCP tools carrying TWO fragments       0
+tool names under more than one key     0
+```
+
+**So the duplication is fixed.** *The code fix landed on 17.11 (`discovery.py:2761-2787` stops
+pre-building the fragment because the catalogue adds it); the report was accurate when it was
+taken, and the catalogues have since caught up.* **What the search found instead was ours.**
+
+**THE PAGE-SIZE DEFECT, and it was in every figure this project published from that endpoint:**
+*taken apart while hunting the duplicate, `limit=1000` produced a suspiciously round 1,000 —
+and the endpoint's own `pagination.total` reads **52,989**.* **Every published figure — "3 of
+1,000", "2 of 1,000", "581 distinct hosts", the 0.2% share in yesterday's pulse — was a count
+over ONE PAGE presented as the catalogue.**
+
+*`src_bazaar()` now walks all 53 pages; `catalogue_total` and `pages_walked` are published
+beside the walked count; and `test_the_bazaar_figure_is_the_catalogue_not_one_page` fails if the
+walked count is ever exactly the page size again.* **The first corrected run produced the
+correction as a number: `field.bazaar_rows_returned` 1,000 → 52,985, distinct hosts 579 → 3,911,
+our rows 1 → 17.**
+
+**AND ONE DUPLICATE IS REAL, and it is not an MCP tool:** *`/api/stats` appears on **two rows**
+that are byte-identical in every field including `lastUpdated`, both stamped
+`2026-12-01T07:27:40.441Z`.* **Identical to the millisecond means one listing written twice, not
+two listings that drifted** — *and a seller cannot make a catalogue forget a row, so it is
+reported rather than "fixed".*
+
+#### 64b. TASK 2 — x402station answered, and their reply is the most useful we have had
+
+**What they gave us, in their own words:**
+
+* **188 unpaid probes a day per active endpoint**, *"Over the last seven complete days every
+  probe was answered with 402: no 5xx, no 429, no network errors"* — *which resolves a number we
+  could not explain: we see steady unpaid 402 traffic with no payment header and had no
+  attribution for it.*
+* **31 endpoints tracked: 29 active, 2 that the catalogues no longer list**, *the first seen
+  2026-10-23.*
+* **the MCP duplicate.**
+* **and they drew their own boundary:** *"We have no per-payer rows and no wallet linkage, so we
+  can neither confirm nor refute your finding about those ten payers. On that axis your
+  on-chain work goes further than ours."*
+
+**We replied (§BD) with what their finding produced** — *the duplicate is fixed, the page-size
+defect it led to, the one real duplicate, the 188 probes attributed, and a request for
+permission to carry `wash-adjusted.json`.* **And we accepted their suggestion in return:** they
+said we could name something worth measuring, so we asked for the one thing neither of us can do
+alone — *joining their outside view of who calls whom with our inside view of who paid, because
+a payer funded by the seller it pays is counted as demand by every seller-side measure.*
+
+#### 64c. TASK 4 — wash-adjusted.json is now a source, and it is the control on every other one
+
+**Added to the pulse on their offer, and the pulse now reads 10 of 10 sources.** *It is the only
+WASH-ADJUSTED view of this market, and its headline is the most useful sentence anybody has
+published about it:*
+
+```
+claimed calls over 30 days                              5,038,580
+endpoints whose usage comes from TWO OR FEWER payers   50,021 of 54,994
+endpoints flagged wash-suspect                             27
+…their share of claimed calls                              3.3%
+paid but probe-dead endpoints                           1,531
+```
+
+**Their method is carried verbatim**, *including the sentence where it says what it cannot do:
+"not proof of wash trading; we cannot see wallet linkage" — because a figure without its limits
+is the thing this project is trying to stop publishing.* **We take the aggregates only:** *their
+per-endpoint scores ship in paid endpoints, and their file does not mention our host.*
+
+**Obols: the trial extension was asked for (§BF).** *They offered it in writing — "If a week more
+would help you decide, reply and I'll extend it" — so taking it is accepting an offer, not asking
+a favour.* **And the letter names what the week is for:** *their own trial note reports
+`/snapshot/x402-demand-lane` at "37 knocks → 5 settlements → $2.50, the shop's highest ARPU",
+which is a knock-to-settlement CONVERSION rate — the one number our pulse does not have for
+anybody, including ourselves.*
+
+#### 64d. TASK 3 — the x402apis token was never the file, and the root cause was a string literal
+
+**Their reply is the answer, and it is unambiguous:** *"Claim tokens are tied to the account
+that's signed in and to the host, and `44puwvQt…` isn't the one we issued to your account
+(GitHub, hristovdimitri2-hub) for kristo-intelligence-api.onrender.com. It may have been copied
+from a different session or browser… Our checker gets HTTP 200 and exactly those 32 bytes, from
+our own server and from a second machine. So the fetch and the caching are fine, and the trailing
+newline wouldn't have mattered either, since we look for the token anywhere in the file."*
+
+**So three rounds were spent on the file, on caching and on the trailing newline — every one a
+real question, and none of them the cause.**
+
+**AND THE REASON IT COULD NOT BE CORRECTED IS OURS:** *the token was a **string literal** on
+`main.py:4407`, so replacing it needed a code change and a deploy rather than a value in the
+dashboard.* **It is now read from `X402APIS_CLAIM_TOKEN`**, *with the old literal kept as a
+fallback and **documented as the wrong token** rather than left looking correct.*
+*`tests/test_the_claim_token_is_a_value_not_a_literal.py` (4 tests) keeps it a value.*
+
+**The remaining step is a browser and it is the owner's**, *named exactly: sign in as
+hristovdimitri2-hub, open the claim page, copy the token under the file option, set it as
+`X402APIS_CLAIM_TOKEN`, click Verify.* **Their page offers "Claim every endpoint on it, free", so
+one claim covers all 14 rather than one at a time.**
+
+**We told them the one thing they got wrong, and it cost us the three rounds:** *the message
+"File: /.well-known/x402apis.txt doesn't contain your token" is true and it points at the FILE.
+The actual cause was that the file contains a token, correctly and verifiably — just not the one
+issued to this account.* **We asked for nothing; we told them because the same courtesy ran the
+other way.**
+
+**AND A MARKET-SIZE FINDING FELL OUT OF IT:** *x402apis lists **128,626 endpoints from 4,951
+providers** at a $0.008 median, and states **"4.9M paid calls, 30 days, as reported by the x402
+Bazaar"** — while the CDP Bazaar holds **52,989 rows** and x402station counts **5,038,580** claimed
+calls.* **Those are three different populations.** *The pulse quotes one of them and calls it the
+market, which is the same defect as quoting one page of a paginated list, one size larger.*
+
+#### 64e. TASK 5a — `--threads 16` is DONE, on the service, and verified by reading it back
+
+**The measurement that justified it (§63f):** *`--workers 1 --threads 8`, and 14 requests arrived
+inside one second at 07:21:26 against those eight threads.*
+
+**Changed where it RUNS rather than where it is documented:** *`scripts/set_render_threads.py`
+patched the Render service's start command, and the read-back confirms the service now runs
+`--workers 1 --threads 16`.* **Not the plan, not the instance count, not a secret** — *it is a
+deploy-configuration field and the same call reverses it.* **And the six documents that quoted
+`--threads 8` were updated, because a value written in six places drifts in five of them.**
+
+#### 64f. What is owed
+
+1. **The owner's one browser step** for the x402apis claim, and the token as an env value.
+2. **CipherHouse's paste** (`docs/DRAFTS_for_owner/reply_to_cipherhouse_case_study.md`).
+3. **The $0.005 cached-verdict route across five surfaces** — *still not started.*
+4. **The market-size section should name all three populations** rather than the Bazaar's alone.
+5. **`/api/stats` on two rows in the Bazaar** — *reported to nobody yet; it is theirs to remove.*

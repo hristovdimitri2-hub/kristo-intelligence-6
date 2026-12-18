@@ -303,6 +303,35 @@ def test_the_delta_is_computed_against_a_previous_point_once_one_exists():
         "the series has %d points and the delta still reports unavailable" % len(lines))
 
 
+def test_the_bazaar_figure_is_the_catalogue_not_one_page():
+    """THE DEFECT THIS GUARD EXISTS FOR, measured 18.12.2026 and it was OURS.
+
+    Every figure this project published from the CDP Bazaar -- "3 of 1,000", "2 of 1,000",
+    "581 distinct hosts" -- was taken from `limit=1000` and presented as the catalogue. The
+    endpoint's own `pagination.total` reads 52,989. **1,000 is a page size.**
+
+    It was found by accident while looking for a duplicated row, because 1,000 is a
+    suspiciously round number to find. So this asserts the two things that make the mistake
+    hard to repeat: the total is published BESIDE the walked count, and the walked count is
+    not exactly the page size.
+    """
+    baz = doc()["measured"]["cdp_bazaar"]
+    total = (baz.get("catalogue_total") or {}).get("value")
+    walked = (baz.get("rows_returned") or {}).get("value")
+    pages = (baz.get("pages_walked") or {}).get("value")
+    assert total and total > 1000, (
+        "the catalogue total is %s; if it is missing, the page-size defect can return"
+        % total)
+    assert pages and pages > 1, (
+        "only %s page walked, so this figure is over a page and not the catalogue" % pages)
+    assert walked and walked != 1000, (
+        "the walked count is EXACTLY the page size, which is the signature of the defect")
+    md = open(PULSE_MD, encoding="utf-8").read()
+    assert "PAGINATED" in md, (
+        "the document does not say the catalogue is paginated, so a reader cannot tell "
+        "which denominator a percentage is over")
+
+
 def test_the_two_payability_figures_are_never_merged_into_one_number():
     """They measure different things and disagree by 22 points. Publishing one number
     would be publishing an incoherence."""

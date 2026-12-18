@@ -3934,3 +3934,160 @@ compared against our four known addresses.*
 2. **Add the funding dimension to our own payer record** once the measurement lands.
 3. **Reply to them once, briefly**, with what their dimension found on our own data — *they
    checked our citation of them, so they have earned the return.*
+
+## BD. x402station — your duplicate report was right, it is fixed, and here is what it produced (18.12.2026)
+
+**To:** `hello@x402station.io`
+
+**Subject:** `Re: What do you see that we do not? — your MCP duplicate was real, and here is what it produced`
+
+```
+Thank you -- this is the most useful reply we have had, and I want to report
+back on each part of it rather than just acknowledge it.
+
+YOUR MCP DUPLICATE REPORT WAS CORRECT AND IT IS FIXED. You named the form
+/mcp#get_bot_status#get_bot_status. We took the whole catalogue apart to check it, and
+searching for the duplicate found something else instead:
+
+  * the duplication you saw is GONE. Across all 52,989 rows of the CDP Bazaar, every one
+    of our eight MCP tools now carries exactly ONE fragment, no tool name appears under
+    more than one key, and the doubled form appears zero times. The code fix landed on
+    17 November; the report was accurate when you took it and the catalogues have since
+    caught up.
+  * but the check found a defect of OURS that your report is indirectly responsible for.
+    We had been reading the Bazaar with limit=1000 and publishing the page length as the
+    catalogue. It is paginated: pagination.total reads 52,989. Every figure we published
+    from that endpoint -- "3 of 1,000", "2 of 1,000", "581 distinct hosts" -- was a count
+    over the first page. We found it because 1,000 is a suspiciously round number to find
+    while hunting duplicates.
+
+One duplicate IS real, and it is not an MCP tool: /api/stats appears twice, and the two rows
+are byte-identical in every field including lastUpdated, both stamped 2026-12-01T07:27:40.441Z.
+Identical to the millisecond means one listing written twice rather than two that drifted. We
+cannot remove a row from somebody else's catalogue, so we are reporting it rather than
+fixing it, and we are not asking you to do anything about it -- your catalogues are not the
+CDP Bazaar.
+
+ON YOUR 188 PROBES A DAY: thank you for saying so, and it resolves a number we could not
+explain. We see steady unpaid 402 traffic with no payment header and had no attribution for
+it. Knowing that a large part of it is a known monitor, from a party who tells you so, is
+worth more to us than the traffic was confusing.
+
+ON THE PAYABILITY QUESTION: you agree with how we print the two figures, and we agree with
+your framing -- your probes measure "answers with a well-formed 402", and on their own they
+do not prove "can actually be paid as listed". That is now the exact sentence in our daily
+document, attributed to you.
+
+AND ONE REQUEST, which is the reason this reply is longer than a thank-you. You mentioned
+that your organic-usage score aggregates are published free at
+https://x402station.io/reports/wash-adjusted.json. We have read it and we would like to
+carry it in our pulse as a source, with your permission. It would be the only wash-adjusted
+view in a document that otherwise counts what catalogues claim, and two of its figures are
+the most useful sentences we have seen about this market:
+
+  * 50,021 of 54,994 endpoints have claimed usage from two or fewer payers;
+  * 27 endpoints are wash-suspect, and they touch 3.3% of claimed calls.
+
+We would print them with your generated_at, your methodology version, and your method string
+verbatim -- including the sentence where it says what it cannot do ("not proof of wash
+trading; we cannot see wallet linkage"), because a figure without its limits is the thing we
+are trying to stop publishing.
+
+Two questions if you are willing:
+
+1. May we carry the headline aggregates, and is there a preferred attribution string?
+2. You said we could suggest something worth measuring. Our own finding, from the payer side,
+   is that a payer funded BY THE SELLER IT PAYS looks like a customer to every seller-side
+   count -- CipherHouse puts it at ~30% of classified payer addresses market-wide. Your data
+   has the outside view of who calls whom; ours has the inside view of who paid. If those two
+   views were joined, the "unique payers" column would stop counting an operator's own
+   wallets as demand. That is the measurement we would ask for, and we would publish whatever
+   it found.
+
+Our record is public and reproducible: /pulse (JSON at /api/v1/pulse.json), every figure with
+its source, its date and its method.
+```
+
+
+## BE. x402apis — the token is account-bound, and that is the owner's browser (18.12.2026)
+
+**To:** `support@ax1.vc`
+
+**Subject:** `Re: Kristo DEX arbitrage is listed on x402apis — the claim file checks out here`
+
+```
+Thank you -- this is the answer that closes it, and the diagnosis was ours to
+have made.
+
+You are right and I was wrong about where the problem was. I spent three rounds checking our
+side of the file, and the file was never the problem: the token we serve is not the token
+bound to our account and host. That is a different defect from a caching or a byte-count
+problem, and your explanation is the one that fits every observation.
+
+Acting on it needs a signed-in browser session as hristovdimitri2-hub, which we will do:
+
+  1. sign in with GitHub as hristovdimitri2-hub;
+  2. open https://x402apis.com/claim/kristo-intelligence-api.onrender.com;
+  3. copy the token shown under the file option into /.well-known/x402apis.txt;
+  4. click Verify on the same page.
+
+One thing worth telling you, because it is a small defect on your side and it cost us three
+rounds: the claim page's message is "File: /.well-known/x402apis.txt doesn't contain your
+token." That sentence is true and it points at the FILE. The actual cause was that the file
+contains a token, correctly and verifiably -- just not the one issued to this account. A
+message like "this file contains a valid token, but not the one issued to your account for
+this host" would have sent us to the right place on day one rather than to the file three
+times.
+
+We are not asking you to change it. We are telling you because you told us something we had
+wrong, and the same courtesy runs the other way.
+
+Also, thank you for the care in the first reply: confirming the fetch from a second machine
+and confirming that the trailing newline would not have mattered, since you look for the
+token anywhere in the file, is more than we asked for and it removed two hypotheses at once.
+
+Separately, and only if it is useful: your listings page shows 46 paid calls to us over 30
+days. We cannot produce that number from our own ledger (we record 34 payments in December),
+so your figure counts settlements we cannot see. If you ever publish per-seller paid-call
+counts separately from probe traffic, that would be a number only you have.
+
+We will confirm here once the token is replaced and the claim completes.
+```
+
+
+## BF. Obols — yes please, a week more (18.12.2026)
+
+**To:** `the address their letter came from`
+
+**Subject:** `Re: Your Obols Feed trial ends Dec 18 — keep it?`
+
+```
+Yes please -- a week more would help, and thank you for offering it.
+
+Where we are: we have opened the live feed once, and the reason we have not opened it more is
+that we have been building the thing that would consume it. We publish a daily market pulse
+at https://kristo-intelligence-api.onrender.com/pulse, assembled from the public data of
+everyone who measures this market -- nsgoods, CipherHouse, x402station, the CDP Bazaar, Agent
+Economy and others. Every figure carries its source, its date and its method.
+
+Your feed is the obvious next source, and one figure from your own trial letter is the reason:
+you reported that /snapshot/x402-demand-lane shows "37 knocks -> 5 settlements -> $2.50, the
+shop's highest ARPU". That is a knock-to-settlement conversion rate for a route -- which is
+the one number our pulse does not have for anybody, including ourselves. Almost every public
+figure in this ecosystem counts payments. Yours counts the attempts behind them.
+
+So: extension accepted, and what we would want from the week is to see whether the feed can
+tell us a route's conversion, not just its volume. If it can, we will cite it in the pulse
+with attribution the same way we cite everyone else, and we will tell you what it showed.
+
+One question, so we do not misquote you: is the data in the feed the same as the figures in
+your weekly digest, or does the live feed carry more frequent updates? We would rather ask
+than infer it from two samples.
+
+— and our own reading, in case it is useful in the other direction. We published a buyer-side
+analysis this week from our own ledger and an independent on-chain read: 10 external payers
+over 30 days, none of them organic by Agent Economy's rule, and CipherHouse reports that ~30%
+of payer addresses market-wide are funded by the seller they pay. A feed that measures knocks
+against settlements is measuring something none of those instruments can see, which is why we
+would rather build on it than around it.
+```

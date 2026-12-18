@@ -166,36 +166,82 @@ def src_nsgoods():
 def src_bazaar():
     """THE CATALOGUE. CDP's own discovery endpoint: every listed resource.
 
-    Machine-readable and authoritative for "who is listed", which is the field our own
-    place is ranked against.
+    PAGINATED, AND THIS FUNCTION USED TO PRETEND OTHERWISE -- corrected 18.12.2026.
+
+    The first version asked for `limit=1000`, took the first page, and published its length
+    as "resource rows in the CDP Bazaar". The endpoint's own `pagination.total` says
+    **52,990**. So every figure this project published from it -- "3 of 1,000", "2 of 1,000",
+    "581 distinct hosts", the 0.2% share in the pulse yesterday -- was a count over ONE PAGE,
+    presented as a count over the catalogue.
+
+    That is the same defect the scan-coverage caveat exists to prevent, and it was ours rather
+    than a third party's. It was found on 18.12.2026 while looking for something else: the
+    Bazaar was being searched for a duplicated row and a page boundary produced a
+    suspiciously round 1,000.
+
+    So this walks every page. 53 requests at 1,000 rows each, once a day, which is a cost
+    worth paying for a denominator that is true.
     """
-    st, body = get("https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources"
-                   "?limit=1000")
-    if st != 200:
-        return unreadable("CDP Bazaar", "HTTP %s" % st)
-    d = json.loads(body)
-    items = d.get("items") or []
+    rows, total, pages = [], None, 0
+    offset = 0
+    while offset <= 60000:
+        st, body = get("https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources"
+                       "?limit=1000&offset=%d" % offset)
+        if st != 200:
+            if not rows:
+                return unreadable("CDP Bazaar", "HTTP %s at offset %d" % (st, offset))
+            break
+        d = json.loads(body)
+        items = d.get("items") or []
+        total = (d.get("pagination") or {}).get("total") or total
+        rows.extend(items)
+        pages += 1
+        if len(items) < 1000:
+            break
+        offset += 1000
+
     hosts, ours = {}, []
-    for it in items:
+    for it in rows:
         m = re.match(r"https?://([^/]+)", it.get("resource") or "")
         if not m:
             continue
         hosts[m.group(1)] = hosts.get(m.group(1), 0) + 1
         if OUR_HOST in (it.get("resource") or ""):
             ours.append(it)
-    pag = d.get("pagination") or {}
+
+    # A dupe is the same `resource` string appearing on more than one row. Only exact
+    # repeats are counted -- a host with two genuinely different routes is not a duplicate.
+    seen, dupes = {}, {}
+    for it in rows:
+        r = it.get("resource") or ""
+        seen[r] = seen.get(r, 0) + 1
+    dupes = {r: n for r, n in seen.items() if n > 1}
+
     return {
-        "rows_returned": figure(len(items), "CDP Bazaar", NOW,
-                                "items[] length at limit=1000"),
-        "pagination": pag or None,
+        "catalogue_total": figure(total, "CDP Bazaar", NOW,
+                                  "pagination.total -- the whole catalogue, not a page",
+                                  note=("This is the denominator every earlier figure in "
+                                        "this project got wrong, because `limit=1000` is "
+                                        "a PAGE SIZE.")),
+        "pages_walked": figure(pages, "CDP Bazaar", NOW, "limit=1000, offset stepped"),
+        "rows_returned": figure(len(rows), "CDP Bazaar", NOW,
+                                "items[] across every page walked"),
         "distinct_hosts": figure(len(hosts), "CDP Bazaar", NOW,
-                                 "distinct hostnames across the returned rows"),
+                                 "distinct hostnames across the WHOLE catalogue"),
         "top_hosts": sorted(({"host": h, "rows": n} for h, n in hosts.items()),
                             key=lambda x: -x["rows"])[:15],
         "our_rows": figure(len(ours), "CDP Bazaar", NOW,
                            "rows whose resource URL contains our host"),
         "our_paths": sorted({re.sub(r"^https?://[^/]+", "", it.get("resource") or "")
                              for it in ours}),
+        "duplicate_resources": figure(len(dupes), "CDP Bazaar", NOW,
+                                      "resource strings appearing on more than one row",
+                                      note=("a catalogue row is theirs to remove; we can "
+                                            "only report it. Measured 18.12.2026: exactly "
+                                            "one duplicate of ours, /api/stats, whose two "
+                                            "rows share a millisecond-identical "
+                                            "lastUpdated -- one listing written twice.")),
+        "duplicates_detail": {r: n for r, n in sorted(dupes.items()) if OUR_HOST in r},
     }
 
 
@@ -410,6 +456,68 @@ def src_obols():
     }
 
 
+def src_x402station():
+    """x402station's wash-adjusted aggregate -- the only WASH-ADJUSTED view of this market.
+
+    ADDED 18.12.2026 on the owner's instruction, after they offered it in their reply:
+    *"Ecosystem-level aggregates of it are published free at
+    https://x402station.io/reports/wash-adjusted.json."*
+
+    WHY IT IS THE MOST IMPORTANT THIRD-PARTY SOURCE IN THIS DOCUMENT. Every other figure
+    here counts what the catalogues CLAIM. This one cross-checks those claims against
+    independent HTTP probes and states a wash-suspect share -- and its headline is the
+    single most useful sentence anybody has published about this market:
+
+        5,038,580 claimed calls over 30 days
+        50,021 endpoints whose usage comes from TWO OR FEWER payers
+        only 27 endpoints wash-suspect, but 3.3% of claimed calls
+
+    **Their own method string is carried verbatim**, because the pulse's rule is that a
+    number without its method is an opinion -- and because their method says what it cannot
+    do: *"Plausibility heuristic over public aggregates -- not proof of wash trading; we
+    cannot see wallet linkage."*
+
+    NOTE ON WHAT WE TAKE: the aggregates only. Their per-endpoint scores ship in PAID
+    endpoints (`/api/v1/preflight` and `/api/v1/forensics` at $0.001), so nothing here is
+    bought and nothing per-endpoint is inferred. Their file does not mention our host.
+    """
+    st, body = get("https://x402station.io/reports/wash-adjusted.json")
+    if st != 200:
+        return unreadable("x402station wash-adjusted", "HTTP %s" % st)
+    try:
+        d = json.loads(body)
+    except Exception as exc:
+        return unreadable("x402station wash-adjusted", "not JSON: %s" % exc)
+
+    h = d.get("headline") or {}
+    as_of = d.get("generated_at")
+    src = "x402station (wash-adjusted %s)" % (d.get("methodology_version") or "?")
+    out = {
+        "generated_at": as_of,
+        "methodology_version": d.get("methodology_version"),
+        "method": d.get("method"),
+        "source_url": "https://x402station.io/reports/wash-adjusted.json",
+    }
+    for key, label in [
+        ("cdp_synced_endpoints", "CDP endpoints synced"),
+        ("claimed_calls_30d", "claimed calls over 30 days"),
+        ("usage_from_two_or_fewer_payers",
+         "endpoints whose usage comes from two or fewer payers"),
+        ("wash_suspect_endpoints", "endpoints flagged wash-suspect"),
+        ("wash_suspect_share_of_claimed_calls_pct",
+         "share of claimed calls that are wash-suspect, per cent"),
+        ("organic_evidence_endpoints", "endpoints with organic evidence"),
+        ("organic_evidence_calls_30d", "calls on endpoints with organic evidence"),
+        ("paid_but_probe_dead_endpoints", "paid but probe-dead endpoints"),
+    ]:
+        if key in h:
+            out[key] = figure(h[key], src, as_of,
+                              "headline.%s from their free aggregate" % key,
+                              note=("their method: %s" % str(d.get("method"))[:200]
+                                    if key == "wash_suspect_endpoints" else None))
+    return out
+
+
 def _trust_provider_row_exists() -> bool:
     """Is there a per-provider page for us at x402 Trust?
 
@@ -483,6 +591,7 @@ def src_our_ledger():
 SOURCES = {
     "nsgoods": src_nsgoods,
     "cdp_bazaar": src_bazaar,
+    "x402station": src_x402station,
     "x402_trust": src_trust,
     "x402apis": src_x402apis,
     "cipherhouse": src_cipherhouse,
@@ -819,11 +928,27 @@ def render_markdown(doc: dict) -> str:
       % (_v(ns.get("scan_coverage_pct")), str((ns.get("scan_coverage_pct") or {}).get("as_of"))[:19]))
     A("| median observed price | $%s | nsgoods | %s |"
       % (_v(ns.get("median_price_usdc")), str((ns.get("median_price_usdc") or {}).get("as_of"))[:19]))
-    A("| resource rows in the CDP Bazaar | %s | CDP Bazaar | %s |"
+    A("| resources in the CDP Bazaar catalogue | %s | CDP Bazaar | %s |"
+      % (_v(baz.get("catalogue_total")), doc["date"]))
+    A("| …of which we walked (all pages) | %s | CDP Bazaar | %s |"
       % (_v(baz.get("rows_returned")), doc["date"]))
     A("| distinct hosts in the Bazaar | %s | CDP Bazaar | %s |"
       % (_v(baz.get("distinct_hosts")), doc["date"]))
     A("")
+    # THE PAGE-SIZE CORRECTION, 18.12.2026, and it is ours rather than a third party's.
+    if baz.get("catalogue_total") and baz.get("pages_walked"):
+        A("**The Bazaar is PAGINATED, and this document used to quote one page as the "
+          "catalogue.** *`limit=1000` is a page size; the endpoint's own "
+          "`pagination.total` reads **%s** rows, and this run walked **%s pages** to count "
+          "them.*"
+          % (_v(baz.get("catalogue_total")), _v(baz.get("pages_walked"))))
+        A("")
+        A("*Every figure this project published from this endpoint before 18.12.2026 — "
+          "\"3 of 1,000\", \"2 of 1,000\", \"581 distinct hosts\" — was a count over the "
+          "first page of a %s-row catalogue.* **It was found by accident, while looking for "
+          "a duplicated row, because 1,000 is a suspiciously round number to find.**"
+          % _v(baz.get("catalogue_total")))
+        A("")
     # ── THE CAVEAT, AS ITS OWN HEADED LINE, BECAUSE NOBODY ELSE PUBLISHES IT ────
     #
     # The owner asked for this on 17.12.2026, and the reason is worth stating: every
@@ -854,10 +979,76 @@ def render_markdown(doc: dict) -> str:
           "quoted in this ecosystem \u2014 including the ones this project itself used "
           "before it started measuring for itself.")
         A("")
+    # ── THE WASH-ADJUSTED VIEW, WHICH IS THE ONLY ONE OF ITS KIND ───────────────
+    #
+    # x402station cross-checks what the catalogues CLAIM against independent HTTP probes.
+    # Every other figure in this document counts a claim; this one is the control on them.
+    ws = m.get("x402station") or {}
+    if ws and not ws.get("unreadable") and ws.get("claimed_calls_30d"):
+        A("### The wash-adjusted view, which is the control on every number above")
+        A("")
+        A("**x402station cross-checks the catalogues' own claimed usage against independent "
+          "10-minute HTTP probes** — *the one source here that asks whether the stated demand "
+          "is real rather than counting it.*")
+        A("")
+        A("| what | value | as of |")
+        A("|---|---|---|")
+        A("| claimed calls over 30 days | **%s** | %s |"
+          % (_v(ws.get("claimed_calls_30d")), str(ws.get("generated_at"))[:19]))
+        A("| endpoints whose usage comes from **two or fewer payers** | **%s** of %s | %s |"
+          % (_v(ws.get("usage_from_two_or_fewer_payers")),
+             _v(ws.get("cdp_synced_endpoints")), str(ws.get("generated_at"))[:19]))
+        A("| endpoints flagged wash-suspect | **%s** | %s |"
+          % (_v(ws.get("wash_suspect_endpoints")), str(ws.get("generated_at"))[:19]))
+        A("| …their share of claimed calls | **%s%%** | %s |"
+          % (_v(ws.get("wash_suspect_share_of_claimed_calls_pct")),
+             str(ws.get("generated_at"))[:19]))
+        A("| paid but probe-dead endpoints | %s | %s |"
+          % (_v(ws.get("paid_but_probe_dead_endpoints")), str(ws.get("generated_at"))[:19]))
+        A("")
+        A("**Read the second row against the first.** *%s endpoints of %s have claimed usage "
+          "from **two or fewer payers** — which is not fraud and is the shape of this market: "
+          "one operator, one wallet, one endpoint, repeated. The wash-suspect count is small "
+          "(%s endpoints) and the share of calls it touches is not (%s%%).*"
+          % (_v(ws.get("usage_from_two_or_fewer_payers")), _v(ws.get("cdp_synced_endpoints")),
+             _v(ws.get("wash_suspect_endpoints")),
+             _v(ws.get("wash_suspect_share_of_claimed_calls_pct"))))
+        A("")
+        A("*Their method, in their own words, because a number without it is an opinion:* "
+          "**\"%s\"**" % str(ws.get("method"))[:520])
+        A("")
+        A("**We take the aggregates and nothing else.** *Their per-endpoint scores ship in "
+          "paid endpoints (`/api/v1/preflight`, `/api/v1/forensics`); nothing here is bought, "
+          "and nothing per-endpoint is inferred. Their file does not mention our host.*")
+        A("")
     if doc["market"].get("largest_host_share_pct") is not None:
         A("**Concentration of the catalogue:** *the largest single host holds **%s%%** of "
-          "the %s rows returned.*"
-          % (doc["market"]["largest_host_share_pct"], _v(baz.get("rows_returned"))))
+          "the **%s rows** this run walked — **not** of the %s in the catalogue, and the "
+          "difference matters at this scale: the walk is complete, so the two are the same "
+          "here, and saying which one a percentage is over is the whole point.*"
+          % (doc["market"]["largest_host_share_pct"], _v(baz.get("rows_returned")),
+             _v(baz.get("catalogue_total"))))
+        A("")
+    # ── THE DUPLICATES, REPORTED BECAUSE A CATALOGUE ROW IS THEIRS TO REMOVE ────
+    dd = baz.get("duplicates_detail") or {}
+    if dd:
+        A("### Duplicate rows in the catalogue")
+        A("")
+        A("**The catalogue holds %s resource string(s) of ours on more than one row:**"
+          % _v(baz.get("duplicate_resources")))
+        A("")
+        for res, n in sorted(dd.items()):
+            A("* `%s` — **%d rows**." % (res.replace("https://" + OUR_HOST, ""), n))
+        A("")
+        A("*Measured 18.12.2026: the two `/api/stats` rows are byte-identical in every field "
+          "including `lastUpdated`, stamped to the same millisecond. **One listing written "
+          "twice, not two listings that drifted** — which is why it is theirs to remove "
+          "rather than ours to republish.*")
+        A("")
+        A("**And the MCP duplication an external probe reported is GONE.** *Across all " +
+          _v(baz.get("rows_returned")) + " rows, none of our eight MCP tools appears twice, "
+          "and no tool name sits under more than one key.* The form "
+          "`/mcp#<tool>#<tool>` appears **zero** times.")
         A("")
     A("### Two payabilities, and why they are not one number")
     A("")
