@@ -24162,7 +24162,7 @@ loss, because the step is a REQUEST SIZE choice and not a resolution choice.**
 #### 68b. The result
 
 ```
-chain transfers to our two receivers   223   ($0.663 total)
+chain transfers to our two receivers   223   ($3.591 total)
 rows in payment_guards                 204
 matched by tx hash                     203
 ON CHAIN, NOT IN OUR LEDGER             20   ($0.128)
@@ -24435,6 +24435,40 @@ reads."* **Two of the three scheme corrections of this week came from them corre
 — *1.8% → 0.4%, and "we count upto since 2.1.0"* — **which is worth recording as the reason to keep
 quoting a source with its date rather than its number.** *A figure quoted without its method is a
 figure that will be wrong within a week, and theirs moved twice in two days.*
+
+#### 68k. AN ERROR OF MINE, CAUGHT BY A CHECK RATHER THAN BY ME
+
+**I PUBLISHED A WRONG DOLLAR FIGURE, AND IT WENT OUT IN A LETTER.**
+
+**HANDOVER §68b and the letter to Agent Economy both stated the completeness read as "223 chain
+transfers ($0.663 total)".** *The committed evidence says `chain_usdc` is **$3.591** for the same 223
+transfers.*
+
+**HOW IT WAS CAUGHT, and it was not caught by me:** *the correction came from a document agent asked
+to refresh `docs/PROMPT_FOR_NEXT_SESSION.md`, which noticed that $0.663 is arithmetically impossible
+against the record it was told to use.* **Its reasoning, which is the check that should have been
+mine:** *the same record's own decisive check gives our demo wallet alone **132 ledger rows and
+$1.966 matched on chain**, so a $0.663 total for all 223 transfers cannot be true.*
+
+**AND THE RECORD ITSELF WAS ALWAYS RIGHT.** *`docs/LEDGER_COMPLETENESS.json` carries `chain_usdc
+3.591`, computed by `sum(t["usdc"] for t in transfers)` over the payload the chain job returned.*
+**The wrong number existed only in my prose**, which means it was never derived from the data — it
+was typed.
+
+**THE RULE THIS IS ANOTHER INSTANCE OF, and it is the fourth time this session:** *a number that must
+equal a value in another file has to be COMPUTED from that file in the same change.* **The suite size
+has a writer and drifted when the writer was not used; the HANDOVER length has a writer now for the
+same reason; and this is the first case of a figure typed into prose with no writer at all.**
+
+**WHAT WAS DONE ABOUT IT:**
+  * `HANDOVER.md` §68b corrected to $3.591;
+  * `docs/OUTREACH_DRAFTS.md` corrected so the record of what was sent is accurate;
+  * **and a correction was SENT to Agent Economy**, because the letter that carried the wrong figure
+    is the one they received. *A wrong number published is worse than a correction sent.*
+
+**AND THE HONEST FORM OF THE LESSON:** *the figure was in a table I wrote by hand, beside numbers
+that were computed.* **The computed ones survived every review; the typed one did not.** *That is the
+argument for the writers this session added, stated in one line.*
 
 #### 68d. What is NOT established, and it is the next measurement
 

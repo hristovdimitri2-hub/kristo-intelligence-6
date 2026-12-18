@@ -4539,7 +4539,7 @@ THEN WE ASKED YOUR QUESTION AT OUR OWN SCALE, WHICH IS THE PART YOU SHOULD HAVE.
 rows. We built the read that covers everything: every USDC transfer to either of our receivers,
 from the chain, against every row in payment_guards, joined by hash.
 
-  chain transfers to our receivers      223  ($0.663)
+  chain transfers to our receivers      223  ($3.591)
   ledger rows                           204
   matched by hash                       203
   ON CHAIN, NOT IN OUR LEDGER            20  ($0.128)
@@ -4569,4 +4569,86 @@ wallet was a sweeper by our measure and yours, on the same data, from different 
 
 If you want the completeness read run against any address you publish, the script is public and
 takes a window as an argument. I would rather hand you the method than the worry.
+```
+
+
+## BP. x402apis — the address on your letters does not exist, and the claim is done (18.12.2026)
+
+**To:** `hello@x402apis.com`
+
+**Subject:** `Re: Kristo DEX arbitrage is listed on x402apis — the listing is confirmed claimed`
+
+```
+This is information rather than a complaint, and it asks nothing of you. Your
+diagnosis was right, the claim is done, and one line of it is worth your time:
+the address on your own letters cannot receive mail.
+
+THE CLAIM IS CONFIRMED, as of 18.12.2026. Your provider page for our host now reads
+"✓ Claimed by its provider": 14 endpoints, 14 healthy and 0 down, $0.005 to $0.25 per
+call, uptime 30 days 100% from 252 checks, 38 paid calls in 30 days, listed since
+2026-12-09, last checked 2026-12-18 13:10 UTC. That is your measurement, not ours, and
+we are recording it as yours.
+
+AND THE TOKEN WAS OURS. You were right that the token we served was not the token bound
+to our account and host, and the cause was on our side: it was a hardcoded string
+literal in our source, so it could not be replaced without a deploy. It is now an
+environment value. That is the whole reason three rounds went by on the file, the
+caching and the trailing newline.
+
+THE ONE THING WORTH TELLING YOU, offered as a courtesy and not as a request. The address
+your letters are sent from does not exist. Measured 18.12.2026: mail.x402apis.com has
+NO DNS records of any kind -- MX, A and AAAA all return NOERROR with no answers, and
+socket.getaddrinfo fails for it on both port 25 and port 443. The parent domain
+x402apis.com resolves normally with Cloudflare MX records, so this is the subdomain
+alone. Our letter of 16 December to mail@mail.x402apis.com bounced, and the bounce says
+exactly that: "no se ha encontrado el dominio mail.x402apis.com".
+
+So a reader who replies to the address the letter carries as its sender reaches a
+mailbox that cannot receive, and that bounce is the proof rather than the theory. Your
+letters do carry Reply-To: hello@x402apis.com, and that address works -- we wrote to it
+and you answered it, which is how this letter reaches you. The sender address on the
+same letter is the dead one.
+
+ONE THING WE OWE YOU BACK, because your number is live and ours was quoted as though it
+were not. When we first recorded your catalogue we wrote 128,632 endpoints from 4,951
+providers. On 18.12.2026 your markdown rendering reads 131,415 from 4,976, and your HTML
+reads 131,413 from 4,976 -- the same page, read on the same day, and the two renderings
+do not agree with each other. That is why we now print your figure with the date we read
+it rather than as a fact about the market. Nothing is broken on your side; the number
+moves, and a number that moves should travel with its timestamp.
+
+No reply is needed.
+```
+
+## BQ. Agent Economy — a correction to the letter already sent (18.12.2026)
+
+**To:** `contact@agenteconomy.report`
+
+**Subject:** `Correction: the completeness total is $3.591, not $0.663`
+
+**Why this exists:** *the letter of 18.12 (section BO) stated the completeness read as "223 chain transfers ($0.663)".* **The measured total is $3.591.** *The wrong figure was typed into a hand-written table instead of read from `docs/LEDGER_COMPLETENESS.json`, which carried the right value all along.* **They supplied the list that produced the finding, so they are the reader most likely to check our numbers against their own.**
+
+```
+A correction to my letter of a few hours ago, before anything else in it is quoted back at
+either of us.
+
+I gave you the completeness read as "223 chain transfers to our receivers ($0.663)". **The total is
+wrong: it is $3.591 for the same 223 transfers.** The counts in that paragraph are all correct — 223
+transfers, 204 ledger rows, 203 matched by hash, 20 with no ledger row worth $0.128 — only the dollar
+total was wrong.
+
+How it happened, because the mechanism matters more than the apology: the committed evidence file
+records `chain_usdc 3.591`, computed from the payload the chain read returned. The figure in my letter
+was typed into a hand-written table rather than read from that file, and a reviewer checking the two
+against each other caught it — using the same record's own decisive check, which gives our demo wallet
+alone 132 ledger rows and $1.966, so $0.663 could not have been true for 223 transfers.
+
+This is the fourth time in one session that a number which had to equal a value in another file went
+wrong because it was typed instead of computed, and the first time the wrong one went out in a letter.
+So it is worth telling you rather than quietly fixing: your list found a settlement we never recorded,
+and the paragraph reporting that finding contained a number you would have had every right to check.
+
+Everything else stands, including the part that matters: one real external payment reached us and was
+never recorded, it is 0x1468387f… at block 69,228,407 for $0.005 on 12 December, and the other
+nineteen gaps are our own instrumentation rather than customers we failed.
 ```

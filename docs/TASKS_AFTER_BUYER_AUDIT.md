@@ -281,25 +281,46 @@ would be an eleventh address, visible on the next run.**
 
 ## TIER 4 — waiting
 
-**`x402apis` — THERE IS NO CHANNEL.** *Their letter comes from `mail@mail.x402apis.com`, which has no MX and
-no A records; the reply to `hello@x402apis.com` also bounced (16.12 22:57); their site publishes no address
-(`/about` and `/contact` are 404).* **Every letter to them bounces.** *The claim stays unfinished on their
-side — our file is verifiably correct (200, 32 bytes, exact body, no redirect).*
-**✅ CHECKED 17.12.2026, AND THERE IS A CHANNEL — the "no channel" diagnosis is wrong in a way that matters.**
-* **`https://github.com/x402apis` EXISTS.** *A real account, **6 repositories**, issues enabled on all six,
-  `twitter_username: x402apis`, and a blog at **`https://x402apis.io/`**. Issues are the channel; no address
-  is needed.*
-* **`x402apis.com` HAS working MX records** — `route1/2/3.mx.cloudflare.net`, with SPF. *So the PARENT domain
-  receives mail.* **What has no MX is the SUBDOMAIN `mail.x402apis.com`, which is where their letter is sent
-  FROM.** *`hello@x402apis.com` resolves through Cloudflare Email Routing, so it is deliverable in principle
-  — and the reply still bounced on 16.12 22:57, which now looks like the alias not being configured rather
-  than a dead domain.*
-* **And their domain is split:** *their site is `.com`, their GitHub blog says `.io`, and `.io` has no MX at all.*
+**`x402apis` — THE ADDRESS THAT WORKS IS `hello@`, AND THIS SECTION USED TO SAY THE OPPOSITE.**
+*⚠️ CORRECTED 18.12.2026. The earlier record here read "the reply to `hello@x402apis.com` also bounced
+(16.12 22:57)" and "**Every letter to them bounces**". **Both statements are false**, and the false one made us
+avoid the only address that works. What is actually in the mailbox, measured 18.12.2026:*
 
-**So the letter is not unsendable; the first two attempts used the wrong address.** *Re-send to `hello@` only
-after checking the bounce was Cloudflare-side, or post it as an issue on `x402apis/x402-api-registry` — the
-repository whose subject is the registry that lists us.* **Recorded rather than sent: the instruction was to
-look first.**
+| the letter we sent | when | what happened |
+|---|---|---|
+| to `mail@mail.x402apis.com` (**a Reply on their letter**) | Wed, 16 Dec 2026 22:57:18 -0800 | **the only x402apis failure** — Google's notice at 22:57:19 |
+| to `hello@x402apis.com` | Wed, 16 Dec 2026 23:06:58 -0800 | **DELIVERED** — their reply of Thu, 17 Dec 2026 21:33:11 +0000 quotes it back to us verbatim |
+
+*The failure belongs to **`mail@mail.x402apis.com` only**, not to `hello@`. Google's notice reads "no se ha
+encontrado el dominio mail.x402apis.com", and its DNS lines show the `mx`, `aaaa` and `a` lookups for
+`mail.x402apis.com` **all returning NOERROR with no answers**. **There is no bounce notice for
+`hello@x402apis.com` anywhere in the account.***
+
+**WHY, AND IT IS NOW MEASURED RATHER THAN GUESSED.** *Their letters carry `From: x402apis Team
+<mail@mail.x402apis.com>` and **`Reply-To: hello@x402apis.com`**, with a `Return-Path` at
+`rsend.mail.x402apis.com`. **`mail.x402apis.com` is a send-only subdomain: it does not resolve at all** —
+*`socket.getaddrinfo` fails on **both port 25 and port 443**, and DNS returns NoAnswer for its MX, A and TXT
+records (18.12.2026).* *The parent `x402apis.com` resolves normally — Cloudflare **104.21.10.17 /
+172.67.162.29**, MX **route1/2/3.mx.cloudflare.net** — so the parent receives mail and serves the site.*
+**The earlier explanation, that the alias was "not being configured", was the wrong one.**
+
+**THE RULE, so the next reader cannot repeat it:**
+* **Write to `hello@x402apis.com` — it is the address that works**, *proved by their reply of 17.12.2026 to
+  the letter sent 16.12.2026 23:06:58.*
+* **Never use `mail@mail.x402apis.com`, and never press Reply on one of their letters.** *Reply addresses the
+  `From` field, which is the send-only subdomain with no inbound DNS. **That was the whole trap: the 16.12
+  22:57 failure was a reply, not a hand-typed wrong address.***
+
+**What survives from the 17.12 check, re-verified 18.12.2026:** *`https://github.com/x402apis` exists — a real
+account, **6 repositories**, issues enabled on all six, `twitter_username: x402apis` — so an issue is a second
+channel; the repository whose subject is the registry that lists us is `x402apis/x402-api-registry`. Their
+site still publishes no address: **`/about` and `/contact` are 404**. And their domain is split — the site is
+`.com`, the GitHub blog is **`https://x402apis.io/`**, and `.io` has no MX at all.*
+
+**The claim is still unfinished, and their reply now says why:** *their checker gets HTTP 200 and exactly the
+same 32 bytes we measured (verified: exact body, no redirect), and the token is tied to the signed-in account
+and the host — so their fix is to sign in as `hristovdimitri2-hub`, copy the token from the claim page into
+`/.well-known/x402apis.txt` and press Verify.* **The address never blocked this: the letter reached them.**
 
 **`Xona`** — the letter is sent; waiting on whether x402 services on Base are planned.
 **`Agent Economy Report`** — they answered with numbers and offered the list (25 transfers, 9 wallets, $1.01);
