@@ -386,6 +386,58 @@ def test_our_absence_from_the_demand_board_is_dated():
             "no dated sentence records the absence")
 
 
+def test_the_series_carries_only_its_stable_columns():
+    """THE ONLY TIME-BASED SOURCE, AND PART OF IT HAD TO BE REFUSED.
+
+    Agent Economy publishes `day,resources,hosts,paid_calls_30d,payers_30d` as a daily series.
+    Measured over 138 rows: `resources` steps by up to 95% between consecutive days while
+    `paid_calls_30d` moves by 0.1%, and `payers_30d` steps -30% on the same day as a resources
+    step. **A catalogue does not gain and lose 90,000 endpoints in a day, twice, in opposite
+    directions, while its calls hold steady** -- those columns depend on a rule that changed
+    mid-series.
+
+    So the pulse carries `hosts` and `paid_calls_30d` and NOT the other two, and says so. This
+    asserts all three halves: the two are present, the two are refused BY NAME, and the refusal
+    gives the measurement rather than a preference.
+    """
+    aesz = doc()["measured"].get("agent_economy_series") or {}
+    if not aesz or aesz.get("unreadable"):
+        pytest.skip("the Agent Economy series could not be read on this run")
+    assert (aesz.get("hosts") or {}).get("value"), "the stable `hosts` column is missing"
+    assert (aesz.get("paid_calls_30d") or {}).get("value"), (
+        "the stable `paid_calls_30d` column is missing")
+    refused = aesz.get("not_carried") or {}
+    assert "resources" in refused, (
+        "the unstable `resources` column is not named as refused, so a reader cannot tell "
+        "whether it was overlooked or rejected")
+    assert "payers_30d" in refused, "the unstable `payers_30d` column is not named as refused"
+    joined = " ".join(str(v) for v in refused.values())
+    assert "%" in joined, (
+        "the refusal does not quote the step sizes, so it reads as a stylistic choice rather "
+        "than a measurement")
+    md = open(PULSE_MD, encoding="utf-8").read()
+    assert "NOT carried" in md, "the refusal is in the data but not in the document"
+
+
+def test_the_series_delta_needs_no_second_run_of_ours():
+    """The whole reason to carry a series: a market delta exists TODAY.
+
+    Every other source is a snapshot, so the document's deltas depend on our own second run.
+    This one carries the market's history, so a 30-day change is available immediately -- and a
+    change quoted without its base is a number the reader must take on trust.
+    """
+    aesz = doc()["measured"].get("agent_economy_series") or {}
+    if not aesz or aesz.get("unreadable"):
+        pytest.skip("the series could not be read on this run")
+    assert (aesz.get("hosts_change_30d") or {}).get("value") is not None, (
+        "no 30-day host delta, so the series is being used as a snapshot")
+    assert (aesz.get("paid_calls_30d_change_pct") or {}).get("value") is not None, (
+        "no 30-day calls delta")
+    md = open(PULSE_MD, encoding="utf-8").read()
+    assert "30 days earlier" in md, (
+        "the document quotes a change without the base it is against")
+
+
 def test_the_two_payability_figures_are_never_merged_into_one_number():
     """They measure different things and disagree by 22 points. Publishing one number
     would be publishing an incoherence."""
