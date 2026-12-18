@@ -1,6 +1,6 @@
 # The x402 Pulse — 2026-12-18
 
-**Built 2026-12-18T14:32:11Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
+**Built 2026-12-18T14:37:50Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
 
 **Free, and meant to be.** *Re-run `scripts/build_pulse.py` to reproduce every line; it is read-only on every source it reads.*
 
@@ -10,7 +10,7 @@
 
 | population | count | what it counts | source |
 |---|---|---|---|
-| x402apis | **130,841 endpoints** from 4,963 providers | a MERGED claimed catalogue — the Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage |
+| x402apis | **130,844 endpoints** from 4,964 providers | a MERGED claimed catalogue — the Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage |
 | CDP Bazaar | **52,555 rows** | one facilitator's discovery catalogue | CDP Bazaar `pagination.total` |
 | x402station | **5,022,463 claimed calls** over 30 days | CALLS, not endpoints, cross-checked against probes | x402station wash-adjusted |
 
@@ -26,8 +26,8 @@
 | scan coverage of the index | 27.9% | nsgoods | 2026-12-13T19:39:49 |
 | median observed price | $0.005 | nsgoods | 2026-12-13T19:39:49 |
 | resources in the CDP Bazaar catalogue | 52,555 | CDP Bazaar | 2026-12-18 |
-| …of which we walked (all pages) | 52,559 | CDP Bazaar | 2026-12-18 |
-| distinct hosts in the Bazaar | 3,911 | CDP Bazaar | 2026-12-18 |
+| …of which we walked (all pages) | 52,549 | CDP Bazaar | 2026-12-18 |
+| distinct hosts in the Bazaar | 3,912 | CDP Bazaar | 2026-12-18 |
 
 **The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **52,555** rows, and this run walked **53 pages** to count them.*
 
@@ -82,7 +82,7 @@
 
 *And it is worth stating what the floor means, because it cuts both ways: the 25th place is eight payers, so a board this shallow does not need ten customers to admit us — it needs eight, of which at least one actually behaves like a customer.*
 
-**Concentration of the catalogue:** *the largest single host holds **3.72%** of the **52,559 rows** this run walked — **not** of the 52,555 in the catalogue, and the difference matters at this scale: the walk is complete, so the two are the same here, and saying which one a percentage is over is the whole point.*
+**Concentration of the catalogue:** *the largest single host holds **3.74%** of the **52,549 rows** this run walked — **not** of the 52,555 in the catalogue, and the difference matters at this scale: the walk is complete, so the two are the same here, and saying which one a percentage is over is the whole point.*
 
 ### Two payabilities, and why they are not one number
 
@@ -119,10 +119,10 @@
 
 ## 3. Our place
 
-*Computed from the field above at 2026-12-18T14:32:11Z. A null is ABSENT, which is not the same as being last.*
+*Computed from the field above at 2026-12-18T14:37:50Z. A null is ABSENT, which is not the same as being last.*
 
 * **x402 Trust:** **not on the graded board** — *absent from the graded board.*
-* **CDP Bazaar:** **17 rows** listed of 52,559 resources from 3,911 distinct hosts (**0.032%**).
+* **CDP Bazaar:** **17 rows** listed of 52,549 resources from 3,912 distinct hosts (**0.032%**).
   * Our listed paths: `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`, `/api/v1/demand-census`, `/api/v1/endpoint-demand`, `/api/v1/signal`, `/api/v1/verify-seller`, `/api/v1/whaleflow`, `/mcp#get_arbitrage_opportunities`, `/mcp#get_bot_status`, `/mcp#get_demand_census`, `/mcp#get_market_stats`, `/mcp#get_onchain_sales`, `/mcp#get_trading_signal`, `/mcp#get_whale_flow`, `/mcp#verify_seller_receiver`
 * **Price:** our floor is **$0.005** against a market median of **$0.005** — *at or below the median.*
 * **As others rate us:** *Agent Economy reports **$0.16 settled (14d)** and **0 organic paying agents** of **6 paying wallets** — *the same conclusion our own chain read reached independently, from the other side.*
@@ -134,7 +134,8 @@
 
 | what | was | now | change |
 |---|---|---|---|
-| `field.bazaar_distinct_hosts` | 3907 | 3911 | 4 |
+| `field.bazaar_rows_returned` | 52559 | 52549 | -10 |
+| `field.bazaar_distinct_hosts` | 3911 | 3912 | 1 |
 
 *The series is the product: this document is regenerated daily and each run appends one point.*
 
