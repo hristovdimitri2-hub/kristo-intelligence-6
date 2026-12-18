@@ -332,6 +332,60 @@ def test_the_bazaar_figure_is_the_catalogue_not_one_page():
         "which denominator a percentage is over")
 
 
+def test_three_populations_are_named_and_never_blended():
+    """THE OWNER'S CORRECTION OF THIS DOCUMENT'S OWN HABIT, 18.12.2026.
+
+    *"Not 'the market is X', but 'THIS population is X'."*
+
+    Three catalogues, three counts, and they do not agree because they are not the same thing:
+
+        x402apis       128,632 endpoints from 4,951 providers  (merged claimed catalogue)
+        CDP Bazaar      52,969 rows                             (one facilitator)
+        x402station  5,038,580 claimed calls over 30 days       (calls, not listings)
+
+    The document used to quote the Bazaar's row count and call it the market. This keeps all
+    three named and keeps anyone from adding them: **a sum would be a fourth number nobody
+    measured**, and an average would be worse.
+    """
+    m = doc()["measured"]
+    pop = m.get("populations") or {}
+    baz = m.get("cdp_bazaar") or {}
+    ws = m.get("x402station") or {}
+    assert (pop.get("x402apis_endpoints") or {}).get("value"), (
+        "the x402apis population figure is missing, so only one catalogue is named")
+    assert (baz.get("catalogue_total") or {}).get("value"), "the Bazaar total is missing"
+    assert (ws.get("claimed_calls_30d") or {}).get("value"), (
+        "the x402station call total is missing")
+    md = open(PULSE_MD, encoding="utf-8").read()
+    assert "Three populations" in md, (
+        "the document does not name the three populations")
+    assert "will not add them, average them, or call any one of them" in md, (
+        "the document does not refuse to blend them, which is the point of naming three")
+
+
+def test_our_absence_from_the_demand_board_is_dated():
+    """A MEASUREMENT, NOT AN OPINION — the owner's words, 18.12.2026.
+
+    Obols' digest is the only public number about DEMAND rather than supply. Our absence from
+    it must be recorded WITH ITS DATE: an absent row with a date is a fact, a missing row is a
+    hope.
+    """
+    od = doc()["measured"].get("obols_digest") or {}
+    assert od.get("top_25"), "the digest was not parsed into rows"
+    assert len(od["top_25"]) == 25, (
+        "the digest has %d rows parsed; it ranks 25" % len(od["top_25"]))
+    listed = od.get("we_are_listed") or {}
+    assert "value" in listed, "the record does not say whether we are on the board"
+    assert listed.get("as_of"), (
+        "our absence carries no date, so it is an opinion rather than a measurement")
+    if listed.get("value") is False:
+        md = open(PULSE_MD, encoding="utf-8").read()
+        assert "Our absence, measured and dated" in md, (
+            "the absence is recorded in the data but not in the document")
+        assert od.get("our_absence_recorded"), (
+            "no dated sentence records the absence")
+
+
 def test_the_two_payability_figures_are_never_merged_into_one_number():
     """They measure different things and disagree by 22 points. Publishing one number
     would be publishing an incoherence."""

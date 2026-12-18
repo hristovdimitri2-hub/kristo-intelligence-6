@@ -588,18 +588,7 @@ def src_our_ledger():
     return out
 
 
-SOURCES = {
-    "nsgoods": src_nsgoods,
-    "cdp_bazaar": src_bazaar,
-    "x402station": src_x402station,
-    "x402_trust": src_trust,
-    "x402apis": src_x402apis,
-    "cipherhouse": src_cipherhouse,
-    "agent_economy": src_agenteconomy,
-    "obols": src_obols,
-    "payability_report": src_payability_report,
-    "our_ledger": src_our_ledger,
-}
+
 
 
 # ── OUR PLACE, COMPUTED ───────────────────────────────────────────────────────
@@ -737,6 +726,187 @@ def deltas(current: dict, previous: dict | None) -> dict:
 
 
 # ── assemble ──────────────────────────────────────────────────────────────────
+def src_populations():
+    """THE THREE POPULATIONS, named rather than blended -- added 18.12.2026.
+
+    THE OWNER'S POINT, and it is a correction of this document's own habit: *"not 'the market
+    is X', but 'THIS population is X'."*
+
+    The pulse was quoting the CDP Bazaar's row count and calling it the market. It is one of
+    at least three catalogues, and they do not agree because they are not the same thing:
+
+        x402apis         128,626 endpoints from 4,951 providers   (its own homepage, counted)
+        CDP Bazaar        52,989 rows                              (pagination.total)
+        x402station     5,038,580 claimed calls over 30 days       (wash-adjusted.json)
+
+    *A market-size sentence that names one catalogue and says "the market" is the same defect
+    as quoting one page of a paginated list, one size larger.* So this source collects the
+    three from their own pages, keeps each with its own source and date, and NEVER sums or
+    averages them -- a sum would be a fourth number nobody measured.
+
+    WHY x402apis' figure is counted here rather than read from an API: it publishes the count
+    only as rendered text on its homepage. That is stated in `method` rather than glossed.
+    """
+    out = {}
+    # 1. x402apis: the largest claimed population, read from its homepage text
+    st, body = get("https://x402apis.com/")
+    if st == 200:
+        txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
+        m = re.search(r"(\d[\d,]*)\s*</?[^>]*>?\s*Endpoints listed|"
+                      r"Search\s+(\d[\d,]*)\s+Endpoints listed", txt)
+        if not m:
+            m = re.search(r"(\d[\d,]{3,})\s+Endpoints listed", txt)
+        n = None
+        if m:
+            n = int(next(g for g in m.groups() if g).replace(",", ""))
+        mp = re.search(r"From\s+(\d[\d,]*)\s+providers", txt)
+        out["x402apis_endpoints"] = figure(
+            n, "x402apis", "no date published",
+            "the count rendered on x402apis.com's homepage; it publishes no catalogue API",
+            note=("a CLAIMED population: x402apis aggregates the CDP Bazaar, providers' "
+                  "OpenAPI documents and x402-list.com, so it is larger than the Bazaar "
+                  "because it merges sources rather than because it is a bigger market. "
+                  "THEIR PAGE CARRIES NO as_of DATE, so 'no date published' is stated "
+                  "rather than left blank: a figure whose age is unknown is a weaker figure, "
+                  "and the reader deserves to know which kind they are looking at"))
+        if mp:
+            out["x402apis_providers"] = figure(
+                int(mp.group(1).replace(",", "")), "x402apis", "no date published",
+                "the provider count rendered beside it")
+        mr = re.search(r"([\d.]+)M\s+Paid calls, 30 days", txt)
+        if mr:
+            out["x402apis_paid_calls_30d_millions"] = figure(
+                float(mr.group(1)), "x402apis", "no date published",
+                "RENDERED AS MILLIONS by them; carried at their precision, not converted")
+    else:
+        out["x402apis_endpoints"] = unreadable("x402apis homepage", "HTTP %s" % st)
+
+    # 2. the CDP Bazaar's own total comes from src_bazaar; noted here so the trio is one block
+    out["_note_bazaar"] = ("the CDP Bazaar's own total is in measured.cdp_bazaar."
+                           "catalogue_total, from pagination.total")
+    # 3. x402station's claimed calls come from src_x402station
+    out["_note_x402station"] = ("x402station's claimed-call total is in "
+                                "measured.x402station.claimed_calls_30d")
+    return out
+
+
+def src_obols_digest():
+    """OBOLS DEMAND DIGEST -- the only public number about DEMAND rather than SUPPLY.
+
+    Added 18.12.2026 at the owner's instruction: *"'Top 25 x402 categories by 30-day distinct
+    payers' is the only public number for DEMAND, not supply. And record our absence from it
+    with a date -- it is a measurement, not an opinion."*
+
+    WHAT MAKES IT UNIQUE. Every other figure in this document counts what catalogues LIST or
+    what they CLAIM. This one counts DISTINCT PAYERS per route over 30 days, which is what
+    agents actually pay for. *Their own framing: "what agents actually pay for, not looping
+    volume."*
+
+    HOW IT IS READ, and the honesty of the method matters here because the digest arrives by
+    EMAIL, not by API: this reads the newest digest from the project mailbox over IMAP
+    READ-ONLY -- never marking, moving or deleting -- and parses its numbered rows. A mailbox
+    credential is used for READING only, and nothing is sent.
+
+    OUR ABSENCE IS RECORDED WITH THE DATE IT WAS MEASURED, because the owner is right that it
+    is a measurement. A service that is not on a demand board is not thereby unmeasured; it is
+    measured as absent, and an absent row with a date is a fact where a missing row is a hope.
+    """
+    import email as _email
+    import imaplib
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = {}
+    try:
+        with open(os.path.join(root, ".env"), encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    env[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        return unreadable("Obols Demand Digest", "no .env to read the mailbox from")
+    user = env.get("SMTP_USER")
+    pw = env.get("SMTP_APP_PASSWORD")
+    if not user or not pw:
+        return unreadable("Obols Demand Digest",
+                          "SMTP_USER / SMTP_APP_PASSWORD absent from .env")
+
+    try:
+        M = imaplib.IMAP4_SSL(env.get("SMTP_HOST") or "imap.gmail.com")
+        M.login(user, pw)
+        M.select("INBOX", readonly=True)          # READ-ONLY, deliberately
+        typ, data = M.search(None, "SINCE", "01-Dec-2026")
+        ids = data[0].split()
+        body, date = None, None
+        for i in reversed(ids):
+            typ, dd = M.fetch(i, "(RFC822)")
+            if not dd or not dd[0]:
+                continue
+            msg = _email.message_from_bytes(dd[0][1])
+            if "obols demand digest" not in str(msg.get("Subject", "")).lower():
+                continue
+            date = str(msg.get("Date"))
+            if msg.is_multipart():
+                for part in msg.walk():
+                    if part.get_content_type() == "text/plain":
+                        body = part.get_payload(decode=True).decode("utf-8", "replace")
+                        break
+            else:
+                body = msg.get_payload(decode=True).decode("utf-8", "replace")
+            break
+        M.logout()
+    except Exception as exc:
+        return unreadable("Obols Demand Digest",
+                          "mailbox read failed: %s: %s" % (type(exc).__name__, exc))
+
+    if not body:
+        return unreadable("Obols Demand Digest", "no digest found in the mailbox")
+
+    rows = re.findall(r"^\s*(\d+)\.\s+(.+?)\s{2,}(\d+)\s+payers/30d\s+~\s+(\d+)\s+calls/payer",
+                      body, re.M)
+    header = re.search(r"Obols Demand Digest\s*[—-]\s*(\d{4}-\d{2}-\d{2})", body)
+    out = {
+        "digest_date": header.group(1) if header else None,
+        "received": date,
+        "source_url": "https://shop.obols.net/feed (delivered by email)",
+        "method": ("read READ-ONLY from the project mailbox over IMAP, parsing the digest's "
+                   "own numbered rows; nothing was sent, marked or moved"),
+    }
+    if not rows:
+        out["parse"] = unreadable("Obols Demand Digest", "digest found but no rows parsed")
+        return out
+
+    out["categories_parsed"] = figure(len(rows), "Obols Demand Digest", date, "numbered rows")
+    ranked = [{"rank": int(r), "category": n.strip(), "payers_30d": int(p),
+               "calls_per_payer": int(c)} for r, n, p, c in rows]
+    out["top_25"] = ranked
+    if ranked:
+        out["leader"] = figure(ranked[0]["payers_30d"], "Obols Demand Digest", date,
+                               "rank 1: %s" % ranked[0]["category"])
+        out["floor_of_top_25"] = figure(min(r["payers_30d"] for r in ranked),
+                                        "Obols Demand Digest", date,
+                                        "the smallest distinct-payer count inside the 25")
+
+    # ── OUR ABSENCE, WITH THE DATE IT WAS MEASURED ──────────────────────────────
+    lowered = body.lower()
+    present = ("kristo" in lowered) or (OUR_HOST in lowered)
+    out["we_are_listed"] = {
+        "value": present,
+        "source": "Obols Demand Digest",
+        "as_of": date,
+        "method": ("our host or brand string searched in the whole digest text; a TRUE here "
+                   "would mean we appear in the top 25 by distinct payers"),
+        "measured_at": NOW,
+        "note": ("MEASURED ABSENCE, not an opinion. We are not in the top 25 by 30-day "
+                 "distinct payers as of this digest. An absent row with a date is a fact "
+                 "where a missing row is a hope."),
+    }
+    if not present:
+        out["our_absence_recorded"] = "%s: not in the top %d by 30-day distinct payers" % (
+            header.group(1) if header else date, len(rows))
+    return out
+
+
 def collect() -> dict:
     measured, failures = {}, {}
     for name, fn in SOURCES.items():
@@ -746,6 +916,23 @@ def collect() -> dict:
             failures[name] = "%s: %s" % (type(exc).__name__, exc)
             measured[name] = unreadable(name, failures[name])
     return measured, failures
+
+
+SOURCES = {
+    "nsgoods": src_nsgoods,
+    "cdp_bazaar": src_bazaar,
+    "x402station": src_x402station,
+    "x402apis": src_x402apis,
+    "populations": src_populations,
+    "obols_digest": src_obols_digest,
+    "x402_trust": src_trust,
+    "x402apis": src_x402apis,
+    "cipherhouse": src_cipherhouse,
+    "agent_economy": src_agenteconomy,
+    "obols": src_obols,
+    "payability_report": src_payability_report,
+    "our_ledger": src_our_ledger,
+}
 
 
 def previous_point() -> dict | None:
@@ -916,6 +1103,35 @@ def render_markdown(doc: dict) -> str:
 
     A("## 1. Market size")
     A("")
+    # ── THE THREE POPULATIONS, NAMED AND NOT BLENDED ────────────────────────────
+    #
+    # The owner's correction of this document's own habit, 18.12.2026: *"not 'the market is
+    # X', but 'THIS population is X'."* Three catalogues, three counts, and they do not agree
+    # because they are not the same thing. A sum would be a fourth number nobody measured.
+    pop = m.get("populations") or {}
+    ws = m.get("x402station") or {}
+    if not pop.get("unreadable") and pop.get("x402apis_endpoints"):
+        A("### Three populations, three counts — and they are not interchangeable")
+        A("")
+        A("| population | count | what it counts | source |")
+        A("|---|---|---|---|")
+        A("| x402apis | **%s endpoints** from %s providers | a MERGED claimed catalogue — the "
+          "Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage |"
+          % (_v(pop.get("x402apis_endpoints")), _v(pop.get("x402apis_providers"))))
+        A("| CDP Bazaar | **%s rows** | one facilitator's discovery catalogue | CDP Bazaar "
+          "`pagination.total` |" % _v(baz.get("catalogue_total")))
+        A("| x402station | **%s claimed calls** over 30 days | CALLS, not endpoints, "
+          "cross-checked against probes | x402station wash-adjusted |"
+          % _v(ws.get("claimed_calls_30d")))
+        A("")
+        A("**These are not three estimates of one quantity.** *x402apis is larger than the "
+          "Bazaar because it MERGES sources, not because the market is bigger; x402station "
+          "counts calls rather than listings, so its number cannot be compared with either "
+          "count above.* **This document will not add them, average them, or call any one of "
+          "them \"the market\".**")
+        A("")
+    A("*Every figure below names the population it describes.*")
+    A("")
     A("| what | value | source | as of |")
     A("|---|---|---|---|")
     A("| resources indexed | %s | nsgoods | %s |"
@@ -1021,6 +1237,46 @@ def render_markdown(doc: dict) -> str:
           "paid endpoints (`/api/v1/preflight`, `/api/v1/forensics`); nothing here is bought, "
           "and nothing per-endpoint is inferred. Their file does not mention our host.*")
         A("")
+    # ── THE DEMAND SIDE, WHICH IS THE ONLY PUBLIC ONE ───────────────────────────
+    #
+    # Obols ranks routes by 30-day DISTINCT PAYERS. Everything else in this document counts
+    # what catalogues list or claim. The owner's instruction of 18.12.2026 was to carry it and
+    # to record our absence with a date -- "it is a measurement, not an opinion".
+    od = m.get("obols_digest") or {}
+    ranked = od.get("top_25") or []
+    if ranked:
+        A("### The demand side: who agents actually pay")
+        A("")
+        A("**Obols ranks routes by 30-day distinct payers** — *\"what agents actually pay for, "
+          "not looping volume.\"* **This is the only figure in this document about DEMAND "
+          "rather than supply**, and it is the one that says whether anybody is buying.")
+        A("")
+        A("| rank | category | payers / 30d | calls per payer |")
+        A("|---|---|---|---|")
+        for r in ranked[:10]:
+            A("| %d | %s | **%d** | ~%d |"
+              % (r["rank"], r["category"], r["payers_30d"], r["calls_per_payer"]))
+        A("")
+        A("*Digest of %s, read from the project mailbox. Ranks 11–%d fall to **%d payers**, "
+          "so the public demand curve is one leader at **%s**, a steep fall, and a long floor "
+          "of eight-to-ten-payer services.*"
+          % (od.get("digest_date") or od.get("received"),
+             len(ranked), min(r["payers_30d"] for r in ranked), _v(od.get("leader"))))
+        A("")
+        absent = od.get("we_are_listed") or {}
+        if absent and absent.get("value") is False:
+            A("**Our absence, measured and dated: %s.** *Not in the top %d by 30-day distinct "
+              "payers.* **An absent row with a date is a fact where a missing row is a "
+              "hope** — and it agrees with our own buyer record from the other direction: "
+              "*ten external payers, and every one classified as a sweeper or a contract "
+              "rather than a customer.*"
+              % (absent.get("as_of"), len(ranked)))
+            A("")
+            A("*And it is worth stating what the floor means, because it cuts both ways: the "
+              "25th place is eight payers, so a board this shallow does not need ten customers "
+              "to admit us — it needs eight, of which at least one actually behaves like a "
+              "customer.*")
+            A("")
     if doc["market"].get("largest_host_share_pct") is not None:
         A("**Concentration of the catalogue:** *the largest single host holds **%s%%** of "
           "the **%s rows** this run walked — **not** of the %s in the catalogue, and the "
