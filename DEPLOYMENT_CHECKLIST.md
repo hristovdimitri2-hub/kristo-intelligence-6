@@ -34,7 +34,7 @@ Before you start, gather these:
    - **Region:** Frankfurt (or closest to your users)
    - **Runtime:** Python 3
    - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn --bind=0.0.0.0:$PORT --workers=1 --threads=8 --timeout=120 main:app`
+   - **Start Command:** `gunicorn --bind=0.0.0.0:$PORT --workers=1 --threads=16 --timeout=120 main:app`
    - **Instance Type:** Starter ($7/month — required for always-on, free tier sleeps)
 
 ### Step 1.2 — Set environment variables

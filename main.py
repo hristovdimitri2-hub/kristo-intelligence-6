@@ -4400,11 +4400,27 @@ def x402apis_claim_file():
 
     *The token is not a secret: it is a public challenge tied to the account that asked for it, and serving it
     proves control of the host and nothing else.*
+
+    THE TOKEN IS READ FROM THE ENVIRONMENT AS OF 18.12.2026, because the hardcoded one was wrong.
+    x402apis answered our letter with the actual diagnosis: *"Claim tokens are tied to the account that's
+    signed in and to the host, and 44puwvQt… isn't the one we issued to your account (GitHub,
+    hristovdimitri2-hub) for kristo-intelligence-api.onrender.com. It may have been copied from a
+    different session or browser."*
+
+    **So the defect was never the file, the caching, or the trailing newline — all three of which we
+    chased for three rounds. It was that this token is not the issued token,** and the reason it could
+    not be corrected is that correcting it needed a code change and a deploy rather than a value.
+
+    A challenge token is a VALUE, not code: it belongs in `X402APIS_CLAIM_TOKEN`, settable from the
+    Render dashboard without touching this file. The old literal is kept as the fallback so nothing
+    changes for anyone who has not set it — **but the fallback is the WRONG TOKEN, which is why the
+    fallback is documented here rather than left to look correct.**
     """
     # NO TRAILING NEWLINE. Their check compares the body exactly and a 33-byte answer to a 32-byte
     # token fails it -- which is what happened on the first attempt. *A file that reads correctly to a
     # human is not the same as a file that matches a machine, and the machine is the one checking.*
-    return "44puwvQtnnsfeYjiEBmk-KxTyBJnU26b", 200, {"Content-Type": "text/plain; charset=utf-8"}
+    token = (os.getenv("X402APIS_CLAIM_TOKEN") or "").strip() or "44puwvQtnnsfeYjiEBmk-KxTyBJnU26b"
+    return token, 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 @app.route("/.well-known/paycheck.json")

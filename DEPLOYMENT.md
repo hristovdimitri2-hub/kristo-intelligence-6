@@ -93,7 +93,7 @@ Before deploying, you need:
    - **Region:** Frankfurt (closest to most users) or your region
    - **Runtime:** Python 3
    - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn --bind=0.0.0.0:$PORT --workers=1 --threads=8 --timeout=120 main:app`
+   - **Start Command:** `gunicorn --bind=0.0.0.0:$PORT --workers=1 --threads=16 --timeout=120 main:app`
    - **Instance Type:** Starter ($7/month, 512MB RAM — sufficient for MVP)
 
 5. Under **Advanced**, set the following environment variables (see

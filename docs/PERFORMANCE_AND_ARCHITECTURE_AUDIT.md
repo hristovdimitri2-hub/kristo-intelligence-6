@@ -105,7 +105,7 @@ these files (verified with a full search) — the discrepancy is only in the ass
 ### 2.2 Execution topology
 
 ```
-Render / Docker → gunicorn --workers=1 --threads=8 --timeout=120 main:app   (gthread, 1 process)
+Render / Docker → gunicorn --workers=1 --threads=16 --timeout=120 main:app   (gthread, 1 process)
    ├── 8 threads = the ENTIRE HTTP capacity (every blocking call = −12.5% capacity)
    ├── 11 background threads in the SAME process (monitor, dashboard scan, whale scan, agent,
    │    catalog, stripe snapshot, arbitrage, sentinel, keep-alive, reorg-watch-per-call …)

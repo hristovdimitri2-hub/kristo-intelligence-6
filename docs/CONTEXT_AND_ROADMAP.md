@@ -29,7 +29,7 @@
    - `66a0ce4` — **CDP Bazaar listing trigger** (02.11), which is the precondition for getting into the main x402 index.
    Since `push` = auto-deploy, the two go together — an owner decision, not an automatic action.
 
-2. **There is a contradiction about the production server.** `Procfile:1` and `Dockerfile` say `gunicorn --workers 1 --threads 8`; `TASK.md:107` (a snapshot from 30.09) claims that production runs on **`python main.py`** (werkzeug dev server) and that Procfile/gunicorn is **not used**. Both cannot be true. This changes the whole concurrency analysis (§3.4). It requires a check in the Render dashboard.
+2. **There is a contradiction about the production server.** `Procfile:1` and `Dockerfile` say `gunicorn --workers 1 --threads 16`; `TASK.md:107` (a snapshot from 30.09) claims that production runs on **`python main.py`** (werkzeug dev server) and that Procfile/gunicorn is **not used**. Both cannot be true. This changes the whole concurrency analysis (§3.4). It requires a check in the Render dashboard.
 
 3. **The financial position is clear and small.** On-chain: **16 rows / $0.052**; of these **3 external human wallets / $0.011**, 7 sampler rows / $0.021, 6 canary rows / $0.020. Stripe: $34.80 refunded, **net $0.00**. The market (self-measured): the leader in PayAPI makes ~$1.2/month with 2–4 buyers. **Traffic by itself decides nothing** — what is needed is the right small traffic: agents and operators that pay.
 
@@ -182,7 +182,7 @@ Revenue (on-chain, 16 rows / $0.052)
 
 ```
 [OPTION A — if production uses Procfile/Dockerfile]
-  1 process · gunicorn --workers 1 --threads 8 --timeout 120
+  1 process · gunicorn --workers 1 --threads 16 --timeout 120
   → 8 threads = the WHOLE HTTP capacity (every blocking call = −12.5%)
   → + ~11 background threads in the SAME process
 
