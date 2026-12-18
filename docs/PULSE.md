@@ -1,6 +1,6 @@
 # The x402 Pulse — 2026-12-18
 
-**Built 2026-12-18T06:59:50Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
+**Built 2026-12-18T11:36:56Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
 
 **Free, and meant to be.** *Re-run `scripts/build_pulse.py` to reproduce every line; it is read-only on every source it reads.*
 
@@ -13,13 +13,13 @@
 | resources in the last full scan | 50,723 | nsgoods | 2026-12-13T19:39:49 |
 | scan coverage of the index | 27.9% | nsgoods | 2026-12-13T19:39:49 |
 | median observed price | $0.005 | nsgoods | 2026-12-13T19:39:49 |
-| resources in the CDP Bazaar catalogue | 52,981 | CDP Bazaar | 2026-12-18 |
-| …of which we walked (all pages) | 52,981 | CDP Bazaar | 2026-12-18 |
-| distinct hosts in the Bazaar | 3,922 | CDP Bazaar | 2026-12-18 |
+| resources in the CDP Bazaar catalogue | 52,855 | CDP Bazaar | 2026-12-18 |
+| …of which we walked (all pages) | 52,855 | CDP Bazaar | 2026-12-18 |
+| distinct hosts in the Bazaar | 3,919 | CDP Bazaar | 2026-12-18 |
 
-**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **52,981** rows, and this run walked **53 pages** to count them.*
+**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **52,855** rows, and this run walked **53 pages** to count them.*
 
-*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 52,981-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
+*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 52,855-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
 
 ### Read this before quoting any market percentage below
 
@@ -35,19 +35,19 @@
 
 | what | value | as of |
 |---|---|---|
-| claimed calls over 30 days | **5,038,580** | 2026-12-18T06:30:27 |
-| endpoints whose usage comes from **two or fewer payers** | **50,021** of 54,994 | 2026-12-18T06:30:27 |
-| endpoints flagged wash-suspect | **27** | 2026-12-18T06:30:27 |
-| …their share of claimed calls | **3.3%** | 2026-12-18T06:30:27 |
-| paid but probe-dead endpoints | 1,531 | 2026-12-18T06:30:27 |
+| claimed calls over 30 days | **5,038,871** | 2026-12-18T07:32:58 |
+| endpoints whose usage comes from **two or fewer payers** | **50,107** of 54,992 | 2026-12-18T07:32:58 |
+| endpoints flagged wash-suspect | **27** | 2026-12-18T07:32:58 |
+| …their share of claimed calls | **3.3%** | 2026-12-18T07:32:58 |
+| paid but probe-dead endpoints | 1,512 | 2026-12-18T07:32:58 |
 
-**Read the second row against the first.** *50,021 endpoints of 54,994 have claimed usage from **two or fewer payers** — which is not fraud and is the shape of this market: one operator, one wallet, one endpoint, repeated. The wash-suspect count is small (27 endpoints) and the share of calls it touches is not (3.3%).*
+**Read the second row against the first.** *50,107 endpoints of 54,992 have claimed usage from **two or fewer payers** — which is not fraud and is the shape of this market: one operator, one wallet, one endpoint, repeated. The wash-suspect count is small (27 endpoints) and the share of calls it touches is not (3.3%).*
 
 *Their method, in their own words, because a number without it is an opinion:* **"Cross-check of CDP Bazaar 30-day usage aggregates (calls, unique payers, last-called) against independent 10-minute HTTP probes. 'wash_suspect' = claimed volume >=1000 calls with <=2 unique payers, >=20k calls per payer, or recent payments recorded against an endpoint that answers no valid x402 handshake. Plausibility heuristic over public aggregates — not proof of wash trading; we cannot see wallet linkage. Full write-up: wash-methodology v0.1."**
 
 **We take the aggregates and nothing else.** *Their per-endpoint scores ship in paid endpoints (`/api/v1/preflight`, `/api/v1/forensics`); nothing here is bought, and nothing per-endpoint is inferred. Their file does not mention our host.*
 
-**Concentration of the catalogue:** *the largest single host holds **3.7%** of the **52,981 rows** this run walked — **not** of the 52,981 in the catalogue, and the difference matters at this scale: the walk is complete, so the two are the same here, and saying which one a percentage is over is the whole point.*
+**Concentration of the catalogue:** *the largest single host holds **3.71%** of the **52,855 rows** this run walked — **not** of the 52,855 in the catalogue, and the difference matters at this scale: the walk is complete, so the two are the same here, and saying which one a percentage is over is the whole point.*
 
 ### Two payabilities, and why they are not one number
 
@@ -64,17 +64,17 @@
 
 | what | value | source | as of |
 |---|---|---|---|
-| classified payer addresses | 2,759 | CipherHouse | 2026-12-18 00:18:36 UTC |
-| share behaving like scripts | 63% | CipherHouse | 2026-12-18 00:18:36 UTC |
-| top-10 hosts' share of Bazaar rows | 18.1% | CDP Bazaar | 2026-12-18 |
+| classified payer addresses | 2,737 | CipherHouse | 2026-12-18 08:49:28 UTC |
+| share behaving like scripts | 62.8% | CipherHouse | 2026-12-18 08:49:28 UTC |
+| top-10 hosts' share of Bazaar rows | 18.2% | CDP Bazaar | 2026-12-18 |
 
 **A correction they published about themselves, carried here because it is the same defect class this project keeps finding:** *their window math assumed 2 s blocks until 6 Dec, so figures published before then covered ~3 days, not 30*
 
 ### The one payer figure that a seller cannot see
 
-**30.2% of classified payer addresses are *operator test* — payers whose public Base USDC funding traces back to the seller they pay.** *(their definition; 833 of 2,759 classified addresses, as of 2026-12-18 00:18:36 UTC)*
+**30.5% of classified payer addresses are *operator test* — payers whose public Base USDC funding traces back to the seller they pay.** *(their definition; 836 of 2,737 classified addresses, as of 2026-12-18 08:49:28 UTC)*
 
-*The same sample, all four classes:* **169 agent · 833 operator test · 18 human** — *so the addresses that look human are 18 of 2,759, which is a different order of magnitude from every other class.*
+*The same sample, all four classes:* **167 agent · 836 operator test · 16 human** — *so the addresses that look human are 16 of 2,737, which is a different order of magnitude from every other class.*
 
 *Their own words for why it matters:* **"Seller-side counts such as settlements, paying wallets or 'organic' filters see these payers as customers, because nothing in the payment itself says otherwise."**
 
@@ -84,10 +84,10 @@
 
 ## 3. Our place
 
-*Computed from the field above at 2026-12-18T06:59:50Z. A null is ABSENT, which is not the same as being last.*
+*Computed from the field above at 2026-12-18T11:36:56Z. A null is ABSENT, which is not the same as being last.*
 
 * **x402 Trust:** **not on the graded board** — *absent from the graded board.*
-* **CDP Bazaar:** **17 rows** listed of 52,981 resources from 3,922 distinct hosts (**0.032%**).
+* **CDP Bazaar:** **17 rows** listed of 52,855 resources from 3,919 distinct hosts (**0.032%**).
   * Our listed paths: `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`, `/api/v1/demand-census`, `/api/v1/endpoint-demand`, `/api/v1/signal`, `/api/v1/verify-seller`, `/api/v1/whaleflow`, `/mcp#get_arbitrage_opportunities`, `/mcp#get_bot_status`, `/mcp#get_demand_census`, `/mcp#get_market_stats`, `/mcp#get_onchain_sales`, `/mcp#get_trading_signal`, `/mcp#get_whale_flow`, `/mcp#verify_seller_receiver`
 * **Price:** our floor is **$0.005** against a market median of **$0.005** — *at or below the median.*
 * **As others rate us:** *Agent Economy reports **$0.16 settled (14d)** and **0 organic paying agents** of **6 paying wallets** — *the same conclusion our own chain read reached independently, from the other side.*
@@ -99,7 +99,8 @@
 
 | what | was | now | change |
 |---|---|---|---|
-| `field.bazaar_rows_returned` | 52990 | 52981 | -9 |
+| `field.bazaar_rows_returned` | 52981 | 52855 | -126 |
+| `field.bazaar_distinct_hosts` | 3922 | 3919 | -3 |
 
 *The series is the product: this document is regenerated daily and each run appends one point.*
 
