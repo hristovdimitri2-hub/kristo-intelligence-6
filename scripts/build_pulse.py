@@ -802,99 +802,66 @@ def src_obols_digest():
     agents actually pay for. *Their own framing: "what agents actually pay for, not looping
     volume."*
 
-    HOW IT IS READ, and the honesty of the method matters here because the digest arrives by
-    EMAIL, not by API: this reads the newest digest from the project mailbox over IMAP
-    READ-ONLY -- never marking, moving or deleting -- and parses its numbered rows. A mailbox
-    credential is used for READING only, and nothing is sent.
+    WHY IT READS A COMMITTED FILE AND NOT A MAILBOX, and this is a correction made the hard
+    way. The first version opened IMAP with credentials from `.env` -- which works on the
+    machine that has `.env` and **failed in CI with "no .env to read the mailbox from"**,
+    because `.env` is gitignored by design. Three things were wrong with it:
 
-    OUR ABSENCE IS RECORDED WITH THE DATE IT WAS MEASURED, because the owner is right that it
-    is a measurement. A service that is not on a demand board is not thereby unmeasured; it is
-    measured as absent, and an absent row with a date is a fact where a missing row is a hope.
+      1. it made the pulse depend on a SECRET to build, when the builder's promise is that
+         anyone can reproduce it with no install step and no credential;
+      2. it made the daily job fail on a step unrelated to market data;
+      3. it read a MAILBOX inside a market document's builder -- a credential-using side
+         effect in the one script meant to be a read-only observer of public pages.
+
+    **The right shape is the one here: a digest that ARRIVES by email is DATA, not a live
+    source.** *`scripts/fetch_obols_digest.py` captures it, `docs/OBOLS_DIGEST.json` holds it,
+    and this reads the committed file -- like every other source reads a public page, except
+    that this one reads a file in its own repository, which its `method` says.*
+
+    AND IT IS MORE HONEST FOR A DAILY DOCUMENT: *an email that arrived on the 17th is a dated
+    artifact, and an artifact with a date is what the attribution rule wants.*
     """
-    import email as _email
-    import imaplib
-
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    env = {}
-    try:
-        with open(os.path.join(root, ".env"), encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if line and not line.startswith("#") and "=" in line:
-                    k, v = line.split("=", 1)
-                    env[k.strip()] = v.strip().strip('"').strip("'")
-    except OSError:
-        return unreadable("Obols Demand Digest", "no .env to read the mailbox from")
-    user = env.get("SMTP_USER")
-    pw = env.get("SMTP_APP_PASSWORD")
-    if not user or not pw:
+    path = os.path.join(ROOT, "docs", "OBOLS_DIGEST.json")
+    if not os.path.exists(path):
         return unreadable("Obols Demand Digest",
-                          "SMTP_USER / SMTP_APP_PASSWORD absent from .env")
-
+                          "docs/OBOLS_DIGEST.json is missing; run "
+                          "scripts/fetch_obols_digest.py to capture the latest digest")
     try:
-        M = imaplib.IMAP4_SSL(env.get("SMTP_HOST") or "imap.gmail.com")
-        M.login(user, pw)
-        M.select("INBOX", readonly=True)          # READ-ONLY, deliberately
-        typ, data = M.search(None, "SINCE", "01-Dec-2026")
-        ids = data[0].split()
-        body, date = None, None
-        for i in reversed(ids):
-            typ, dd = M.fetch(i, "(RFC822)")
-            if not dd or not dd[0]:
-                continue
-            msg = _email.message_from_bytes(dd[0][1])
-            if "obols demand digest" not in str(msg.get("Subject", "")).lower():
-                continue
-            date = str(msg.get("Date"))
-            if msg.is_multipart():
-                for part in msg.walk():
-                    if part.get_content_type() == "text/plain":
-                        body = part.get_payload(decode=True).decode("utf-8", "replace")
-                        break
-            else:
-                body = msg.get_payload(decode=True).decode("utf-8", "replace")
-            break
-        M.logout()
+        with open(path, encoding="utf-8") as fh:
+            d = json.load(fh)
     except Exception as exc:
-        return unreadable("Obols Demand Digest",
-                          "mailbox read failed: %s: %s" % (type(exc).__name__, exc))
+        return unreadable("Obols Demand Digest", "unreadable capture file: %s" % exc)
 
-    if not body:
-        return unreadable("Obols Demand Digest", "no digest found in the mailbox")
-
-    rows = re.findall(r"^\s*(\d+)\.\s+(.+?)\s{2,}(\d+)\s+payers/30d\s+~\s+(\d+)\s+calls/payer",
-                      body, re.M)
-    header = re.search(r"Obols Demand Digest\s*[—-]\s*(\d{4}-\d{2}-\d{2})", body)
+    ranked = d.get("top_25") or []
+    date = d.get("received")
     out = {
-        "digest_date": header.group(1) if header else None,
+        "digest_date": d.get("digest_date"),
         "received": date,
-        "source_url": "https://shop.obols.net/feed (delivered by email)",
-        "method": ("read READ-ONLY from the project mailbox over IMAP, parsing the digest's "
-                   "own numbered rows; nothing was sent, marked or moved"),
+        "source_url": d.get("source_url"),
+        "captured_at": d.get("captured_at"),
+        "method": d.get("method"),
+        "categories_parsed": figure(len(ranked), "Obols Demand Digest", date, "numbered rows"),
+        "top_25": ranked,
     }
-    if not rows:
-        out["parse"] = unreadable("Obols Demand Digest", "digest found but no rows parsed")
+    if not ranked:
+        out["parse"] = unreadable("Obols Demand Digest",
+                                  "capture file holds no rows; the digest format may have "
+                                  "changed -- re-run scripts/fetch_obols_digest.py")
         return out
-
-    out["categories_parsed"] = figure(len(rows), "Obols Demand Digest", date, "numbered rows")
-    ranked = [{"rank": int(r), "category": n.strip(), "payers_30d": int(p),
-               "calls_per_payer": int(c)} for r, n, p, c in rows]
-    out["top_25"] = ranked
-    if ranked:
-        out["leader"] = figure(ranked[0]["payers_30d"], "Obols Demand Digest", date,
-                               "rank 1: %s" % ranked[0]["category"])
-        out["floor_of_top_25"] = figure(min(r["payers_30d"] for r in ranked),
-                                        "Obols Demand Digest", date,
-                                        "the smallest distinct-payer count inside the 25")
+    out["leader"] = figure(ranked[0]["payers_30d"], "Obols Demand Digest", date,
+                           "rank 1: %s" % ranked[0]["category"])
+    out["floor_of_top_25"] = figure(min(r["payers_30d"] for r in ranked),
+                                    "Obols Demand Digest", date,
+                                    "the smallest distinct-payer count inside the 25")
 
     # ── OUR ABSENCE, WITH THE DATE IT WAS MEASURED ──────────────────────────────
-    lowered = body.lower()
-    present = ("kristo" in lowered) or (OUR_HOST in lowered)
+    raw = (d.get("raw_excerpt") or "") + json.dumps(ranked)
+    present = ("kristo" in raw.lower()) or (OUR_HOST in raw)
     out["we_are_listed"] = {
         "value": present,
         "source": "Obols Demand Digest",
         "as_of": date,
-        "method": ("our host or brand string searched in the whole digest text; a TRUE here "
+        "method": ("our host or brand string searched in the captured digest; a TRUE here "
                    "would mean we appear in the top 25 by distinct payers"),
         "measured_at": NOW,
         "note": ("MEASURED ABSENCE, not an opinion. We are not in the top 25 by 30-day "
@@ -903,7 +870,7 @@ def src_obols_digest():
     }
     if not present:
         out["our_absence_recorded"] = "%s: not in the top %d by 30-day distinct payers" % (
-            header.group(1) if header else date, len(rows))
+            d.get("digest_date") or date, len(ranked))
     return out
 
 

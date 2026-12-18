@@ -1,0 +1,165 @@
+{
+ "schema_version": "1.0",
+ "what_this_is": "The Obols Demand Digest, captured from the project mailbox and COMMITTED, because it arrives by email and a document that must be reproducible cannot read a mailbox at build time.",
+ "digest_date": "2026-12-18",
+ "received": "Thu, 17 Dec 2026 22:39:25 -0800 (PST)",
+ "email_subject": "Your Obols Demand Digest (week of 2026-12-18)",
+ "source_url": "https://shop.obols.net/feed (delivered by email)",
+ "captured_by": "scripts/fetch_obols_digest.py",
+ "captured_at": "2026-12-18T14:26:09.276947+00:00",
+ "method": "read READ-ONLY from the project mailbox over IMAP by a separate capture script; the pulse reads THIS FILE, never a mailbox, so the pulse needs no credential",
+ "rows_parsed": 25,
+ "top_25": [
+  {
+   "rank": 1,
+   "category": "X Pay",
+   "payers_30d": 338,
+   "calls_per_payer": 464
+  },
+  {
+   "rank": 2,
+   "category": "api.loyalspark.online",
+   "payers_30d": 67,
+   "calls_per_payer": 10
+  },
+  {
+   "rank": 3,
+   "category": "Laso Finance",
+   "payers_30d": 44,
+   "calls_per_payer": 1
+  },
+  {
+   "rank": 4,
+   "category": "Bitrefill",
+   "payers_30d": 38,
+   "calls_per_payer": 5
+  },
+  {
+   "rank": 5,
+   "category": "API recommendation",
+   "payers_30d": 20,
+   "calls_per_payer": 114
+  },
+  {
+   "rank": 6,
+   "category": "Weather forecast by city",
+   "payers_30d": 19,
+   "calls_per_payer": 9
+  },
+  {
+   "rank": 7,
+   "category": "Token Price",
+   "payers_30d": 18,
+   "calls_per_payer": 104
+  },
+  {
+   "rank": 8,
+   "category": "Currency Exchange Rate",
+   "payers_30d": 18,
+   "calls_per_payer": 65
+  },
+  {
+   "rank": 9,
+   "category": "StableTravel",
+   "payers_30d": 17,
+   "calls_per_payer": 18
+  },
+  {
+   "rank": 10,
+   "category": "Market News",
+   "payers_30d": 17,
+   "calls_per_payer": 14
+  },
+  {
+   "rank": 11,
+   "category": "oraclepost.higgsfield.app",
+   "payers_30d": 17,
+   "calls_per_payer": 10
+  },
+  {
+   "rank": 12,
+   "category": "Web Page to Markdown Web Scraper",
+   "payers_30d": 14,
+   "calls_per_payer": 35
+  },
+  {
+   "rank": 13,
+   "category": "News search",
+   "payers_30d": 12,
+   "calls_per_payer": 6
+  },
+  {
+   "rank": 14,
+   "category": "Glassnode",
+   "payers_30d": 12,
+   "calls_per_payer": 3
+  },
+  {
+   "rank": 15,
+   "category": "api.x402node.dev",
+   "payers_30d": 12,
+   "calls_per_payer": 2
+  },
+  {
+   "rank": 16,
+   "category": "cloud.trycorpus.ai",
+   "payers_30d": 12,
+   "calls_per_payer": 1
+  },
+  {
+   "rank": 17,
+   "category": "api.node4all.com",
+   "payers_30d": 11,
+   "calls_per_payer": 2
+  },
+  {
+   "rank": 18,
+   "category": "USDC balance",
+   "payers_30d": 10,
+   "calls_per_payer": 17
+  },
+  {
+   "rank": 19,
+   "category": "gamemaxxing.baes.so",
+   "payers_30d": 10,
+   "calls_per_payer": 6
+  },
+  {
+   "rank": 20,
+   "category": "api.clobradar.com",
+   "payers_30d": 10,
+   "calls_per_payer": 1
+  },
+  {
+   "rank": 21,
+   "category": "Wikipedia Article Summary",
+   "payers_30d": 9,
+   "calls_per_payer": 3
+  },
+  {
+   "rank": 22,
+   "category": "agent.connskill.com",
+   "payers_30d": 9,
+   "calls_per_payer": 2
+  },
+  {
+   "rank": 23,
+   "category": "StableEnrich",
+   "payers_30d": 8,
+   "calls_per_payer": 64
+  },
+  {
+   "rank": 24,
+   "category": "Weather forecast",
+   "payers_30d": 8,
+   "calls_per_payer": 11
+  },
+  {
+   "rank": 25,
+   "category": "crypto-news",
+   "payers_30d": 8,
+   "calls_per_payer": 4
+  }
+ ],
+ "raw_excerpt": "Here is this week's Obols Demand Digest.\r\n\r\nThe top of the x402 market, by 30-day distinct payers — what agents\r\nactually pay for, not looping volume.\r\n\r\nObols Demand Digest — 2026-12-18\r\nTop 25 x402 categories by 30-day distinct payers (public CDP Bazaar discovery data)\r\n\r\n 1. X Pay                                 338 payers/30d   ~  464 calls/payer\r\n 2. api.loyalspark.online                  67 payers/30d   ~   10 calls/payer\r\n 3. Laso Finance                           44 payers/30d   ~    1 calls/payer\r\n 4. Bitrefill                              38 payers/30d   ~    5 calls/payer\r\n 5. API recommendation                     20 payers/30d   ~  114 calls/payer\r\n 6. Weather forecast by city               19 payers/30d   ~    9 calls/payer\r\n 7. Token Price                            18 payers/30d   ~  104 calls/payer\r\n 8. Currency Exchange Rate                 18 payers/30d   ~   65 calls/payer\r\n 9. StableTravel                           17 payers/30d   ~   18 calls/payer\r\n10. Market News                            17 payers/30d   ~   14 calls/payer\r\n11. oraclepost.higgsfield.app              17 payers/30d   ~   10 calls/payer\r\n12. Web Page to Markdown Web Scraper       14 payers/30d   ~   35 calls/payer\r\n13. News search                            12 payers/30d   ~    6 calls/payer\r\n14. Glassnode                              12 payers/30d   ~    3 calls/payer\r\n15. api.x402node.dev                       12 payers/30d   ~    2 calls/payer\r\n16. cloud.trycorpus.ai                     12 payers/30d   ~    1 calls/payer\r\n17. api.node4all.com                       11 payers/30d   ~    2 calls/payer\r\n18. USDC balance                           10 payers/30d   ~   17 calls/payer\r\n19. gamemaxxing.baes.so                    10 payers/30d   ~    6 calls/payer\r\n20. api.clobradar.com                      10 payers/30d   ~    1 calls/payer\r\n21. Wikipedia Article Summary               9 payers/30d   ~    3 calls/payer\r\n22. agent.connskill.com                     9 payers/30d   ~    2 calls/payer\r\n23. StableEnrich                            8 payers/30d   ~   64 calls/payer\r\n24. Weather forecast                        8 payers/30d   ~   11 calls/payer\r\n25. crypto-news                             8 payers/30d   ~    4 calls/payer\r\n\r\nReading: the top of the market is dominated by high-call utility SKUs that\r\nearn on volume. The price ceiling sits far above the market median — the\r\nopen lane is premium, differentiated goods. This digest is refreshed daily;\r\nask for a category-specific cut anytime.\r\n\r\nSource: CDP Bazaar discovery API, public stats, snapshot 2026-12-18.\r\n\r\n\r\nECOSYSTEM HEALTH (x402 Utility Observatory, 2026-12-17)\r\n- Directory: 1,834 listings (1,583 online, 17 verified, 1,237 with external buyers/30d)\r\n- Blockchain: 23,043 buyers/30d across 119 listings\r\n- Data: 8,822 buyers/30d across 640 listings\r\n- AI: 8,594 buyers/30d across 252 listings\r\n- Probe pass (top-30 listings, our vantage): 21/30 alive, median 456ms\r\n- Trust: 25/30 probed leaders publish the x402 discovery doc (83.3%)\r\n- Payment rail (x402): 59,297 knocks, 881 settlements (1.49%)\r\n- Week over week (vs 2026-12-16): +13 listings, +0 online\r\n- This shop: online, 26 unique buyers/30d, $58.90 volume/30d\r\n- Full dataset: GET https://shop.obols.net/v1/data/utility-observatory — $0.02 USDC.\r\n\r\nLAB MEMORY (what the lab's durable market knowledge concluded):\r\n- [2026-12-07] On 2026-12-07, research-lab's market reading ranked the x402\r\n  shop's monetization opportunities: #1 /snapshot/x402-demand-lane (37 knocks →\r\n  5 settlements → $2.50, the shop's highest ARPU at $0.50/settlement, 50x the…\r\n- Pricing note: `/v1/prices` has 88 settlements at $0.00 revenue — the second-\r\n  highest settle count on the shop and it's free; the lab says tagging it $0.005\r\n  would convert without a line of new production. | Involving:…\r\n- Ranked #5: Bundle packs + Estate Pass. /bundle/converters converts 4 of 35\r\n  knocks for $0.80 ($0.20 avg, 11% settle rate — 40x the shop's average\r\n  conversion) and /"
+}
