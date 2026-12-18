@@ -38,6 +38,10 @@ EXPECTED_CANONICAL_PATHS = [
     # reason as the census: the order of the eight above is frozen by this test, and a promotion has
     # no business reshuffling what directories already list.
     "/api/v1/endpoint-demand",
+    # Appended 18.12.2026, when the cheap tier became a route of its own. Appended for the
+    # same reason as every entry above it: the order of the nine before it is frozen, and a
+    # new publication has no business reshuffling what directories already list.
+    "/api/v1/verify-seller/cached",
 ]
 
 #: THE FIVE ALIASES LIVE IN A SEPARATE `aliases[]` ARRAY, NOT IN THIS LIST, AND THAT

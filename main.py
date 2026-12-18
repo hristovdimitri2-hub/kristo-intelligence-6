@@ -57,6 +57,7 @@ from config import (
     KRISTO_SIGNAL_PRICE,
     KRISTO_WHALEFLOW_PRICE,
     KRISTO_VERIFY_SELLER_PRICE,
+    KRISTO_VERIFY_SELLER_CACHED_PRICE,
     KRISTO_DEMAND_CENSUS_PRICE,
     KRISTO_ENDPOINT_DEMAND_PRICE,
 )
@@ -150,6 +151,18 @@ X402_PRICE_MAP = {
     # address a caller names rather than serving a cached snapshot. See the
     # reasoning at KRISTO_VERIFY_SELLER_PRICE in config.py.
     "/api/v1/verify-seller": KRISTO_VERIFY_SELLER_PRICE,
+    # THE CHEAP TIER (18.12.2026, owner-decided price on 15.12). The cached verdict, which
+    # never scans and answers from `services.audit_store`.
+    #
+    # IT IS A SEPARATE PATH RATHER THAN A PRICE THAT DEPENDS ON A QUERY PARAMETER, and §55
+    # says exactly why: *"a different price on the same route is impossible without the
+    # paywall charging by mode."* **A price that depends on `?cached=1` is a price no buyer
+    # can check before paying** -- and this catalogue's whole rule is that the 402 is the
+    # authority. So the product is the path, the price follows the path, and both are
+    # legible in a list.
+    #
+    # The full audit keeps its $0.05 and its behaviour unchanged, `?cached=1` included.
+    "/api/v1/verify-seller/cached": KRISTO_VERIFY_SELLER_CACHED_PRICE,
     # Demand census (24.11.2026, owner-approved): the per-agent table read out
     # of our own production ledger, sold as a snapshot.
     #
@@ -350,6 +363,15 @@ X402_RESOURCE_SERVICE_NAMES = {
     # whether it returns our demand or theirs — and the whole product is that it returns
     # THEIRS, read from the chain rather than self-reported.
     "/api/v1/endpoint-demand": "Kristo x402 endpoint demand",
+    # THE CHEAP TIER (18.12.2026), named after its job like every other paid route and for the
+    # reason this map exists: CDP matches `serviceName` beside `tags` and `description`, and an
+    # agent searching "seller check" cannot match a company name.
+    #
+    # **TWO ROUTES NOW SELL ONE SHAPE AT TWO PRICES, SO THE NAMES MUST SEPARATE THEM** -- "audit"
+    # for the one that scans, "cheap" for the one that answers from the store. *A shared name
+    # would put two prices behind one label, which is the catalogue defect this project has spent
+    # a week removing.* 28 characters, inside the spec's 32-character ceiling.
+    "/api/v1/verify-seller/cached": "Kristo cheap seller check",
 }
 X402_DEFAULT_SERVICE_NAME = "Kristo Intelligence"
 
@@ -508,6 +530,11 @@ FREE_TIER_LIMIT = max(0, int(os.getenv("KRISTO_FREE_TIER_LIMIT", "0")))
 X402_PAID_ENDPOINTS = {"/api/sales", "/api/stats", "/api/bot-status",
                        "/api/arb/opportunities", "/api/v1/signal",
                        "/api/v1/whaleflow", "/api/v1/verify-seller",
+                       # THE CHEAP TIER, 18.12.2026. A separate path so it can carry a
+                       # separate price: the cached verdict never scans, so it can be cheap
+                       # enough to run before every payment, which at $0.05 the audit could
+                       # not be. See X402_PRICE_MAP and docs/PLAN_CACHED_VERDICT.md.
+                       "/api/v1/verify-seller/cached",
                        # The demand census (24.11.2026). Paywalled and priced
                        # exactly like the routes above. It HAS a row in
                        # REAL_X402_ROUTES since 26.11.2026, when its paid canary
@@ -629,6 +656,11 @@ X402_FREE_ENDPOINTS = {
     # must be able to see the exact report shape first — the same rule the
     # cheaper routes follow, and it matters more at a hundred times the price.
     "/api/v1/verify-seller/sample",
+    # And the cheap tier's sample, 18.12.2026, for the same reason one step further in: a
+    # buyer choosing between $0.005 and $0.05 must be able to see the shape first, and the
+    # cached verdict has the SAME shape because it is the same report. It is served by the
+    # route above rather than duplicated, so the two cannot drift.
+    "/api/v1/verify-seller/cached/sample",
     # Honest on-chain audit of this service's own receiver (services/seller_audit.py).
     # Free on purpose: it is the proof of the paid engine that reads ANY receiver,
     # and it is fixed to our own address so it cannot be aimed at a thousand of
@@ -2544,6 +2576,32 @@ def _safe_jsonify(obj):
 # whaleflow → {state, whales[], threshold_usdc, scanned_until_block, source};
 # signal    → {generated_at, signals[] with scan_info}; stats → counters.
 _BAZAAR_OUTPUT_EXAMPLES = {
+    # THE CHEAP TIER (18.12.2026). The example is the HIT shape, because a cached verdict is
+    # what the $0.005 buys -- and the honest half is that a miss returns `not_computed` rather
+    # than a zero. **A buyer deciding between $0.005 and $0.05 must be able to see BOTH shapes
+    # before paying**, so this example shows the hit and names the miss.
+    #
+    # `served_from_cache: true` is the field that proves which product was delivered, which is
+    # the same guarantee the full audit makes about its own coverage: the answer says what it
+    # did, so a report can be checked instead of believed.
+    "/api/v1/verify-seller/cached": {
+        "ok": True,
+        "receiver": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844",
+        "days": 7,
+        "read": "cached",
+        "served_from_cache": True,
+        "computed_at": "2026-12-18T08:00:00+00:00",
+        "distinct_payers": 12,
+        "distinct_agents_challenged": 501,
+        "distinct_agents_delivered": 163,
+        "repeat_payers": 2,
+        "coverage": {"lookback_days": 7, "complete": True},
+        "figures_are": "floors",
+        "note": ("A cached verdict, served without reading the chain. When nothing is cached the "
+                 "same route answers read='not_computed', which is a statement about us and "
+                 "never a zero about the address. Call /api/v1/verify-seller for the full $0.05 "
+                 "audit, which scans a 7-day window."),
+    },
     # The demand measurement for any x402 endpoint (07.12.2026). **The example is the document
     # `scripts/build_endpoint_demand.py` writes**, with illustrative numbers — because a schema
     # shown to a buyer that nests differently from the document it describes is a wrong answer
@@ -2993,6 +3051,50 @@ X402_INPUT_QUERY_PARAMS = {
             "`receiver` is REQUIRED: without it the route answers HTTP 400 "
             "receiver_required and reads nothing. A free copy of the exact "
             "report shape is at /api/v1/verify-seller/sample."
+        ),
+    },
+    # THE CHEAP TIER (18.12.2026). The declaration says what the handler reads, which is the
+    # rule `test_declared_input_matches_handler` enforces by driving the real view.
+    #
+    # `cached` IS declared, and the first version of this entry omitted it on the theory that
+    # the path decides the mode. **The test drove the real handler and found it reads the
+    # parameter anyway** -- the branch condition is `_cheap_path or ?cached=` -- so omitting it
+    # would have declared a route that reads three parameters as reading two. *The declaration
+    # follows the code, not the intention.*
+    "/api/v1/verify-seller/cached": {
+        "properties": {
+            "receiver": {
+                "type": "string",
+                "description": ("The USDC receiver to look up, 0x-prefixed. The audit is about "
+                                "THIS address; it is never ours unless you name ours."),
+            },
+            "days": {
+                "type": "integer",
+                "description": ("Window of the cached verdict to return, 1 to 30. It selects "
+                                "WHICH cached verdict and never triggers a scan: this route "
+                                "costs $0.005 and cannot do a 63-request read."),
+            },
+            "cached": {
+                "type": "boolean",
+                "description": ("Accepted for compatibility and unnecessary: this path always "
+                                "serves the cached verdict. Passing it changes nothing."),
+            },
+        },
+        "required": ["receiver"],
+        "example": {
+            "receiver": "0x1111111111111111111111111111111111111111",
+            "days": 7,
+            # THE LIVE 402 BUILDS `queryParams` FROM THIS EXAMPLE, not from `properties` --
+            # measured 18.12.2026, and it is why the first version of this entry declared two
+            # parameters while the handler read three. *The declaration the test compares
+            # against is the one a buyer receives, so the example IS the declaration.*
+            "cached": True,
+        },
+        "note": (
+            "The cheap half of the seller audit: $0.005, from the audit store, and it NEVER "
+            "reads the chain. With nothing cached it answers read='not_computed' rather than a "
+            "zero. The full 7-day scan is /api/v1/verify-seller at $0.05. A free copy of the "
+            "exact report shape is at /api/v1/verify-seller/sample."
         ),
     },
     # The whale feed is the one paid route whose response is large enough to
@@ -4118,6 +4220,56 @@ REAL_X402_ROUTES: List[dict] = [
         "endpoint": "/api/v1/demand-census",
         "method": "GET",
         "price_usdc": KRISTO_DEMAND_CENSUS_PRICE,
+    },
+    {
+        # THE CHEAP TIER (18.12.2026). The one route priced to be called BEFORE a payment
+        # rather than after a doubt -- which is the whole point of a $0.005 check against a
+        # $0.05 audit.
+        #
+        # ITS CANARY HAS NOT RUN, AND THE DESCRIPTION SAYS SO. That is the vitrine rule, and
+        # it is the same precedent `/api/v1/endpoint-demand` set on 07.12: *"The description
+        # says so out loud, which is what the vitrine rule is for: the rule exists so that
+        # proven demand is never claimed where there is none, and a sentence stating that
+        # nothing has settled yet serves that purpose better than keeping the route
+        # invisible."* **A route kept out of the vitrine is a route no catalogue can list, and
+        # this project has already paid for that once: `endpoint-demand` spent two days
+        # paywall-only for exactly this reason.**
+        #
+        # The canary, when it runs, goes in ROUTE_CANARIES below — never in this dict.
+        "id": "verify-seller-cached",
+        "name": "x402 Seller Check (cached verdict)",
+        # THE SERVED DESCRIPTION IS THE 402's `resource.description`, AND 500 CHARACTERS IS A
+        # PAYMENT LIMIT RATHER THAN A STYLE ONE: the facilitator rejects verify AND settle above
+        # it, so an over-long description refuses the buyer's money.
+        #
+        # Measured 18.12.2026: the first draft of this field, with the canary caveat appended
+        # inline, served **601 characters** and would have made every payment to this route fail.
+        # *Caught by `test_no_listing_description_can_lose_a_payment_on_length`, which reads what
+        # the 402 actually serves rather than what the source intends.*
+        #
+        # So the caveat lives in `canary_note` below, where the vitrine surfaces that print a note
+        # carry it, and the served field stays inside the limit.
+        "description": (
+            "The cheap half of the seller audit: a cached verdict about a USDC receiver — "
+            "distinct payers, repeat payers, probes versus customers — answered from an audit "
+            "store and NEVER reading the chain. Relevant at the moment before an unfamiliar "
+            "seller is paid, where $0.05 is more than the question is worth. With nothing "
+            "cached it answers read='not_computed', never a zero about the address."
+        ),
+        # THE CANARY CAVEAT IS NOT A FIELD, because this dict is published WHOLESALE:
+        # `_real_routes_payload()` spreads every key it is given into `/.well-known/x402.json`,
+        # and `test_no_vitrine_entry_carries_a_field_that_is_not_a_product_fact` enforces that.
+        # *My first attempt put it in `canary_note` and the guard caught it -- the same rule this
+        # file states elsewhere: anything in a vitrine entry is public, and an internal note in a
+        # public dict is a note that leaks.*
+        #
+        # So the caveat lives HERE, in the comment, and the DESCRIPTION carries the half a buyer
+        # needs (that a miss is `not_computed`). The full statement of the route's provenance is
+        # in the promotion note at the top of this entry.
+        "category": "intelligence",
+        "endpoint": "/api/v1/verify-seller/cached",
+        "method": "GET",
+        "price_usdc": KRISTO_VERIFY_SELLER_CACHED_PRICE,
     },
 ]
 

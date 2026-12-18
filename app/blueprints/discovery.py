@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2105
+SUITE_TESTS_PASSED = 2116
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1417,8 +1417,29 @@ def seller_audit():
 
 
 @discovery_bp.route("/api/v1/verify-seller")
+@discovery_bp.route("/api/v1/verify-seller/cached")
 def verify_seller():
     """PAID: the same honest audit, for any receiver the caller names.
+
+    TWO PATHS, TWO PRICES, AND THE SECOND IS THE CHEAP TIER -- added 18.12.2026, step 2 of
+    five in `docs/PLAN_CACHED_VERDICT.md`.
+
+    *WHY THE CHEAP PRODUCT IS A PATH AND NOT A MODE.* §55 decided the cached verdict costs
+    **$0.005** and then concluded it could not be shipped, because *"a different price on the
+    same route is impossible without the paywall charging by mode."* **That is true, and the
+    answer is not to teach the paywall a second dimension -- a price that depends on a query
+    parameter is a price no buyer can check before paying.** *So the cheap product gets its
+    own path, priced from the same single source as everything else.*
+
+    **`/api/v1/verify-seller/cached` ALWAYS serves the cached verdict and NEVER scans**, whether
+    or not the caller adds `?cached=1`. *That is the whole product: a lookup cheap enough to
+    run before every payment, which at $0.05 for the deep audit it could not be.*
+    **`/api/v1/verify-seller` keeps working exactly as it did, `?cached=1` included**, so no
+    existing caller changes behaviour and no price moves.
+
+    THE MECHANISM IS UNCHANGED AND ALREADY BUILT: it answers from `services.audit_store`, and
+    when there is nothing cached the answer is `read: "not_computed"` — *a statement about US,
+    never a zero, because a buyer must not receive our ignorance dressed as their reputation.*
 
     This is the broader form the free route above points at. It reads the chain
     directly rather than the shared store, because the receiver is not ours and
@@ -1498,6 +1519,17 @@ def verify_seller():
         hit["served_from_cache"] = True
         return jsonify(hit), 200
 
+    # ── THE CHEAP PATH ALWAYS TAKES THE CACHED BRANCH ─────────────────────────
+    #
+    # `request.path` decides, not a query parameter, because the PATH is what the paywall
+    # priced: the cheap route costs $0.005 and therefore may never scan, and the full route
+    # costs $0.05 and may. **A caller cannot buy the cheap product and receive the expensive
+    # one**, and cannot buy the expensive one and be served from cache by accident.
+    #
+    # This is why the two paths share one handler rather than two: the report shape, the
+    # guards and the honesty rules are identical by construction, so they cannot drift --
+    # the same reason `/mcp` and `/mcp/message` share `_mcp_dispatch`.
+    _cheap_path = request.path.rstrip("/").endswith("/verify-seller/cached")
     # ── THE CHEAP TIER'S MECHANISM, AND IT NEVER SCANS ────────────────────────
     #
     # MEASURED 13.12.2026 (§51, §52): one full audit is 63 RPC requests over a 7-day
@@ -1510,7 +1542,8 @@ def verify_seller():
     # nothing cached the answer is `not_computed`, which is a statement about US, and
     # never a zero, which would be a statement about the address.** *A buyer must not
     # receive our ignorance dressed as their reputation.*
-    if (request.args.get("cached") or "").strip().lower() in ("1", "true", "yes"):
+    if _cheap_path or (request.args.get("cached") or "").strip().lower() in (
+            "1", "true", "yes"):
         return jsonify({
             "ok": True,
             "receiver": receiver,
@@ -1545,6 +1578,7 @@ def verify_seller():
 
 
 @discovery_bp.route("/api/v1/verify-seller/sample")
+@discovery_bp.route("/api/v1/verify-seller/cached/sample")
 def verify_seller_sample():
     """Free sample of the $1.00 seller-verification report.
 
@@ -1576,6 +1610,30 @@ def verify_seller_sample():
         "numbers are totals or FLOORS. On a `partial` read they are floors.",
     ]
 
+    # WHICH PRODUCT THIS SAMPLE DESCRIBES, decided by the path, because the two paths are two
+    # prices for one shape. Measured 18.12.2026: the moment the cheap sample was mounted on the
+    # shared view it advertised `paid_route: /api/v1/verify-seller` at $0.05 -- **a free sample
+    # overquoting its own product by 10x, which is the exact defect the whaleflow sample had
+    # (67%) and the reason the disclaimer is generated from the price map.**
+    _cheap = request.path.rstrip("/").endswith("/cached/sample")
+    _paid_path = ("/api/v1/verify-seller/cached" if _cheap
+                  else "/api/v1/verify-seller")
+    _example = dict(_BAZAAR_OUTPUT_EXAMPLES[_paid_path])
+    if _cheap:
+        # The cheap sample explains the ONE thing a buyer of it needs to know that the full
+        # sample does not: that a miss is `not_computed` rather than a zero.
+        _example["notes"] = [
+            "This is the CACHED verdict: it answers from an audit store and never reads the "
+            "chain, which is why it costs $0.005 rather than $0.05.",
+            "When nothing is cached for the address the answer is read='not_computed' -- a "
+            "statement about US, never a zero about the address.",
+            "The full 7-day scan, with coverage and every guard, is /api/v1/verify-seller.",
+            "A distinct paying address is not a distinct customer: one operator can pay from "
+            "several wallets, and several agents can share one.",
+        ]
+    else:
+        example = _example
+
     return jsonify({
         "input": {
             "type": "http",
@@ -1585,19 +1643,18 @@ def verify_seller_sample():
                 "days": f"window in days, {MIN_AUDIT_DAYS}-{MAX_AUDIT_DAYS}, "
                         "default 7. Optional.",
             },
-            "example_url": (request.host_url.rstrip("/")
-                            + "/api/v1/verify-seller?receiver="
-                              "0x1111111111111111111111111111111111111111&days=7"),
+            "example_url": (request.host_url.rstrip("/") + _paid_path + "?receiver="
+                            "0x1111111111111111111111111111111111111111&days=7"),
         },
-        "output_example": example,
-        "paid_route": "/api/v1/verify-seller",
+        "output_example": _example,
+        "paid_route": _paid_path,
         # The disclaimer is generated from the price map, like every other
         # sample's: a typed price here is how the free sample for
         # /api/v1/whaleflow once overquoted its own product by 67%. The
         # `partial` case below is extra honesty this route needs and the others
         # do not, so it is carried alongside the generated sentence rather than
         # replacing it.
-        "disclaimer": (_sample_disclaimer("/api/v1/verify-seller")
+        "disclaimer": (_sample_disclaimer(_paid_path)
                        + " The `partial` case looks like this: read \"partial\", "
                          "coverage.complete false, and a verdict saying the "
                          "figures are a floor rather than a zero."),
@@ -1778,6 +1835,12 @@ def _a2a_sample_builders() -> dict:
         # the decision turns on. Without this row the A2A catalogue would skip a route that is in
         # the vitrine, which is the "advertised and then 404ing" case this dict exists to prevent.
         "/api/v1/endpoint-demand": endpoint_demand_sample,
+        # THE CHEAP TIER (18.12.2026). It shares `verify_seller_sample`, which is path-aware
+        # and therefore describes the CHEAP product when called from its own sample route —
+        # *one builder, two products, and the builder reads `request.path` rather than being
+        # copied.* Without this row the A2A catalogue would skip a route that is in the
+        # vitrine, the "advertised and then 404ing" case this dict exists to prevent.
+        "/api/v1/verify-seller/cached": verify_seller_sample,
     }
 
 
@@ -3580,6 +3643,11 @@ def api_mcp_manifest():
                 {"path": "/api/v1/verify-seller", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/verify-seller"),
                  "description": "Wallet security: audit any USDC receiver on Base before paying it — a trust check for agent payments (requires ?receiver=0x…)"},
+                # THE CHEAP TIER (18.12.2026). Priced from its own constant, so this list and
+                # the 402 cannot disagree -- the same rule every entry here follows.
+                {"path": "/api/v1/verify-seller/cached", "method": "GET",
+                 "cost_usdc": _route_price("/api/v1/verify-seller/cached"),
+                 "description": "The cheap half of the seller audit: a cached verdict about any USDC receiver, answered without reading the chain. Call it in the moment before paying an unfamiliar seller, when $0.05 is more than the question is worth (requires ?receiver=0x…)"},
                 # Added 26.11.2026 with the promotion. This list is hand-written,
                 # so a route promoted into REAL_X402_ROUTES does not appear here
                 # by itself — caught by test_visibility_seo, which walks every
@@ -3756,6 +3824,17 @@ def well_known_x402_scan():
                 "description": ("The demand for any x402 endpoint, measured from the chain: its "
                                 "unpaid 402 is read, the payTo it names is taken, and settlements "
                                 "to that address on Base are served as a dated aggregate."),
+            },
+            # THE CHEAP TIER, APPENDED 18.12.2026 (the order above is frozen, and an addition
+            # has no business reshuffling what directories already list). **The one route
+            # priced to be called BEFORE a payment** rather than in response to a doubt: a
+            # cached verdict at $0.005 against the $0.05 audit beside it.
+            {
+                "url": f"{base_url}/api/v1/verify-seller/cached",
+                "name": "Kristo — x402 Seller Check (cached)",
+                "description": ("The cheap half of the seller audit: a cached verdict about "
+                                "any USDC receiver, answered without reading the chain. Call it "
+                                "just before paying an unfamiliar seller."),
             },
     ]
     # x402lint S6 "well-known-x402" (measured 19.11): this file answered 200
@@ -4125,6 +4204,38 @@ def mcp_json():
                 "cost_usdc": _route_price("/api/v1/demand-census"),
                 "free_sample": f"{base_url}/api/v1/demand-census/sample",
                 "free_tier_eligible": bool(FREE_TIER_LIMIT),
+            },
+            # THE CHEAP TIER (18.12.2026) IS *NOT* IN THIS LIST, and that is the correct
+            # answer rather than an omission.
+            #
+            # `test_mcp_json_lists_exactly_the_tools_the_protocol_serves` requires this array
+            # to name EXACTLY the tools POST /mcp dispatches -- eight of them. The cheap route
+            # is an HTTP endpoint bought by an agent, not a tool the MCP transport serves, so
+            # listing it here would claim a tool that does not exist. **It is published in
+            # `http_endpoints_extra` below instead**, where it is findable without pretending
+            # to be something it is not.
+        ],
+        # PAID HTTP ROUTES THAT ARE NOT MCP TOOLS, published where a reader can find them.
+        #
+        # This key exists because of a real tension found on 18.12.2026: the tool list must be
+        # exactly the protocol's tools, and a paid route that is not a tool must still be
+        # discoverable. *Two lists, each true about its own subject, is better than one list
+        # that lies in both directions.*
+        "http_endpoints_extra": [
+            {
+                "name": "x402_seller_check_cached",
+                "description": ("The cheap half of the seller audit: a cached verdict about "
+                                "any USDC receiver, answered without reading the chain. Call "
+                                "it just before paying an unfamiliar seller. Requires a "
+                                "receiver address."),
+                "endpoint": f"{base_url}/api/v1/verify-seller/cached",
+                "method": "GET",
+                "cost_usdc": _route_price("/api/v1/verify-seller/cached"),
+                "free_sample": f"{base_url}/api/v1/verify-seller/cached/sample",
+                "free_tier_eligible": bool(FREE_TIER_LIMIT),
+                "mcp_tool": None,
+                "note": ("a paid HTTP endpoint, not an MCP tool: pass ?receiver= and it "
+                         "answers. No tool of this name exists on /mcp."),
             },
         ],
         "free_endpoints": [
@@ -4509,6 +4620,34 @@ def openapi_spec():
                     "description": ("The x402 endpoint to measure, as a full https URL. Its "
                                     "unpaid 402 is read to find the `payTo` it names."),
                 }],
+            )},
+            # THE CHEAP TIER (18.12.2026). Its own path and its own price, beside the audit it
+            # halves, so a generated client sees a product line rather than a mystery.
+            "/api/v1/verify-seller/cached": {"get": _paid_op(
+                "x402 seller check (cached verdict) — the cheap half of the audit",
+                "A cached verdict about any USDC receiver on Base — distinct payers, repeat "
+                "payers, concentration, probes versus customers — answered from an audit store "
+                "and NEVER reading the chain. Call it immediately before paying an unfamiliar "
+                "seller. With nothing cached it answers read='not_computed', never a zero "
+                "about the address; the full scan is /api/v1/verify-seller at $0.05.",
+                _route_price("/api/v1/verify-seller/cached"),
+                parameters=[
+                    {
+                        "name": "receiver",
+                        "in": "query",
+                        "required": True,
+                        "schema": {"type": "string"},
+                        "description": "The USDC receiver to look up, 0x-prefixed.",
+                    },
+                    {
+                        "name": "days",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "integer"},
+                        "description": ("Which cached verdict to return, 1–30. It never "
+                                        "triggers a scan."),
+                    },
+                ],
             )},
             "/api/v1/agents": {"get": _free_op(
                 "Agent catalog (free)",

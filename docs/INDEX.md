@@ -45,10 +45,16 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 | **Recipient** | `0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844` (changed 16.11.2026) |
 | **Gas wallet** | derived from `WALLET_PRIVATE_KEY`, not a constant in the code |
 
-Paid routes (10): `/api/v1/signal`, `/api/v1/whaleflow`,
+Paid routes (11): `/api/v1/signal`, `/api/v1/whaleflow`,
 `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`,
-`/api/v1/verify-seller`, `/api/v1/demand-census`, `/api/v1/endpoint-demand`,
+`/api/v1/verify-seller`, `/api/v1/verify-seller/cached`,
+`/api/v1/demand-census`, `/api/v1/endpoint-demand`,
 `/mcp` (GET only — POST is the free MCP transport).
+
+**`/api/v1/verify-seller/cached` is the cheap tier (18.12.2026): $0.005, and it never reads
+the chain.** *The full audit beside it costs $0.05 and does the 63-request scan.* **They are
+two PATHS because a price that depended on a query parameter is a price no buyer could check
+before paying** — *see `docs/PLAN_CACHED_VERDICT.md`.*
 
 **Five of these also answer under a buyer-worded alias** (`X402_PATH_ALIASES` in
 `main.py`): `/api/v1/trading-signals` → `/api/v1/signal`, `/api/v1/whale-alerts` →
@@ -187,7 +193,7 @@ answering on 15 paths**, and the two counts are both true.*
 | `integrations/dashboard_store.py` | ~5200 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~5250 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 2105 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 2116 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the

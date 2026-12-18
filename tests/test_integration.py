@@ -482,9 +482,13 @@ def test_public_dashboard_stats_are_free_and_use_official_catalog(client):
     # 13.09: public product list = the REAL x402 routes (demo SKUs unlisted),
     # now including Whale Flow after its paid canary and the demand census after
     # its own canary settled on 26.11.2026.
-    assert payload["products_summary"]["total_products"] == 9
+    # DERIVED, NOT TYPED -- these read a literal 9 and were edited on 18.12.2026 when the
+    # cheap tier made it 10. *A count that has to be edited whenever the catalogue grows is
+    # measuring the test, not the code.* The vitrine is the source, and this compares to it.
+    import main as _main
+    assert payload["products_summary"]["total_products"] == len(_main.REAL_X402_ROUTES)
     assert payload["products_summary"]["kind"] == "real_x402_routes"
-    assert len(payload["products"]) == 9
+    assert len(payload["products"]) == len(_main.REAL_X402_ROUTES)
     assert "/api/v1/whaleflow" in {p["endpoint"] for p in payload["products"]}
     assert "recent_requests" not in payload
     # This used to assert every price sat in the $0.001-$0.25 band, which was a

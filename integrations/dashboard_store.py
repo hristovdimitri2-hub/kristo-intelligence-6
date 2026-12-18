@@ -368,6 +368,12 @@ FUNNEL_ROUTES = [
     # invisible, and the first question about a brand-new $0.25 route is whether anyone reached
     # the paywall for it.
     "/api/v1/endpoint-demand",
+    # THE CHEAP TIER (18.12.2026). In the funnel for the reason above — a paid route missing
+    # here is invisible — **and it is the route whose funnel matters most**, because the whole
+    # argument for a $0.005 check is that it can sit inside a workflow where $0.05 cannot.
+    # *If this shows the same handful of challenges as the audit beside it, the argument was
+    # wrong, and this line is how we find that out.*
+    "/api/v1/verify-seller/cached",
     # GET /mcp (25.11.2026). It belongs here for the reason above: it is now a
     # paid route — the index probes it with a bare GET and requires 402 — so the
     # first question about it is whether anyone reached the paywall for it. Its

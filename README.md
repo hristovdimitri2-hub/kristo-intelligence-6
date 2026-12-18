@@ -100,6 +100,7 @@ from the amounts the 402 challenges actually demand:
 | `GET /api/bot-status` | 0.005 |
 | `GET /api/arb/opportunities` | 0.005 |
 | `GET /api/v1/verify-seller` | 0.05 |
+| `GET /api/v1/verify-seller/cached` | 0.005 |
 | `GET /api/v1/demand-census` | 0.25 |
 | `GET /api/v1/endpoint-demand` | 0.25 |
 
@@ -107,6 +108,13 @@ from the amounts the 402 challenges actually demand:
 `?receiver=0x…` to audit any Base address's incoming USDC before you pay it.
 It is priced above the rest because it reads a live window of chain logs per
 call rather than serving a cached snapshot.
+
+**`/api/v1/verify-seller/cached` is its cheap half, at $0.005.** It answers from
+an audit store, **never reads the chain**, and is priced to be called in the
+moment before you pay an unfamiliar seller — when $0.05 is more than the
+question is worth. With nothing cached it answers `read: "not_computed"`, which
+is a statement about us and never a zero about the address. Free sample:
+`/api/v1/verify-seller/cached/sample`.
 
 `/api/v1/endpoint-demand` also takes input — `?url=<endpoint>` — and it is the
 only route here whose subject is somebody else's service: it reads that
@@ -227,6 +235,7 @@ anything:
 | `GET /api/bot-status/sample` | `/api/bot-status` |
 | `GET /api/arb/opportunities/sample` | `/api/arb/opportunities` |
 | `GET /api/v1/verify-seller/sample` | `/api/v1/verify-seller` |
+| `GET /api/v1/verify-seller/cached/sample` | `/api/v1/verify-seller/cached` |
 | `GET /api/v1/demand-census/sample` | `/api/v1/demand-census` |
 | `GET /api/v1/endpoint-demand/sample` | `/api/v1/endpoint-demand` |
 
@@ -240,7 +249,7 @@ blockchain/wallet.py     # Base wallet, USDC transfers, on-chain verification
 scripts/                 # On-chain recon tools, demo agent, E2E helpers
 examples/demo_agent/     # Public reference x402 client
 docs/                    # Audit reports, recon findings, outreach docs
-tests/                   # Test suite (2105 tests)
+tests/                   # Test suite (2116 tests)
 ```
 
 ## Verification
@@ -254,7 +263,7 @@ tests/                   # Test suite (2105 tests)
   canonical v2 challenges (CAIP-2 `eip155:8453`, atomic units, bazaar schema)
 - **23/23 adversarial audit** (mystery-agent simulation, 2026-08-29 — a dated
   snapshot; see the banner in `docs/MYSTERY_AGENT_REPORT.md`)
-- **2105 automated tests** in this repository
+- **2116 automated tests** in this repository
 
 ## Docs
 

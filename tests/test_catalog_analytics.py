@@ -119,7 +119,12 @@ def test_click_endpoint_and_admin_catalog_metrics(catalog_client):
     catalog = client.get("/api/v1/agents")
     assert catalog.status_code == 200
     agents = catalog.get_json()["agents"]
-    assert len(agents) == 9
+    # DERIVED FROM THE VITRINE, not typed. It read a literal 9 and moved to 10 on 18.12.2026
+    # when the cheap tier joined -- *a count that must be edited whenever the catalogue grows
+    # measures the test rather than the code.* The vitrine is the source; this compares to it.
+    assert len(agents) == len(_main.REAL_X402_ROUTES), (
+        "the agents catalogue lists %d and the vitrine holds %d"
+        % (len(agents), len(_main.REAL_X402_ROUTES)))
     assert all("/playground" not in str(a["endpoint"]) for a in agents)
     for route in agents:
         link = route.get("stripe_checkout")

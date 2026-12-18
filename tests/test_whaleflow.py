@@ -254,7 +254,10 @@ def test_whaleflow_is_listed_after_the_canary(client):
     payload = test_client.get("/api/dashboard/data").get_json()
     endpoints = [x["endpoint"] for x in payload["sections"]["routes"]["routes"]]
     assert "/api/v1/whaleflow" in endpoints
-    assert len(endpoints) == len(main.REAL_X402_ROUTES) == 9
+    # THE COUNT IS THE VITRINE'S, not a second literal: it read `== 9` and moved to 10 on
+    # 18.12.2026 when the cheap tier joined. *The comparison that matters is that the dashboard
+    # shows exactly what the single source of truth holds, and that one holds itself.*
+    assert len(endpoints) == len(main.REAL_X402_ROUTES)
 
     # …and it is a REAL route in the single source of truth, at the price the
     # canary actually paid.

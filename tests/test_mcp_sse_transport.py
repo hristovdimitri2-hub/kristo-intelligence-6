@@ -184,7 +184,21 @@ def test_every_mcp_tool_advertises_the_paywall_real_price():
     # So this is 291 bytes of repetition to trim, not a wall, and that work is recorded rather than
     # assumed away. The invariant below stays as strong as it was: everything offered is priced at
     # the paywall's own number, and the catalogue is the vitrine MINUS this one named row.
-    not_yet_an_mcp_tool = {"/api/v1/endpoint-demand"}
+    # ...AND A SECOND NAMED EXCLUSION, ADDED 18.12.2026, FOR A REASON THAT IS NOW HARDER RATHER
+    # THAN SOFTER: `/api/v1/verify-seller/cached` joined the vitrine with its canary still to run
+    # and is NOT an MCP tool.
+    #
+    # The arithmetic above said 291 bytes over at the ninth row. Measured again today on the
+    # COMMITTED `server.json`: **4,709 bytes against the 4,096 limit — 613 over, and it already
+    # holds only eight tools.** So the budget did not merely fail to grow: it shrank by the work
+    # that happened in between, and the trimming this exclusion was waiting for is MORE to do,
+    # not less.
+    #
+    # **What is deliberately NOT done here is inventing a tool to satisfy this test.** A ninth
+    # `tools` row is an external contract and a byte budget, and a route that is not a tool must
+    # not claim to be one -- the same rule as `/mcp.json`'s `http_endpoints_extra`, where this
+    # route IS published rather than hidden.
+    not_yet_an_mcp_tool = {"/api/v1/endpoint-demand", "/api/v1/verify-seller/cached"}
     expected = sorted(r["endpoint"] for r in main.REAL_X402_ROUTES
                       if r["endpoint"] not in not_yet_an_mcp_tool)
     assert sorted(routes) == expected, (
