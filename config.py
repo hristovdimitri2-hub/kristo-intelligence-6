@@ -184,6 +184,28 @@ KRISTO_WHALEFLOW_PRICE = float(os.getenv("KRISTO_WHALEFLOW_PRICE", "0.01"))
 KRISTO_VERIFY_SELLER_PRICE = float(
     os.getenv("KRISTO_VERIFY_SELLER_PRICE", "0.05"))     # /api/v1/verify-seller
 
+# ── THE CHEAP TIER'S PRICE: $0.005, DECIDED BY THE OWNER ON 15.12.2026 ──────
+#
+# WHY IT IS A SEPARATE CONSTANT AND A SEPARATE PATH, which is the decision §55 already
+# reached and three sessions deferred: **the paywall prices by PATH, and the two modes share
+# one path.** A different price on the same route would mean charging by query parameter,
+# which makes every price in every document conditional -- and a conditional price is the one
+# thing a buyer cannot check before paying.
+#
+# So the cheap product gets its own path. `?cached=1` keeps working exactly as it does today
+# on the full-priced route; the new path is the product a catalogue can list with a price
+# beside it.
+#
+# THE COST BASIS, measured 15.12 (§55): a cached call is ~1 request = $0.0001, so the margin
+# at $0.005 is 50x. And it is the same number as `stats`, which keeps the catalogue legible:
+# the cheap check is half a cent, the deep audit is five cents.
+#
+# THIS IS A CONSTANT AND NOT A LITERAL ANYWHERE ELSE for the same reason every other price
+# is: a price typed into a route cannot be found by `git grep KRISTO_` and cannot be
+# overridden from the dashboard.
+KRISTO_VERIFY_SELLER_CACHED_PRICE = float(
+    os.getenv("KRISTO_VERIFY_SELLER_CACHED_PRICE", "0.005"))  # /api/v1/verify-seller/cached
+
 # ── The demand census: the measurement itself, at $0.25 ───────────────────
 # Owner-approved on 24.11.2026 as a NEW route and a NEW price. Nothing here
 # changes an existing price, the receiver, the commission or the 402 envelope.
