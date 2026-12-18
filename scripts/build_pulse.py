@@ -1282,6 +1282,41 @@ def render_markdown(doc: dict) -> str:
           "paid endpoints (`/api/v1/preflight`, `/api/v1/forensics`); nothing here is bought, "
           "and nothing per-endpoint is inferred. Their file does not mention our host.*")
         A("")
+        # ── WHICH SCHEMES OUR OWN COUNTS READ ───────────────────────────────────
+        #
+        # ADDED 18.12.2026, AND THE REASON IS A MISREADING WE CAUSED. CipherHouse quoted the
+        # pulse while citing their own scheme split -- "the build your /pulse already shows
+        # (18 Dec, 12:27 UTC) includes it: 394 of 90,202 sampled payments". **No build of ours
+        # carries those numbers**; they are theirs. But the sentence was available to write
+        # because OUR document never says which payment schemes our settlement counts include,
+        # so a reader comparing our figures with a rater's cannot tell whether the two are
+        # counting the same thing.
+        #
+        # CIPHERHOUSE'S OWN LINE, ADOPTED: "EIP-3009 and upto, not exact-Permit2" is what their
+        # dashboard counts since method 2.1.0. **The scope sentence below is ours and it is a
+        # different scope**, which is exactly why both need to be printed.
+        A("### Which payment schemes these counts read")
+        A("")
+        A("**Every settlement figure in this document comes from our own 402 rail: EIP-3009 "
+          "`TransferWithAuthorization` on Base USDC.** *We do not count `upto`, we do not count "
+          "exact-Permit2, and we cannot see either.* **So a reader comparing our numbers with a "
+          "rater's must know that the raters' scope is wider than ours in one direction and "
+          "narrower in another.**")
+        A("")
+        A("*The scheme a rater counts, as each of them states it:*")
+        A("")
+        A("| who | what their settlement counts include |")
+        A("|---|---|")
+        A("| **our ledger** | **EIP-3009 only** — the rail our own 402 uses |")
+        A("| CipherHouse | **EIP-3009 and `upto`, not exact-Permit2** (their method 2.1.0, "
+          "since 18 Dec 2026) |")
+        A("")
+        A("**And this is the reason to print it rather than assume it:** *CipherHouse measured "
+          "that exact-Permit2 is **under 0.1%** of the settlements they cover and `upto` is "
+          "**0.4%**, so no seller they publish reads zero because of a scheme they skip. Their "
+          "words, and the sentence that closes the question:* **\"Any 'settled $0' figure should "
+          "say which schemes it reads.\"**")
+        A("")
     # ── THE MARKET'S OWN DAILY SERIES, AND A DELTA THAT NEEDS NO SECOND RUN OF OURS ──
     #
     # Everything above is a snapshot. This is the one source that carries the market's
