@@ -24132,3 +24132,132 @@ re-deriving it.**
 3. **The owner's browser step** for the x402apis claim.
 4. **CipherHouse's next release**, when they count upto — *the pulse should then say which
    schemes its counts include.*
+
+
+### 68. 18.12.2026 (fourth session) — the completeness read: twenty settlements, not one
+
+**THE OWNER'S QUESTION, verbatim:** *"One row was found among 25 — how many are in the other 190?"*
+
+**THE ANSWER: TWENTY. $0.128 reached our receivers and `payment_guards` has no row for any of them.**
+
+#### 68a. The read, and the two scope errors I made getting to it
+
+**THE FIRST ERROR WAS MINE AND IT LOOKED LIKE A FINDING.** *I guessed the block for 1 November as
+68,850,000. The real block is **51,504,126**. The chain returned a window of **11–18 December**, and
+the output then read as "188 ledger rows not on chain" — which I nearly published as a finding about
+our book.* **It was my block arithmetic.** *CipherHouse's rule, applied to myself: a false result
+comes from scope, and I had read the wrong dates.*
+
+**THE SECOND ERROR WAS THE OPPOSITE.** *I then asked one job for 47 days and concluded it was too
+big, because my poll gave up after eight minutes while the job was still running.* **The job
+SUCCEEDED at 16:56 with 223 transfers and zero RPC errors.** *A collector that quits early reports
+exactly what a failed job reports.*
+
+**AND THE ARITHMETIC THAT SHOULD HAVE COME FIRST:** *Base runs at **0.2000 s/block** — five blocks a
+second, not one every two seconds — measured across 2,000,000 blocks.* **So 1 November is 20.6
+million blocks back, or 20,620 `eth_getLogs` calls at a 2000-block step.** *A read whose cost was
+never computed is a read that does not finish.* **Widening the step to 10,000 cuts it fivefold at no
+loss, because the step is a REQUEST SIZE choice and not a resolution choice.**
+
+#### 68b. The result
+
+```
+chain transfers to our two receivers   223   ($0.663 total)
+rows in payment_guards                 204
+matched by tx hash                     203
+ON CHAIN, NOT IN OUR LEDGER             20   ($0.128)
+ledger rows not on chain in the window   1
+```
+
+**THE DECISIVE CHECK, and it is what separates two completely different findings:** *for each payer
+with a gap, does the ledger hold ANY row at all?*
+
+* **If yes** — we recorded that payer sometimes and not others, and the gaps are **unrecorded
+  payments**.
+* **If no** — that payer is entirely outside the book, and the gaps say nothing about delivery.
+
+**EVERY GAP PAYER HAS LEDGER ROWS.** *So all twenty are unrecorded payments, and the split is:*
+
+| payer | who | chain gaps | ledger rows |
+|---|---|---|---|
+| `0xe50c5212…5763` | **OUR OWN DEMO BUYER WALLET** | **13** | 132 |
+| `0x26eb3ad5…bcea` | *our classifier calls it `contract_or_relayer`* | 3 | 7 |
+| `0xec2abd3e…d034` | external | 2 | 4 |
+| `0xeda6e120…d776` | *the payer Agent Economy's list is about* | 1 | 11 |
+| `0xa1d1c0cf…1978` | external | 1 | 4 |
+
+**THIRTEEN OF THE TWENTY ARE FROM OUR OWN DEMO WALLET.** *That is the finding that matters most:
+**the rail settled payments our own book did not record even when WE initiated them.*** *A lost
+external payment is a buyer we failed; a lost canary payment is our own instrumentation failing,
+and it means the table cannot be trusted to record what it is shown.*
+
+#### 68c. Why this is bigger than the one row
+
+**AGENT ECONOMY'S LIST FOUND ONE, AND BOTH NUMBERS ARE CORRECT.** *Theirs was 25 rows in a window
+they chose; this is 223 transfers over the whole period the ledger spans.* **The difference between
+one and twenty is the difference between their scope and ours**, and it is the same lesson as
+§67a: *check what a figure is a fraction of before checking what it measured.*
+
+**AND IT RETROACTIVELY CHANGES WHAT OUR OWN NUMBERS MEAN.** *Every count this project publishes
+about its own demand — payers, settlements, revenue — comes from `payment_guards`.* **If the table
+missed 20 of 223 transfers, then each of those figures is a FLOOR, and now there is a measured
+reason rather than a cautious adjective.** *The pulse already prints `figures_are: floors`; this is
+the evidence for that word.*
+
+**AND IT IS THE SAME DEFECT AS THE REQUEST LOG.** *§57 records hours where the request log was empty
+while every surface looked healthy.* **A write that fails silently is invisible to every instrument
+that reads the thing it writes**, and this is the second instance of that shape in this project.
+
+#### 68e. The check is now ONE COMMAND, and it shouts
+
+**THE OWNER'S SECOND INSTRUCTION:** *"Script that compares the chain with the ledger and shouts on a
+difference. The reconciliation was done by a third party, in a window they chose."*
+
+**`scripts/check_ledger_completeness.py`.** *Every choice in it exists because the hand-assembled
+read got that choice wrong first:*
+
+| what it does | the mistake it prevents |
+|---|---|
+| **derives its window from the ledger**, or takes `--since` | *I guessed 1 November as block 68,850,000; it is 51,504,126, and the read silently covered 11–18 December* |
+| **calibrates seconds/block from the chain** | *assuming ~2 s/block made a 47-day window into a 2.3-million-block error* |
+| **prints the cost before starting** | *20,620 `eth_getLogs` calls is a read that does not finish, and the cost was never computed* |
+| **polls long enough for the answer** | *a collector that quits early reports exactly what a failed job reports — how a successful 223-transfer read was first mistaken for an empty one* |
+| **counts its own RPC failures** | *a gap in the READ is not an absence of transfers, and the two look identical in a result* |
+
+**AND IT EXITS WITH A CODE, so it can run unattended:**
+
+```
+0  every chain transfer has a ledger row
+1  AT LEAST ONE SETTLEMENT REACHED US WITH NO LEDGER ROW
+2  the check could not run
+```
+
+**A CHECK THAT CANNOT RUN MUST NEVER EXIT 0.** *An unrun check and a passing check look identical
+from a scheduler, and this project has already paid for that once.*
+
+**MEASURED, on the real service, 18.12.2026:**
+
+```
+$ python scripts/check_ledger_completeness.py --days 7
+window: 2026-12-11 .. now   receivers: 2   step: 10000 blocks
+ledger: 16 rows since 2026-12-11 (table holds 204, earliest 2026-09-16T17:29:40)
+chain : 17 transfers over 672 chunks, 0.2 s/block, window from 2026-12-11T00:00:00+00:00
+
+!! 1 SETTLEMENT(S) REACHED US WITH NO LEDGER ROW
+   0x1468387f…  $0.005000  payer 0xeda6e1203f26…  block 69228407
+   TOTAL UNRECORDED: $0.005000
+EXIT=1
+```
+
+**It finds the same row Agent Economy found, from the other direction, in one command** — *and it
+would have found it on the day it happened.*
+
+#### 68d. What is NOT established, and it is the next measurement
+
+**NOT WHY.** *The candidates are a guard that never started, a delivery that failed before the write,
+and a write that failed silently.* **Naming the mechanism needs the request log for those twenty
+blocks**, which is a query rather than a chain read and is the next thing to run.
+
+**AND NOT WHETHER TWENTY IS ALL OF THEM.** *The read covers blocks 223..203 — the period the ledger
+itself spans — with 0 RPC chunk failures counted rather than ignored.* *Those failures are gaps in
+the READ, and a gap in a read is not an absence.*

@@ -1,0 +1,225 @@
+{
+ "schema_version": "1.0",
+ "what_this_is": "THE COMPLETENESS READ. Every USDC transfer to either of our receivers, read from the chain, against every row in payment_guards. It answers the owner's question of 18.12.2026: 'one row was found among 25 -- how many are in the other 190?'",
+ "why_it_matters": "A ledger that is read by its own instruments cannot see its own silence. Every count this project publishes about its own demand comes from payment_guards, so a settlement the table never recorded is invisible to all of them at once.",
+ "method": {
+  "chain": "eth_getLogs on USDC on Base, topics [Transfer, null, <receiver>], over blocks 51595461..71973214, deduped by (tx_hash, log_index) -- never by tx alone, because one transaction can carry several transfers.",
+  "receivers": [
+   "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844",
+   "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  ],
+  "retired_receiver_note": "0xd4cdA900...d08f is ours, rotated on 10.11.2026. It is read because a payment to the old address in the window is still a payment to us.",
+  "ledger": "payment_guards, read through a Render job that holds DATABASE_URL",
+  "join": "by TX HASH, exact. Not by time: HANDOVER 57c records that a time window cannot separate two payments with the same payer, recipient and amount inside a half-minute, and the EIP-3009 nonce is the only field that identifies a payment.",
+  "rpc_errors": 0
+ },
+ "counts": {
+  "chain": 223,
+  "ledger": 204,
+  "matched": 203,
+  "chain_not_ledger": 20,
+  "ledger_not_chain": 1
+ },
+ "totals": {
+  "chain_transfers": 223,
+  "chain_usdc": 3.591,
+  "unrecorded_count": 20,
+  "unrecorded_usdc": 0.128
+ },
+ "gaps": [
+  {
+   "tx_hash": "0x09815b639f1c1319f3d5e385bc742c0b387ab5ebf88ca79551f237cb83ee82a0",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 58258074,
+   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+  },
+  {
+   "tx_hash": "0x0f057d307b63227800950ab99dfa15a81b82910819aa67cb8d898162426589f3",
+   "payer": "0xec2abd3eda89bed90124736e317e847d5fb6d034",
+   "usdc": 0.003,
+   "block": 52425340,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x1468387f6a688f2e94f6e41b4ca37ca720f22e59b7c9ada2c37c385610de2d12",
+   "payer": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
+   "usdc": 0.005,
+   "block": 69228407,
+   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+  },
+  {
+   "tx_hash": "0x16edb0609246a935e5f612a8d7f32015e1abdbb09d7a5c76d5811a01bbb65354",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.01,
+   "block": 64758390,
+   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+  },
+  {
+   "tx_hash": "0x1fc605e4ff02a66450d1269144081d9e32e071a900c89c201ee8f54a93d1acb0",
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "usdc": 0.05,
+   "block": 64598423,
+   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+  },
+  {
+   "tx_hash": "0x2b8a37e182d929a86a875735173df36534b0a133d9b087a7bde8124e8ce5cd1d",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 58257778,
+   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+  },
+  {
+   "tx_hash": "0x32211169dc4e8a0c092c025ea291aee9c8f4eb26e5a3e489bae9661108cc83f4",
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "usdc": 0.005,
+   "block": 64598425,
+   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+  },
+  {
+   "tx_hash": "0x34485446277b4630d7740f35827d71e4097518956c91813b896c3c29064f045b",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.005,
+   "block": 55318753,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x371010332488ce52ce86f3490b1d167b66ccc1bc1df8a457a31a48c35f7c3646",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 55290108,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x42ddb0a0f088fe096539c3e8c59cbe292cfb9cd3a481f6dbab87388534f4d98d",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.005,
+   "block": 55318703,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x47a0981dc692ea6893b6b62da45713106e940743a8d9ae59b1bb97d62b47b3fa",
+   "payer": "0xec2abd3eda89bed90124736e317e847d5fb6d034",
+   "usdc": 0.003,
+   "block": 52425482,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x64cf7a79a083f066898e3487ab6d4ac44fb19b0d4db4d35deb08dd1b2a1a697b",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 52300573,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x6e1220e7026b6bbeb005ff79bd74e68f44a44f82e4c03480dcd8c08790e330bb",
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "usdc": 0.005,
+   "block": 64598423,
+   "to": "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844"
+  },
+  {
+   "tx_hash": "0x81d91c26b913394b09a35424ababb4f4019b56fc4e7886d53d50b369b7d1447a",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 55318743,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x8be4a7fb139ace9dc9bd43a2446e943dcd437ff015cb3eac1ccd117d97283dc2",
+   "payer": "0xa1d1c0cf717402ff3651aa4873ccf96410b01978",
+   "usdc": 0.003,
+   "block": 58223923,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0x8d91c3c67773bb7f07237b1d7eeac87b19004de0f653c370dfff56e19b2ccc37",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 55214152,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0xb138f56b18f43fd382c4a0fa9e7b8851fc43e8e6817ec26ef43974733f14b4dd",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 55214145,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0xdb1002b9fba539885f831d0b5233c98a8f390fabf495da22210381baf3d08646",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.003,
+   "block": 55317655,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0xe4c23dff7150aa85b1c5ae2691d07861258956d859ae5a2817a5bcf5299d8992",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.005,
+   "block": 55318717,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  },
+  {
+   "tx_hash": "0xe8e4f0260fa502248aec5dfe9b6179435af744b9616c678abbef7606f8224703",
+   "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+   "usdc": 0.005,
+   "block": 55318732,
+   "to": "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f"
+  }
+ ],
+ "the_decisive_check": {
+  "question": "For each payer with a gap, does the ledger hold ANY row at all? If yes, the gaps are unrecorded payments. If no, that payer is outside the book and the gaps say nothing about delivery.",
+  "answer": "EVERY gap payer has ledger rows, so all of them are unrecorded payments.",
+  "by_payer": [
+   {
+    "payer": "0xe50c5212e8211639c49276da190e248b83935763",
+    "who": "OUR OWN DEMO BUYER WALLET",
+    "chain_gaps": 13,
+    "gap_usdc": 0.054,
+    "ledger_rows": 132,
+    "ledger_usdc": 1.966
+   },
+   {
+    "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+    "who": "the address our own classifier labels contract_or_relayer",
+    "chain_gaps": 3,
+    "gap_usdc": 0.06,
+    "ledger_rows": 7,
+    "ledger_usdc": 0.09
+   },
+   {
+    "payer": "0xec2abd3eda89bed90124736e317e847d5fb6d034",
+    "who": "external",
+    "chain_gaps": 2,
+    "gap_usdc": 0.006,
+    "ledger_rows": 4,
+    "ledger_usdc": 0.026
+   },
+   {
+    "payer": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
+    "who": "the payer Agent Economy's list is about, and the one gap their list found",
+    "chain_gaps": 1,
+    "gap_usdc": 0.005,
+    "ledger_rows": 11,
+    "ledger_usdc": 0.065
+   },
+   {
+    "payer": "0xa1d1c0cf717402ff3651aa4873ccf96410b01978",
+    "who": "external",
+    "chain_gaps": 1,
+    "gap_usdc": 0.003,
+    "ledger_rows": 4,
+    "ledger_usdc": 0.012
+   }
+  ]
+ },
+ "what_this_establishes": "TWENTY settlements reached our receivers and payment_guards has no row for any of them, worth $0.128. Thirteen of them are from OUR OWN DEMO BUYER WALLET, which means the rail settled payments that our own book did not record even when we initiated them.",
+ "what_this_does_not_establish": "It does not say WHY. The candidates are a guard that never started, a delivery that failed before the write, and a write that failed silently -- and the third is the one this project has already recorded once, when the request log was empty for hours while every surface looked healthy. Naming the mechanism needs the request log for those blocks, which is the next measurement.",
+ "limits": {
+  "window": "blocks 51595461..71973214, which is the period the ledger itself spans",
+  "step": "eth_getLogs in 2000-block chunks; the step is a REQUEST SIZE choice and not a resolution choice, because the call returns every matching log in the range.",
+  "rpc_errors": "0 chunk(s) failed after retries. Those are GAPS IN THIS READ, not absences, and they are counted rather than ignored."
+ },
+ "the_earlier_agent_economy_reconciliation": "Their 25-row list, matched by hash, found exactly ONE gap. This read covers 223 transfers and finds 20. Both are correct: theirs was a bounded window chosen by them, and this is the whole period the ledger spans."
+}
