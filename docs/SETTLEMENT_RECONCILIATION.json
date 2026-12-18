@@ -1,0 +1,75 @@
+{
+ "schema_version": "1.0",
+ "what_this_is": "A reconciliation between a THIRD PARTY's list of settlements to our receiver and our own ledger, matched on transaction hash. It was done at the owner's instruction on 18.12.2026 after Agent Economy Report sent the list we asked for.",
+ "why_hash_and_not_time": "HANDOVER 57c records that a time-window join cannot separate two payments with the same payer, recipient and amount inside a half-minute; the EIP-3009 nonce is the only field that identifies a payment. A transaction hash is exact, so this join is exact.",
+ "source": {
+  "party": "Agent Economy Report",
+  "received": "2026-12-17",
+  "their_window": "2026-12-02 to 2026-12-15 UTC",
+  "their_blocks": "64,896,122 to 70,944,121",
+  "their_method": "eth_getLogs on USDC on Base, Transfer to our two payTo wallets"
+ },
+ "our_side": {
+  "table": "payment_guards",
+  "window": "2026-12-01 to 2026-12-16",
+  "note": "a wider window than theirs, on purpose, so a boundary difference is visible"
+ },
+ "counts": {
+  "theirs": 25,
+  "ours": 28,
+  "matched": 24,
+  "amount_mismatches": 0,
+  "theirs_total_usdc": 1.01,
+  "ours_matched_total_usdc": 1.005
+ },
+ "theirs_not_ours": [
+  {
+   "tx_hash": "0x1468387f6a688f2e94f6e41b4ca37ca720f22e59b7c9ada2c37c385610de2d12",
+   "paid_to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844",
+   "payer": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
+   "usdc": 0.005,
+   "time_utc": "2026-12-12 00:40:57",
+   "block": 69228407,
+   "log_index": 29,
+   "chain_verified": true,
+   "chain_evidence": "eth_getTransactionByHash and eth_getTransactionReceipt, read 18.12.2026: status 0x1 (success), block 69,228,407, and the receipt's logs carry AuthorizationUsed for authorizer 0xeda6e1203f… at log 0 and a USDC Transfer of $0.005000 from 0xeda6e1203f… to 0xB4FcF8ef52b5… at log 1. A genuine x402 settlement to our current receiver.",
+   "what_it_is": "A DELIVERY GAP. The payment reached our receiver and payment_guards has no row for it, which is the n_paid_undelivered a payer agent counts against us -- and the one finding this project treats as the worst available."
+  }
+ ],
+ "ours_not_theirs": [
+  {
+   "tx_hash": "0x3a380bc4e2f25f6de1abea0b87e0d349a89cada9f4a748451986d71c6991163f",
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "usdc": 0.01,
+   "time_utc": "2026-12-01T07:27:21.954985+00:00",
+   "endpoint": "/api/v1/whaleflow",
+   "why": "before their window opens on 2026-12-02 -- a boundary, not a disagreement"
+  },
+  {
+   "tx_hash": "0xb62bb3042b762e79c1987183c2b682f2fd8ea8520e92f0e1ad2cee6a2702e603",
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "usdc": 0.005,
+   "time_utc": "2026-12-01T07:27:42.931915+00:00",
+   "endpoint": "/api/stats",
+   "why": "before their window opens on 2026-12-02 -- a boundary, not a disagreement"
+  },
+  {
+   "tx_hash": "0xcb12ef39ec637fa3f52ef69986f77fecd27520e7f4dd1534accce9a0357be299",
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "usdc": 0.01,
+   "time_utc": "2026-12-01T07:28:29.374487+00:00",
+   "endpoint": "/api/v1/signal",
+   "why": "before their window opens on 2026-12-02 -- a boundary, not a disagreement"
+  },
+  {
+   "tx_hash": "0xe28021a55f6e8732b00a9d42691f554e98bcae6890d4589b190705b7bc415474",
+   "payer": "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+   "usdc": 0.005,
+   "time_utc": "2026-12-01T07:28:42.524437+00:00",
+   "endpoint": "/api/arb/opportunities",
+   "why": "before their window opens on 2026-12-02 -- a boundary, not a disagreement"
+  }
+ ],
+ "open_question": "ONE PAYMENT IS PROVEN, AND IT IS NOT PROVEN TO BE THE ONLY ONE. Their list covers 2-15 December; a gap could exist on days nobody listed for us, and nothing in this data answers that. The measurement that would: read EVERY USDC transfer to our receiver over a window and compare the count against payment_guards for the same window. Until that runs, the honest sentence is 'one payment we know of'.",
+ "why_we_could_not_see_it_ourselves": "Every instrument this project has reads the ledger, and the defect is the ledger's silence. A confirmation cannot measure completeness; only an outside list can."
+}

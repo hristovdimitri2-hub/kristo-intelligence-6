@@ -23784,3 +23784,92 @@ because it is not a defect in the retry.**
 3. **The signing-vs-facilitator measurement** that would explain the paid path's burst cost.
 4. **`/api/stats` on two rows** — *the finding is ready and is not yet reported to the Bazaar.*
 5. **A ninth MCP tool is a byte budget, not a formality** — *4,709 against 4,096 today.*
+
+
+### 66. 18.12.2026 (third session) — a payment reached our receiver and our ledger has no row
+
+**THE DAY IN ONE LINE:** *Agent Economy sent the 25-transfer list we asked for, the owner told us
+to reconcile it row by row, and doing exactly that found one settlement on chain that our ledger
+never recorded.*
+
+#### 66a. The reconciliation, matched on TRANSACTION HASH and not on time
+
+**Their list:** *`time_utc, block, log_index, tx_hash, payer, usdc`, 25 rows, 2–15 December UTC,
+blocks 64,896,122 to 70,944,121, all to `0xB4Fc…C844`.* **Ours: `payment_guards` for 1–16
+December.** *Matching on the hash is the point — this project's own §57c records that a
+time-window join cannot separate two payments with the same payer, recipient and amount inside
+a half-minute, and that the `AuthorizationUsed` nonce is the only field that identifies a payment.*
+
+```
+theirs                      25 rows, 9 wallets, $1.0100
+ours (1-16 Dec)             28 rows
+matched by tx hash          24
+theirs only                  1
+ours only                    4   (all 2026-12-01, BEFORE their window opens)
+amount mismatches            0
+```
+
+**So 24 of 25 agree to the cent, and the four rows of ours they do not hold are all 1 December —
+the day before their window opens.** *That set is a boundary, not a disagreement.*
+
+#### 66b. THE ONE THAT DOES NOT MATCH, AND IT IS OURS
+
+**Their row:** *`2026-12-12 00:40:57`, block `69,228,407`, log index `29`,
+`0x1468387f6a688f2e94f6e41b4ca37ca720f22e59b7c9ada2c37c385610de2d12`, payer
+`0xeda6e1203f…`, $0.005.* **Our ledger holds no row for that hash at all.**
+
+**THE CHAIN WAS READ RATHER THAN ARGUED, and the receipt is not an opinion:**
+
+```
+eth_getTransactionByHash    found, status 0x1 (success), block 69,228,407
+log 0   AuthorizationUsed   authorizer 0xeda6e1203f…
+log 1   USDC Transfer       from 0xeda6e1203f…  to 0xB4FcF8ef52b5…  $0.005000
+```
+
+**It reached OUR CURRENT RECEIVER, with an `AuthorizationUsed` event, from a payer who paid us
+eight other times in the same window.** *That is a genuine x402 settlement, and `payment_guards`
+has no row for it.*
+
+**SO THIS IS A DELIVERY GAP, AND IT IS `n_paid_undelivered` — the exact figure a payer agent
+counts against us, and the one this project treats as the worst available finding.**
+
+#### 66c. The extent, stated as what is measured and what is not
+
+**Within their window: exactly one.** *Their 25 rows against our 24, with zero amount mismatches,
+puts the gap at one payment of $0.005.* **And the by-payer breakdown agrees it is a single gap
+rather than a systematic join failure:** *`0xeda6…d776` is theirs 9, ours 8 — one short — while
+every other payer matches exactly, and `0x26eb…bcea` is the reverse (theirs 3, ours 7, because
+we hold four rows from 1 December that predate their window).*
+
+**WHAT IS NOT MEASURED, and it is said before it is asked:** *their list covers 2–15 December.
+**A gap could exist on days nobody listed for us, and nothing in this data answers that.***
+**The measurement that would:** *read every USDC transfer to our receiver over a window and
+compare the COUNT against our ledger's count for the same window — a chain read plus a job.*
+**Until that runs, the honest sentence is "one payment that we know of", and not "one payment".**
+
+#### 66d. What this costs, and what it changes
+
+* **One payment of $0.005 is not the cost.** *The cost is that the payer is the one Agent Economy
+  names as our most active, and it paid nine times while we recorded eight. **If a payer checks
+  its own receipts against a seller's ledger — and this week we learned that third parties do
+  exactly that — the discrepancy is visible from outside and not from inside.***
+* **AND IT CHANGES WHAT WE ASK FOR.** *We asked Agent Economy for the list so we could compare
+  our numbers with theirs. **The list found a defect in ours that our own instruments could not**
+  — because every instrument we have reads the ledger, and the defect is the ledger's silence.*
+  *A confirmation is not a measurement of completeness, and only an outside list can be that.*
+* **AND IT VALIDATES THE PAYER'S SIDE OF THE RAIL.** *The `AuthorizationUsed` nonce is on chain in
+  the same transaction, which is the field §57c concluded is the only one that identifies a
+  payment. **The chain has the record we lost; our code does not.***
+
+#### 66e. The next measurements, in order
+
+1. **The completeness read:** *every USDC transfer to our receiver over a window, counted from
+   the chain and compared against `payment_guards` for the same window.* **One payment and some
+   payments are different sentences.**
+2. **The mechanism:** *why did a settled, authorized payment produce no guard row?* *The candidate
+   explanations are named in `scripts/_recon_gap.py`: a guard that never started, a delivery that
+   failed before the write, or a write that failed silently — **and the last is the one this
+   project has already recorded once, when the request log was empty for hours while every
+   surface looked healthy.***
+3. **And the reply to Agent Economy carries all of it**, because they did the work of sending the
+   list and the finding is theirs as much as ours.
