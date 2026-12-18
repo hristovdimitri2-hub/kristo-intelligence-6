@@ -1,6 +1,6 @@
 # The x402 Pulse — 2026-12-18
 
-**Built 2026-12-18T06:31:20Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
+**Built 2026-12-18T06:59:50Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
 
 **Free, and meant to be.** *Re-run `scripts/build_pulse.py` to reproduce every line; it is read-only on every source it reads.*
 
@@ -13,13 +13,13 @@
 | resources in the last full scan | 50,723 | nsgoods | 2026-12-13T19:39:49 |
 | scan coverage of the index | 27.9% | nsgoods | 2026-12-13T19:39:49 |
 | median observed price | $0.005 | nsgoods | 2026-12-13T19:39:49 |
-| resources in the CDP Bazaar catalogue | 52,989 | CDP Bazaar | 2026-12-18 |
-| …of which we walked (all pages) | 52,990 | CDP Bazaar | 2026-12-18 |
+| resources in the CDP Bazaar catalogue | 52,981 | CDP Bazaar | 2026-12-18 |
+| …of which we walked (all pages) | 52,981 | CDP Bazaar | 2026-12-18 |
 | distinct hosts in the Bazaar | 3,922 | CDP Bazaar | 2026-12-18 |
 
-**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **52,989** rows, and this run walked **53 pages** to count them.*
+**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **52,981** rows, and this run walked **53 pages** to count them.*
 
-*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 52,989-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
+*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 52,981-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
 
 ### Read this before quoting any market percentage below
 
@@ -47,7 +47,7 @@
 
 **We take the aggregates and nothing else.** *Their per-endpoint scores ship in paid endpoints (`/api/v1/preflight`, `/api/v1/forensics`); nothing here is bought, and nothing per-endpoint is inferred. Their file does not mention our host.*
 
-**Concentration of the catalogue:** *the largest single host holds **3.7%** of the **52,990 rows** this run walked — **not** of the 52,989 in the catalogue, and the difference matters at this scale: the walk is complete, so the two are the same here, and saying which one a percentage is over is the whole point.*
+**Concentration of the catalogue:** *the largest single host holds **3.7%** of the **52,981 rows** this run walked — **not** of the 52,981 in the catalogue, and the difference matters at this scale: the walk is complete, so the two are the same here, and saying which one a percentage is over is the whole point.*
 
 ### Two payabilities, and why they are not one number
 
@@ -66,7 +66,7 @@
 |---|---|---|---|
 | classified payer addresses | 2,759 | CipherHouse | 2026-12-18 00:18:36 UTC |
 | share behaving like scripts | 63% | CipherHouse | 2026-12-18 00:18:36 UTC |
-| top-10 hosts' share of Bazaar rows | 18.08% | CDP Bazaar | 2026-12-18 |
+| top-10 hosts' share of Bazaar rows | 18.1% | CDP Bazaar | 2026-12-18 |
 
 **A correction they published about themselves, carried here because it is the same defect class this project keeps finding:** *their window math assumed 2 s blocks until 6 Dec, so figures published before then covered ~3 days, not 30*
 
@@ -84,10 +84,10 @@
 
 ## 3. Our place
 
-*Computed from the field above at 2026-12-18T06:31:20Z. A null is ABSENT, which is not the same as being last.*
+*Computed from the field above at 2026-12-18T06:59:50Z. A null is ABSENT, which is not the same as being last.*
 
 * **x402 Trust:** **not on the graded board** — *absent from the graded board.*
-* **CDP Bazaar:** **17 rows** listed of 52,990 resources from 3,922 distinct hosts (**0.032%**).
+* **CDP Bazaar:** **17 rows** listed of 52,981 resources from 3,922 distinct hosts (**0.032%**).
   * Our listed paths: `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`, `/api/v1/demand-census`, `/api/v1/endpoint-demand`, `/api/v1/signal`, `/api/v1/verify-seller`, `/api/v1/whaleflow`, `/mcp#get_arbitrage_opportunities`, `/mcp#get_bot_status`, `/mcp#get_demand_census`, `/mcp#get_market_stats`, `/mcp#get_onchain_sales`, `/mcp#get_trading_signal`, `/mcp#get_whale_flow`, `/mcp#verify_seller_receiver`
 * **Price:** our floor is **$0.005** against a market median of **$0.005** — *at or below the median.*
 * **As others rate us:** *Agent Economy reports **$0.16 settled (14d)** and **0 organic paying agents** of **6 paying wallets** — *the same conclusion our own chain read reached independently, from the other side.*
@@ -99,8 +99,7 @@
 
 | what | was | now | change |
 |---|---|---|---|
-| `field.bazaar_rows_returned` | 52985 | 52990 | 5 |
-| `field.bazaar_distinct_hosts` | 3911 | 3922 | 11 |
+| `field.bazaar_rows_returned` | 52990 | 52981 | -9 |
 
 *The series is the product: this document is regenerated daily and each run appends one point.*
 
