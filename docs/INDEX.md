@@ -26,7 +26,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 ```
 
 **How to tell that a copy is stale:**
-- `HANDOVER.md` must be **over 24 500 lines** and must reach **§GJ**.
+- `HANDOVER.md` must be **over 24 370 lines** and must reach **§GJ**.
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
 - If you see a file `HANDOVER.md.` (with a dot) — that is a manual copy through the
   web editor, it is not a version. The live repo does not contain it.
