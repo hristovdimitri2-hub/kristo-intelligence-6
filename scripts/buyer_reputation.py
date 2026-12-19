@@ -48,7 +48,7 @@ WINDOW_DAYS = 30
 #: Kept in one place and published in the record, because a reputation record that
 #: counts its own author as a buyer is the flattery this idea exists to avoid.
 OURS = {
-    "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844": "our receiver (current payTo)",
+    "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844": "our receiver (current payTo)",
     "0xd4cda900839c0fed4374ee37ea0dbe8e4c6fd08f": "our receiver (retired payTo)",
     "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74": "our gas wallet",
     "0xe50c5212e8211639c49276da190e248b83935763": "our buyer-test wallet",

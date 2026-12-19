@@ -1740,6 +1740,44 @@ def render_markdown(doc: dict) -> str:
         A("| paid but probe-dead endpoints | %s | %s |"
           % (_v(ws.get("paid_but_probe_dead_endpoints")), str(ws.get("generated_at"))[:19]))
         A("")
+        # ── WHAT EACH FIGURE IS COUNTED OVER, IN THEIR OWN WORDS ────────────────
+        #
+        # ADDED 19.12.2026 AT x402station'S REQUEST, AND IT IS THE SAME LESSON THREE PEOPLE TOLD US
+        # THIS WEEK: **name what you are counting over.** *They gave permission to use their
+        # aggregates and attached three conditions, and the conditions ARE the task:*
+        #
+        #   1. quote `generated_at`, "because that is what ties a figure to a moment" -- *their file
+        #      recalculates about once an hour, so every number in it moves;*
+        #   2. name each figure's own denominator in the same sentence, "naming the denominator
+        #      preserves what the sentence says";
+        #   3. state the `wash_suspect` threshold where it is used, "so small volumes are never
+        #      flagged".
+        #
+        # **The definitions below are theirs, quoted rather than paraphrased** -- because a
+        # denominator we reworded would be our denominator and not the one they counted over.
+        A("**What each of those figures is counted over, in x402station's own words** — *because a "
+          "number carried without its denominator is a number a reader will take to mean something "
+          "else:*")
+        A("")
+        A("| figure | what it counts over, verbatim |")
+        A("|---|---|")
+        A("| `usage_from_two_or_fewer_payers` | *\"counts endpoints whose declared thirty-day payers "
+          "have two or fewer unique payers\"* — **the denominator is \u201cendpoints with any declared "
+          "claims in thirty days\u201d, and this is the subset of those at two payers or fewer** |")
+        A("| `cdp_synced_endpoints` | *\"counts active endpoints whose CDP Bazaar data synced in the "
+          "last forty-eight hours\"* — **this is the denominator the row above is printed against, and "
+          "it is a 48-hour freshness window rather than a 30-day one** |")
+        A("| `endpoints_with_claimed_usage_30d` | *\"the subset with any declared claims\"* — **a "
+          "subset of the synced endpoints, and NOT the same set as the catalogue totals elsewhere in "
+          "this document** |")
+        A("| `wash_suspect_*` | **applies only from 1,000 or more declared payers over thirty days** "
+          "— *\"so small volumes are never flagged\"*: a service with nine payers cannot be "
+          "wash-suspect, however concentrated it looks |")
+        A("")
+        A("*And every figure above carries **`generated_at` = %s**, because their file recalculates "
+          "roughly hourly and a figure without its moment is a figure that will be wrong by the time "
+          "it is read.*" % str(ws.get("generated_at"))[:19])
+        A("")
         A("**Read the second row against the first.** *%s endpoints of %s have claimed usage "
           "from **two or fewer payers** — which is not fraud and is the shape of this market: "
           "one operator, one wallet, one endpoint, repeated. The wash-suspect count is small "

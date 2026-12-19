@@ -25,7 +25,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
 USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
 SELF = {
-    "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844": "our receiver (current payTo)",
+    "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844": "our receiver (current payTo)",
     "0xd4cda900839c0fed4374ee37ea0dbe8e4c6fd08f": "our receiver (retired payTo)",
     "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74": "our gas wallet",
     "0xe50c5212e8211639c49276da190e248b83935763": "our demo payer",

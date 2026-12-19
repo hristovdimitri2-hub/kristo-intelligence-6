@@ -161,7 +161,7 @@ KNOWN_PAYERS = {
     # only the key stays in `secrets/`. Verified by deriving the address from the
     # key file rather than copying it from a log.
     "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74": "own_key",
-    "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844": "own_key",
+    "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844": "own_key",
     # ── THIRD-PARTY VERIFIERS (12.11.2026) ─────────────────────────────────
     #
     # HERE FOR THE SAME REASON `own_key` IS, and the mistake was the same shape:
@@ -410,7 +410,7 @@ PAYER_EVIDENCE = {
         "label": "own_key", "basis": "identity", "measured_on": "2026-11-26",
         "note": "`secrets/gas_wallet_key.txt`.",
     },
-    "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844": {
+    "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844": {
         "label": "own_key", "basis": "identity", "measured_on": "2026-11-26",
         "note": "`secrets/receiver_key.txt`.",
     },
