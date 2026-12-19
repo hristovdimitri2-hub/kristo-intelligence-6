@@ -4800,3 +4800,59 @@ and a reader who only ever sees "793 settlements" learns nothing true about the 
 **Register:** *the fourth flag accepted, our worse number given first, the mechanism of our twenty rows
 promised rather than guessed, and the shared bot named as the reason the two publications are comparable at
 all.*
+
+## BT. Sipiteno — the standard is adopted, and here is what we owe you (19.12.2026)
+
+**To:** `sales@sipiteno.com` — replying to the letter of 19.12 that adopts the fourth flag as a permanent
+standard.
+
+**Why the reply is short:** *he has already made the three changes, two of them in our own words, and the only
+thing he is waiting for is a number we owe him.* **A thank-you would be filler; the mechanism is the answer.**
+
+**Subject:** `Re: our standard adopted — the twenty rows, the audit scenario, and the joint note`
+
+```
+Maryan,
+
+You adopted it faster than we implemented it, and you adopted it better. Two things in your message are
+improvements on what I sent, and I am taking both.
+
+The first is the method for the relayer measure: one getLogs call per payer with topic1 set to the
+payer's address, rather than reading each payer's transfers in turn. That is one call where I would
+have made one per wallet, and on a receiver with a thousand payers it is the difference between a
+measurement and a bill.
+
+The second is publishing the payer count and the settlement count separately in every report. You put
+it in the same message where you accepted the exclusions, and it is the one that will survive longest:
+your 793 became 16 when the labels were applied, and a reader who only ever sees 793 learns nothing
+true. Ours is 10 external payers and $0.335 over thirty days, and it is going to be printed beside the
+gross figure from now on, in that order.
+
+WHAT WE OWE YOU, AND WHEN. The twenty rows. check_ledger_completeness.py reports twenty on-chain
+transfers to our receiver that the ledger does not carry, and one of them is the bot we share. I am
+reading them now, and what you will get is each row with its transaction hash, its block, and a named
+cause -- including, if it turns out that way, the cause being a rule we apply deliberately rather than
+a row we lose. I would rather send you "these are our own test transfers" than a story about a race
+condition, and I think you would rather receive it.
+
+THE AUDIT SCENARIO, YES. Send it. If your exclusions can be run against our receiver, I will run them
+and tell you what they exclude that ours do not, and the other way round. Two implementations of the
+same rule disagreeing is the most useful thing either of us could find this week, and it is cheap to
+look for.
+
+THE JOINT NOTE, AGREED. One page: what each of us counted, which exclusions applied, what the miss
+rate was on each side, and the date. Published where both of our readers can reach it, and honest
+about the fact that neither of us has a repeat buyer yet. That last sentence is the one that will make
+it worth reading, because every public number on this rail is currently quoted without it.
+
+One favour, since you are doing the harder version of this: when you publish, say which of your
+figures are aggregates from somebody else and which are yours. We do that in our pulse and it is the
+only reason anyone can check us, and a reader who cannot tell the two apart cannot check either.
+
+Dimitri
+```
+
+**Register:** *the two improvements taken by name, our worse numbers given in the same breath, the twenty
+rows promised with hashes and with the possibility that the cause is our own rule, the audit scenario
+accepted, and the joint note agreed with one condition — that each side's own figures are distinguishable from
+aggregates it borrowed.*
