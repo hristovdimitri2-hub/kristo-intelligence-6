@@ -23,13 +23,33 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
+
+Path = pathlib.Path
 import re
 import sys
 from datetime import date, datetime
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-ARCHIVE = REPO / "snapshots" / "archive"
+# ── THE ARCHIVE IS PRIVATE DATA NOW (19.12.2026) ────────────────────────────
+# It lives in `kristo-intelligence-data` and reaches the service by a build-time clone. **CI does not
+# have it and must not need it:** *a check that fails on every push in CI is a check that gets deleted
+# rather than read.*
+#
+# ONE RULE, because a path that is guessed three ways is a path nobody can reason about:
+#   1. if KRISTO_DATA_DIR names a directory holding snapshots/archive, use it;
+#   2. otherwise look beside this repository, which is where it used to live;
+#   3. and if neither exists, the check says so and skips.
+_ARCHIVE_CANDIDATES = []
+if os.environ.get("KRISTO_DATA_DIR"):
+    _ARCHIVE_CANDIDATES.append(Path(os.environ["KRISTO_DATA_DIR"]) / "snapshots" / "archive")
+_ARCHIVE_CANDIDATES.append(REPO / "snapshots" / "archive")
+_ARCHIVE_CANDIDATES.append(REPO.parent / "kristo-intelligence-data" / "snapshots" / "archive")
+
+ARCHIVE = next((c for c in _ARCHIVE_CANDIDATES if c.is_dir()), _ARCHIVE_CANDIDATES[-1])
+DATA_IS_AVAILABLE = any(c.is_dir() for c in _ARCHIVE_CANDIDATES)
+
 
 # ── Our own output is UTF-8, wherever this runs ─────────────────────────────
 # The lines below carry em-dashes, and a Windows PIPE (which is what

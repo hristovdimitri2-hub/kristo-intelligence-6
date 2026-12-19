@@ -118,3 +118,15 @@ _translation/
 
 # Internal working notes - not for the public repo (15.12.2026)
 TASK_FOR_KILO*.md
+
+# ── PRIVATE DATA, REMOVED FROM THIS REPOSITORY ON 19.12.2026 ────────────────
+# THE CODE STAYS PUBLIC; THE DATA DOES NOT. *snapshots/demand_census.json is the paid deliverable of
+# /api/v1/demand-census at $0.25, and it was downloadable free from GitHub by anyone.*
+#
+# They live in `kristo-intelligence-data` (private) and reach the service by a build-time clone.
+# **These lines exist so nothing regenerates into the public tree and gets committed by accident.**
+snapshots/
+kristo-data/
+data_private/
+docs/REPEAT_PAYERS.json
+docs/SETTLEMENT_RECONCILIATION.json

@@ -38,7 +38,12 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_CENSUS = os.path.join(ROOT, "snapshots", "demand_census.json")
+# THE CENSUS IS PRIVATE DATA NOW (19.12.2026). It is not in this repository, and where it lives
+# is decided by whoever runs this -- *a path baked into a script is a path that is wrong on every
+# machine but one.*
+DEFAULT_CENSUS = os.path.join(
+    os.environ.get("KRISTO_DATA_DIR", os.path.join(ROOT, "kristo-data")),
+    "snapshots", "demand_census.json")
 
 #: Crawler name -> the user-agent substrings that belong to it, matched
 #: case-insensitively. EXTEND THIS RATHER THAN EDITING A NUMBER: a family that is
