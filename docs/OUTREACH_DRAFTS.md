@@ -5351,3 +5351,57 @@ ten external payers in thirty days and none of them returns.
 If you still want the sample and the licence note, they go out the same day you tell me where to send
 them -- `contact@pharoscortex.com` receives, which I did check, and that one held.
 ```
+
+## CC. Sipiteno — the window I published was narrower than the one I used (19.12.2026)
+
+**To:** `sales@sipiteno.com` — correcting a defect he found in our own letter, which is the second time this
+week a third party has been right about our numbers.
+
+**Subject:** `Re: the window was narrower than the run — corrected, and the five reproduce`
+
+```
+Maryan,
+
+You are right, and it is a defect in our own letter rather than in the rows.
+
+I published the window as blocks 64,896,122 to 72,151,308. The reconciliation that produced the five
+ran from 2026-11-19, and 64,896,122 is the block for 2026-12-02 00:00 UTC -- so the range I printed is
+the last thirty days of the run, not the run. Three of the five rows fall in the part I left out. The
+rows are true and the window in the letter does not contain them, which is exactly the kind of sentence
+this project has spent a week telling other people not to publish.
+
+THE CORRECT WINDOW, and it is the one the five reproduce over:
+
+  from    2026-11-19 00:00 UTC
+  to      2026-12-19 (the run's end)
+  chain   Base, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+  method  eth_getLogs, topic0 0xddf252ad, topic2 the receiver padded
+  dedupe  by (transaction hash, log index)
+  and     eth_getCode on every payer
+
+  ledger rows in window      82
+  chain transfers in window  65
+  unrecorded                  5, totalling $0.075
+
+And the reason the window is what it is, which I should have printed beside it the first time: our
+ledger's own first row is 2026-09-16, and a read from there fails -- ninety days of Base blocks is too
+large for the mechanism we run it on. So the window is bounded by a failed read rather than chosen, and
+I said that in a later letter while publishing an inconsistent range in an earlier one.
+
+Your two classifications, taken: 0x26eb is a contract and contract_or_relayer was the right call while
+narrow_sender was wrong; and 0xeda6 is an EOA with nonce 0, which is your bot and excluded on your side
+by your own rule rather than missing from ours.
+
+And on the note: agreed without qualification. None of the five is a paid external verdict -- not our
+wallet, not our contract's automation, not your bot -- so the sixteen line stays IN DISPUTE until a real
+verdict is issued. That is now written into our task file as the condition that closes it, and when it
+closes it will close with a transaction rather than with a sentence.
+
+Nothing more is owed in either direction.
+
+Dimitri
+```
+
+**Register:** *the defect named as ours and not the rows', the correct window published in full with the
+method, the reason the window is bounded by a failed read stated beside it, his two classifications taken
+without argument, and the dispute condition accepted as closing on a transaction rather than a sentence.*
