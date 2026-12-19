@@ -46,6 +46,9 @@ REAL_ENDPOINTS = {
     # REAL_X402_ROUTES says so — because the discovery document is built from that list and a paid
     # route absent from it is a route no client can find.
     "/api/v1/endpoint-demand",
+    # THE SECOND-PAYMENT ROUTE (19.12.2026): built on a measured baseline, not a hope --
+    # 20 external payers, 6 of whom make a genuine return, one of them weekly for 90 days.
+    "/api/v1/since",
     # THE CHEAP TIER (18.12.2026): the cached verdict at $0.005, promoted with its canary
     # still to run — the same precedent as endpoint-demand above, and for the same reason: a
     # paid route absent from the vitrine is a route no catalogue can list. The promotion note

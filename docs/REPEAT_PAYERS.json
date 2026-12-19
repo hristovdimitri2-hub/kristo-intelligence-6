@@ -1,0 +1,44 @@
+{
+ "window_days": 7,
+ "session_hours": 1.0,
+ "payers": 22,
+ "external": 20,
+ "external_repeat": 10,
+ "repeat_within_window": 9,
+ "rate_any_interval_pct": 45.0,
+ "returns": [
+  "0xeda6e1203f26d0e68a0d57c10317ae03a093d776",
+  "0xa19f621581dbc851a21d6179868111709a52accc",
+  "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0",
+  "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+  "0xa1d1c0cf717402ff3651aa4873ccf96410b01978",
+  "0x7722dfae6bbed2fd02dc07455c2f5bf14be25e4a"
+ ],
+ "rate_return_pct": 30.0,
+ "session_only": [
+  "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",
+  "0xec2abd3eda89bed90124736e317e847d5fb6d034",
+  "0x6a0b784cf4e3f79e0bca889e35a1b3aa1dc24518",
+  "0xee523a5145cfaea8ccec34fb364a2a92fad62a3a"
+ ],
+ "median_gap_days": 0.374,
+ "gaps_days": [
+  0.0,
+  0.0,
+  0.0,
+  0.003,
+  0.012,
+  0.118,
+  0.374,
+  3.158,
+  6.373,
+  16.014,
+  23.98,
+  36.679
+ ],
+ "ours_excluded": [
+  "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74",
+  "0xe50c5212e8211639c49276da190e248b83935763"
+ ],
+ "measured_at": "2026-12-19T06:50:20.680240+00:00"
+}

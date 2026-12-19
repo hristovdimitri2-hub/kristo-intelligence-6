@@ -24572,3 +24572,98 @@ warning that a gap payer with NO ledger rows means something different from one 
 populations named, the rail reconciled, a cheap route priced to be called before a payment.* **Their
 sentence is the one that decides whether any of it matters, and the next thing to design is the second
 payment rather than the first.**
+
+
+### 70. 19.12.2026 — THE SECOND PAYMENT: the baseline was not zero, and the design changed because of it
+
+**THE OWNER'S PREMISE, verbatim:** *"the share of payers with a second settlement within seven days —
+today it is zero, so every movement is visible."*
+
+**MEASURED, AND IT IS NOT ZERO. The return rate is 30%, and the difference between 30% and 45% is the
+whole finding.**
+
+#### 70a. The baseline, measured before anything was built
+
+*`scripts/measure_repeat_payers.py`, against the live ledger on 19.12.2026:*
+
+```
+payers in the ledger              : 22
+of which ours (excluded)          :  2
+EXTERNAL payers                   : 20
+external with >= 2 settlements    : 10
+
+(A) second settlement within 7 days, ANY interval   : 45.0%   (9 of 20)
+(B) a RETURN -- second settlement over 1 h after    : 30.0%   (6 of 20)
+```
+
+**AND THE GAP BETWEEN THE TWO NUMBERS IS THE FINDING.** *Five of the "repeats" were 0.00 days apart —
+seconds.* **That is ONE VISIT BUYING SEVERAL ENDPOINTS, not a customer coming back**, and counting it
+would report how many endpoints an agent buys per visit. **So the route had to be designed for (B),
+and the metric had to be (B)**, or it would have been satisfied by a basket.
+
+**WHY WE HAD BELIEVED ZERO, and it is a scope error of exactly the kind this project keeps finding:**
+*the documents said "ten external payers in thirty days, and none returns".* **That sentence came from
+AGENT ECONOMY's organic rule, which classifies payers as sweepers, relayers or one-day swarms.**
+*"Zero organic payers" and "zero repeat payers" are two different claims, and we had been carrying the
+first as though it were the second.*
+
+#### 70b. What the returning payers actually buy — measured, not assumed
+
+**THE SEQUENCE OF ROUTES, not the count:**
+
+* **5 of the 6 returning payers came back for a DIFFERENT route**, buying two to four routes in one
+  sitting to assemble a picture. *`0x54e163e9…`: `/api/stats`, `/api/sales`, `/api/bot-status` inside
+  four minutes. `0x171d8021…`: `/api/sales` and `/api/bot-status` ten seconds apart, twice.*
+* **and 1 of the 6 is a weekly subscriber, which nobody had looked at:**
+
+```
+0xa19f621581dbc851a21d6179868111709a52accc
+  11 purchases over 90.4 days, THE SAME ROUTE EVERY TIME: /api/v1/signal
+  09-16  09-23  09-30  10-07  10-14  10-21  10-28  11-04  11-11 ... 12-09  12-16
+  $0.003 for the first nine, $0.010 for the last two
+```
+
+**That is a weekly subscription that nobody calls a subscription** — *same weekday, three months,
+and it kept paying when the price rose more than threefold.*
+
+*So one payer wants the same thing refreshed and five want something else.* **That is why the route
+reports the delta over EVERY route the payer has bought**: a bundle of refreshes in one call, which
+serves both.
+
+#### 70c. The route: `/api/v1/since`, $0.005, and the three promises it keeps
+
+**THE ONLY ROUTE HERE WHOSE VALUE COMES FROM HAVING CALLED BEFORE.** *Every other read is a snapshot
+and answers the same way on the first call and the hundredth; a snapshot has no reason to be bought
+twice.* **This one reports the change since the caller's OWN last settlement**, so a caller with no
+history is told so and a caller with history gets something nobody else can get.
+
+**IT REUSES `KRISTO_STATS_PRICE`, the existing $0.005 floor, exactly as `/api/bot-status` does.**
+*Prices and `config.py` are owner-only surfaces, and the task was to build the route, not to set a new
+price.* **If a different price is wanted it is a one-line config change and the route does not move.**
+
+**THE THREE PROMISES, and each is a failure mode a snapshot does not have:**
+
+| promise | what it stops |
+|---|---|
+| a caller with no history gets `first_call: true` and no delta | *the current state dressed up as "what changed"* |
+| a broken read reports `read: failed`, never a zero | ***"nothing changed" is indistinguishable from a quiet period, and it is the one lie a delta product must never tell*** |
+| the answer names its window and what it cannot see | *a delta nobody can check against its scope* |
+
+**AND THE GUARD TEST PROVES ALL THREE**, plus that the route is charged and sits on the existing
+floor: `tests/test_the_second_payment_route_keeps_its_promises.py`, 6 tests.
+
+#### 70d. Two dialect bugs, both caught by running it rather than by reading it
+
+**THE FIRST VERSION OF THE STORE METHOD WAS WRONG TWICE IN TWENTY LINES, and both would have shipped
+as "the new route is broken":**
+
+1. **`::timestamptz` is PostgreSQL.** *SQLite has no such cast and raises* — so the route would have
+   answered `failed` in every test while working in production. **Fixed by branching on
+   `self.backend`**, with the reason in a comment.
+2. **The placeholder is `?`, not `%s`.** *`_run` translates `?` into `%s` for Postgres and leaves it
+   alone for SQLite, so writing `%s` directly made SQLite see a literal percent and raise.* **The
+   traceback said `near "%": syntax error`, which is what named it.**
+
+**THE LESSON IS THE SAME ONE THIS PROJECT KEEPS LEARNING, AT A SMALLER SCALE:** *the route was written
+from reading the code, and it was wrong until it was RUN.* **Both defects were invisible in review and
+obvious in a two-line traceback.**
