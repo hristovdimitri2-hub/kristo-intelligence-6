@@ -10,6 +10,34 @@ and both wait.**
 
 ---
 
+## 0. x402station SAID YES, WITH THREE CONDITIONS — add their aggregates properly
+
+**Екин of x402station replied on 18.12 and gave permission to use their aggregates**, which the pulse already
+reads. **His conditions are the task, and they are the same thing three people told us this week: name what
+you are counting over.**
+
+> *"The file recalculates roughly once an hour, so the numbers move. Quote `generated_at`, because that is
+> what ties a figure to a moment."*
+
+> *"`usage_from_two_or_fewer_payers` counts endpoints whose declared thirty-day payers have two or fewer
+> unique payers; `cdp_synced_endpoints` counts active endpoints whose CDP Bazaar data synced in the last
+> forty-eight hours; `endpoints_with_claimed_usage_30d` is the subset with any declared claims. **Naming the
+> denominator preserves what the sentence says.**"*
+
+> *"`wash_suspect` applies only from 1,000 or more declared payers over thirty days, so small volumes are
+> never flagged."*
+
+**What to do:** *in the pulse, every x402station figure carries `generated_at`, names its own denominator in the
+same sentence, and states the `wash_suspect` threshold where it is used.* **A reader who takes "5,021,768
+calls" without the denominator is reading a number that means something else than they think.**
+
+**And one correction to yesterday's conclusion, from him:** *the duplicated MCP fragments still exist in at
+least one catalogue he reads* — *"which means at least one catalogue we read had still held them at our last
+sync."* **So the check is not "does the duplicate exist anywhere" but "which catalogues still carry it", and
+the earlier all-clear was over a reading that no longer holds.**
+
+---
+
 ## 1. THE SECOND PAYMENT — this is the task
 
 **Sipiteno inverted our conclusion on 18.12, and their version is better:**
