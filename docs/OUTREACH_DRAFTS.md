@@ -5544,3 +5544,57 @@ Kristo Intelligence
 attribution limit stated as a property of the rail rather than a data gap, the absence of a licence product
 admitted rather than dressed up, and one question back — whose receiver and which side of the trade — because
 that decides whether there is a conversation at all.*
+
+## CF. The party who asked about a receiver — the product exists now, with a price (19.12.2026)
+
+**To:** `tjxoals455@gmail.com`
+
+**Subject:** `You asked about a receiver — there is a product now, and here is the price`
+
+**Why this exists:** *they asked first and our answer was that no such product existed.* **That was true then.** *The receiver check is now built and measured, so the second answer carries the product, the four checks, the five limits, and the price — $25 once or $50 a month, with the reasoning stated so the number is checkable.*
+
+```
+You asked a question first and we answered that no such product existed. That was true
+when it was written and it is not true now, so this is the second answer rather than an apology for the
+first.
+
+WHAT YOU DESCRIBED, and we read it as a problem rather than a request for data: one receiver, named
+across six domains, 554 transfers, five domains advertising the same price -- and the quantity alone
+did not tell you which service sold the call. **The reason it did not is that a transfer count is not
+a customer count**, and separating the two is exactly what we spent this week doing to ourselves.
+
+THE PRODUCT. A receiver check: you give us one address and a window, and you get a report with four
+things in it.
+
+  1. EVERY USDC TRANSFER to that receiver in the window, deduplicated by transaction hash AND log
+     index -- never by transaction alone, because one transaction can carry several transfers.
+  2. EVERY PAYER CLASSIFIED ON-CHAIN, not guessed from behaviour: EOA, CONTRACT, DELEGATED (23 bytes,
+     0xef0100 -- an EIP-7702 delegation, with the delegate printed), or RELAYER (1,000 or more
+     distinct outgoing destinations). Each with the evidence.
+  3. THE BREADTH OF EVERY PAYER -- how many distinct receivers that payer has paid. This is the check
+     that answered your question. A wallet that has paid 1,338 receivers is not a customer, and no
+     count taken from the receiving side can see that.
+  4. REPEAT PAYERS, with the excluded classes named rather than quietly dropped.
+
+AND FIVE THINGS THE REPORT EXPLICITLY CANNOT CLAIM, printed under every run, because they are the
+product rather than a disclaimer: that a transfer proves the receiver sold something; that a repeat
+payer is a repeat customer; the breadth window; that funding is not traced; and that a MISSING
+settlement cannot be reported at all, since that requires a ledger and only the ledger's holder can
+check it.
+
+PRICE. $25 once for one receiver and one window. $50 a month for up to five receivers, re-run, because
+the book changes under you. A verification certificate in this market runs between $5 and $50; this is
+four checks rather than one, and it is under an hour of work, which is where the number comes from.
+
+WHY YOU MIGHT TRUST THE NUMBER, and it is the only claim here we can actually support. We built this
+for ourselves first and we publish what it found: twenty transfers to our own receivers with no row in
+our own ledger, of which sixteen turned out to be our own wallets -- so our real miss rate is two rows
+and not twenty. Sipiteno, a seller on the same rail, runs the same method and we have a joint note
+about both books. And the classification above is the one that told us our most active apparent
+repeat customer was a relayer that has paid 209 times to one seller and 11 to us. We would rather show
+you that than a logo.
+
+If you want it, tell me the receiver and the window and the report comes back with the four checks and
+the five limits. If you want to see the shape first, say so and I will send one real report for a
+receiver you pick, free, so you can check the arithmetic before you pay anything.
+```
