@@ -89,7 +89,19 @@ def test_the_price_comes_from_the_single_source():
 #: the audit cannot appear without this test being read. The first version of this constant was
 #: a bare string, and adding the second route is what turned it into the tuple the assertion
 #: below compares against.
-ABOVE_THE_AUDIT = ("/api/v1/demand-census", "/api/v1/endpoint-demand")
+#: Routes that may legitimately sit above the audit, each with its reason rather than as a
+#: convenience list.
+#:
+#: THE RECEIVER CHECK JOINED ON 19.12.2026, AND THIS SET ALREADY GAVE THE REASON. *The census
+#: is excluded because it "answers a question about our own ledger from a file, so it does no
+#: per-call RPC work".* **The receiver check DOES read the chain -- but once per REPORT, not
+#: once per call**, and at $25 it is priced per report. *So it is not a per-call route that
+#: undercuts the audit; it is a different product in a different band.*
+#:
+#: **The invariant is unchanged, and it is the one that matters: nothing that reads the chain
+#: PER CALL may be cheaper than the audit.**
+ABOVE_THE_AUDIT = ("/api/v1/demand-census", "/api/v1/endpoint-demand",
+                   "/api/v1/receiver-check")
 
 
 def test_it_is_the_dearest_route_that_reads_the_chain_per_call():

@@ -253,6 +253,25 @@ KRISTO_DEMAND_CENSUS_PRICE = float(
 KRISTO_ENDPOINT_DEMAND_PRICE = float(
     os.getenv("KRISTO_ENDPOINT_DEMAND_PRICE", "0.25"))    # /api/v1/endpoint-demand
 
+# ── THE RECEIVER CHECK (19.12.2026, owner-set prices) ─────────────────────
+# THE FIRST PRODUCT HERE THAT IS NOT A PER-CALL DATA READ. Every other paid route answers a question
+# about the market or about a seller and is priced per call. **This one answers a question about THE
+# BUYER'S OWN RECEIVER** -- *"what is happening to this address"* -- and it is priced per REPORT,
+# because a report is what it is.
+#
+# WHY A ONE-OFF AND A SUBSCRIPTION RATHER THAN ONE NUMBER. A receiver's history is a snapshot when it
+# is asked for and a moving picture afterwards, and the two are different jobs. One report answers
+# "what happened in this window"; the subscription answers "tell me when it changes", which is the
+# question that actually recurs. *Two prices because they are two questions.*
+#
+# AND THE ONE-OFF IS THE SMALLER NUMBER ON PURPOSE. $25 for one address over one window is meant to be
+# cheap enough to buy to settle an argument. *The subscription costs twice that a month because it is
+# the one that keeps being useful.*
+KRISTO_RECEIVER_CHECK_PRICE = float(
+    os.getenv("KRISTO_RECEIVER_CHECK_PRICE", "25.00"))       # /api/v1/receiver-check, one report
+KRISTO_RECEIVER_CHECK_MONTHLY_PRICE = float(
+    os.getenv("KRISTO_RECEIVER_CHECK_MONTHLY_PRICE", "50.00"))  # up to five receivers, re-run
+
 # ── Human products (NOT x402 routes) ──────────────────────────────────────
 # The Telegram VIP-analysis unlock is paid in USDC like a route but is a HUMAN
 # product, so it is deliberately NOT in X402_PRICE_MAP. It lives here anyway so

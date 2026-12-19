@@ -1577,6 +1577,48 @@ def verify_seller():
     return jsonify(report), 200
 
 
+@discovery_bp.route("/api/v1/receiver-check/sample")
+def receiver_check_sample():
+    """Free sample of the receiver check -- and the only sample here for a route the CALLER names.
+
+    THE SHAPE COMES FROM THE ONE SOURCE, `_BAZAAR_OUTPUT_EXAMPLES`, like every other sample's. *A
+    free sample showing a shape the paid route no longer returns teaches a buyer to expect the wrong
+    document.*
+
+    AND THIS SAMPLE HAS ONE JOB THE OTHERS DO NOT: **it must show the six limits**, because they are
+    the product rather than a disclaimer. *A buyer who reads only this page should come away knowing
+    what the report cannot claim.*
+    """
+    from main import _BAZAAR_OUTPUT_EXAMPLES
+
+    example = dict(_BAZAAR_OUTPUT_EXAMPLES["/api/v1/receiver-check"])
+    example["notes"] = [
+        "`receiver` is REQUIRED and it is YOUR address, not ours -- the report is about the address "
+        "you name.",
+        "Every transfer is deduplicated by transaction hash AND log index, never by transaction "
+        "alone: one transaction can carry several transfers.",
+        "Every payer is classified ON-CHAIN as EOA, CONTRACT or DELEGATED, with the delegate printed "
+        "for a delegation. A relayer (1,000+ distinct destinations) is named as one.",
+        "The six `cannot_claim` lines are part of every report, paid or free. Read them before "
+        "quoting any number above.",
+        "A real report for a receiver you pick is available free before you pay -- ask.",
+    ]
+    return jsonify({
+        "input": {
+            "type": "http", "method": "GET",
+            "queryParams": {
+                "receiver": "The USDC receiver to report on (0x + 40 hex). Required.",
+                "days": "Window in days. Optional.",
+            },
+            "example_url": (request.host_url.rstrip("/") + "/api/v1/receiver-check" + "?receiver="
+                            "0x1111111111111111111111111111111111111111&days=30"),
+        },
+        "output_example": example,
+        "paid_route": "/api/v1/receiver-check",
+        "disclaimer": _sample_disclaimer("/api/v1/receiver-check"),
+    })
+
+
 @discovery_bp.route("/api/v1/since/sample")
 def since_sample():
     """Free sample of the second-call product, and the only sample here with NO parameters.
@@ -1886,6 +1928,9 @@ def _a2a_sample_builders() -> dict:
         # route that IS in the vitrine, which is the "advertised and then 404ing" case this dict
         # exists to prevent.
         "/api/v1/since": since_sample,
+        # THE RECEIVER CHECK (19.12.2026). Without this row the A2A catalogue would skip a route
+        # that IS in the vitrine -- the "advertised and then 404ing" case this dict prevents.
+        "/api/v1/receiver-check": receiver_check_sample,
     }
 
 
@@ -3697,6 +3742,9 @@ def api_mcp_manifest():
                 # footprint comes from the settlement, not from the caller -- and the description
                 # says so, because a generated client with nothing to pass needs to know that is
                 # normal rather than a missing schema.
+                {"path": "/api/v1/receiver-check", "method": "GET",
+                 "cost_usdc": _route_price("/api/v1/receiver-check"),
+                 "description": "Every USDC transfer into a receiver YOU name, every payer classified on-chain as EOA/CONTRACT/DELEGATED, and six explicit limits. Requires ?receiver=0x…"},
                 {"path": "/api/v1/since", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/since"),
                  "description": "The change since YOUR last paid call: whale transfers and on-chain sales recorded since then, plus the routes you have bought. It exists for the SECOND call (no query parameters; the footprint comes from your payment)"},
@@ -3894,6 +3942,13 @@ def well_known_x402_scan():
             # rather than a feature**, because it exists for a caller who has called before.
             {
                 "url": f"{base_url}/api/v1/since",
+                "name": "Kristo — Receiver Check",
+                "description": ("Every transfer into a receiver you name, every payer "
+                                "classified on-chain, and six explicit lines saying what the "
+                                "report cannot claim."),
+            },
+            {
+                "url": f"{base_url}/api/v1/receiver-check",
                 "name": "Kristo — What Changed Since",
                 "description": ("The change since YOUR last paid call, over the routes YOU bought. "
                                 "For an agent returning rather than one arriving."),
@@ -4284,6 +4339,20 @@ def mcp_json():
         # discoverable. *Two lists, each true about its own subject, is better than one list
         # that lies in both directions.*
         "http_endpoints_extra": [
+            {
+                "name": "x402_receiver_check",
+                "description": ("Every transfer into a receiver you name, every payer "
+                                "classified on-chain, and six lines saying what the report "
+                                "cannot claim."),
+                "endpoint": f"{base_url}/api/v1/receiver-check",
+                "method": "GET",
+                "cost_usdc": _route_price("/api/v1/receiver-check"),
+                "free_sample": f"{base_url}/api/v1/receiver-check/sample",
+                "free_tier_eligible": bool(FREE_TIER_LIMIT),
+                "mcp_tool": None,
+                "note": ("a paid HTTP endpoint, not an MCP tool: pass ?receiver= and it "
+                         "answers. No tool of this name exists on /mcp."),
+            },
             {
                 "name": "x402_what_changed_since",
                 "description": ("The change since YOUR last paid call, over the routes YOU bought. "
@@ -4727,6 +4796,24 @@ def openapi_spec():
             )},
             # THE SECOND-PAYMENT ROUTE (19.12.2026). It takes NO query parameters -- the footprint
             # comes from the settlement, not from the caller -- and the description says so.
+            "/api/v1/receiver-check": {"get": _paid_op(
+                "x402 receiver check — what is happening to YOUR address",
+                "Every USDC transfer into a receiver you name, deduplicated by transaction "
+                "hash and log index; every payer classified on-chain as EOA, CONTRACT or "
+                "DELEGATED rather than guessed from behaviour; the distinct and repeat payers; "
+                "the coverage actually walked; and six explicit lines stating what the report "
+                "CANNOT claim, because a number published without its limits is the number "
+                "that misleads.",
+                _route_price("/api/v1/receiver-check"),
+                parameters=[
+                    {"name": "receiver", "in": "query", "required": True,
+                     "schema": {"type": "string"},
+                     "description": "The USDC receiver to report on, 0x-prefixed. YOUR address, not ours."},
+                    {"name": "days", "in": "query", "required": False,
+                     "schema": {"type": "integer"},
+                     "description": "Window in days."},
+                ],
+            )},
             "/api/v1/since": {"get": _paid_op(
                 "x402 what changed since — the second-call product",
                 "The change since YOUR last paid call: whale transfers and on-chain sales recorded since "

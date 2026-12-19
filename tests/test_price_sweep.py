@@ -161,7 +161,10 @@ def test_every_paid_route_appears_with_its_exact_price(client):
     # (30%), and one of those is a weekly subscriber that bought /api/v1/signal eleven times
     # over 90.4 days. **The literal makes an accidental addition visible, so it moves
     # deliberately and names the route that moved it.**
-    assert len(expected) == 11, "the live set is eleven routes: %s" % sorted(expected)
+        # TWELVE, NOT ELEVEN, SINCE 19.12.2026. `/api/v1/receiver-check` joined the vitrine at
+    # $25.00 -- **the first product here priced per REPORT rather than per call**, and the
+    # first whose subject is the BUYER'S OWN address rather than the market or a seller.
+    assert len(expected) == 12, "the live set is twelve routes: %s" % sorted(expected)
 
     served = _fetched(_test_client)
     llms = served["/llms.txt"]

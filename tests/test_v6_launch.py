@@ -58,6 +58,7 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
         "/api/v1/verify-seller/cached",
         # 19.12.2026: the second-payment route.
         "/api/v1/since",
+        "/api/v1/receiver-check",
     }
 
     first = client.post(

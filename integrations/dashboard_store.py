@@ -379,6 +379,11 @@ FUNNEL_ROUTES = [
     # the whole product is the SECOND call: the first is the one that tells us whether anyone
     # returns, and there is nowhere else that question can be answered.
     "/api/v1/since",
+    # THE RECEIVER CHECK (19.12.2026). In the funnel for the reason this list exists, and it
+    # is the route whose funnel matters most for a different reason than `/api/v1/since`: its
+    # price is $25 rather than $0.005, so **the first question is not whether anyone returns but
+    # whether anyone reaches the paywall at all.**
+    "/api/v1/receiver-check",
     # GET /mcp (25.11.2026). It belongs here for the reason above: it is now a
     # paid route — the index probes it with a bare GET and requires 402 — so the
     # first question about it is whether anyone reached the paywall for it. Its

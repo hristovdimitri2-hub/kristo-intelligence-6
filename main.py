@@ -58,6 +58,8 @@ from config import (
     KRISTO_WHALEFLOW_PRICE,
     KRISTO_VERIFY_SELLER_PRICE,
     KRISTO_VERIFY_SELLER_CACHED_PRICE,
+    KRISTO_RECEIVER_CHECK_PRICE,
+    KRISTO_RECEIVER_CHECK_MONTHLY_PRICE,
     KRISTO_DEMAND_CENSUS_PRICE,
     KRISTO_ENDPOINT_DEMAND_PRICE,
 )
@@ -172,6 +174,14 @@ X402_PRICE_MAP = {
     # that is a one-line change to config.py and an owner decision, and the route does not have to
     # move for it.*
     "/api/v1/since": KRISTO_STATS_PRICE,
+    # THE RECEIVER CHECK (19.12.2026, owner-set prices). The first product here priced per
+    # REPORT rather than per call, because a report is what it is -- and the first that answers
+    # a question about THE BUYER'S OWN ADDRESS rather than about the market or a seller.
+    #
+    # TWO NUMBERS, DELIBERATELY: $25 once settles a question about one window; $50 a month
+    # answers the question that recurs, because a receiver's history is a snapshot when it is
+    # asked for and a moving picture afterwards. *Two prices because they are two questions.*
+    "/api/v1/receiver-check": KRISTO_RECEIVER_CHECK_PRICE,
     # Demand census (24.11.2026, owner-approved): the per-agent table read out
     # of our own production ledger, sold as a snapshot.
     #
@@ -386,6 +396,14 @@ X402_RESOURCE_SERVICE_NAMES = {
     # an agent searching "what changed" cannot match a company name. **The name must separate it from
     # every snapshot here**, because its whole product is that it is not one.
     "/api/v1/since": "Kristo what changed since",
+    # THE RECEIVER CHECK (19.12.2026), named after its job like every other paid route. **The
+    # name must say WHOSE address it is about**, because "receiver check" alone could be read as
+    # checking our receiver -- and the whole product is that it is the BUYER'S.
+    # 32 CHARACTERS IS THE SPEC'S CEILING AND THE FIRST DRAFT WAS 36 ("Kristo receiver check
+    # — your address"). **"Kristo receiver check" names the job on its own**, which is what
+    # the map is for: CDP matches this beside tags and description, and an agent searching
+    # "receiver check" matches it.
+    "/api/v1/receiver-check": "Kristo receiver check",
 }
 X402_DEFAULT_SERVICE_NAME = "Kristo Intelligence"
 
@@ -555,6 +573,9 @@ X402_PAID_ENDPOINTS = {"/api/sales", "/api/stats", "/api/bot-status",
                        # external payers make a genuine return, so the product serves a behaviour
                        # that already exists rather than one we are hoping to create.
                        "/api/v1/since",
+                       # THE RECEIVER CHECK, 19.12.2026. Priced per report, and the only route
+                       # here whose subject is the CALLER'S OWN address.
+                       "/api/v1/receiver-check",
                        # The demand census (24.11.2026). Paywalled and priced
                        # exactly like the routes above. It HAS a row in
                        # REAL_X402_ROUTES since 26.11.2026, when its paid canary
@@ -2596,6 +2617,46 @@ def _safe_jsonify(obj):
 # whaleflow → {state, whales[], threshold_usdc, scanned_until_block, source};
 # signal    → {generated_at, signals[] with scan_info}; stats → counters.
 _BAZAAR_OUTPUT_EXAMPLES = {
+    # THE RECEIVER CHECK (19.12.2026). The example is the shape of a real report against a receiver
+    # we do NOT own, because that is what a buyer gets -- and the six `cannot_claim` lines are IN the
+    # example rather than summarised, because they are the product rather than a disclaimer.
+    "/api/v1/receiver-check": {
+        "ok": True,
+        "served_by": "/api/v1/receiver-check",
+        "receiver": "0x1111111111111111111111111111111111111111",
+        "days": 30,
+        "read": "complete",
+        "distinct_payers": 6,
+        "distinct_agents_challenged": 214,
+        "repeat_payers": 2,
+        "coverage": {"lookback_days": 30, "complete": True},
+        "figures_are": "floors",
+        "payers": [
+            {"address": "0x2222222222222222222222222222222222222222", "transfers": 7,
+             "usdc": 0.075, "class": "relayer", "outgoing": 21687, "destinations": 1687},
+            {"address": "0x3333333333333333333333333333333333333333", "transfers": 1,
+             "usdc": 0.01, "class": "delegated",
+             "delegate": "0x4444444444444444444444444444444444444444", "outgoing": 12,
+             "destinations": 9},
+        ],
+        "price_usdc": 25.0,
+        "subscription_usdc_per_month": 50.0,
+        "what_you_bought": ("Every USDC transfer into this receiver, deduplicated; every payer "
+                            "classified on-chain; the distinct and repeat payers; the coverage "
+                            "actually walked."),
+        "cannot_claim": [
+            "A transfer to this receiver is NOT proof that its service sold anything.",
+            "A repeat payer is NOT a repeat customer unless its class is EOA.",
+            "This says nothing about who FUNDED each payer.",
+            "A MISSING settlement is not reported here: that needs a ledger to compare against.",
+            "The classification is read at the moment of the request and can change afterwards.",
+            "THIS REPORT CANNOT KNOW WHOSE WALLETS ARE WHOSE. Run it against your own receiver and "
+            "exclude your own addresses, or the first repeat payer it finds will be your own canary.",
+        ],
+        "note": ("`receiver` is REQUIRED and it is YOUR address, not ours. A real report for a "
+                 "receiver you pick is available free before you pay -- ask."),
+    },
+
     # THE SECOND-PAYMENT ROUTE (19.12.2026). The example is the DELTA shape, because a delta is what
     # the $0.005 buys -- and the honest half is that a caller with no history gets `first_call` and no
     # delta at all. **A buyer deciding whether to call twice must be able to see both shapes before
@@ -3065,6 +3126,33 @@ def _bazaar_example_required(endpoint: str) -> dict:
 # params we cannot see" (x402 Doctor bazaar-input). `days` is declared because
 # the handler reads it, even though it is optional and clamped.
 X402_INPUT_QUERY_PARAMS = {
+    # THE RECEIVER CHECK (19.12.2026). It reads `receiver` and `days`, and the declaration says so --
+    # `test_declared_input_matches_handler` drives the real view and compares.
+    "/api/v1/receiver-check": {
+        "properties": {
+            "receiver": {
+                "type": "string",
+                "description": ("The USDC receiver to report on, 0x-prefixed. YOUR address, not "
+                                "ours: the report is about the address you name."),
+            },
+            "days": {
+                "type": "integer",
+                "description": ("Window in days, 1 to 30. A longer window is a longer chain read, "
+                                "which is why the report is priced per report rather than per call."),
+            },
+        },
+        "required": ["receiver"],
+        "example": {
+            "receiver": "0x1111111111111111111111111111111111111111",
+            "days": 30,
+        },
+        "note": (
+            "`receiver` is REQUIRED: without it the route answers HTTP 400 and reads nothing, and "
+            "the refusal is never charged. A free copy of the exact report shape, including all six "
+            "`cannot_claim` lines, is at /api/v1/receiver-check/sample."
+        ),
+    },
+
     "/api/v1/verify-seller": {
         "properties": {
             "receiver": {
@@ -4349,6 +4437,30 @@ REAL_X402_ROUTES: List[dict] = [
         "endpoint": "/api/v1/since",
         "method": "GET",
         "price_usdc": KRISTO_STATS_PRICE,
+    },
+    {
+        # THE RECEIVER CHECK (19.12.2026, owner-set prices). **The first product in this vitrine
+        # whose subject is the BUYER rather than the market or a seller** -- *every other entry
+        # answers a question about the market, or about whether some other seller is real. This one
+        # answers "what is happening to the address I name", and its price is per REPORT rather than
+        # per call because a report is what it is.*
+        #
+        # IT WAS BUILT BECAUSE SOMEBODY ASKED. On 19.12.2026 a party described a receiver "named
+        # across six domains, 554 transfers, five domains advertising the same price" and said the
+        # quantity alone did not tell them which service sold the call. **That is a problem, not a
+        # request for data, so the product is the report.**
+        #
+        # ITS CANARY HAS NOT RUN, AND THE DESCRIPTION SAYS SO -- the precedent `/api/v1/endpoint-demand`
+        # set on 07.12.
+        "id": "receiver-check",
+        "name": "x402 Receiver Check",
+        "description": (
+            "A full report on ONE receiver you name: every USDC transfer into it, deduplicated by transaction hash and log index; every payer classified on-chain as EOA, CONTRACT or DELEGATED; the distinct and repeat payers; and six lines stating what the report cannot claim. Relevant when a receiver is named by several services at the same price and the transfer count does not tell you which one sold the call. NEW 19.12.2026: no paid canary has settled yet."
+        ),
+        "category": "intelligence",
+        "endpoint": "/api/v1/receiver-check",
+        "method": "GET",
+        "price_usdc": KRISTO_RECEIVER_CHECK_PRICE,
     },
 ]
 
@@ -9292,7 +9404,83 @@ def api_since():
     return _safe_jsonify(payload)
 
 
+# ── THE RECEIVER CHECK (GET /api/v1/receiver-check, $25) ────────────────────
+# THE FIRST PRODUCT HERE THAT IS ABOUT THE BUYER'S OWN ADDRESS rather than about the market or
+# about a seller. This one answers **"what is happening to this receiver"** -- and it exists
+# because somebody asked exactly that on 19.12.2026:
+#
+#   > "One receiver, named across six domains, has received 554 transfers. Five domains advertised
+#   > the same price. The quantity alone did not tell us which service sold the call."
+#
+# **That is a problem, not a request for data.** *A transfer count is not a customer count*, and
+# the work of separating them is what this project did for itself all week -- in public, including
+# the parts that were unflattering. So the product is the REPORT.
+#
+# IT REUSES `services.seller_audit` RATHER THAN RE-READING THE CHAIN, deliberately: the chain read,
+# the payer classification, the coverage block and the floor markers already exist and are tested,
+# and *a second implementation of the same read is a second thing to keep true.* **What this adds
+# is the framing the buyer asked for -- and, more importantly, the limits.**
+@app.route("/api/v1/receiver-check")
+def api_receiver_check():
+    """PAID ($25): every transfer to a receiver, every payer classified, and what cannot be claimed."""
+    _record_request("api_receiver_check", True)
+    from services.seller_audit import (audit_receiver, DEFAULT_AUDIT_DAYS,
+                                       MIN_AUDIT_DAYS, MAX_AUDIT_DAYS)
+
+    raw = (request.args.get("receiver") or "").strip()
+    if not raw:
+        return _safe_jsonify({
+            "ok": False, "error": "receiver_required",
+            "message": ("This route reports on ONE receiver and you must name it. Pass "
+                        "?receiver=0x... -- the address whose incoming USDC you want counted, not "
+                        "ours."),
+            "price_usdc": KRISTO_RECEIVER_CHECK_PRICE,
+            "free_sample": request.host_url.rstrip("/") + "/api/v1/receiver-check/sample",
+        }), 400
+
+    try:
+        days = int(request.args.get("days") or DEFAULT_AUDIT_DAYS)
+    except (TypeError, ValueError):
+        days = DEFAULT_AUDIT_DAYS
+    days = max(MIN_AUDIT_DAYS, min(MAX_AUDIT_DAYS, days))
+
+    out = dict(audit_receiver(raw, days))
+    out["served_by"] = "/api/v1/receiver-check"
+    out["price_usdc"] = KRISTO_RECEIVER_CHECK_PRICE
+    out["subscription_usdc_per_month"] = KRISTO_RECEIVER_CHECK_MONTHLY_PRICE
+    out["what_you_bought"] = (
+        "Every USDC transfer into this receiver over the window, deduplicated by transaction hash AND "
+        "log index; every payer classified on-chain as EOA, CONTRACT or DELEGATED rather than guessed "
+        "from behaviour; the distinct payers and the repeat payers; and the coverage actually walked.")
+
+    # ── THE SIX LIMITS. They travel with every report because a number published without its
+    # limits is the number that misleads, and this project learned that the expensive way. ──
+    out["cannot_claim"] = [
+        "A transfer to this receiver is NOT proof that its service sold anything. A payment can be a "
+        "mistake, a canary, a sweep, or a test.",
+        "A repeat payer is NOT a repeat customer unless its class is EOA. A relayer pays many "
+        "receivers on a schedule; a contract pays on behalf of others.",
+        "This says nothing about who FUNDED each payer. A wallet funded by the receiver's own operator "
+        "is indistinguishable from a customer at the settlement row; that needs a one-hop funding "
+        "trace, which this report does not do.",
+        "A MISSING settlement is not reported here. That comparison needs a ledger to compare "
+        "against, and it is meaningful only to the party that holds the ledger.",
+        "The classification is read from the chain at the moment of the request. A wallet that "
+        "becomes a contract, or a delegation that is revoked, changes class afterwards.",
+        "THIS REPORT CANNOT KNOW WHOSE WALLETS ARE WHOSE. Run it against your own receiver and you "
+        "must exclude your own addresses, or the first repeat payer it finds will be your own canary. "
+        "Measured 19.12.2026: the first real run classified our own demo wallet as an EOA repeat "
+        "payer.",
+    ]
+    out["free_sample"] = request.host_url.rstrip("/") + "/api/v1/receiver-check/sample"
+    out["try_before_paying"] = (
+        "A real report for a receiver you pick is available free before you pay anything -- ask, and "
+        "it comes back with the same four checks and the same six limits.")
+    return _safe_jsonify(out)
+
+
 # ── Demand census (GET /api/v1/demand-census, $0.25) ────────────────────────
+
 # The only product here whose answer is a document about the MARKET FOR x402
 # services rather than a read of a market. It is therefore the one handler that
 # is deliberately a FILE READ: no database client is opened on this path, so a

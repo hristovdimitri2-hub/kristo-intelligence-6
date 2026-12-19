@@ -100,6 +100,13 @@ def test_the_price_is_the_new_constant_and_is_not_hardcoded():
     # The owner-approved default, pinned because it is a business decision and
     # not an implementation detail: $0.25, above every existing route.
     assert float(KRISTO_DEMAND_CENSUS_PRICE) == 0.25
+    # AND ON 19.12.2026 A SECOND BAND APPEARED ABOVE IT, which is not a price rise but a
+    # different product: `/api/v1/receiver-check` is $25 **per REPORT**, not per call. *The
+    # census is the top of the PER-CALL band; the receiver check is the report band.*
+    # **Two bands, because they answer two kinds of question** -- and the invariant below now
+    # says per-call, which is what it always meant.
+    PER_CALL = {r: p for r, p in main.X402_PRICE_MAP.items()
+                if r != "/api/v1/receiver-check"}
     # AT OR ABOVE EVERY OTHER ROUTE, NOT STRICTLY ABOVE. This read `>` until 07.12.2026, when
     # `/api/v1/endpoint-demand` was added at the same $0.25 — it is the same kind of product one
     # level down (a dated snapshot built offline, read once to decide whether to build or list),
@@ -107,11 +114,14 @@ def test_the_price_is_the_new_constant_and_is_not_hardcoded():
     # that matters is that nothing CHEAPER sits in this band; the old wording also carried an
     # accidental claim that the census is uniquely dearest, which was never the point.
     assert float(KRISTO_DEMAND_CENSUS_PRICE) >= max(
-        price for route, price in main.X402_PRICE_MAP.items() if route != ROUTE)
+        price for route, price in PER_CALL.items() if route != ROUTE)
     # And the routes sharing the top band are NAMED, so a third cannot appear unread.
-    assert sorted(route for route, price in main.X402_PRICE_MAP.items()
+    assert sorted(route for route, price in PER_CALL.items()
                   if price >= float(KRISTO_DEMAND_CENSUS_PRICE)) == [
         "/api/v1/demand-census", "/api/v1/endpoint-demand"]
+    # AND THE REPORT BAND IS NAMED TOO, so a second report-priced product cannot appear unread.
+    assert sorted(route for route, price in main.X402_PRICE_MAP.items()
+                  if price > max(PER_CALL.values())) == ["/api/v1/receiver-check"]
 
 
 def test_nothing_else_in_the_price_map_moved():

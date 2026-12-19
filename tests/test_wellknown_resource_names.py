@@ -45,6 +45,7 @@ EXPECTED_CANONICAL_PATHS = [
     # Appended 19.12.2026: the second-payment route. Appended for the same reason as every
     # entry above it -- the order before it is frozen.
     "/api/v1/since",
+    "/api/v1/receiver-check",
 ]
 
 #: THE FIVE ALIASES LIVE IN A SEPARATE `aliases[]` ARRAY, NOT IN THIS LIST, AND THAT

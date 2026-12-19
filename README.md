@@ -102,6 +102,7 @@ from the amounts the 402 challenges actually demand:
 | `GET /api/v1/verify-seller` | 0.05 |
 | `GET /api/v1/verify-seller/cached` | 0.005 |
 | `GET /api/v1/since` | 0.005 |
+| `GET /api/v1/receiver-check` | 25.00 |
 | `GET /api/v1/demand-census` | 0.25 |
 | `GET /api/v1/endpoint-demand` | 0.25 |
 
@@ -238,6 +239,7 @@ anything:
 | `GET /api/v1/verify-seller/sample` | `/api/v1/verify-seller` |
 | `GET /api/v1/verify-seller/cached/sample` | `/api/v1/verify-seller/cached` |
 | `GET /api/v1/since/sample` | `/api/v1/since` |
+| `GET /api/v1/receiver-check/sample` | `/api/v1/receiver-check` |
 | `GET /api/v1/demand-census/sample` | `/api/v1/demand-census` |
 | `GET /api/v1/endpoint-demand/sample` | `/api/v1/endpoint-demand` |
 

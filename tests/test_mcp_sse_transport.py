@@ -205,7 +205,12 @@ def test_every_mcp_tool_advertises_the_paywall_real_price():
                        # registry's 4,096 while holding eight), and a route that is not a tool
                        # must not claim to be one. It IS published in /mcp.json's
                        # `http_endpoints_extra`, where it is findable without pretending.
-                       "/api/v1/since"}
+                       # THE RECEIVER CHECK (19.12.2026), the third named exclusion and for the
+                       # same reason: a ninth `tools` row is an external contract and a byte
+                       # budget, and a route that is not a tool must not claim to be one. It IS
+                       # published in /mcp.json's `http_endpoints_extra`.
+                       "/api/v1/since",
+                       "/api/v1/receiver-check"}
     expected = sorted(r["endpoint"] for r in main.REAL_X402_ROUTES
                       if r["endpoint"] not in not_yet_an_mcp_tool)
     assert sorted(routes) == expected, (
