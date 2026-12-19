@@ -74,9 +74,36 @@ green light with no number is the same.*
 
 ---
 
-## 6. The durable memory is the repository, not any conversation
+## 5a. Claim the work before you do it — the bus carries effort too, not only facts
 
-**`HANDOVER.md` is the record; `docs/OPEN_TASKS.md` is the short list of what is open; the numbered
+**Added 19.12.2026, after two sessions did the same work twice in one day without knowing.**
+
+* The correction to Pharos was drafted as section `CA` — and another session had already written a
+  `CA`. **`send_draft.py` refused, which is how it was caught.**
+* A sample-and-licence package was prepared while the other session was **sending it**. *Nothing
+  caught that one.*
+
+> **An instrument that catches a collision of IDENTITY does not catch a collision of EFFORT.** *A
+> section code is an identity; "I am writing the Pharos reply" is effort.* **One is checked in code
+> and the other had nowhere to be said.**
+
+**So this is where it is said:**
+
+```
+python scripts/claim_work.py --take "what you are about to do" --as <session>
+python scripts/claim_work.py --list          # read this before starting anything not obviously yours
+python scripts/claim_work.py --done "what you did"
+```
+
+**It is a noticeboard, not a lock.** *Two sessions should be able to work in parallel — the failure was
+never parallelism, it was silence.* **The one thing it refuses is taking a claim another session took
+less than four hours ago**, because *by the time you discover the other session is doing it, the work
+is already half done twice.* **Four hours because an abandoned claim that blocks work forever is worse
+than no claim at all.**
+
+---
+
+## 6. The durable memory is the repository, not any conversation**`HANDOVER.md` is the record; `docs/OPEN_TASKS.md` is the short list of what is open; the numbered
 `docs/TASKS_SESSION_<n>.md` files are the work in flight; `docs/OUTREACH_DRAFTS.md` is every letter and its
 status.**
 
