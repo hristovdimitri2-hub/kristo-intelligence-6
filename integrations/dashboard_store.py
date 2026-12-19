@@ -1263,7 +1263,13 @@ class HistoryStore:
                     payer_class  TEXT,
                     payer_label  TEXT,
                     source       TEXT,
-                    recorded_at  TEXT
+                    recorded_at  TEXT,
+                    -- THE PRODUCT THAT EARNED IT (19.12.2026, TASK 1b). *Null for every
+                    -- row written before this column existed, and that is REPORTED rather
+                    -- than read as zero: a payment whose product is unknown is not a
+                    -- payment of $0.* Two products here differ in price by four thousand
+                    -- times, so a row that does not say which one it was corrupts a total.
+                    product      TEXT
                 )"""
         )
         self._run("CREATE INDEX IF NOT EXISTS idx_onchain_sales_ts "
@@ -1297,6 +1303,14 @@ class HistoryStore:
         # attempt in at a time instead of a stampede of duplicates.
         self._ensure_column("payment_guards", "delivered_at", "TEXT")
         self._ensure_column("payment_guards", "retry_claimed_at", "TEXT")
+        # TASK 1b: the ledger names the product. Added to the EXISTING
+        # table by ensure-column, so a live database gains it without a migration
+        # and history keeps NULL -- which is reported, not counted as zero.
+        self._ensure_column("onchain_sales", "product", "TEXT")
+        # TASK 1b: the ledger names the product. Added to the EXISTING
+        # table by ensure-column, so a live database gains it without a migration
+        # and history keeps NULL -- which is reported, not counted as zero.
+        self._ensure_column("onchain_sales", "product", "TEXT")
         # ── Guard rejections (C1 replay / C2 depth / H2 binding) — so the
         # dashboard section proves the guards are ALIVE from a table instead of
         # guessing it from log lines.
@@ -2687,7 +2701,7 @@ class HistoryStore:
     # ── on-chain sales: the canonical MONEY table ───────────────────────────
     def record_sale(self, tx_hash: str, amount_usdc: float, sender: str = "",
                     block_number: int = 0, ts: Optional[datetime] = None,
-                    source: str = "live") -> bool:
+                    source: str = "live", product: str = "") -> bool:
         """Insert one confirmed on-chain sale. True when it was new.
 
         Deduplicated by normalized tx hash (`ON CONFLICT (tx_hash) DO
@@ -2698,13 +2712,28 @@ class HistoryStore:
         tx = _norm_tx(tx_hash)
         if not tx:
             return False
+        # ── A PAYMENT WITH NO PRODUCT IS REFUSED, NOT COUNTED ─────────────
+        # TASK 1b, 19.12.2026. **Two products here differ in price by four thousand times,
+        # so a row that does not say which one it was is a row that corrupts a total.**
+        # *`request.path` is known at settlement and was simply never written down.*
+        #
+        # It RETURNS FALSE rather than raising, deliberately: this runs on the settle path
+        # after the money has moved, and an exception there would break a payment that has
+        # already succeeded. **The sale is not counted and the refusal is logged loudly** --
+        # which is the failure the task asks for, without a second one on top of it.
+        if not (product or "").strip():
+            log.error(
+                "record_sale REFUSED: no product for tx %s ($%.6f from %s). A payment "
+                "that does not say what it bought is not counted -- see TASK 1b.",
+                tx, float(amount_usdc or 0), (sender or "?")[:12])
+            return False
         ts = ts or datetime.now(timezone.utc)
         payer_class, payer_label = classify_payer(sender)
         _, rowcount = self._run(
             """INSERT INTO onchain_sales
                    (tx_hash, block_number, ts, sender, amount_usdc,
-                    payer_class, payer_label, source, recorded_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    payer_class, payer_label, source, recorded_at, product)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT (tx_hash) DO NOTHING""",
             (
                 tx,
@@ -2716,6 +2745,7 @@ class HistoryStore:
                 payer_label,
                 source,
                 datetime.now(timezone.utc).isoformat(),
+                product.strip(),
             ),
         )
         return rowcount > 0
@@ -2766,6 +2796,11 @@ class HistoryStore:
                 block_number=int(r.get("block_number") or 0),
                 ts=ts,
                 source="seed_recovery",
+                # A NAMED IGNORANCE, NOT A BLANK (TASK 1b, 19.12.2026). *This path rebuilds
+                # rows from a published manifest, which records the money and not the product.
+                # It cannot know what was sold, so it says so* -- **and the row is still
+                # counted, in a class a reader can total separately.**
+                product="unattributed:seed_recovery",
             ):
                 inserted += 1
         summary = self.sales_summary(history_limit=1)
@@ -4448,16 +4483,21 @@ HYBRID since 14.09:
         block_number: int = 0,
         ts: Optional[datetime] = None,
         source: str = "live",
+        product: str = "",
     ) -> bool:
         """Insert one confirmed on-chain sale — see HistoryStore.record_sale.
 
         Thin wrapper (14.09): the MONEY table moved to the durable store (same
         backend as request_log/whaleflow_events) so a deploy cannot zero it, and
         the settle path / monitor / scanner keep calling the same method.
+
+        AND IT CARRIES `product` (TASK 1b, 19.12.2026). A thin wrapper is exactly where a field gets
+        dropped: **the parameter has to travel through every layer or the column stays empty while
+        the code above looks right.**
         """
         return self.history.record_sale(
             tx_hash, amount_usdc, sender=sender, block_number=block_number,
-            ts=ts, source=source,
+            ts=ts, source=source, product=product,
         )
 
     def seed_verified_sales(self, rows: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
@@ -4982,6 +5022,11 @@ HYBRID since 14.09:
                 block_number=t["block_number"],
                 ts=stamps.get(t["block_number"]),
                 source="scan",
+                # A NAMED IGNORANCE, NOT A BLANK (TASK 1b, 19.12.2026). **The scanner sees a
+                # transfer arrive; the request that preceded it is not on the chain and never
+                # will be.** *Refusing the row would drop real money; recording it blank would
+                # merge it into a product total it does not belong to.*
+                product="unattributed:chain_scan",
             ):
                 added += 1
         # Record the last CONTIGUOUS scanned block — failed chunks are retried

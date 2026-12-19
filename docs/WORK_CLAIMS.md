@@ -14,3 +14,5 @@ claim at all.*
 | what | who | taken (UTC) | state |
 |---|---|---|---|
 | the receiver-check product | session-18 | 2026-12-19T14:01:30 | done |
+| the receiver-check route and its five surfaces | session-19 | 2026-12-19T14:33:14 | done |
+| the ledger names the product that earned the money | session-20 | 2026-12-19T15:33:06 | done |

@@ -379,7 +379,7 @@ def test_a_scan_row_is_never_overwritten_by_the_seed(tmp_path):
     store = DashboardStore(tmp_path / "prec.db")
     assert store.record_sale(tx_hash=tx, amount_usdc=0.005,
                              sender="0x7e6b6556322c4e26c567a867964ac793f5ee2b1c",
-                             block_number=50783187, source="scan")
+                             block_number=50783187, source="scan", product="/api/v1/stats")
     store.seed_verified_sales()
     rows = [h for h in store.sales_summary()["history"] if h["tx_hash"] == tx]
     assert len(rows) == 1

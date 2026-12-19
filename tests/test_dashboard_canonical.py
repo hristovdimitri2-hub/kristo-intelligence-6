@@ -56,7 +56,7 @@ def test_store_persists_across_reopen(tmp_path):
     store = DashboardStore(db_path)
     assert store.record_sale(
         tx_hash="0xabc1", amount_usdc=0.003, sender="0x9999999999999999999999999999999999999999",
-        block_number=100, source="scan",
+        block_number=100, source="scan",product="/api/v1/stats"
     )
     store = None
 
@@ -78,7 +78,7 @@ def test_reclassify_known_payers_updates_stored_rows(tmp_path, monkeypatch):
     monkeypatch.setattr(recon, "KNOWN_PAYERS", {})
     store.record_sale(
         tx_hash="0xrr1", amount_usdc=0.003,
-        sender="0x54E163e9B8eDDa194D83F46AdD921bfA5fc5f4E0", block_number=1,
+        sender="0x54E163e9B8eDDa194D83F46AdD921bfA5fc5f4E0", block_number=1,product="/api/v1/stats"
     )
     assert store.sales_summary()["external_payers"] == 1
 
@@ -110,8 +110,8 @@ def test_record_sale_dedups_by_normalized_tx_hash(tmp_path):
     from integrations.dashboard_store import DashboardStore
 
     store = DashboardStore(tmp_path / "d.db")
-    first = store.record_sale(tx_hash="0xABC1", amount_usdc=0.005, sender="0x01" * 20)
-    second = store.record_sale(tx_hash="0xabc1", amount_usdc=0.005, sender="0x01" * 20)
+    first = store.record_sale(tx_hash="0xABC1", amount_usdc=0.005, sender="0x01" * 20, product="/api/v1/stats")
+    second = store.record_sale(tx_hash="0xabc1", amount_usdc=0.005, sender="0x01" * 20, product="/api/v1/stats")
     assert first is True and second is False
     assert store.sales_summary()["total_count"] == 1
 
@@ -129,7 +129,7 @@ def test_first_external_payment_visible_from_day_zero(tmp_path):
         sender="0x4db7" + "1" * 38,
         block_number=42,
         ts=when,
-        source="retro",
+        source="retro",product="/api/v1/stats"
     )
     summary = store.sales_summary()
     assert summary["external_payers"] == 1
@@ -250,7 +250,7 @@ def test_dashboard_data_sections_and_crm_never_in_onchain(client):
     dash.record_sale(
         tx_hash="0xonsale1", amount_usdc=0.003,
         sender="0x4db7" + "1" * 38, block_number=7,
-        ts=datetime(2026, 9, 6, 6, 41, 0, tzinfo=timezone.utc),
+        ts=datetime(2026, 9, 6, 6, 41, 0, tzinfo=timezone.utc),product="/api/v1/stats"
     )
     from integrations.crm_store import LeadRecord
     lead = LeadRecord(email="investor@crypto.io", source="test", campaign="vip",

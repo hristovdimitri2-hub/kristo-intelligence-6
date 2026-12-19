@@ -1761,8 +1761,23 @@ def _process_incoming_transfer(wallet, log_entry):
 
 
 def _record_real_sale(token: str, amount_usd: float, tx_hash: str, sender: str = "",
-                      block_number: int = 0, timestamp: Optional[datetime] = None):
-    """Record a REAL on-chain sale in the history."""
+                      block_number: int = 0, timestamp: Optional[datetime] = None,
+                      product: str = ""):
+    """Record a REAL on-chain sale in the history, WITH THE PRODUCT THAT EARNED IT.
+
+    WHY `product` IS A PARAMETER AND NOT DERIVED LATER (TASK 1b, 19.12.2026). The settle path
+    KNOWS the route -- it is `request.path`, the thing being served -- and this function used
+    to drop it. *A payment that does not name its product is indistinguishable from one three
+    thousand times smaller*, and the attribution cannot be recovered afterwards: the ledger
+    keeps no other trace of what was sold.
+    """
+    # THE ROUTE IS TAKEN FROM THE REQUEST WHEN THE CALLER DOES NOT PASS IT, because at settle
+    # time the request IS the product -- there is no other thing it could be.
+    if not product:
+        try:
+            product = request.path
+        except Exception:
+            product = ""
     ts = timestamp or datetime.now(timezone.utc)
     date_str = ts.strftime("%Y-%m-%d")
     with _lock:
@@ -1783,6 +1798,7 @@ def _record_real_sale(token: str, amount_usd: float, tx_hash: str, sender: str =
             "sender": sender,
             "block_number": block_number,
             "status": "confirmed",
+            "product": (product or ""),
         })
         if date_str not in _daily_stats:
             _daily_stats[date_str] = {
@@ -1807,6 +1823,15 @@ def _record_real_sale(token: str, amount_usd: float, tx_hash: str, sender: str =
             block_number=block_number,
             ts=ts,
             source="live",
+            # ── AND IT SAYS WHAT WAS SOLD (TASK 1b, 19.12.2026) ────────────────
+            # *`product` is the route, and at settle time the route IS the product -- there is no
+            # other thing it could be.* **It was known here all along and was simply never written
+            # down**, which is why a $25 receiver check looked exactly like a $0.005 data call in
+            # every total the dashboard could compute.
+            #
+            # The store REFUSES a row without it rather than counting it under "unknown", because
+            # *a payment that does not say what it bought is not a payment of $0.*
+            product=product,
         )
     except Exception as exc:
         # Never break the payment path because of dashboard bookkeeping.

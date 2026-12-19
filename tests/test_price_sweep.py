@@ -698,7 +698,7 @@ def test_a_buyer_can_claim_with_a_tx_hash(client, monkeypatch):
     tx = "0x" + "ab" * 32
     assert main.dashboard_db.record_sale(
         tx_hash=tx, amount_usdc=0.10, sender="0x" + "cd" * 20, block_number=123,
-        ts=datetime.now(timezone.utc), source="live")
+        ts=datetime.now(timezone.utc), source="live", product="/api/v1/stats")
 
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "@somechannel")
@@ -825,7 +825,7 @@ def test_the_track_record_clock_starts_at_the_first_external_payment(tmp_path):
     for index, (sender, ts) in enumerate(rows):
         store.record_sale(tx_hash="0x" + "%064x" % (index + 1), amount_usdc=0.003,
                           sender=sender, block_number=1000 + index,
-                          ts=datetime.fromisoformat(ts), source="live")
+                          ts=datetime.fromisoformat(ts), source="live", product="/api/v1/stats")
 
     record = store.track_record(now=datetime(2026, 9, 18, tzinfo=timezone.utc))
     assert record["started_date"] == "06.09.2026"   # NOT 02.09 (canary), NOT today
@@ -855,7 +855,7 @@ def test_the_track_record_numbers_are_derived_not_typed(tmp_path):
                                 "2026-08-15T00:00:00+00:00")):
         store.record_sale(tx_hash="0x" + "%064x" % (index + 90), amount_usdc=0.005,
                           sender=stranger, block_number=2000 + index,
-                          ts=datetime.fromisoformat(ts), source="live")
+                          ts=datetime.fromisoformat(ts), source="live", product="/api/v1/stats")
 
     record = store.track_record(now=datetime(2026, 9, 18, tzinfo=timezone.utc))
     assert record["started_date"] == "01.07.2026"      # follows the data
@@ -876,7 +876,7 @@ def test_the_dashboard_serves_the_track_record_with_the_real_date(client):
     main.dashboard_db.record_sale(
         tx_hash="0x" + "cd" * 32, amount_usdc=0.003, sender=stranger,
         block_number=3000, ts=datetime.fromisoformat("2026-09-06T06:41:03+00:00"),
-        source="live")
+        source="live", product="/api/v1/stats")
 
     section = _test_client.get("/api/dashboard/data").get_json()[
         "sections"]["track_record"]
@@ -908,7 +908,7 @@ def test_the_store_reads_survive_postgres_dict_rows(tmp_path, monkeypatch):
     store.record_sale(tx_hash="0x" + "ee" * 32, amount_usdc=0.003,
                       sender="0x" + "33" * 20, block_number=1,
                       ts=datetime.fromisoformat("2026-09-06T06:41:03+00:00"),
-                      source="live")
+                      source="live", product="/api/v1/stats")
 
     real_run = history._run
 
@@ -1069,7 +1069,7 @@ def test_only_the_owner_can_issue_an_invite(client, monkeypatch):
     main.dashboard_db.record_sale(tx_hash=tx, amount_usdc=0.10,
                                   sender="0x" + "77" * 20, block_number=5,
                                   ts=datetime.fromisoformat("2026-09-18T10:00:00+00:00"),
-                                  source="live")
+                                  source="live", product="/api/v1/stats")
 
     denied = telegram_sales.process_webhook_update(
         {"message": {"message_id": 1, "text": "/invite 555", "chat":
@@ -1161,7 +1161,7 @@ def test_the_claim_tells_the_owner_how_to_deliver(client, monkeypatch):
     main.dashboard_db.record_sale(tx_hash=tx, amount_usdc=0.10,
                                   sender="0x" + "33" * 20, block_number=9,
                                   ts=datetime.fromisoformat("2026-09-18T10:00:00+00:00"),
-                                  source="live")
+                                  source="live", product="/api/v1/stats")
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "@Kristointeligent")
     monkeypatch.setenv("TELEGRAM_VIP_CHAT_ID", "999")

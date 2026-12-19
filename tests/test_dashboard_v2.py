@@ -907,7 +907,7 @@ def test_the_seed_is_a_bootstrap_and_never_a_cover_up(tmp_path, monkeypatch):
     tenth = "0x" + "a1" * 32
     assert store.record_sale(
         tenth, 0.007, sender="0x" + "77" * 20, block_number=51_300_000,
-        ts=datetime.now(timezone.utc), source="live") is True
+        ts=datetime.now(timezone.utc), source="live", product="/api/v1/stats") is True
     after_scan = store.sales_summary()
     assert after_scan["total_usdc"] == 0.038          # 0.031 + 0.007, no reset
     assert after_scan["total_count"] == 10
@@ -923,7 +923,7 @@ def test_the_seed_is_a_bootstrap_and_never_a_cover_up(tmp_path, monkeypatch):
     assert row["payer_class"] == "external"
 
     # 4. A duplicate seen twice (settle path + monitor) is still one row.
-    assert store.record_sale(tenth, 0.007, "0x" + "77" * 20, 51_300_000) is False
+    assert store.record_sale(tenth, 0.007, "0x" + "77" * 20, 51_300_000, product="/api/v1/stats") is False
     assert store.sales_summary()["total_count"] == 10
 
 
@@ -948,7 +948,7 @@ def test_the_seed_self_heals_partial_loss_without_overwriting(tmp_path,
         newest["tx_hash"], newest["amount_usdc"], sender=newest.get("sender"),
         block_number=newest["block_number"],
         ts=datetime.fromtimestamp(newest["ts_unix"], tz=timezone.utc),
-        source="live") is True
+        source="live", product="/api/v1/stats") is True
     assert store.sales_summary()["total_count"] == 1
 
     healed = store.seed_verified_sales()
@@ -1097,7 +1097,7 @@ def test_route_evidence_comes_from_the_same_backend_as_the_lock(tmp_path,
     buyer = "0x" + "9f" * 20
     tx = "0x" + "5a" * 32
     assert store.record_sale(tx, 0.003, sender=buyer, block_number=51_400_000,
-                             source="live") is True
+                             source="live", product="/api/v1/stats") is True
     # No claim yet → the section can only say "the price fits these routes".
     before = store.clients_summary(price_map={"/api/v1/signal": 0.003,
                                               "/api/v1/whaleflow": 0.003})
