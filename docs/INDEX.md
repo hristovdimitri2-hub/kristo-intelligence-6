@@ -99,7 +99,9 @@ answering on 15 paths**, and the two counts are both true.*
 
 | file | lines | what it is |
 |---|---|---|
-| `docs/OPEN_TASKS.md` | — | **The live list of what is open** — waiting on a third party, the owner's, dated, and the open questions |
+| `docs/OPEN_TASKS.md` | — | **The live list of what is open**
+| `docs/JOINT_NOTE_DRAFT.md` | 149 | **The joint note with Sipiteno** — two sellers, one method, both books, the categories settled, and the one line marked DISPUTED rather than dropped |
+| `docs/PHAROS_PACKAGE.md` | 82 | **The licence note and the sample specification**, prepared ready to send — *the promise was "the same day", and a promise like that needs the work done in advance* | — waiting on a third party, the owner's, dated, and the open questions |
 | `docs/AUDIT_BRIEF.md` | 350 | Brief with 26 tasks for an external auditor |
 | `docs/MULTICHAIN_PLAN.md` | 150 | **Plan for a second chain** — measured cost, phases, and why the audit matters more than the payment |
 | `TASK.md` | 63 | Entry briefing |
