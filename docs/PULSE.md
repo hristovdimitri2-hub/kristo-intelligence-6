@@ -1,6 +1,6 @@
 # The x402 Pulse — 2026-12-19
 
-**Built 2026-12-19T12:48:28Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
+**Built 2026-12-19T13:16:57Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
 
 **Free, and meant to be.** *Re-run `scripts/build_pulse.py` to reproduce every line; it is read-only on every source it reads.*
 
@@ -10,13 +10,13 @@
 
 | population | count | what it counts | source | as of |
 |---|---|---|---|---|
-| x402apis | **134,960 endpoints** from 2,873 providers | a MERGED claimed catalogue — the Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage | no date published |
-| CDP Bazaar | **53,416 rows** | one facilitator's discovery catalogue | CDP Bazaar `pagination.total` | 2026-12-19T12:48:28 |
-| x402station | **4,965,391 claimed calls** over 30 days | CALLS, not endpoints, cross-checked against probes | x402station wash-adjusted | 2026-12-19T12:16:23 |
+| x402apis | **134,972 endpoints** from 2,873 providers | a MERGED claimed catalogue — the Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage | no date published |
+| CDP Bazaar | **53,414 rows** | one facilitator's discovery catalogue | CDP Bazaar `pagination.total` | 2026-12-19T13:16:57 |
+| x402station | **4,946,754 claimed calls** over 30 days | CALLS, not endpoints, cross-checked against probes | x402station wash-adjusted | 2026-12-19T13:16:39 |
 
 **They are three DIFFERENT populations, and a sum of them would be a fourth number nobody measured.** *They are not three estimates of one quantity: x402apis is larger than the Bazaar because it MERGES sources, not because the market is bigger; x402station counts calls rather than listings, so its number cannot be compared with either count above.* **This document will not add them, average them, or call any one of them "the market".**
 
-*And the dates do not match, which is the second reason not to blend them:* **x402apis publishes no date at all** — *its two counts are live text on its own page and it states no as_of anywhere, so the document says **no date published** rather than leaving the cell empty, because an empty cell reads as fresh* — while the Bazaar was counted at 2026-12-19T12:48:28 by this run and x402station dates its own aggregate to 2026-12-19T12:16:23.
+*And the dates do not match, which is the second reason not to blend them:* **x402apis publishes no date at all** — *its two counts are live text on its own page and it states no as_of anywhere, so the document says **no date published** rather than leaving the cell empty, because an empty cell reads as fresh* — while the Bazaar was counted at 2026-12-19T13:16:57 by this run and x402station dates its own aggregate to 2026-12-19T13:16:39.
 
 *Every figure below names the population it describes.*
 
@@ -33,17 +33,17 @@
 | resources in the last full scan | 50,723 | nsgoods | 2026-12-13T19:39:49 | **6 days** — STALE |
 | scan coverage of the index | 27.9% | nsgoods | 2026-12-13T19:39:49 | **6 days** — STALE |
 | median observed price | $0.005 | nsgoods | 2026-12-13T19:39:49 | **6 days** — STALE |
-| resources in the CDP Bazaar catalogue | 53,416 | CDP Bazaar | 2026-12-19 | **0 days** |
-| …of which we walked (all pages) | 53,416 | CDP Bazaar | 2026-12-19 | **0 days** |
-| distinct hosts in the Bazaar | 3,894 | CDP Bazaar | 2026-12-19 | **0 days** |
+| resources in the CDP Bazaar catalogue | 53,414 | CDP Bazaar | 2026-12-19 | **0 days** |
+| …of which we walked (all pages) | 53,414 | CDP Bazaar | 2026-12-19 | **0 days** |
+| distinct hosts in the Bazaar | 3,895 | CDP Bazaar | 2026-12-19 | **0 days** |
 
 *The `age of that figure` column is not a decoration: it is the number that was missing, and it is read from each figure's own `as_of` rather than typed. **A source that publishes no build date is shown as such, not as fresh.** The nsgoods rows are the reason this document carries that column at all: they are 6 days old, past the 2-day threshold, and every one of them says so in words rather than being presented as current; the Bazaar rows show **0 days** because that catalogue is walked on this run.*
 
-**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **53,416** rows, and this run walked **54 pages** to count them.*
+**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **53,414** rows, and this run walked **54 pages** to count them.*
 
-*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 53,416-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
+*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 53,414-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
 
-*On this run the walk's rows returned **equal the source's own `pagination.total` exactly (53,416)**, which is the strongest evidence of coverage a live, mutating list allows — *it is equality of two counts, not a proof that no row moved between two pages.* The catalogue total is theirs and is unaffected.*
+*On this run the walk's rows returned **equal the source's own `pagination.total` exactly (53,414)**, which is the strongest evidence of coverage a live, mutating list allows — *it is equality of two counts, not a proof that no row moved between two pages.* The catalogue total is theirs and is unaffected.*
 
 ### Read this before quoting any market percentage below
 
@@ -61,11 +61,11 @@
 
 | what | value | as of |
 |---|---|---|
-| claimed calls over 30 days | **4,965,391** | 2026-12-19T12:16:23 |
-| endpoints whose usage comes from **two or fewer payers** | **49,599** of 56,384 | 2026-12-19T12:16:23 |
-| endpoints flagged wash-suspect | **26** | 2026-12-19T12:16:23 |
-| …their share of claimed calls | **3.4%** | 2026-12-19T12:16:23 |
-| paid but probe-dead endpoints | 1,581 | 2026-12-19T12:16:23 |
+| claimed calls over 30 days | **4,946,754** | 2026-12-19T13:16:39 |
+| endpoints whose usage comes from **two or fewer payers** | **49,658** of 56,496 | 2026-12-19T13:16:39 |
+| endpoints flagged wash-suspect | **26** | 2026-12-19T13:16:39 |
+| …their share of claimed calls | **3.4%** | 2026-12-19T13:16:39 |
+| paid but probe-dead endpoints | 1,577 | 2026-12-19T13:16:39 |
 
 **What each of those figures is counted over, in x402station's own words** — *because a number carried without its denominator is a number a reader will take to mean something else:*
 
@@ -76,9 +76,9 @@
 | `endpoints_with_claimed_usage_30d` | *"the subset with any declared claims"* — **a subset of the synced endpoints, and NOT the same set as the catalogue totals elsewhere in this document** |
 | `wash_suspect_*` | **applies only from 1,000 or more declared payers over thirty days** — *"so small volumes are never flagged"*: a service with nine payers cannot be wash-suspect, however concentrated it looks |
 
-*And every figure above carries **`generated_at` = 2026-12-19T12:16:23**, because their file recalculates roughly hourly and a figure without its moment is a figure that will be wrong by the time it is read.*
+*And every figure above carries **`generated_at` = 2026-12-19T13:16:39**, because their file recalculates roughly hourly and a figure without its moment is a figure that will be wrong by the time it is read.*
 
-**Read the second row against the first.** *49,599 endpoints of 56,384 have claimed usage from **two or fewer payers** — which is not fraud and is the shape of this market: one operator, one wallet, one endpoint, repeated. The wash-suspect count is small (26 endpoints) and the share of calls it touches is not (3.4%).*
+**Read the second row against the first.** *49,658 endpoints of 56,496 have claimed usage from **two or fewer payers** — which is not fraud and is the shape of this market: one operator, one wallet, one endpoint, repeated. The wash-suspect count is small (26 endpoints) and the share of calls it touches is not (3.4%).*
 
 *Their method, in their own words, because a number without it is an opinion:* **"Cross-check of CDP Bazaar 30-day usage aggregates (calls, unique payers, last-called) against independent 10-minute HTTP probes. 'wash_suspect' = claimed volume >=1000 calls with <=2 unique payers, >=20k calls per payer, or recent payments recorded against an endpoint that answers no valid x402 handshake. Plausibility heuristic over public aggregates — not proof of wash trading; we cannot see wallet linkage. Full write-up: wash-methodology v0.1."**
 
@@ -110,7 +110,7 @@
 
 *A catalogue does not gain and lose 90,000 endpoints in a day, twice, in opposite directions, while its calls hold steady. Those columns depend on a rule that changed mid-series, and a series whose definition moves is two series spliced.* **`hosts` and `paid_calls_30d` are smooth across every one of those days, so they are the two taken** — *and the choice is stated here rather than left to a reader to discover.*
 
-**And it gives the first independent agreement on a market total in this document:** *their `paid_calls_30d` and x402station's claimed calls are **0.39% apart**, COMPUTED from the two totals published above rather than typed — two sources that do not share a method, compared and never blended.* *(the gap as of 2026-12-19T12:16:23; it is recomputed on every run because both totals move.)*
+**And it gives the first independent agreement on a market total in this document:** *their `paid_calls_30d` and x402station's claimed calls are **0.76% apart**, COMPUTED from the two totals published above rather than typed — two sources that do not share a method, compared and never blended.* *(the gap as of 2026-12-19T13:16:39; it is recomputed on every run because both totals move.)*
 
 ### The demand side: who agents actually pay
 
@@ -135,7 +135,7 @@
 
 *And it is worth stating what the floor means, because it cuts both ways: the 25th place is eight payers, so a board this shallow does not need ten customers to admit us — it needs eight, of which at least one actually behaves like a customer.*
 
-**Concentration of the catalogue:** *the largest single host holds **3.67%** of the **53,416 rows** this run walked — **not** of the 53,416 in the catalogue. the walk's rows returned equal the catalogue's own total on this run, so the two denominators coincide here — and which one a percentage is over is still the whole point.*
+**Concentration of the catalogue:** *the largest single host holds **3.67%** of the **53,414 rows** this run walked — **not** of the 53,414 in the catalogue. the walk's rows returned equal the catalogue's own total on this run, so the two denominators coincide here — and which one a percentage is over is still the whole point.*
 
 ### Two payabilities, and why they are not one number
 
@@ -154,7 +154,7 @@
 |---|---|---|---|
 | classified payer addresses | 2,779 | CipherHouse | 2026-12-18 23:31:18 UTC |
 | share behaving like scripts | 63% | CipherHouse | 2026-12-18 23:31:18 UTC |
-| top-10 hosts' share of Bazaar rows | 18.57% | CDP Bazaar | 2026-12-19 |
+| top-10 hosts' share of Bazaar rows | 18.55% | CDP Bazaar | 2026-12-19 |
 
 **A correction they published about themselves, carried here because it is the same defect class this project keeps finding:** *their window math assumed 2 s blocks until 6 Dec, so figures published before then covered ~3 days, not 30*
 
@@ -172,10 +172,10 @@
 
 ## 3. Our place
 
-*Computed from the field above at 2026-12-19T12:48:28Z. A null is ABSENT, which is not the same as being last.*
+*Computed from the field above at 2026-12-19T13:16:57Z. A null is ABSENT, which is not the same as being last.*
 
 * **x402 Trust:** **not on the graded board** — *absent from the graded board.*
-* **CDP Bazaar:** **17 rows** listed of 53,416 resources from 3,894 distinct hosts (**0.032%**).
+* **CDP Bazaar:** **17 rows** listed of 53,414 resources from 3,895 distinct hosts (**0.032%**).
   * Our listed paths: `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`, `/api/v1/demand-census`, `/api/v1/endpoint-demand`, `/api/v1/signal`, `/api/v1/verify-seller`, `/api/v1/whaleflow`, `/mcp#get_arbitrage_opportunities`, `/mcp#get_bot_status`, `/mcp#get_demand_census`, `/mcp#get_market_stats`, `/mcp#get_onchain_sales`, `/mcp#get_trading_signal`, `/mcp#get_whale_flow`, `/mcp#verify_seller_receiver`
 * **Price:** our floor is **$0.005** against a market median of **$0.005** — *at or below the median.* *— but that median is **6 days old** (2026-12-13T19:39:49, past the 2-day threshold); our floor is read live, the median is not.*
 
@@ -188,8 +188,8 @@
 
 | what | was | now | change |
 |---|---|---|---|
-| `field.bazaar_rows_returned` | 53419 | 53416 | -3 |
-| `field.bazaar_distinct_hosts` | 3863 | 3894 | 31 |
+| `field.bazaar_rows_returned` | 53416 | 53414 | -2 |
+| `field.bazaar_distinct_hosts` | 3894 | 3895 | 1 |
 
 *The series is the product: this document is regenerated daily and each run appends one point.*
 
