@@ -24785,3 +24785,85 @@ project to behave that way after `mail@mail.x402apis.com`.**
 **The Sent folder was read afterwards, as the instructions require:** *the message is in
 `[Gmail]/Enviados`, dated `Sat, 19 Dec 2026 02:41:15 -0800`, To `sales@sipiteno.com`.* **That proves
 it was accepted and stored, not delivered** -- *only a reply, or the absence of a bounce, shows that.*
+
+
+### 72. 19.12.2026 (third session) — a letter went to the wrong party, and the cause was the tool
+
+#### 72a. WHAT HAPPENED, established from the bytes
+
+**At 03:04:10 on 19 December a message went to `contact@pharoscortex.com` whose body is THE LETTER
+WRITTEN FOR SIPITENO.** *Our full twenty-row reconciliation, the four causes, the split showing
+sixteen of the twenty are our own wallets, the joint-note categories we agreed with them, and our
+confirmation that `0x26eb…3cea` is our operator contract.*
+
+**It was found by reading the Sent folder as the standing instructions require** — *not by a guard, and
+not by the recipient telling us.* **And it was only visible because a search for `pharoscortex` returned
+a message whose SUBJECT was Sipiteno's.**
+
+#### 72b. THE CAUSE IS A TOOL THAT RESOLVED A NAME TO THE WRONG LETTER
+
+**`scripts/send_draft.py` addresses letters by a short section code and takes the FIRST heading that
+matches it.** *A task file reserved the code `BX` for a reply to Pharos; **that reply was never written
+into `docs/OUTREACH_DRAFTS.md`** — the file contains no mention of Pharos anywhere — and so `--section
+BX` resolved to the Sipiteno letter that had taken the same code, and sent it to the Pharos address.*
+
+**THE TOOL WAS TOLD TWO CONTRADICTORY THINGS AND PICKED ONE SILENTLY.** *The command said
+`--to contact@pharoscortex.com`; the section's own `**To:**` line said `sales@sipiteno.com`. It printed
+neither and objected to neither.*
+
+**AND IT IS THE SAME DEFECT AS THE RED BRANCH, ONE LEVEL UP.** *There, a writer demanded exactness from a
+tolerant number. Here, a sender resolved a name without checking whose it was.* **Both are instruments
+that answer a question nobody asked and stay quiet about the one that matters.**
+
+#### 72c. THE FIX: TWO CHECKS, AND THE MIS-SEND REPLAYS AS A REFUSAL
+
+1. **One code must name one letter.** *Duplicate headings for a section are refused, and the message
+   says what to do when a task file names a section the file does not hold.*
+2. **The section must be for the address on the command line.** *`--to` is compared against the
+   section's own `**To:**` line and the send is REFUSED on a mismatch.* **Overriding requires
+   `--allow-recipient-mismatch`, named to be awkward, because the override is the thing that went
+   wrong.**
+
+**MEASURED, by replaying the exact mis-send:**
+
+```
+$ send_draft.py --section BX --to contact@pharoscortex.com
+refusing: section BX says it is for sales@sipiteno.com, agent@sipiteno.com, but --to is
+          contact@pharoscortex.com.
+  -> either the section code names a different letter than you think, or you are sending
+     somebody else's letter.
+EXIT=1
+```
+
+**A guard is not a correction, so two letters went out:**
+
+* **BY to Pharos** — *the letter they received was not for them, please disregard it entirely, and do
+  not quote it* — **and the reply they were actually owed**: their ingress host does not resolve, the
+  sample and licence note we offer, the receipt we refuse and why, and the arithmetic of polling.
+* **BZ to Sipiteno** — *what was disclosed, what was not, what the tool now does, and that the joint
+  note changes if they want it to.* **It is their material and they hear it from us first.**
+
+**Both confirmed in `[Gmail]/Enviados`: 03:50:54 to Pharos, 03:50:55 to Sipiteno.**
+
+#### 72d. AND THE MAILBOX: THE FIRST INBOUND CUSTOMER WAS IN SPAM
+
+**`Pharos x402` is the first inbound commercial interest this project has ever had** — *every other
+letter in `docs/OUTREACH_DRAFTS.md` is us writing to somebody who measures the market.*
+
+**It arrived in spam, and NOTHING IN THIS REPOSITORY COULD READ THAT FOLDER.** *`inbox_digest.py` opens
+INBOX and nothing else.* **So the habit "read the mail" was not enough, because the mail was not in the
+mailbox the habit read.**
+
+**Two things were added, and the second is the one that matters:**
+
+* **`scripts/read_spam.py`** — *reads `[Gmail]/Spam` READ-ONLY and prints the messages that look like a
+  person in full, with the bulk listed rather than hidden.* **Its heuristic was corrected on its first
+  run**: *seventeen messages in the folder and sixteen from one course vendor under three display
+  names, every one of which the first heuristic called "a person" — which is how a reader stops
+  reading a folder.*
+* **`inbox_digest.py` now prints a pointer to it on EVERY run**, because *a rule that says "remember to
+  check spam" is a rule that gets skipped, and a script that names the folder is not.*
+
+**MEASURED 19.12: 17 messages in spam, all bulk, no Pharos among them.** *Their letter now sits in
+INBOX, and there is no reply from them* — **so the task's condition does not yet apply and nothing is
+owed today.**
