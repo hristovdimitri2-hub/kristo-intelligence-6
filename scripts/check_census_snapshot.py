@@ -23,7 +23,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import os
 import pathlib
 
 Path = pathlib.Path
@@ -41,14 +40,22 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 #   1. if KRISTO_DATA_DIR names a directory holding snapshots/archive, use it;
 #   2. otherwise look beside this repository, which is where it used to live;
 #   3. and if neither exists, the check says so and skips.
-_ARCHIVE_CANDIDATES = []
-if os.environ.get("KRISTO_DATA_DIR"):
-    _ARCHIVE_CANDIDATES.append(Path(os.environ["KRISTO_DATA_DIR"]) / "snapshots" / "archive")
-_ARCHIVE_CANDIDATES.append(REPO / "snapshots" / "archive")
-_ARCHIVE_CANDIDATES.append(REPO.parent / "kristo-intelligence-data" / "snapshots" / "archive")
-
-ARCHIVE = next((c for c in _ARCHIVE_CANDIDATES if c.is_dir()), _ARCHIVE_CANDIDATES[-1])
+# AND THIS SCRIPT READS NO ENVIRONMENT VARIABLE, which a guard enforces by name:
+#     "the scheduled job that runs it has no credentials and installs nothing"
+# **That is a property worth more than the convenience of a configurable path.** *A scheduled alarm
+# that needs configuration is an alarm that stops working the first time a variable is renamed, and
+# nobody notices, because a silent alarm looks exactly like a quiet week.*
+#
+# So the archive is looked for in TWO predictable places and nowhere else:
+#   1. beside this repository, which is where it used to live;
+#   2. in a sibling checkout of the private data repository.
+# **If neither is there, the census is not on this machine, and the check says so.**
+_ARCHIVE_CANDIDATES = [
+    REPO / "snapshots" / "archive",
+    REPO.parent / "kristo-intelligence-data" / "snapshots" / "archive",
+]
 DATA_IS_AVAILABLE = any(c.is_dir() for c in _ARCHIVE_CANDIDATES)
+ARCHIVE = next((c for c in _ARCHIVE_CANDIDATES if c.is_dir()), _ARCHIVE_CANDIDATES[0])
 
 
 # ── Our own output is UTF-8, wherever this runs ─────────────────────────────
