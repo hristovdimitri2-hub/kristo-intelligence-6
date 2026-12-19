@@ -351,16 +351,59 @@ def test_three_populations_are_named_and_never_blended():
     pop = m.get("populations") or {}
     baz = m.get("cdp_bazaar") or {}
     ws = m.get("x402station") or {}
-    assert (pop.get("x402apis_endpoints") or {}).get("value"), (
-        "the x402apis population figure is missing, so only one catalogue is named")
-    assert (baz.get("catalogue_total") or {}).get("value"), "the Bazaar total is missing"
-    assert (ws.get("claimed_calls_30d") or {}).get("value"), (
-        "the x402station call total is missing")
+
+    # ── A THIRD PARTY'S UPTIME IS NOT A BUILD REQUIREMENT ───────────────────────
+    #
+    # THIS ASSERTION TURNED THE PULSE WORKFLOW RED ON FOUR COMMITS, and it was diagnosed from the
+    # runner's own annotations rather than from a log:
+    #
+    #     [warning] pulse source unreadable: x402station -- URLError: <urlopen error timed out>
+    #     [failure] Process completed with exit code 1.
+    #
+    # **`x402station` timed out on GitHub's runner, the builder did the RIGHT thing and reported it
+    # rather than dying -- and this test failed because of it.** *The workflow's own comment says the
+    # opposite of what this enforced:*
+    #
+    #     "A source that could not be read is REPORTED, not fatal. The pulse with eight of nine
+    #      sources is still a pulse, and it says which one is missing."
+    #
+    # AND NOBODY SAW IT FOR FOUR COMMITS FOR ONE REASON: *this file's sibling,
+    # `test_an_unreadable_source_keeps_its_slot_in_the_market_section`, SKIPS when every source is
+    # reachable -- so the one environment where the failure matters is the one environment where it
+    # is not exercised.* **This machine reaches x402station; a runner sometimes does not.**
+    #
+    # SO THE RULE IS SPLIT, and both halves keep their power:
+    #   * a source that WAS READ must carry its figure -- *a missing value is still a defect;*
+    #   * a source that was NOT READ must carry a REASON and must be flagged in the rendered
+    #     document -- *silence is what must never happen, and it is what the workflow's policy
+    #     actually forbids.*
+    # **Requiring a live HTTP fetch to succeed at build time does not test the document; it tests
+    # somebody else's uptime.**
+    def figure_or_named(record, key, label):
+        value = (record.get(key) or {}).get("value")
+        if value:
+            return
+        assert record.get("unreadable"), (
+            "%s is missing from a source that WAS read, so the document has lost a figure it "
+            "should carry" % label)
+        assert record.get("reason"), (
+            "%s is unreadable and gives no reason -- an unexplained gap is the silent partial "
+            "document the workflow exists to prevent" % label)
+
+    figure_or_named(pop, "x402apis_endpoints", "the x402apis population figure")
+    figure_or_named(baz, "catalogue_total", "the Bazaar total")
+    figure_or_named(ws, "claimed_calls_30d", "the x402station call total")
+
     md = open(PULSE_MD, encoding="utf-8").read()
     assert "Three populations" in md, (
         "the document does not name the three populations")
     assert "will not add them, average them, or call any one of them" in md, (
         "the document does not refuse to blend them, which is the point of naming three")
+    # AND THE UNREADABLE CASE MUST BE VISIBLE IN THE DOCUMENT, not only in the JSON.
+    for record in (ws, baz, pop):
+        if record.get("unreadable"):
+            assert record["source"].split()[0] in md, (
+                "a source is unreadable and its name does not appear in the rendered document")
 
 
 def test_our_absence_from_the_demand_board_is_dated():

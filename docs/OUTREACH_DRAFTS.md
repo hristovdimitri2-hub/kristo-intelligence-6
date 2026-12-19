@@ -5294,3 +5294,60 @@ Dimitri
 disclosed because a proof that died reading itself is not a proof; the second document named as non-existent
 rather than promised, with the retraction and its exact timing given instead; the dispute accepted in writing;
 and the machine-verifiable shape of our read sent so their v3 can be laid beside it.*
+
+## CB. Pharos — I was wrong about your endpoint (19.12.2026)
+
+**To:** `contact@pharoscortex.com` — *verified to RECEIVE: `mx1.forwardemail.net`.*
+
+**Subject:** `I was wrong about your endpoint — and here is the reply you were owed`
+
+**Why this exists, and it is our own worst mistake of the week:** *we told them, twice, that their ingress host does not resolve.* **We had checked `p920homeserver.org` — the APEX. What they published is `obj180nqr1acjenaem03l3s4cg.ingress.p920homeserver.org`, a SUBDOMAIN, and it resolves to 174.93.90.173, answers HTTP 200, and returns a real 402 with a USDC challenge on Base.** *The apex genuinely does not resolve; the host they gave does.* **So the observation was true and about the wrong host — the defect this project spent the week finding in other people's work, made against the first party who ever wanted to buy from us.**
+
+```
+I was wrong about your endpoint, and I sent it to you twice, so the correction goes first.
+
+WHAT I CHECKED. `p920homeserver.org` -- the apex. No MX record, no A record, does not resolve. I put
+that in the reply and then again in the retraction that carried the reply.
+
+WHAT YOU ACTUALLY PUBLISHED. `obj180nqr1acjenaem03l3s4cg.ingress.p920homeserver.org`, and I have now
+read it: it resolves to 174.93.90.173, answers HTTP 200, and `/api/notarize` returns a proper 402
+carrying a USDC challenge on Base, asset 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913. Your
+`/offer.json` answers with 26 KB and `offer_id pharos-paid-inference-x402-01-buyer-v1`, generated
+2026-12-19T10:20:49Z.
+
+**The apex genuinely does not resolve. The host you gave does.** I reported a zero without checking
+what I had read, which is the exact mistake this project has spent the week finding in other people's
+work -- and I made it against the first party who ever wrote to us wanting to buy something. Please
+strike that sentence from both letters; nothing else in them depended on it.
+
+SO HERE IS THE REPLY YOU WERE OWED, on its real premises.
+
+WHAT WE OFFER, unchanged: a sample signal delivery with its exact output digest, timestamp and
+settlement transaction, so you can verify it before committing to anything; a one-paragraph licence
+note; and `/api/v1/since` at $0.005 -- a route built for a caller that polls, which returns what
+changed since your last call instead of the same snapshot again. That last one is the one worth
+testing with an agent, because it is the only route here whose value comes from having called before.
+
+WHAT WE REFUSE, and the reason has not changed: we will not sign or bundle a receipt for a payment
+that is not ours. A receipt attesting that Kristo served something is honest. A receipt attesting that
+somebody else's payment is good is a claim about a party we cannot see -- and if you read the rest of
+our letter you will see that is not a courtesy, it is the whole position.
+
+THE ARITHMETIC OF YOUR PILOT, since it decides whether this is worth either of our time. At $0.005 a
+call: polling every five minutes is about $43 a month, which against a $1,000 principal is 4.3% and
+too much for a data line. Hourly is about $3.60 a month. An on-change poll -- which is what
+`/api/v1/since` is for -- sits between them and is the one I would plan against. So the honest band is
+$3-14 a month, not $43.
+
+AND ONE THING IN YOUR OFFER I WANT TO SAY OUT LOUD, because it is a compliment and it is also a
+measurement. Your `demo_prompts.executed_self_test_1` carries
+`truth_label: SELF_TEST_NOT_EXTERNAL_REVENUE`. **You label your own demo traffic as demo traffic.** We
+spent this week writing to the people who measure this market about exactly that, because a
+settlement count that includes a seller's own tests is a number that flatters its owner, and almost
+nobody disclaims it. Your revenue disclosure says $0.002 lifetime external from two paid canary
+receipts and $0 organic. That is the same thing we publish about ourselves, and our own is not better:
+ten external payers in thirty days and none of them returns.
+
+If you still want the sample and the licence note, they go out the same day you tell me where to send
+them -- `contact@pharoscortex.com` receives, which I did check, and that one held.
+```
