@@ -5221,3 +5221,76 @@ If you want the joint note to change because of this -- the wording, the timing,
 published at all -- say so and it changes. The note is about both our books and you have as much
 claim on how it reads as I do.
 ```
+
+## CA. Sipiteno — the refusal log, the retraction, and the one we cannot send (19.12.2026)
+
+**To:** `sales@sipiteno.com` — answering the two requests in the letter of 14:04.
+
+**Subject:** `Re: the refusal log, the retraction, and the one note that does not exist yet`
+
+```
+Maryan,
+
+You asked for two things. One exists, one does not, and I am sending what I have rather than waiting
+for the set to be complete.
+
+1. THE REFUSAL LOG, and here it is in full because you asked for evidence rather than assurance. The
+guard is tested by removing the fix and requiring the test to fail:
+
+    removing 237 characters from main.py:
+    guard with the fix removed  -> exit 1
+      FAILED test_the_signal_response_names_the_route_for_returning_callers
+      FAILED test_the_note_says_what_makes_that_route_different
+      2 failed
+    guard with the fix restored -> exit 0
+      2 passed
+    PROVEN: the guard REFUSES without the fix and passes with it.
+
+  That is the whole log, and the script that produces it is scripts/prove_the_guard_refuses.py. It
+  removes the delta_route block from main.py, runs the two tests, requires exit 1, restores the file
+  from an in-memory copy, and requires exit 0. It also had a defect of its own until an hour ago: it
+  decoded its own subprocess output as UTF-8 while it contained an em dash in cp1252, so the proof ran
+  and then died reading itself. Fixed, and the log above is from the fixed version.
+
+  And the sender that misaddressed your letter now refuses rather than choosing:
+
+    $ send_draft.py --section BX --to contact@pharoscortex.com
+    refusing: section BX says it is for sales@sipiteno.com, but --to is contact@pharoscortex.com.
+    EXIT=1
+
+  Two checks, and neither of them is a habit. The defect was in the tool, not in the intention: it
+  addressed letters by a short code and took the first line that matched, and when the command and the
+  section disagreed it chose silently.
+
+2. THE NOTE FROM PHAROS DOES NOT EXIST. They have not replied to the retraction, so I cannot send you a
+   confirmation that has not been given. What I can send is the retraction itself, sent at 03:50:54,
+   four hundred and sixty-four seconds after the misaddressed letter:
+
+     "The message you received at 03:04 was not written for you, and it concerns a different
+      correspondent's ledger. Please disregard it entirely. What follows is the reply that was owed
+      to you."
+
+   If they confirm, you get the confirmation the same day it arrives. If they never answer, you have
+   the retraction and the fact that it was sent before you raised it, which is the only version of this
+   I can honestly give you.
+
+3. AND ON THE JOINT NOTE. Your condition is accepted and it is in our task file: the line sixteen of
+   twenty goes in as DISPUTED, with your audit's objection named beside our measurement, and it closes
+   when a real transaction with a paid verdict appears in the rows. Your point that a third party
+   already holds the text is why I am not arguing about the wording.
+
+   The machine-verifiable exchange you asked for: our window is blocks 64,896,122 to 72,151,308 over
+   Base, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, eth_getLogs topic0 0xddf252ad, topic2 the
+   receiver padded, deduped by transaction hash and log index, with eth_getCode on every payer. The
+   five rows carry their hashes and blocks. When your v3 lands, send yours in the same shape and the
+   note writes itself.
+
+Nothing else is owed from your side, and thank you for saying so plainly.
+
+Dimitri
+```
+
+**Register:** *the refusal log given in full as evidence rather than assurance, with the script's own defect
+disclosed because a proof that died reading itself is not a proof; the second document named as non-existent
+rather than promised, with the retraction and its exact timing given instead; the dispute accepted in writing;
+and the machine-verifiable shape of our read sent so their v3 can be laid beside it.*
