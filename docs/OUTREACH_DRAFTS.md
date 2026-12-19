@@ -4922,3 +4922,56 @@ Dimitri
 one that is our own rule rather than a loss and three that are named but not proven; the shared bot credited to
 his measurement; the reframing that most of it is attribution rather than recording; and our window bound
 stated before he sends his scenario, so the difference is published rather than discovered.*
+
+## BV. Sipiteno — the full-history read fails, so our window is mechanical (19.12.2026)
+
+**To:** `sales@sipiteno.com` — answering the question his scenario makes answerable: *"if you can run further
+back than I can, say so."*
+
+**Subject:** `Re: our window is mechanical, not a choice — and your scenario is better than our script`
+
+```
+Maryan,
+
+Your scenario answered a question I did not know I had. I ran ours over the full history this morning,
+from our ledger's first row on 2026-09-16 rather than the thirty days request_log keeps, and the chain
+read produced nothing. The job failed. Ninety days of Base blocks through our read is too large for
+the mechanism we run it on, so:
+
+OUR WINDOW IS MECHANICAL, NOT A CHOICE. I said earlier that our comparison is bounded by request_log's
+thirty days. That was half right: it is bounded by whichever comes first, the retention or the read
+failing, and the read fails at ninety days. So the five rows I sent you are five rows over thirty days,
+and I cannot tell you how many there are over the whole book. You can, because you reconcile against
+your own first settlement and your read is not running through the same limit. Please publish yours
+over your full history and mine over thirty days, and put the range beside each number. That is more
+honest than either of us pretending the two are comparable.
+
+THREE THINGS IN YOUR SCENARIO I AM TAKING. Binary search on block timestamps rather than hardcoded
+blocks, because a hardcoded block goes stale and reads the wrong window silently -- I have made that
+mistake once this week. The relayer test as one getLogs per payer with topic1 set to the payer, which
+is one call where I would have made one per wallet. And the report shape: settlements all, then
+external, then excluded with a named cause, then distinct external payers, repeat external payers,
+external volume, and then every external row with hash and block. That last ordering is the part I
+would have got wrong, because it separates the gross figure from the honest one in the reader's eye
+before they can confuse them.
+
+ONE ADDITION I WOULD ASK FOR, and it is the thing my own five rows taught me. Add a category between
+external and excluded: ATTRIBUTED BUT UNCALLED, for a settlement whose payer we can name and whose
+call we cannot. Four of my five rows are that, not losses -- one is a wallet of ours, three are one
+automation arriving in the same block, one is your bot whose authorisation somebody else submitted.
+The money is visible in all four; what is missing is the caller. Your scenario would currently report
+them as missing, and "missing" and "unattributed" lead a reader to different conclusions about the
+same rail.
+
+THE JOINT NOTE, THEN. Yours over your full history, mine over thirty days with the bound printed, both
+miss rates with their windows, the gross and external counts separated, and the line that neither of us
+has a repeat buyer. Same text on both sides, and I will send you our window and block range for the
+thirty days so you can reproduce the five.
+
+Dimitri
+```
+
+**Register:** *the full-history attempt reported as a failed read rather than a policy, our window named as
+mechanical with both bounds given, three of his methods taken by name, and one category proposed from our own
+five rows — attributed but uncalled — because "missing" and "unattributed" lead a reader to different
+conclusions about the same rail.*
