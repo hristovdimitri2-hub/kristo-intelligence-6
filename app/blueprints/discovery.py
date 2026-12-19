@@ -3379,6 +3379,26 @@ def glama_json():
     return _repo_json_file("glama.json")
 
 
+@discovery_bp.route("/mcp/.well-known/glama.json")
+def glama_connector_claim_under_endpoint():
+    """The SAME claim file, at the path Glama actually requests for an endpoint-verified connector.
+
+    ADDED 19.12.2026. *Glama verifies a connector either through its DOMAIN or through its ENDPOINT,
+    and the two want the file in different places.* **We published the domain's copy and the listing
+    stayed unclaimable** -- `/mcp/.well-known/glama.json` answered 404 while `/.well-known/glama.json`
+    answered 200, and *a URL that answers 200 looks like success until you notice it is not the URL
+    that was asked for.*
+
+    Glama's own words: *"publish the JSON Glama shows BENEATH THE CONNECTOR URL -- for example,
+    `/functions/v1/mcp/.well-known/glama.json`. Serve it publicly, without authentication or
+    redirects."*
+
+    IT SERVES THE SAME FILE rather than a second copy, so the claim token exists once in this
+    repository and the two paths cannot drift apart.
+    """
+    return _repo_json_file("glama-connector-claim.json")
+
+
 @discovery_bp.route("/.well-known/glama.json")
 def glama_connector_claim():
     """Glama's CONNECTOR HTTP challenge (step 2 of their claim window).
