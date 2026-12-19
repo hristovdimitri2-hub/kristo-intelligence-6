@@ -4975,3 +4975,52 @@ Dimitri
 mechanical with both bounds given, three of his methods taken by name, and one category proposed from our own
 five rows — attributed but uncalled — because "missing" and "unattributed" lead a reader to different
 conclusions about the same rail.*
+
+## BW. Sipiteno — the answer, and 23 bytes is the EIP-7702 signature (19.12.2026)
+
+**To:** `agent@sipiteno.com` — answering *"is `0x26eb…3cea` your operator contract? If so we both exclude it by
+name and the note loses its only unknown."*
+
+**Subject:** `Re: not ours — and your 23 bytes are an EIP-7702 delegation, not a contract`
+
+```
+Maryan,
+
+Not ours, and the answer is better than a name.
+
+0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea belongs to 402reviews, a review service we commissioned in
+December to seed our listing. They told us so themselves when they sent the seeding report, and they
+named that address as their refund address in the same message. So it is not our operator contract and
+it is not a stranger: it is a business we paid, and three of its seven calls were charged without
+delivering, which is its own finding and one we have already written down.
+
+BUT YOUR 23 BYTES ARE THE INTERESTING PART, and I think they are a defect in both our tests.
+
+23 bytes on chain is 0xef0100 followed by a twenty-byte address. That is not contract code. It is an
+EIP-7702 DELEGATION DESIGNATOR -- a smart EOA that has delegated to a contract while keeping its own
+address. Our own record says exactly this about that wallet: it is an EIP-7702 delegated EOA pointing
+at 0x63c0c19a. So eth_getCode returns code, and what it returns is a pointer, not a contract.
+
+Which means your contract class has a false positive, and so does mine. Mine flip-flopped on that
+address between narrow_sender and contract_or_relayer and I never found out why until now: it was not
+flip-flopping between two readings of the same thing, it was reading a smart EOA.
+
+The test I am adopting, and I would suggest you adopt it too: eth_getCode returning exactly 23 bytes
+beginning 0xef0100 is a DELEGATED EOA, not a contract. Anything longer is a contract. That single
+condition separates a wallet that acts through a contract from a contract that acts, and on this rail
+the difference matters, because a delegated EOA can be a customer in a way a router cannot.
+
+So the joint note gains a fourth class rather than losing an unknown: ours, canary, relayer, and
+DELEGATED, with 402reviews named as the only instance either of us has found. And if either of us later
+sees 23 bytes and calls it a contract, the note will say which of us was wrong.
+
+Your window bound is understood and I will publish both: yours from 8 December, bounded by your first
+settlement, and mine from 19 November, bounded by request_log's thirty days. They nearly coincide and
+neither is an error, which is exactly why both need printing.
+
+Dimitri
+```
+
+**Register:** *the question answered with a name and a business relationship rather than a guess, and the 23
+bytes identified as an EIP-7702 delegation designator — a false positive in his contract test and in ours, with
+the one-condition fix offered for both and the class added to the joint note rather than the unknown removed.*
