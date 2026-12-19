@@ -5405,3 +5405,75 @@ Dimitri
 **Register:** *the defect named as ours and not the rows', the correct window published in full with the
 method, the reason the window is bounded by a failed read stated beside it, his two classifications taken
 without argument, and the dispute condition accepted as closing on a transaction rather than a sentence.*
+
+## CD. Pharos — the sample and the licence, without waiting for a yes (19.12.2026)
+
+**To:** `contact@pharoscortex.com` — sending what they asked for rather than asking them to ask again.
+
+**Why it goes now:** *their letter said "if this is suitable, an operator referral or a short reply with the
+best endpoint/contact is enough", which means they are comparing providers.* **A provider that waits for a yes
+before sending the sample is a provider that arrives second.**
+
+**Subject:** `The sample and the licence, without waiting for a yes`
+
+```
+Pharos,
+
+You asked for a sample signal delivery, a licence note, and a notarised receipt, and you said a short
+reply with the best endpoint was enough. So this is the sample, and I am not waiting for you to say
+yes first — the two things I can give you cost me nothing and ask nothing of you.
+
+THE SAMPLE, and it is the first thing you would actually receive. Our paid routes answer an unpaid
+request with HTTP 402 and a challenge, and here is the live one for the signal route, verbatim, taken
+a minute ago:
+
+  GET https://kristo-intelligence-api.onrender.com/api/v1/signal
+  -> 402
+
+  {"x402Version": 2, "error": "payment_required", "accepts": [{
+     "scheme": "exact", "network": "eip155:8453", "amount": "10000",
+     "payTo": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", ...}]}
+
+  amount 10000 is $0.0100 in USDC's six decimals, on Base, and the payTo is a wallet whose key we
+  hold. You can fetch that yourself in one request, which is the point: nothing in this letter asks you
+  to take my word for anything.
+
+WHAT A PAID DELIVERY CARRIES, in the order the response builds it:
+
+  service · price_usdc · engine · generated_at · signal_count · signals[] ·
+  rejected_signals[] · scan_info · track_record · refresh_note · delta_route · disclaimer
+
+  signals[] is the payload: direction, confidence, and one line of reasoning that names the measured
+  24-hour move and the baseline thesis behind the call. rejected_signals[] is what the cross-check
+  threw out before delivery, which is the part most sellers would omit. track_record is the engine's
+  own measured record and it is a losing one -- the misses are larger than the hits -- and it travels
+  with every response because a signal service that publishes only its wins is selling you a story.
+
+THE LICENCE NOTE, one paragraph, and it is the whole thing:
+
+  A buyer may read, store, redistribute and act on any response this service delivers, including
+  commercially and inside a product of their own, with no attribution and no per-seat limit. What a
+  buyer may not do is resell the raw responses as a market data feed to third parties, or present them
+  as their own generated signals. Everything else is permitted, including quoting them at length. There
+  is no key, no account, no signup and nothing to revoke, so the licence is the whole of the agreement
+  between us and it does not expire.
+
+WHAT I CANNOT DO, unchanged from my last letter: the notarised receipt. I will not sign or bundle a
+receipt for a payment that is not ours -- and having now read your offer properly, I can see that your
+own notarisation is the right home for it anyway. You attest to what passed between us; we attest to
+what we served. Two signatures, two claims, each one over something its signer can see.
+
+AND THE ONE THING WORTH TESTING FIRST: /api/v1/since at $0.005. It returns what changed since YOUR
+last call rather than the same snapshot again, and it is the only route here whose value comes from
+having called before. If your agent polls anything, that is the one to point at it.
+
+Dimitri
+Kristo Intelligence
+```
+
+**Register:** *the sample sent rather than promised, and the sample is the live 402 challenge the recipient can
+verify in one request; the delivery shape named in the order the response builds it, including the rejected
+signals and the losing track record; the licence given in full as one paragraph with what it permits and what
+it forbids; and the notarisation refused with the reason, now sharpened by having read their offer properly —
+two signatures, two claims, each over something its signer can see.*
