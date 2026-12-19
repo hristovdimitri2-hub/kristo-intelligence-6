@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2137
+SUITE_TESTS_PASSED = 2139
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live

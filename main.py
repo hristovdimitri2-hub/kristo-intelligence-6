@@ -9834,6 +9834,24 @@ def api_signal():
         "scan_info": scan_info,
         "track_record": record,
         "refresh_note": "Signals refresh automatically every 5 minutes.",
+        # THE CALLER WHO COMES BACK IS TOLD THERE IS A PRODUCT FOR THEM.
+        #
+        # MEASURED 19.12.2026, and it is the first real customer this service has ever had: 0xa19f6215...accc
+        # bought THIS route eleven times over 90.4 days -- 09-16, 09-23, 09-30, 10-07 ... 12-09, 12-16 -- a
+        # weekly cadence nobody designed, and it kept paying when the price rose from $0.003 to $0.010.
+        #
+        # We believed we had no repeat buyers. We had one, and we were reading "zero organic" -- a figure from
+        # somebody else's rule -- as if it meant "zero repeat". Two different claims, and we carried the first
+        # as the second.
+        #
+        # And /api/v1/since was built for exactly that caller: the only route here whose value comes from the
+        # caller having called BEFORE, returning the change on their own fingerprint. The subscriber has never
+        # been told it exists, because a wallet cannot be emailed and this response is the only channel we have
+        # to the person paying us.
+        "delta_route": (
+            "Calling this on a schedule? /api/v1/since returns only what changed since your last call, "
+            "at the same price, and names its own window. It exists for callers who come back."
+        ),
         "disclaimer": "Not financial advice. This engine's own measured record "
                       "travels with this response in `track_record`, and it is a "
                       "losing one: the misses are larger than the hits. Read it "
