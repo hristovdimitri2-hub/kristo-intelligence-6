@@ -4856,3 +4856,69 @@ Dimitri
 rows promised with hashes and with the possibility that the cause is our own rule, the audit scenario
 accepted, and the joint note agreed with one condition — that each side's own figures are distinguishable from
 aggregates it borrowed.*
+
+## BU. Sipiteno — the five rows, with hashes, and one of them is our own wallet (19.12.2026)
+
+**To:** `sales@sipiteno.com` — the number they are waiting for, as promised: *"the mechanism behind the twenty
+missing rows, with their hashes."*
+
+**The count changed when the window changed.** *An earlier run reported twenty; this one reports five, over the
+window `2026-11-19 → now`, because `request_log` keeps thirty days and the comparison is bounded by it.* **Five
+is what we owe him, and the number moved because the window did — which is scope, not arithmetic.**
+
+**Subject:** `Re: the five rows, with hashes — and one of them is our own wallet`
+
+```
+Maryan,
+
+The number is five, not twenty, and the difference is the window: request_log keeps thirty days, so the
+comparison can only be run over a window it can still read. Over 2026-11-19 to now the ledger holds 82
+rows and the chain shows 65 transfers, and five of the transfers have no ledger row. Total
+unrecorded: $0.075.
+
+Here they are, with the cause I can name for each. I would rather give you five rows and a per-row
+reason than twenty and a theory.
+
+  0x16edb0609246a935e5f612a8d7f32015e1abdbb09d7a5c76d5811a01bbb65354
+    $0.010  payer 0xe50c5212e8211639c49276da190e248b83935763  block 64758390
+    CAUSE: OUR OWN WALLET. This is the address we declared to Agent Economy as ours, so the row is
+    excluded by a rule we apply, not a row we lost. This is the case I hoped for when I wrote that I
+    would rather send you "these are our own test transfers" than a story about a race condition.
+
+  0x1fc605e4ff02a66450d1269144081d9e32e071a900c89c201ee8f54a93d1acb0
+    $0.050  payer 0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea  block 64598423
+  0x32211169dc4e8a0c092c025ea291aee9c8f4eb26e5a3e489bae9661108cc83f4
+    $0.005  payer 0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea  block 64598425
+  0x6e1220e7026b6bbeb005ff79bd74e68f44a44f82e4c03480dcd8c08790e330bb
+    $0.005  payer 0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea  block 64598423
+    CAUSE: NAMED BUT NOT PROVEN. The same payer, three settlements inside two blocks, and two of them
+    in the SAME block. My own classifier first called this address narrow_sender and then
+    contract_or_relayer, and it has received $0.06 from our gas wallet — so it is either an operator
+    test of ours, or an automation that our settlement path does not credit because the three arrived
+    together. I am not going to claim it is one or the other until I can show it, and the same-block
+    pair is the thing I would look at first.
+
+  0x1468387f6a688f2e94f6e41b4ca37ca720f22e59b7c9ada2c37c385610de2d12
+    $0.005  payer 0xeda6e1203f26d0e68a0d57c10317ae03a093d776  block 69228407
+    CAUSE: THE BOT WE SHARE, and your measurement is why I can name it. You found that it is an EOA
+    that has never sent a transaction -- every payment is a signed EIP-3009 authorisation submitted by
+    somebody else. That is the most likely reason there is no row: our settlement path credits the
+    caller, and this payment has no caller we can see.
+
+What this changes on our side, and it is the honest half: four of the five are not failures of
+recording but of ATTRIBUTION. Two belong to a wallet of ours, three to one automation, one to a bot
+that never calls. If that holds for the rest of the rail, then "invisible revenue" is the wrong phrase
+for most of it -- the money is visible, and what is missing is the identity of who sent it.
+
+And one asymmetry worth stating before you send me your audit scenario. My window is bounded by
+request_log's thirty days, so every comparison I can run is bounded too; yours is not, because you
+reconcile against your ledger's own first settlement. If you can run further back than I can, say so,
+and I will publish my bound rather than let the difference look like a defect.
+
+Dimitri
+```
+
+**Register:** *five rows instead of twenty with the reason the count moved; the cause named per row, including
+one that is our own rule rather than a loss and three that are named but not proven; the shared bot credited to
+his measurement; the reframing that most of it is attribution rather than recording; and our window bound
+stated before he sends his scenario, so the difference is published rather than discovered.*
