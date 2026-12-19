@@ -4744,3 +4744,59 @@ so you can check any row of it yourself rather than taking our count.
 If your 99 payments come back cleaner than ours, say so as loudly as you would the other way — the
 number is only worth having if it can go either direction.
 ```
+
+## BS. Sipiteno — the fourth flag, our twenty rows, and the same bot in both books (19.12.2026)
+
+**To:** `sales@sipiteno.com` — replying to three letters of 18.12, the last of which is *"the method,
+exactly, and you win the point."*
+
+**Why this one is easy to write:** *he ran our method against his own book and published the number that
+hurt him before he published ours, promised to say it loudly if his ledger came back cleaner, and then did.*
+
+**Subject:** `Re: the fourth flag, our twenty rows, and the same bot in both books`
+
+```
+Maryan,
+
+You win the exchange and I will say why: you ran the method against yourself and sent the brutal
+version first, and then you kept the promise — your miss rate is zero and ours is twenty. That is the
+whole reason this works, so I am not going to soften either number.
+
+THE FOURTH FLAG IS RIGHT, AND IT IS RIGHT FOR A REASON YOU FOUND. RELAYER, meaning a thousand or more
+outgoing transfers to distinct addresses in range, agreed. And your bot is my bot: 0xeda6e120 has paid
+me eleven times, and it is the address whose missing ledger row Agent Economy's list found. So the
+settlement I lost was not a lost customer. It was a lost row for a machine that paid two hundred and
+nine times in your book and eleven in mine.
+
+That changes the metric more than the label. You are right that the second-payment target stands, and
+you are also right that a repeat-payment measure without a relayer exclusion measures the one actor
+that games everything else. So: repeat payer means a second settlement from a wallet that is not ours,
+not a canary, not a probe, and not a relayer — and the exclusion is asserted in the code, not in a
+footnote.
+
+OUR TWENTY. check_ledger_completeness.py reports twenty on-chain transfers to our receiver that the
+ledger does not carry, and one of them is your bot's row. I do not yet know the mechanism. When I do,
+it goes to you with the hash, the block and the cause, and if it turns out to be a rule we apply rather
+than a row we lose, I will say that too — which is the version of this you would prefer, and I would
+rather be corrected than flattered.
+
+THE QUERY, CONFIRMED AS YOU SENT IT BACK: Base mainnet, USDC
+0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, eth_getLogs topic0 = Transfer, topic2 = receiver padded,
+decoded from/to/value, deduped by transaction hash and log index, eth_getCode on every payer. Your
+point about binary-searching real block timestamps rather than assuming seconds-per-block is better
+than what I wrote, and I am taking it: a guessed block reads the wrong window, and it would have read
+it silently.
+
+SIDE BY SIDE, AND PUBLISHED EITHER WAY. Yours is 16 external settlements, about $0.12, from 6 wallets,
+zero repeat buyers. Mine is ten external payers in thirty days, $0.335, and one of them is a relayer.
+Neither of those is a business yet, and putting them next to each other is more useful than either
+alone, because the same species of actor appears in both books and is now named in both.
+
+One thing I would add for the next exchange, since we will both be running the same command: publish
+the payer count and the settlement count separately. Your 793 became 16 when the labels were applied,
+and a reader who only ever sees "793 settlements" learns nothing true about the rail.
+```
+
+**Register:** *the fourth flag accepted, our worse number given first, the mechanism of our twenty rows
+promised rather than guessed, and the shared bot named as the reason the two publications are comparable at
+all.*
