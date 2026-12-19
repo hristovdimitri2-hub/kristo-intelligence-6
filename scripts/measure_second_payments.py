@@ -56,7 +56,7 @@ RELAYER_MIN_DESTINATIONS = 1000
 OURS = {
     "0xe50c5212e8211639c49276da190e248b83935763",  # demo buyer wallet
     "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74",  # gas wallet
-    "0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844",  # receiver
+    "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844",  # receiver
     "0xd4cda900839c0fed4374ee37ea0dbe8e4c6fd08f",  # retired receiver
     "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea",  # our EIP-7702 operator contract (answered to Sipiteno)
 }
