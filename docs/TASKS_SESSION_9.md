@@ -39,6 +39,33 @@ free sample.*
 
 ---
 
+## 1b. THE LEDGER MUST SAY WHICH PRODUCT EARNED THE MONEY
+
+**The owner asked the question that found this, on 19.12:** *"will it show on my dashboard?"*
+
+**The honest answer today is: the money will, and the product will not.** *The dashboard reads the ledger, the
+ledger counts payments, and a payment does not carry the name of the thing that was sold.* **So a $25
+receiver-check sale appears as a payment exactly like a $0.005 data call, and the dashboard cannot separate
+them.**
+
+**That matters more now than it did yesterday, because there are about to be two products at prices four
+thousand times apart.** *A month of data calls is $43; one verification report is $25. **A dashboard that adds
+them together reports a number that describes neither business.***
+
+**What to do:** *the payment record carries the route that was paid, and the dashboard groups by it.* **The
+route already exists at settlement time — this is a field that is being dropped, not a feature that has to be
+built.**
+
+**And the reason it is worth doing before the product ships rather than after:** *every payment already in the
+ledger would have to be re-attributed later, and the ones from before the field existed cannot be.* **A field
+added late leaves a permanent hole in the history at exactly the moment the history starts to matter.**
+
+**Done when:** *a payment row names the route that earned it, the dashboard can report data calls and
+verification reports separately, and a test asserts that a payment without a route fails rather than being
+counted.*
+
+---
+
 ## 2. THE JOINT NOTE — written, waiting on their numbers
 
 **`docs/JOINT_NOTE_DRAFT.md` exists with our column filled and theirs marked as pending.** *When Sipiteno's v3

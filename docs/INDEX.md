@@ -45,9 +45,9 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 | **Recipient** | `0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844` (changed 16.11.2026) |
 | **Gas wallet** | derived from `WALLET_PRIVATE_KEY`, not a constant in the code |
 
-Paid routes (12): `/api/v1/signal`, `/api/v1/whaleflow`,
+Paid routes (13): `/api/v1/signal`, `/api/v1/whaleflow`,
 `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`,
-`/api/v1/verify-seller`, `/api/v1/verify-seller/cached`, `/api/v1/since`,
+`/api/v1/verify-seller`, `/api/v1/verify-seller/cached`, `/api/v1/since`, `/api/v1/receiver-check`,
 `/api/v1/demand-census`, `/api/v1/endpoint-demand`,
 `/mcp` (GET only — POST is the free MCP transport).
 
@@ -188,12 +188,12 @@ answering on 15 paths**, and the two counts are both true.*
 
 | file | lines | what it is |
 |---|---|---|
-| `main.py` | ~12600 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
-| `config.py` | ~250 | Single source for prices, recipient, network. Normalizes EIP-55 |
+| `main.py` | ~12800 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
+| `config.py` | ~300 | Single source for prices, recipient, network. Normalizes EIP-55 |
 | `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
 | `integrations/dashboard_store.py` | ~5300 | Postgres: ledger, gate events, sales |
-| `app/blueprints/discovery.py` | ~5500 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
+| `app/blueprints/discovery.py` | ~5600 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
 | `tests/` | 2139 tests | `python -m pytest tests -q` (~7 min) |
 
