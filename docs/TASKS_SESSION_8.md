@@ -87,9 +87,25 @@ subscriber nobody designed — *`0x54e163e9…` 7 over 42 days, `0x171d8021…` 
 already pay for.* **Measure whether the strict return rate moves, and report it with the exclusions named** —
 *because 26.7% and 31.8% are different claims and the difference is the exclusions.*
 
-## 4. OUR OWN MISS RATE — and it is two, not twenty
+## 4. OUR OWN MISS RATE — DISPUTED, and it must be published as disputed
 
-**The twenty rows split, and the split changes what they mean:**
+**19.12, 14:04.** *Sipiteno replied about the incident and put a condition on the joint note:*
+
+> *"The line 'sixteen of twenty' cannot appear as a settled fact: **our own audit questions it**, and it will
+> remain so until a real transaction with a paid verdict appears in the rows; either mark it as disputed or
+> remove it."*
+
+**So the split below is our measurement and their audit disputes it, and the note must say both.** *This
+project's own rule — every claim says whether it is a measurement or an inference, and where two disagree the
+measurement wins — does not settle a disagreement between two measurements.* **The honest form is: we measured
+sixteen of twenty as ours; they question it; the question closes when a transaction with a paid verdict appears
+in the rows.**
+
+**And he asked for the note to go out as soon as that line is resolved rather than wait** — *"since a third
+party already holds the text, accuracy matters less than timing."* **And for the exchange to be hashes and
+block references rather than prose** — *"today proved why."*
+
+**Our measurement, for the record:**
 
 ```
 OURS     16 of 20   $0.1140 of $0.1280   (13 demo wallet, 3 EIP-7702 contract)
@@ -103,8 +119,29 @@ reverted and moved no money — two rows, for $0.008.** *Sipiteno's is zero.*
 **And the direct question is answered: `0x26eb…3cea` IS our operator contract**, so both sides exclude it by
 name and the note loses its last unknown.
 
-**What to do:** *tell them the split and the two rows, because we published twenty before separating them and
-they are waiting to publish beside us.*
+**What to do:** *send them the split WITH the dispute named, send the two things they asked for — the third
+party's note confirming they will dismiss the letter, and the refusal log from the fixed tool — and exchange
+hashes rather than prose.*
+
+## 4a. THE INCIDENT — a letter went to the wrong address, and we told them first
+
+**At 03:04 on 19 December a letter of ours went to the wrong address and carried Sipiteno's material.** *We
+told them before they could find it elsewhere, and fixed the tool so a discrepancy refuses rather than sends.*
+
+**Their review, and it is the outcome that matters:** *"the twenty rows correspond to public blockchain data,
+and the rest is our disputed position or simply a note. **There are no keys, credentials or information about
+our receivers or payers.** We do not consider any security measure necessary on our part."*
+
+**And their verdict on the fix:** *"the refuse-on-discrepancy behaviour is the right fix, and the explanation
+left no room for doubt."*
+
+**Two things they asked for and we owe:**
+* **the note from the third party confirming they will dismiss the letter;**
+* **the refusal log from the corrected tool.**
+
+**And the habit that came out of it:** *when something goes wrong and it involves somebody else's material,
+tell them first.* **The alternative is that they find it, and then the explanation is a defence instead of a
+disclosure.**
 
 ## 5. THE RED BRANCH — the real defect was in the writer, not the habit
 
