@@ -400,6 +400,17 @@ def main():
               "--max %d cut them; rerun with --max 0 to see them"
               % (skipped, args.max))
     print("threads surfaced even though they are bulk: %s" % ", ".join(WATCHED_THREADS))
+    # ── AND SPAM IS A SEPARATE FOLDER THAT THIS SCRIPT NEVER OPENS ──────────────
+    #
+    # ADDED 19.12.2026, because `Pharos x402` -- **the first inbound commercial interest in this
+    # project's history** -- arrived in spam and was read a day late. *This script opens INBOX and
+    # nothing else, so "read the mail" was not enough: the mail was not in the mailbox the habit read.*
+    #
+    # The pointer is printed on EVERY run rather than documented once, because a rule that says
+    # "remember to check spam" is a rule that gets skipped. **`scripts/read_spam.py` prints the
+    # folder with the same split: messages that look like a person in full, bulk listed.**
+    print("AND THE SPAM FOLDER IS NOT READ BY THIS SCRIPT — run:  python scripts/read_spam.py")
+    print("    (the first inbound customer was in it; a message there is a message Gmail guessed at)")
     print()
 
     buckets = {"bounce": [], "watched": [], "person": [], "bulk": []}

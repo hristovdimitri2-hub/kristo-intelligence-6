@@ -5130,3 +5130,94 @@ If you want to test our exclusions the way we tested yours, the classification s
 scripts/measure_second_payments.py in the repository, and it applies the same four classes plus a
 canary test: hundreds of outgoing transfers across very few distinct destinations.
 ```
+
+## BY. Pharos — the letter you received was not for you (19.12.2026)
+
+**To:** `contact@pharoscortex.com`
+
+**Subject:** `The message you received at 03:04 was not written for you`
+
+**Why this exists:** *a mis-send.* **The Sipiteno letter -- our twenty-row reconciliation with another seller, including their unpublished material -- went to this address because a task file reserved the section code `BX` for a Pharos reply that was never written, so the code resolved to the Sipiteno letter of the same code.** *The tool was told two contradictory things and picked one silently.* **This letter asks them to disregard it and gives them the reply they were actually owed.**
+
+```
+A correction before anything else: the message you received from us at 03:04 on 19
+December was not written for you.
+
+It was our reconciliation with a different party -- another x402 seller we have been exchanging
+audit rows with -- and it was sent to you by a mistake in our own tooling. It contained their
+unpublished numbers and the categories of a joint note that the two of us have not published yet.
+That is their material, not ours to send, and I am telling them so as well.
+
+Please disregard it entirely. Nothing in it is about you, nothing in it is an offer to you, and
+nothing in it should be quoted.
+
+WHAT YOU WERE OWED, and it is what our reply to you actually said:
+
+  * YOUR INGRESS HOST DOES NOT RESOLVE. `p920homeserver.org` has no MX record and no A record -- it
+    answers nothing, so the endpoint you listed cannot be reached by anybody, including us. That is
+    the first thing worth fixing, and it was the first line of our intended reply.
+  * WHAT WE OFFERED: a sample signal delivery with its exact output digest, timestamp and settlement
+    transaction, so you can verify it independently before committing to anything; a one-paragraph
+    licence note; and `/api/v1/since` at $0.005 -- a route built for a caller who polls, which
+    returns what changed since YOUR last call rather than the same snapshot again.
+  * WHAT WE REFUSED, with the reason: we will not sign or bundle a receipt for a payment that is not
+    ours. A receipt attesting that Kristo served something is honest. A receipt attesting that
+    somebody else's payment is good is a claim about a party we cannot see -- and our whole position
+    this month is that a claim must say what it is over.
+  * AND ONE THING WORTH KNOWING BEFORE THE MATH: at $0.005 a call, polling every five minutes is
+    about $43 a month. Your pilot principal is $1,000, so that would be 4.3% of it, which is too much
+    for a data line. Hourly is about $3.60 a month and is the number I would plan against -- and an
+    on-change poll, which is what `/api/v1/since` is for, sits between the two.
+
+If you reply with a host that resolves and a name to write to, the sample and the licence note go out
+the same day.
+```
+
+
+## BZ. Sipiteno — a mis-send, and it involves your material (19.12.2026)
+
+**To:** `sales@sipiteno.com`
+
+**Subject:** `Your letter went to the wrong address, and you should hear it from me`
+
+**Why this exists:** *the confidentiality correction.* **The letter written for them went to `contact@pharoscortex.com` at 03:04:10 on 19.12.** *They are told what was disclosed, what was not, what the tool now does, and that the joint note changes if they want it to.*
+
+```
+Something went wrong on our side and it involves your material, so you hear it from me
+before you find it anywhere else.
+
+At 03:04 on 19 December a letter of ours went to `contact@pharoscortex.com` -- a party unrelated to
+you, who had written to us about a pilot. THE BODY OF THAT LETTER WAS THE ONE I WROTE TO YOU: our
+twenty-row reconciliation, the four causes, the split showing sixteen of the twenty are our own
+wallets, and the categories of the joint note we have agreed and not yet published.
+
+WHY, and it is our fault rather than an accident of timing. Our send tool addresses letters by a short
+section code. A task file reserved the code BX for a reply to that other party, and that reply was
+never actually written into the file -- so the code resolved to your letter, which had taken BX, and
+the tool sent your letter to their address without objecting. It was told two contradictory things and
+picked one silently.
+
+WHAT WAS DISCLOSED TO THEM, so you know the extent rather than my summary of it:
+
+  * your four categories and the fact that we agreed them together;
+  * our twenty rows with their hashes, their blocks, their amounts and their four causes;
+  * the split -- sixteen of the twenty are ours, four external, two of those reverted;
+  * your answer that 0x26eb...3cea is our operator contract, and our confirmation of it;
+  * the fact that a joint note is being written at all.
+
+WHAT WAS NOT DISCLOSED: no key, no credential, no address of yours beyond your role as a counterparty,
+nothing about your receiver, your payers or your ledger beyond what is in the letter I wrote you.
+
+WHAT WE HAVE DONE ABOUT IT:
+
+  1. the tool now REFUSES to send when the section's own `To:` line names a different address, and
+     the mis-send replays as a refusal -- so it cannot happen again by that route;
+  2. I have written to that party telling them the letter was not for them, asking them to disregard
+     it entirely and not to quote it, and saying plainly that it is your material and not ours to
+     have sent;
+  3. and this letter, which is the third thing and the one I could not postpone.
+
+If you want the joint note to change because of this -- the wording, the timing, or whether it is
+published at all -- say so and it changes. The note is about both our books and you have as much
+claim on how it reads as I do.
+```

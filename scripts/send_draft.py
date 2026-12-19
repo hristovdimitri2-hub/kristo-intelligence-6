@@ -57,13 +57,37 @@ def load_env(path):
 
 
 def extract(path, section):
-    """Return (subject, body) for the named draft section."""
+    """Return (subject, body, intended_recipients) for the named draft section."""
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
 
+    # ── A SECTION CODE MUST NAME EXACTLY ONE LETTER ─────────────────────────────
+    #
+    # ADDED 19.12.2026 AFTER A MIS-SEND, and this is the defect rather than the habit. **A letter
+    # written for `sales@sipiteno.com` -- containing our twenty-row reconciliation with them and
+    # their half of a joint note that is not published -- was sent to `contact@pharoscortex.com`,
+    # because `--section BX` resolved to that heading and nothing checked whose letter it was.**
+    #
+    # THE CAUSE, measured: a TASK FILE RESERVED THE CODE `BX` FOR A PHAROS REPLY THAT WAS NEVER
+    # WRITTEN to this file. `extract` took the first `^## BX.` -- the Sipiteno letter -- and the send
+    # went through. *The tool resolved a name to the wrong letter and said nothing.*
+    #
+    # So the paragraph below is not a nicety: **two headings with one code, or a code a task file
+    # mentions but the file does not hold, are both how a letter reaches the wrong party.**
+    headings = re.findall(r"^## (%s)\.\s*(.*)$" % re.escape(section), text, re.M)
+    if not headings:
+        raise SystemExit(
+            "no heading '## %s.' in %s\n"
+            "  -> if a TASK FILE names a section that this file does not hold, the section was never\n"
+            "     written. Write it before sending; do not send an older section with the same code."
+            % (section, path))
+    if len(headings) > 1:
+        raise SystemExit(
+            "section %s appears %d times in %s -- refusing, because one code must name one letter:\n%s"
+            % (section, len(headings), path,
+               "\n".join("  ## %s. %s" % (a, b[:70]) for a, b in headings)))
+
     heading = re.search(r"^## %s\." % re.escape(section), text, re.M)
-    if not heading:
-        raise SystemExit("no heading '## %s.' in %s" % (section, path))
     start = heading.start()
     following = text.find("\n## ", start + 1)
     chunk = text[start:following if following != -1 else len(text)]
@@ -74,7 +98,15 @@ def extract(path, section):
     body = re.search(r"```\n(.*?)\n```", chunk, re.S)
     if not body:
         raise SystemExit("no fenced body in section %s" % section)
-    return subj.group(1), body.group(1)
+
+    # Every address the section itself says it is for. `**To:** \`a@b\`` may name several.
+    to_line = re.search(r"\*\*To:\*\*\s*(.+)$", chunk, re.M)
+    recipients = []
+    if to_line:
+        recipients = [a.strip().strip("`*_") .lower()
+                      for a in re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+                                          to_line.group(1))]
+    return subj.group(1), body.group(1), recipients
 
 
 def main():
@@ -85,9 +117,30 @@ def main():
     ap.add_argument("--cc", action="append", default=[],
                     help="carbon copy; may be repeated")
     ap.add_argument("--send", action="store_true", help="actually send")
+    ap.add_argument("--allow-recipient-mismatch", action="store_true",
+                    help=("send even when the section's own **To:** line names a different address. "
+                          "DELIBERATELY AWKWARD: this overrode a real mis-send on 19.12.2026."))
     args = ap.parse_args()
 
-    subject, body = extract(DRAFT, args.section)
+    subject, body, intended = extract(DRAFT, args.section)
+
+    # ── AND THE SECTION MUST BE FOR THE ADDRESS ON THE COMMAND LINE ─────────────
+    #
+    # The check that would have stopped the 19.12 mis-send dead. *The Sipiteno letter's own `**To:**`
+    # line said `sales@sipiteno.com`; the command said `--to contact@pharoscortex.com`; the tool sent
+    # it anyway.* **A tool that is told two contradictory things and picks one silently is the
+    # defect, not the operator.**
+    #
+    # It refuses rather than warns, because a warning printed above a body that is then sent is a
+    # warning nobody reads. Use `--allow-recipient-mismatch` to override -- *and the flag exists so
+    # that overriding is a visible, typed decision rather than the default.*
+    if intended and args.to.strip().lower() not in intended and not args.allow_recipient_mismatch:
+        raise SystemExit(
+            "refusing: section %s says it is for %s, but --to is %s.\n"
+            "  -> either the section code names a different letter than you think, or you are\n"
+            "     sending somebody else's letter. Check '## %s.' in %s.\n"
+            "  -> if the mismatch is deliberate, pass --allow-recipient-mismatch."
+            % (args.section, ", ".join(intended), args.to, args.section, DRAFT))
 
     for address in [args.to] + list(args.cc):
         reason = BOUNCED.get(address.strip().lower())
