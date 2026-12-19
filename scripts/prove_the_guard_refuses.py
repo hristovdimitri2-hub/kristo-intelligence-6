@@ -38,7 +38,7 @@ assert broken != original
 
 def run_suite(label):
     r = subprocess.run([sys.executable, "-m", "pytest", TEST, "-q"],
-                       capture_output=True, text=True, encoding="utf-8")
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     tail = [l for l in (r.stdout or "").splitlines() if l.strip()][-3:]
     print("\n   %s -> exit %d" % (label, r.returncode))
     for line in tail:
