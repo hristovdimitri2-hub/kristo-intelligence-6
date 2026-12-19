@@ -12,7 +12,7 @@ and both wait.**
 
 ## 0. x402station SAID YES, WITH THREE CONDITIONS — add their aggregates properly
 
-**Екин of x402station replied on 18.12 and gave permission to use their aggregates**, which the pulse already
+**Ekin of x402station replied on 18.12 and gave permission to use their aggregates**, which the pulse already
 reads. **His conditions are the task, and they are the same thing three people told us this week: name what
 you are counting over.**
 
