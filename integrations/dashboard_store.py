@@ -374,6 +374,11 @@ FUNNEL_ROUTES = [
     # *If this shows the same handful of challenges as the audit beside it, the argument was
     # wrong, and this line is how we find that out.*
     "/api/v1/verify-seller/cached",
+    # THE SECOND-PAYMENT ROUTE (19.12.2026). In the funnel for the reason this list exists -- a paid
+    # route missing here is invisible -- **and it is the route whose funnel matters most**, because
+    # the whole product is the SECOND call: the first is the one that tells us whether anyone
+    # returns, and there is nowhere else that question can be answered.
+    "/api/v1/since",
     # GET /mcp (25.11.2026). It belongs here for the reason above: it is now a
     # paid route — the index probes it with a bare GET and requires 402 — so the
     # first question about it is whether anyone reached the paywall for it. Its
@@ -3610,6 +3615,89 @@ class HistoryStore:
             "stats_error": None,
         }
 
+    def since_for_payer(self, payer: str, limit: int = 50) -> Dict[str, Any]:
+        """WHAT CHANGED SINCE *THIS* PAYER LAST CALLED -- the second-payment product's data.
+
+        WHY THIS EXISTS, and it is the whole design of `/api/v1/since`. **Every other read we sell
+        answers the same way on the first call and the hundredth: it is a snapshot, and a snapshot has
+        no reason to be bought twice.** *This one is the opposite: its value comes entirely from the
+        caller having called before, because what it returns is the DELTA over that caller's own
+        footprint.*
+
+        MEASURED, 19.12.2026, and it is why the design is shaped this way rather than guessed:
+          * 20 external payers, 6 of whom make a genuine return (a second settlement more than an
+            hour after the first) -- so the second payment already happens, at a rate of 30%;
+          * **5 of those 6 returned to buy a DIFFERENT route**, buying two to four routes in one
+            sitting to assemble a picture;
+          * **and 1 of the 6 is a weekly subscriber**: `0xa19f6215...accc` bought `/api/v1/signal`
+            eleven times over 90.4 days, on the same weekday, and kept paying when the price rose
+            from $0.003 to $0.010.
+        *So one payer wants the same thing refreshed and five want something else.* This method
+        serves both by reporting the delta over EVERY route the payer has bought, which is a bundle
+        of refreshes in one call.
+
+        THE COMPARISON IS BY TIMESTAMP AND THE CAST IS DELIBERATE. `request_log.ts` is TEXT in this
+        schema, so `ts` columns cannot be assumed to be timestamptz; casting BOTH sides means an ISO
+        text column compares correctly and a real timestamptz does too. **If the cast fails the
+        caller gets an `error` string rather than a silent zero** -- *a zero here would read as
+        "nothing changed", which is the one lie a delta product must never tell.*
+
+        READ-ONLY. It never writes, and it returns the payer's own rows only.
+        """
+        who = (payer or "").strip().lower()
+        out: Dict[str, Any] = {
+            "payer": who, "previous_calls": [], "new_events": None,
+            "since": None, "error": None,
+        }
+        if not who or who == "unknown":
+            out["error"] = ("this settlement carries no payer address, so there is no footprint to "
+                            "compare against")
+            return out
+        try:
+            prev = self._run(
+                """SELECT endpoint, consumed_at, amount_usdc, tx_hash
+                   FROM payment_guards
+                   WHERE lower(payer) = ?
+                   ORDER BY consumed_at DESC LIMIT ?""",
+                (who, limit), "all")[0] or []
+            out["previous_calls"] = [
+                {"endpoint": r["endpoint"] or "unknown",
+                 "at": r["consumed_at"],
+                 "usdc": float(r["amount_usdc"] or 0)}
+                for r in prev
+            ]
+            if out["previous_calls"]:
+                last = out["previous_calls"][0]["at"]
+                out["since"] = last
+                # ── THE CAST IS BACKEND-SPECIFIC, AND GETTING THIS WRONG BROKE EVERY TEST ──
+                # `::timestamptz` is PostgreSQL; SQLite has no such cast and raises. *The first
+                # version of this method used it unconditionally, so the route answered `failed` in
+                # every test while working in production* -- a defect that would have shipped as
+                # "the product is broken" rather than as a SQL dialect bug.
+                #
+                # And the PLACEHOLDER IS `?`, NOT `%s`: `_run` translates `?` into `%s` for
+                # Postgres and leaves it alone for SQLite. *The first version of this method wrote
+                # `%s` directly, so SQLite saw a literal percent and raised* -- the second dialect bug
+                # in the same twenty lines, and both would have shipped as "the new route is broken".
+                if self.backend == "postgresql":
+                    whale_sql = ("SELECT COUNT(*) AS n FROM whaleflow_events "
+                                 "WHERE ts::timestamptz > ?::timestamptz")
+                    sales_sql = ("SELECT COUNT(*) AS n FROM onchain_sales "
+                                 "WHERE ts::timestamptz > ?::timestamptz")
+                else:
+                    whale_sql = ("SELECT COUNT(*) AS n FROM whaleflow_events WHERE ts > ?")
+                    sales_sql = ("SELECT COUNT(*) AS n FROM onchain_sales WHERE ts > ?")
+                whale = self._run(whale_sql, (last,), "one")[0]
+                sales = self._run(sales_sql, (last,), "one")[0]
+                out["new_events"] = {
+                    "whale_flows": int(whale["n"]) if whale else 0,
+                    "onchain_sales": int(sales["n"]) if sales else 0,
+                }
+        except Exception as exc:
+            log.warning("since_for_payer unavailable: %s", exc)
+            out["error"] = str(exc)[:200]
+        return out
+
     def recent_payment_claims(self, limit: int = 200) -> list:
         """The most recent C1 claim rows, WITH their delivery state.
 
@@ -4454,6 +4542,15 @@ HYBRID since 14.09:
     def payment_guard_stats(self) -> Dict[str, Any]:
         """Guard telemetry — see HistoryStore.payment_guard_stats."""
         return self.history.payment_guard_stats()
+
+    def since_for_payer(self, payer: str, limit: int = 50) -> Dict[str, Any]:
+        """What changed since THIS payer last called — see HistoryStore.since_for_payer.
+
+        The data behind `/api/v1/since`, the one paid route whose value comes from the caller having
+        called before. *Delegated rather than reimplemented, so the SQL and the cast live in one
+        place.*
+        """
+        return self.history.since_for_payer(payer, limit)
 
     def recent_payment_claims(self, limit: int = 25) -> list:
         """The C1 claim rows with their delivery state.

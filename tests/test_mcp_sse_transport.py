@@ -198,7 +198,14 @@ def test_every_mcp_tool_advertises_the_paywall_real_price():
     # `tools` row is an external contract and a byte budget, and a route that is not a tool must
     # not claim to be one -- the same rule as `/mcp.json`'s `http_endpoints_extra`, where this
     # route IS published rather than hidden.
-    not_yet_an_mcp_tool = {"/api/v1/endpoint-demand", "/api/v1/verify-seller/cached"}
+    not_yet_an_mcp_tool = {"/api/v1/endpoint-demand", "/api/v1/verify-seller/cached",
+                       # THE CHEAP-PAYMENT ROUTE (19.12.2026), and the second named exclusion
+                       # for the same reason as the first: a ninth `tools` row is an external
+                       # contract and a byte budget (server.json measures 4,709 against the
+                       # registry's 4,096 while holding eight), and a route that is not a tool
+                       # must not claim to be one. It IS published in /mcp.json's
+                       # `http_endpoints_extra`, where it is findable without pretending.
+                       "/api/v1/since"}
     expected = sorted(r["endpoint"] for r in main.REAL_X402_ROUTES
                       if r["endpoint"] not in not_yet_an_mcp_tool)
     assert sorted(routes) == expected, (

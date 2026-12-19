@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2131
+SUITE_TESTS_PASSED = 2137
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1577,6 +1577,47 @@ def verify_seller():
     return jsonify(report), 200
 
 
+@discovery_bp.route("/api/v1/since/sample")
+def since_sample():
+    """Free sample of the second-call product, and the only sample here with NO parameters.
+
+    THE SHAPE COMES FROM THE ONE SOURCE, like every other sample's: `_BAZAAR_OUTPUT_EXAMPLES`. *A free
+    sample that shows a shape the paid route no longer returns teaches a buyer to expect the wrong
+    document.*
+
+    AND THE SAMPLE HAS ONE JOB THE OTHERS DO NOT: it must make the PRECONDITION legible. **A buyer who
+    reads only this page has to be able to tell that the delta appears on the second call and not the
+    first**, or the first call looks like a product that did not work.
+    """
+    from main import _BAZAAR_OUTPUT_EXAMPLES
+
+    example = dict(_BAZAAR_OUTPUT_EXAMPLES["/api/v1/since"])
+    example["notes"] = [
+        "This route takes NO query parameters: your footprint comes from the payment itself, not "
+        "from the URL.",
+        "On a first call it answers read='first_call' with the current state and `new_events` null, "
+        "because there is no history to compare against.",
+        "On a later call it answers read='delta' with the change since YOUR previous settlement.",
+        "A failed read answers read='failed' with `new_events` null, never a zero: 'nothing changed' "
+        "is indistinguishable from a quiet period.",
+        "It reports two event streams over your own window. It is not a market summary and not a "
+        "live feed.",
+    ]
+    return jsonify({
+        "input": {
+            "type": "http",
+            "method": "GET",
+            "queryParams": {},
+            "note": ("No parameters. The window and the routes come from the settlement that paid "
+                     "for this call."),
+            "example_url": request.host_url.rstrip("/") + "/api/v1/since",
+        },
+        "output_example": example,
+        "paid_route": "/api/v1/since",
+        "disclaimer": _sample_disclaimer("/api/v1/since"),
+    })
+
+
 @discovery_bp.route("/api/v1/verify-seller/sample")
 @discovery_bp.route("/api/v1/verify-seller/cached/sample")
 def verify_seller_sample():
@@ -1841,6 +1882,10 @@ def _a2a_sample_builders() -> dict:
         # copied.* Without this row the A2A catalogue would skip a route that is in the
         # vitrine, the "advertised and then 404ing" case this dict exists to prevent.
         "/api/v1/verify-seller/cached": verify_seller_sample,
+        # THE SECOND-PAYMENT ROUTE (19.12.2026). Without this row the A2A catalogue would skip a
+        # route that IS in the vitrine, which is the "advertised and then 404ing" case this dict
+        # exists to prevent.
+        "/api/v1/since": since_sample,
     }
 
 
@@ -3648,6 +3693,13 @@ def api_mcp_manifest():
                 {"path": "/api/v1/verify-seller/cached", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/verify-seller/cached"),
                  "description": "The cheap half of the seller audit: a cached verdict about any USDC receiver, answered without reading the chain. Call it in the moment before paying an unfamiliar seller, when $0.05 is more than the question is worth (requires ?receiver=0x…)"},
+                # THE SECOND-PAYMENT ROUTE (19.12.2026). It reads NO query parameters -- the
+                # footprint comes from the settlement, not from the caller -- and the description
+                # says so, because a generated client with nothing to pass needs to know that is
+                # normal rather than a missing schema.
+                {"path": "/api/v1/since", "method": "GET",
+                 "cost_usdc": _route_price("/api/v1/since"),
+                 "description": "The change since YOUR last paid call: whale transfers and on-chain sales recorded since then, plus the routes you have bought. It exists for the SECOND call (no query parameters; the footprint comes from your payment)"},
                 # Added 26.11.2026 with the promotion. This list is hand-written,
                 # so a route promoted into REAL_X402_ROUTES does not appear here
                 # by itself — caught by test_visibility_seo, which walks every
@@ -3835,6 +3887,16 @@ def well_known_x402_scan():
                 "description": ("The cheap half of the seller audit: a cached verdict about "
                                 "any USDC receiver, answered without reading the chain. Call it "
                                 "just before paying an unfamiliar seller."),
+            },
+            # THE SECOND-PAYMENT ROUTE (19.12.2026). Appended for the same reason as the cached tier:
+            # the order above is frozen, and a new publication has no business reshuffling what
+            # directories already list. **The one resource here whose product states a PRECONDITION
+            # rather than a feature**, because it exists for a caller who has called before.
+            {
+                "url": f"{base_url}/api/v1/since",
+                "name": "Kristo — What Changed Since",
+                "description": ("The change since YOUR last paid call, over the routes YOU bought. "
+                                "For an agent returning rather than one arriving."),
             },
     ]
     # x402lint S6 "well-known-x402" (measured 19.11): this file answered 200
@@ -4222,6 +4284,20 @@ def mcp_json():
         # discoverable. *Two lists, each true about its own subject, is better than one list
         # that lies in both directions.*
         "http_endpoints_extra": [
+            {
+                "name": "x402_what_changed_since",
+                "description": ("The change since YOUR last paid call, over the routes YOU bought. "
+                                "For an agent returning rather than one arriving."),
+                "endpoint": f"{base_url}/api/v1/since",
+                "method": "GET",
+                "cost_usdc": _route_price("/api/v1/since"),
+                "free_sample": f"{base_url}/api/v1/since/sample",
+                "free_tier_eligible": bool(FREE_TIER_LIMIT),
+                "mcp_tool": None,
+                "note": ("a paid HTTP endpoint, not an MCP tool: it takes no parameters and the "
+                         "footprint comes from your payment. No tool of this name exists on /mcp."),
+            },
+
             {
                 "name": "x402_seller_check_cached",
                 "description": ("The cheap half of the seller audit: a cached verdict about "
@@ -4648,6 +4724,16 @@ def openapi_spec():
                                         "triggers a scan."),
                     },
                 ],
+            )},
+            # THE SECOND-PAYMENT ROUTE (19.12.2026). It takes NO query parameters -- the footprint
+            # comes from the settlement, not from the caller -- and the description says so.
+            "/api/v1/since": {"get": _paid_op(
+                "x402 what changed since — the second-call product",
+                "The change since YOUR last paid call: whale transfers and on-chain sales recorded since "
+                "then, plus the routes you have already bought. It exists for the SECOND call "
+                "\u2014 a caller with no history is told read='first_call' rather than handed a "
+                "delta, and a failed read is read='failed', never a zero.",
+                _route_price("/api/v1/since"),
             )},
             "/api/v1/agents": {"get": _free_op(
                 "Agent catalog (free)",

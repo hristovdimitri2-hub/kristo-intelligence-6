@@ -56,6 +56,8 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
         # 18.12.2026: the cheap tier, promoted the same way and for the same reason -- a paid
         # route absent from the discovery document is a route no client can find.
         "/api/v1/verify-seller/cached",
+        # 19.12.2026: the second-payment route.
+        "/api/v1/since",
     }
 
     first = client.post(

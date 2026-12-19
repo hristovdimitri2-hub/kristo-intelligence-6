@@ -163,6 +163,15 @@ X402_PRICE_MAP = {
     #
     # The full audit keeps its $0.05 and its behaviour unchanged, `?cached=1` included.
     "/api/v1/verify-seller/cached": KRISTO_VERIFY_SELLER_CACHED_PRICE,
+    # THE SECOND-PAYMENT ROUTE (19.12.2026). See the long note at `api_since` for why it exists.
+    #
+    # IT REUSES `KRISTO_STATS_PRICE` RATHER THAN INTRODUCING A CONSTANT, and that is deliberate:
+    # prices and config.py are owner-only surfaces, so this route sits on the EXISTING $0.005 floor
+    # exactly as `/api/bot-status` already does. **The owner's task was to build a route whose
+    # purpose is the second call; it was not to set a new price.** *If a different price is wanted,
+    # that is a one-line change to config.py and an owner decision, and the route does not have to
+    # move for it.*
+    "/api/v1/since": KRISTO_STATS_PRICE,
     # Demand census (24.11.2026, owner-approved): the per-agent table read out
     # of our own production ledger, sold as a snapshot.
     #
@@ -372,6 +381,11 @@ X402_RESOURCE_SERVICE_NAMES = {
     # would put two prices behind one label, which is the catalogue defect this project has spent
     # a week removing.* 28 characters, inside the spec's 32-character ceiling.
     "/api/v1/verify-seller/cached": "Kristo cheap seller check",
+    # THE SECOND-PAYMENT ROUTE (19.12.2026), named after its job like every other paid route and
+    # for the reason this map exists: CDP matches `serviceName` beside `tags` and `description`, and
+    # an agent searching "what changed" cannot match a company name. **The name must separate it from
+    # every snapshot here**, because its whole product is that it is not one.
+    "/api/v1/since": "Kristo what changed since",
 }
 X402_DEFAULT_SERVICE_NAME = "Kristo Intelligence"
 
@@ -535,6 +549,12 @@ X402_PAID_ENDPOINTS = {"/api/sales", "/api/stats", "/api/bot-status",
                        # enough to run before every payment, which at $0.05 the audit could
                        # not be. See X402_PRICE_MAP and docs/PLAN_CACHED_VERDICT.md.
                        "/api/v1/verify-seller/cached",
+                       # THE SECOND-PAYMENT ROUTE, 19.12.2026. The only route here whose value
+                       # comes from the caller having called BEFORE: it reports the delta over the
+                       # caller's own footprint. Measured baseline before building it: 30% of
+                       # external payers make a genuine return, so the product serves a behaviour
+                       # that already exists rather than one we are hoping to create.
+                       "/api/v1/since",
                        # The demand census (24.11.2026). Paywalled and priced
                        # exactly like the routes above. It HAS a row in
                        # REAL_X402_ROUTES since 26.11.2026, when its paid canary
@@ -2576,6 +2596,44 @@ def _safe_jsonify(obj):
 # whaleflow → {state, whales[], threshold_usdc, scanned_until_block, source};
 # signal    → {generated_at, signals[] with scan_info}; stats → counters.
 _BAZAAR_OUTPUT_EXAMPLES = {
+    # THE SECOND-PAYMENT ROUTE (19.12.2026). The example is the DELTA shape, because a delta is what
+    # the $0.005 buys -- and the honest half is that a caller with no history gets `first_call` and no
+    # delta at all. **A buyer deciding whether to call twice must be able to see both shapes before
+    # paying**, so this shows the delta and names the first-call case.
+    #
+    # `your_routes` and `since` are the fields that make it personal: they are the caller's OWN
+    # footprint, which is what no other route here can offer and the reason a second call is worth
+    # making.
+    "/api/v1/since": {
+        "ok": True,
+        "served_by": "/api/v1/since",
+        "payer": "0x1111111111111111111111111111111111111111",
+        "satisfies": ("the second call: this answer is about the routes YOU have already bought, not "
+                      "about the market in general"),
+        "first_call": False,
+        "since": "2026-12-16T03:16:01+00:00",
+        "your_routes": [
+            {"endpoint": "/api/v1/signal", "paid_at": "2026-12-16T03:16:01+00:00", "usdc": 0.01},
+            {"endpoint": "/api/v1/signal", "paid_at": "2026-12-09T02:47:47+00:00", "usdc": 0.01},
+        ],
+        "routes_bought": 1,
+        "settlements_by_you": 11,
+        "new_events": {"whale_flows": 412, "onchain_sales": 6},
+        "read": "delta",
+        "what_this_is": ("The change since YOUR last settlement: how many whale transfers and how "
+                         "many on-chain sales have been recorded since then, plus the routes you "
+                         "have bought and when."),
+        "what_this_is_not": ("Not a market summary and not a live feed. It reports only the two event "
+                             "streams named in `new_events`, over the window since your own last "
+                             "call; it does not re-read the chain, and it does not include anything "
+                             "that changed before your first payment to us."),
+        "next_call": ("Calling again returns the delta from the settlement this answer belongs to, so "
+                      "each call is scoped to the gap before it."),
+        "note": ("On a first call the same route answers read='first_call' with new_events null and "
+                 "the current state, because there is no footprint to compare against. A read that "
+                 "fails answers read='failed' with new_events null and never a zero -- 'nothing "
+                 "changed' is indistinguishable from a quiet period."),
+    },
     # THE CHEAP TIER (18.12.2026). The example is the HIT shape, because a cached verdict is
     # what the $0.005 buys -- and the honest half is that a miss returns `not_computed` rather
     # than a zero. **A buyer deciding between $0.005 and $0.05 must be able to see BOTH shapes
@@ -4270,6 +4328,27 @@ REAL_X402_ROUTES: List[dict] = [
         "endpoint": "/api/v1/verify-seller/cached",
         "method": "GET",
         "price_usdc": KRISTO_VERIFY_SELLER_CACHED_PRICE,
+    },
+    {
+        # THE SECOND-PAYMENT ROUTE (19.12.2026). THE ONLY PRODUCT IN THIS VITRINE WHOSE VALUE COMES
+        # FROM THE CALLER HAVING CALLED BEFORE, which is why its description says what it needs.
+        #
+        # ITS CANARY HAS NOT RUN, AND THE DESCRIPTION SAYS SO -- the precedent `/api/v1/endpoint-demand`
+        # set on 07.12: *"a sentence stating that nothing has settled yet serves the vitrine rule
+        # better than keeping the route invisible."* **A paid route absent from the discovery document
+        # is a route no client can find.**
+        #
+        # AND THE PREMISE IT WAS BUILT ON IS MEASURED RATHER THAN ASSUMED: 20 external payers, 6 of
+        # whom make a genuine return (30%), and one of those is a WEEKLY SUBSCRIBER that bought
+        # `/api/v1/signal` eleven times over 90.4 days. *So the behaviour this route serves already
+        # exists; the route is not trying to create it.*
+        "id": "since",
+        "name": "Kristo What Changed Since",
+        "description": ("What changed since YOUR last paid call: whale transfers and on-chain sales recorded since then, plus the routes you have already bought and when. Relevant for an agent that called before and wants the delta rather than the same snapshot again. On a first call it answers read='first_call' with no delta, because there is no history to compare against. NEW ON 19.12.2026: its demand is unproven."),
+        "category": "intelligence",
+        "endpoint": "/api/v1/since",
+        "method": "GET",
+        "price_usdc": KRISTO_STATS_PRICE,
     },
 ]
 
@@ -9114,6 +9193,103 @@ def api_bot_status():
             "and this timestamp cannot advance. It is the process start, not a failure.")
     status["service_time"] = datetime.now(timezone.utc).isoformat()
     return _safe_jsonify(status)
+
+
+# ── THE SECOND PAYMENT (GET /api/v1/since, $0.005) ──────────────────────────
+# THE ONLY ROUTE HERE WHOSE VALUE COMES FROM HAVING CALLED BEFORE. Every other read answers the same
+# way on the first call and the hundredth: it is a snapshot, and *a snapshot has no reason to be
+# bought twice.* This one is the opposite by construction -- it reports the delta over the CALLER'S
+# OWN FOOTPRINT, so a caller with no history gets a first-call answer and a caller with history gets
+# something nobody else can get.
+#
+# WHY IT EXISTS, AND IT IS MEASURED RATHER THAN ASSUMED (19.12.2026, scripts/measure_repeat_payers.py):
+#   * 20 external payers, 6 of whom make a genuine RETURN -- a second settlement more than an hour
+#     after the first. The return rate is 30%. **It is not zero, and the difference matters:** a
+#     same-session basket (a second settlement seconds later) is one visit buying several endpoints,
+#     and counting those would report 45% for a behaviour nobody wants to encourage.
+#   * **5 of those 6 came back for a DIFFERENT route**, buying two to four routes in one sitting.
+#   * **and 1 is a weekly subscriber**: `0xa19f6215...accc` bought `/api/v1/signal` ELEVEN times over
+#     90.4 days, on the same weekday, and kept paying when the price rose from $0.003 to $0.010.
+# *So one payer wants the same thing refreshed and five want something else.* This route serves both:
+# it reports the delta across EVERY route the payer has bought, which is a bundle of refreshes.
+#
+# THE HONESTY RULES ARE THE PRODUCT, because a delta that overstates itself is worse than a snapshot:
+#   - a caller with NO history gets `first_call: true` and the current state, never a fake delta;
+#   - a store failure is reported as an error, never as `0 new events` -- *"nothing changed" is the one
+#     lie a delta product must never tell, and it is indistinguishable from a real quiet period;*
+#   - and the response names what it reads and what it cannot see, so a buyer can price the answer.
+@app.route("/api/v1/since")
+def api_since():
+    """PAID ($0.005): what changed since YOUR last call, across the routes YOU have bought."""
+    _record_request("api_since", True)
+
+    # The payer is stamped by the paywall on `g.x402_settlement`; an unpaid read never reaches here,
+    # so an empty payer means a settlement we could not read rather than a caller who did not pay.
+    payer = ""
+    raw = getattr(g, "x402_settlement", None)
+    if raw:
+        try:
+            payer = (json.loads(raw) or {}).get("payer") or ""
+        except Exception:
+            payer = ""
+
+    payload = {
+        "ok": True,
+        "served_by": "/api/v1/since",
+        "payer": payer or None,
+        "satisfies": ("the second call: this answer is about the routes YOU have already bought, not "
+                      "about the market in general"),
+    }
+
+    store, store_error = None, None
+    try:
+        store = _isolated_store("since")
+    except Exception as exc:                                    # pragma: no cover - env dependent
+        store_error = str(exc)[:200]
+
+    data = {}
+    if store is not None:
+        data = store.since_for_payer(payer)
+    else:
+        data = {"error": store_error or "no store available"}
+
+    previous = data.get("previous_calls") or []
+    payload["first_call"] = not previous
+    payload["since"] = data.get("since")
+    payload["your_routes"] = [
+        {"endpoint": c.get("endpoint"), "paid_at": c.get("at"), "usdc": c.get("usdc")}
+        for c in previous[:20]
+    ]
+    payload["routes_bought"] = len({c.get("endpoint") for c in previous})
+    payload["settlements_by_you"] = len(previous)
+
+    if data.get("error"):
+        # A FAILED READ IS AN ERROR, NEVER A ZERO. See the honesty rules above.
+        payload["new_events"] = None
+        payload["read"] = "failed"
+        payload["error_detail"] = data["error"]
+    elif not previous:
+        payload["new_events"] = None
+        payload["read"] = "first_call"
+        payload["message"] = (
+            "This is your first paid call, so there is no footprint to compare against and this "
+            "answer is the current state rather than a delta. Call this route again after your next "
+            "purchase and it will report what changed in between.")
+    else:
+        payload["new_events"] = data.get("new_events")
+        payload["read"] = "delta"
+
+    payload["what_this_is"] = (
+        "The change since YOUR last settlement: how many whale transfers and how many on-chain sales "
+        "have been recorded since then, plus the routes you have bought and when.")
+    payload["what_this_is_not"] = (
+        "Not a market summary and not a live feed. It reports only the two event streams named in "
+        "`new_events`, over the window since your own last call; it does not re-read the chain, and "
+        "it does not include anything that changed before your first payment to us.")
+    payload["next_call"] = (
+        "Calling again returns the delta from the settlement this answer belongs to, so each call is "
+        "scoped to the gap before it.")
+    return _safe_jsonify(payload)
 
 
 # ── Demand census (GET /api/v1/demand-census, $0.25) ────────────────────────

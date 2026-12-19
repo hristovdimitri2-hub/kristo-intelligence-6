@@ -155,7 +155,13 @@ def test_every_paid_route_appears_with_its_exact_price(client):
     # $0.005 -- the cheap tier, promoted with its canary still to run, the same precedent
     # `/api/v1/endpoint-demand` set on 07.12. **The literal is what makes an accidental addition
     # visible, so it moves deliberately and names the route that moved it.**
-    assert len(expected) == 10, "the live set is ten routes: %s" % sorted(expected)
+        # ELEVEN, NOT TEN, SINCE 19.12.2026. /api/v1/since joined the vitrine at $0.005 -- the only
+    # product here whose value comes from the caller having called before. It was built on a
+    # MEASURED baseline rather than a hope: 20 external payers, 6 of whom make a genuine return
+    # (30%), and one of those is a weekly subscriber that bought /api/v1/signal eleven times
+    # over 90.4 days. **The literal makes an accidental addition visible, so it moves
+    # deliberately and names the route that moved it.**
+    assert len(expected) == 11, "the live set is eleven routes: %s" % sorted(expected)
 
     served = _fetched(_test_client)
     llms = served["/llms.txt"]

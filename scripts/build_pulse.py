@@ -56,6 +56,84 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+#: HOW OLD A nsgoods FIGURE MAY BE BEFORE THE DOCUMENT CALLS THE SOURCE STALE, IN DAYS.
+#:
+#: THE DEFECT THIS EXISTS FOR, measured 19.12.2026 and it was OURS. nsgoods' `/health`
+#: answers 200 and every figure in it is real, but its `built_at` read
+#: **2026-12-13T19:39:49Z** on every run from 17.12 to 19.12 -- so the pulse printed a
+#: six-day-old index count, a six-day-old scan count and a six-day-old scan-coverage
+#: percentage beside a `measured_at` of today, and **nothing in the table said which of the
+#: numbers was old.** *A source that ANSWERS is not a source that is CURRENT, and a reader
+#: could not tell the two apart.* The source is not deleted and its figures are not
+#: suppressed: they are the richest machine-readable index of this market, so they are
+#: carried, dated, and their age is stated in days.
+#:
+#: WHY 2 DAYS, and not 1 and not 7. Every other source in this document is fetched live at
+#: build time, so `built_at` is the one date here that can be days behind the pulse. **One
+#: day of lag is tolerated** because a periodic rebuild can cross a UTC midnight between two
+#: runs, and a threshold that fires on that would make the word "stale" fire at random and
+#: stop meaning anything. **At more than two days the figure is no longer part of the picture
+#: this document is drawing today**, and the pulse is a DAILY document, so that is when it
+#: must say so in words rather than leave the reader to subtract dates. *The project's own
+#: note calls the nsgoods product a WEEKLY full scan, and a 7-day threshold was rejected
+#: because it would call a five-day-old index current -- which is the exact defect being
+#: fixed here.* **The threshold is also carried into the document**
+#: (`measured.nsgoods.staleness.threshold_days`), so a reader can disagree with 2 while
+#: looking at the number rather than having to read this file.
+NSGOODS_STALE_AFTER_DAYS = 2
+
+
+def age_in_days(stamp) -> int | None:
+    """Whole calendar days between a source's OWN date and the day of this run, in UTC.
+
+    *Calendar days, not elapsed hours*: 2026-12-13 to 2026-12-18 is five days on the 18th by
+    this measure, which is the number a reader computes when comparing two dates in the
+    document. Returns None when the source's stamp cannot be parsed -- an unknown age is
+    reported as unknown rather than as zero, because zero reads as "today".
+    """
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(stamp or ""))
+    if not m:
+        return None
+    try:
+        then = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        now = datetime.strptime(TODAY, "%Y-%m-%d")
+    except ValueError:
+        return None
+    return (now - then).days
+
+
+def stamp_source_age(fig: dict, age_days: int | None, threshold_days: int) -> dict:
+    """Put a source figure's own AGE on the figure, beside the date it already carries.
+
+    THE USER-FACING HALF OF THE STALENESS FIX: `as_of` says WHEN the source reported, and
+    `age_days` says HOW LONG AGO that was, so the two cannot be read apart. When the age is
+    past the threshold the figure gains `stale: true`, its threshold, and a plain sentence
+    saying the number is not current -- *a reader must never have to compare a source date
+    with `measured_at` themselves to find out that one source is five days old.*
+    """
+    if not isinstance(fig, dict) or fig.get("unreadable"):
+        return fig
+    fig["age_days"] = age_days
+    fig["stale_after_days"] = threshold_days
+    if age_days is None:
+        fig["stale"] = None
+        fig["stale_note"] = ("the source's own date could not be parsed, so its age is "
+                             "UNKNOWN -- treated as not-known-current rather than as today")
+        return fig
+    if age_days > threshold_days:
+        fig["stale"] = True
+        days = "%d day%s" % (age_days, "" if age_days == 1 else "s")
+        stale_line = (
+            "STALE SOURCE: this figure is %s old as of this run, past the %d-day threshold, "
+            "so it is NOT today's market -- it is the market as the source last built it on "
+            "%s. The figure is carried and dated rather than dropped." % (
+                days, threshold_days, str(fig.get("as_of"))[:19]))
+        fig["stale_note"] = stale_line
+        fig["note"] = ((str(fig.get("note")) + " ") if fig.get("note") else "") + stale_line
+    else:
+        fig["stale"] = False
+    return fig
+
 
 # ── fetching ──────────────────────────────────────────────────────────────────
 def get(url, timeout=60, tries=3, accept="application/json, text/html;q=0.9,*/*;q=0.8"):
@@ -125,41 +203,77 @@ def src_nsgoods():
 
     The richest machine-readable source in the set: an index count, a scan count, a
     structural payability count and a median price, all with a scan id and a build time.
+
+    AND ITS AGE IS PART OF THE SOURCE, NOT PART OF OUR PROSE -- fixed 19.12.2026. `built_at`
+    is the only date nsgoods publishes, and on 19.12.2026 it read 2026-12-13T19:39:49Z: the
+    endpoint answered 200 and every figure was six days old while the document's own
+    `measured_at` read today. So every figure below is stamped with `age_days` beside its
+    `as_of`, and past `NSGOODS_STALE_AFTER_DAYS` it is also stamped `stale: true` with a
+    sentence saying the number is not today's market. *The value is not touched and the source
+    is not removed: an old figure that SAYS it is old is worth more than the same figure
+    presented as new.*
     """
     st, body = get("https://mcp.nsgoods.org/health")
     if st != 200:
         return unreadable("nsgoods health", "HTTP %s" % st)
     d = json.loads(body)
+    built_at = str(d.get("built_at"))[:19]
+    age = age_in_days(d.get("built_at"))
     scanned, payable = d.get("last_full_resources"), d.get("last_full_payable")
     total, hosts = d.get("index_total_resources"), d.get("index_total_hosts")
     out = {
         "scan_id": d.get("last_full_scan_id"),
-        "indexed_resources": figure(total, "nsgoods", str(d.get("built_at"))[:19],
+        "indexed_resources": figure(total, "nsgoods", built_at,
                                     "index_total_resources from /health"),
-        "indexed_hosts": figure(hosts, "nsgoods", str(d.get("built_at"))[:19],
+        "indexed_hosts": figure(hosts, "nsgoods", built_at,
                                 "index_total_hosts from /health"),
-        "scanned_resources": figure(scanned, "nsgoods", str(d.get("built_at"))[:19],
+        "scanned_resources": figure(scanned, "nsgoods", built_at,
                                     "last_full_resources from /health"),
         "structurally_payable": figure(
-            payable, "nsgoods", str(d.get("built_at"))[:19],
+            payable, "nsgoods", built_at,
             "last_full_payable -- reachable + a well-formed 402 (+ Solana ATA)",
             note=("A STRUCTURAL test: does the endpoint answer correctly. It is NOT the "
                   "same measurement as whether an endpoint can actually be paid, and "
                   "the two must never be averaged. See payability_definitions.")),
-        "median_price_usdc": figure(d.get("median_price_usdc"), "nsgoods",
-                                    str(d.get("built_at"))[:19],
+        "median_price_usdc": figure(d.get("median_price_usdc"), "nsgoods", built_at,
                                     "median_price_usdc from /health"),
     }
     if scanned and payable:
         out["structural_payability_pct"] = figure(
-            round(100.0 * payable / scanned, 1), "nsgoods",
-            str(d.get("built_at"))[:19],
+            round(100.0 * payable / scanned, 1), "nsgoods", built_at,
             "%s / %s" % (payable, scanned))
     if total and scanned:
         out["scan_coverage_pct"] = figure(
-            round(100.0 * scanned / total, 1), "nsgoods", str(d.get("built_at"))[:19],
+            round(100.0 * scanned / total, 1), "nsgoods", built_at,
             "%s of %s indexed resources -- the rate is over the SCAN, not the index"
             % (scanned, total))
+    # EVERY nsgoods FIGURE GETS ITS OWN AGE, INCLUDING THE TWO COMPUTED ONES -- *a percentage
+    # of a six-day-old scan is six days old too, and it is the percentage a reader is most
+    # likely to quote.*
+    for key, fig in list(out.items()):
+        if isinstance(fig, dict) and "value" in fig:
+            stamp_source_age(fig, age, NSGOODS_STALE_AFTER_DAYS)
+    # AND THE STALENESS ITSELF IS A MEASUREMENT WITH ITS THRESHOLD ON IT, not a sentence typed
+    # into the renderer: a reader who disagrees with the threshold can see it and re-decide.
+    out["staleness"] = {
+        "built_at": built_at,
+        "age_days": age,
+        "threshold_days": NSGOODS_STALE_AFTER_DAYS,
+        "stale": bool(age is not None and age > NSGOODS_STALE_AFTER_DAYS),
+        "threshold_rationale": (
+            "the pulse is a daily document and reads nsgoods daily; one day of lag is "
+            "tolerated because a periodic rebuild can cross a UTC midnight, and more than "
+            "two days means the figure is no longer part of today's picture"),
+        "measured_at": NOW,
+        "method": ("COMPUTED: (this run's UTC date - the source's own `built_at` date) in "
+                   "whole calendar days, compared with NSGOODS_STALE_AFTER_DAYS"),
+    }
+    if out["staleness"]["stale"]:
+        out["staleness"]["why"] = (
+            "nsgoods was READABLE and its numbers are real, but its own `built_at` is %s -- "
+            "%d days before this document. Every nsgoods figure in this pulse is that old, "
+            "and each one says so; the market-size block states it rather than presenting the "
+            "index as current." % (built_at, age))
     return out
 
 
@@ -181,9 +295,37 @@ def src_bazaar():
 
     So this walks every page. 53 requests at 1,000 rows each, once a day, which is a cost
     worth paying for a denominator that is true.
+
+    ── AND THE WALK'S OWN SHORTFALL IS NOW NAMED RATHER THAN SUMMARISED -- fixed 19.12.2026 ──
+
+    **THE CHOICE, STATED: this is fix (b), REPORT the gap, and NOT fix (a), repair the walk.**
+    The task allowed either. (a) was rejected on the evidence, not for convenience: this walk
+    pages a LIVE, MUTATING list through a numeric `offset`, and re-reading a short offset does
+    not return the rows that were missed -- it returns whatever now sits at that offset, so a
+    patched walk would claim a coverage it still does not have. The offending offsets are
+    therefore recorded per page and printed, and `walk_complete` still means exactly what it
+    says.
+
+    Measured 18.12.2026, the run this defect was found on: **53,002 rows walked under a
+    `pagination.total` of 53,104 -- 102 rows short across 54 pages**, with the shortage
+    landing on the last offset the walk read. And in the other direction, measured later the
+    same day: **53,203 rows walked against a total of 53,195, i.e. 8 rows read past the end
+    the source promised.** *Both are the same mechanism -- a numeric offset over a list that
+    moves underneath it -- and neither is visible in a bare count. So every page's offset,
+    rows and the total it reported are kept, and the document names the offsets that came
+    back short instead of printing only how many rows are missing.*
+
+    Measured 19.12.2026 (this fix's own run): total 53,799, walked 53,799 across 54 pages,
+    the last page returning 799 of the 799 it owed -- so `walk_complete` is True here and the
+    machinery reports a clean walk rather than staying silent about it.
     """
     rows, total, pages = [], None, 0
     offset = 0
+    #: EVERY PAGE THE WALK READ, kept so the gap can be NAMED and not merely counted:
+    #: {offset, rows_returned, total_at_read}. *A bare shortfall says "102 rows are missing";
+    #: this says WHICH 102, by offset, which is the difference between an anomaly and a bug
+    #: report someone can act on.*
+    pages_detail = []
     # THE WALK IS DRIVEN BY `pagination.total`, NOT BY A PAGE COUNT WE GUESSED, and the cap
     # exists only so a source that never short-pages cannot loop forever. Measured 18.12.2026:
     # total 52,897, i.e. 53 pages at limit=1000. *A cap below the catalogue's own total would
@@ -194,12 +336,19 @@ def src_bazaar():
         if st != 200:
             if not rows:
                 return unreadable("CDP Bazaar", "HTTP %s at offset %d" % (st, offset))
+            pages_detail.append({"offset": offset, "rows_returned": None,
+                                 "http_status": st})
             break
         d = json.loads(body)
         items = d.get("items") or []
         total = (d.get("pagination") or {}).get("total") or total
         rows.extend(items)
         pages += 1
+        pages_detail.append({"offset": offset, "rows_returned": len(items),
+                             "total_at_read": total})
+        # A short page ENDS THE WALK, which is right for a stable list and is exactly what
+        # produces the gap on a live one. *The walk is not patched here; the gap is recorded
+        # below, because a second read of the same offset answers with a different list.*
         if len(items) < 1000:
             break
         offset += 1000
@@ -221,7 +370,35 @@ def src_bazaar():
         seen[r] = seen.get(r, 0) + 1
     dupes = {r: n for r, n in seen.items() if n > 1}
 
-    return {
+    # ── THE GAP, COMPUTED PER OFFSET AND NAMED ────────────────────────────────────────────
+    # `expected` is what the SOURCE's own total says that offset owed: a full page, or the
+    # remainder of the catalogue when the offset is the last one it promised. A page that
+    # returned less than it owed is a page whose rows were never read at that offset.
+    walk_total = total or 0
+    short_pages = []
+    for p in pages_detail:
+        n = p.get("rows_returned")
+        if n is None:
+            continue
+        expected = min(1000, max(0, walk_total - p["offset"]))
+        if n < expected:
+            short_pages.append({"offset": p["offset"], "rows_returned": n,
+                                "rows_expected": expected,
+                                "rows_missing": expected - n})
+    shortfall = max(0, walk_total - len(rows)) if walk_total else 0
+    overrun = max(0, len(rows) - walk_total) if walk_total else 0
+    walk_note = (
+        "if this is False, `rows_returned`, `distinct_hosts` and every share computed over "
+        "the walk are counts over PART of the catalogue and must not be published as the "
+        "whole. THE GAP IS NAMED, NOT SUMMARISED: see `walk_short_pages` for the offsets that "
+        "came back short of what the same page's `pagination.total` promised, and "
+        "`walk_shortfall_rows` / `walk_overrun_rows` for the two directions it can fail in. "
+        "*Measured 18.12.2026: 53,002 walked of 53,104 (102 rows missing, short page at the "
+        "last offset read), and on a later run the same day 53,203 walked of 53,195 (8 rows "
+        "read past the promised end) -- a live list paged by numeric offset, not a dead page. "
+        "The catalogue total is still theirs and is unaffected.*")
+
+    out = {
         "catalogue_total": figure(total, "CDP Bazaar", NOW,
                                   "pagination.total -- the whole catalogue, not a page",
                                   note=("This is the denominator every earlier figure in "
@@ -237,15 +414,16 @@ def src_bazaar():
         # 52,950 rows under a `pagination.total` of 52,977, a 27-row shortfall on a live list
         # that moved under a numeric offset. *An incomplete walk and a small catalogue return
         # the same number, and only one of them means what "all pages" says.*
+        #
+        # EQUALITY IS THE STRONGEST EVIDENCE AVAILABLE, NOT A PROOF: on a list that moves, a
+        # skipped row and a duplicated row can cancel and leave the two counts equal. So a
+        # True here is reported as matching counts, and the walk's own page record is what a
+        # reader can check.
         "walk_complete": figure(
             bool(total is not None and rows and len(rows) == total), "CDP Bazaar", NOW,
             "COMPUTED: rows returned equal pagination.total, so the walk covered the whole "
             "catalogue rather than part of it",
-            note=("if this is False, `rows_returned`, `distinct_hosts` and every share "
-                  "computed over the walk are counts over PART of the catalogue and must "
-                  "not be published as the whole. Measured 18.12.2026: 52,950 walked of "
-                  "52,977 published -- the shortfall of a live list paged by numeric "
-                  "offset, not a dead page; the catalogue total is still theirs")),
+            note=walk_note),
         "distinct_hosts": figure(len(hosts), "CDP Bazaar", NOW,
                                  "distinct hostnames across the WHOLE catalogue"),
         "top_hosts": sorted(({"host": h, "rows": n} for h, n in hosts.items()),
@@ -263,6 +441,33 @@ def src_bazaar():
                                             "lastUpdated -- one listing written twice.")),
         "duplicates_detail": {r: n for r, n in sorted(dupes.items()) if OUR_HOST in r},
     }
+    # THE BAZAAR'S OWN AGE IS 0 BY CONSTRUCTION, AND IT IS COMPUTED RATHER THAN TYPED: this
+    # source is read live on this run, so its `as_of` is NOW and its age is 0 days. *A typed
+    # "0 days -- walked now" would be the same class of hand-written figure the rest of this
+    # document keeps catching, so the age comes out of the same `age_in_days` the nsgoods
+    # figures use, and the table cell is read from the figure.*
+    for _k in ("catalogue_total", "rows_returned", "distinct_hosts"):
+        if isinstance(out.get(_k), dict):
+            out[_k]["age_days"] = age_in_days(NOW)
+    if walk_total:
+        # THE TWO DIRECTIONS, EACH WITH ITS OWN FIGURE -- *a single signed number would need a
+        # sentence to explain its sign, and a sentence is the thing that goes stale.*
+        out["walk_shortfall_rows"] = figure(
+            shortfall, "CDP Bazaar", NOW,
+            "COMPUTED: pagination.total minus rows returned, floored at 0 -- rows the walk "
+            "never read",
+            note=("the offsets those rows were owed at are named in `walk_short_pages`. This "
+                  "is the number that a bare `rows_returned` hides."))
+        out["walk_overrun_rows"] = figure(
+            overrun, "CDP Bazaar", NOW,
+            "COMPUTED: rows returned minus pagination.total, floored at 0 -- rows READ PAST "
+            "the end the source promised",
+            note=("not missing rows: rows re-served because the list shifted under a numeric "
+                  "offset, so the walk read something twice while the total stayed put. This "
+                  "is why `walk_complete` can be False with nothing missing, and why the two "
+                  "figures are kept apart."))
+        out["walk_short_pages"] = short_pages
+    return out
 
 
 def src_trust():
@@ -1230,6 +1435,24 @@ def _cite(fig):
     return " *(source: %s, as of %s)*" % (fig.get("source"), str(fig.get("as_of"))[:19])
 
 
+def _age(fig):
+    """The figure's OWN age in days, READ FROM THE FIGURE, or an em dash when it has none.
+
+    THE POINT OF THE WHOLE STALENESS FIX, in one cell: a table that reads `2026-12-13T19:39:49`
+    cannot be told apart from a table that reads today, but a table that also reads
+    `**6 days** — STALE` cannot be misread. *A reader should not have to compare a source date
+    against `measured_at` to discover that one source is nearly a week behind.* Nothing is
+    typed here: the age comes from `age_days`, which the source's own `built_at` produced, and
+    a figure with no age says so rather than being shown as fresh.
+    """
+    if not isinstance(fig, dict):
+        return "—"
+    a = fig.get("age_days")
+    if a is None:
+        return "— *no build date published*"
+    return "**%d day%s**%s" % (a, "" if a == 1 else "s", " — STALE" if fig.get("stale") else "")
+
+
 def render_markdown(doc: dict) -> str:
     m = doc["measured"]
     ns, baz, trust = m.get("nsgoods", {}), m.get("cdp_bazaar", {}), m.get("x402_trust", {})
@@ -1298,25 +1521,78 @@ def render_markdown(doc: dict) -> str:
             A("")
     A("*Every figure below names the population it describes.*")
     A("")
-    A("| what | value | source | as of |")
-    A("|---|---|---|---|")
-    A("| resources indexed | %s | nsgoods | %s |"
-      % (_v(ns.get("indexed_resources")), str((ns.get("indexed_resources") or {}).get("as_of"))[:19]))
-    A("| hosts indexed | %s | nsgoods | %s |"
-      % (_v(ns.get("indexed_hosts")), str((ns.get("indexed_hosts") or {}).get("as_of"))[:19]))
-    A("| resources in the last full scan | %s | nsgoods | %s |"
-      % (_v(ns.get("scanned_resources")), str((ns.get("scanned_resources") or {}).get("as_of"))[:19]))
-    A("| scan coverage of the index | %s%% | nsgoods | %s |"
-      % (_v(ns.get("scan_coverage_pct")), str((ns.get("scan_coverage_pct") or {}).get("as_of"))[:19]))
-    A("| median observed price | $%s | nsgoods | %s |"
-      % (_v(ns.get("median_price_usdc")), str((ns.get("median_price_usdc") or {}).get("as_of"))[:19]))
-    A("| resources in the CDP Bazaar catalogue | %s | CDP Bazaar | %s |"
-      % (_v(baz.get("catalogue_total")), doc["date"]))
-    A("| …of which we walked (%s) | %s | CDP Bazaar | %s |"
+    # ── THE STALENESS BANNER, WHEN THE MARKET-SIZE SOURCE IS NOT CURRENT ──────────
+    #
+    # DEFECT FIXED 19.12.2026, and it was measured. nsgoods answered 200 on every run while
+    # its own `built_at` stayed at 2026-12-13: the document printed a six-day-old index count
+    # and a six-day-old scan-coverage percentage beside a `measured_at` of today, and nothing
+    # said which was which. *A source that answers is not a source that is current.* So the
+    # banner is COMPUTED from the source's own date, and it prints the threshold so a reader
+    # can disagree with it. The source is NOT deleted: its figures stay, dated and aged.
+    nst = ns.get("staleness") or {}
+    if nst.get("stale"):
+        A("### The market-size source is stale: nsgoods was built %s days before this pulse"
+          % nst.get("age_days"))
+        A("")
+        A("**nsgoods' `/health` was READABLE on this run — the source is not down — and its own "
+          "`built_at` is %s, which is %s old against the %s-day threshold this document sets "
+          "for it.** *So the index count, the scan count and the scan-coverage percentage in "
+          "the table below are **not today's market**: every one of them is %s old, and each "
+          "row carries that age beside its date rather than leaving a reader to subtract two "
+          "dates.*"
+          % (nst.get("built_at"), "%d days" % nst.get("age_days"),
+             nst.get("threshold_days"), "%d days" % nst.get("age_days")))
+        A("")
+        A("*Why the threshold is %s days: the pulse is daily and reads nsgoods daily, so one "
+          "day of lag is tolerated because a periodic rebuild can cross a UTC midnight between "
+          "two runs — and calling a healthy source stale on that basis would make the word "
+          "fire at random. At more than %s days the figure is no longer part of today's "
+          "picture, and this document says so instead of presenting it as current.* "
+          "**The figures are kept, not dropped:** they are the richest machine-readable index "
+          "of this market, and *an old figure that says it is old is worth more than the same "
+          "figure presented as new.*"
+          % (nst.get("threshold_days"), nst.get("threshold_days")))
+        A("")
+    A("| what | value | source | as of | age of that figure |")
+    A("|---|---|---|---|---|")
+    A("| resources indexed | %s | nsgoods | %s | %s |"
+      % (_v(ns.get("indexed_resources")), str((ns.get("indexed_resources") or {}).get("as_of"))[:19],
+         _age(ns.get("indexed_resources"))))
+    A("| hosts indexed | %s | nsgoods | %s | %s |"
+      % (_v(ns.get("indexed_hosts")), str((ns.get("indexed_hosts") or {}).get("as_of"))[:19],
+         _age(ns.get("indexed_hosts"))))
+    A("| resources in the last full scan | %s | nsgoods | %s | %s |"
+      % (_v(ns.get("scanned_resources")),
+         str((ns.get("scanned_resources") or {}).get("as_of"))[:19],
+         _age(ns.get("scanned_resources"))))
+    A("| scan coverage of the index | %s%% | nsgoods | %s | %s |"
+      % (_v(ns.get("scan_coverage_pct")),
+         str((ns.get("scan_coverage_pct") or {}).get("as_of"))[:19],
+         _age(ns.get("scan_coverage_pct"))))
+    A("| median observed price | $%s | nsgoods | %s | %s |"
+      % (_v(ns.get("median_price_usdc")),
+         str((ns.get("median_price_usdc") or {}).get("as_of"))[:19],
+         _age(ns.get("median_price_usdc"))))
+    A("| resources in the CDP Bazaar catalogue | %s | CDP Bazaar | %s | %s |"
+      % (_v(baz.get("catalogue_total")), doc["date"], _age(baz.get("catalogue_total"))))
+    A("| …of which we walked (%s) | %s | CDP Bazaar | %s | %s |"
       % ("all pages" if walked_all else "PARTIAL — see below", _v(baz.get("rows_returned")),
-         doc["date"]))
-    A("| distinct hosts in the Bazaar | %s | CDP Bazaar | %s |"
-      % (_v(baz.get("distinct_hosts")), doc["date"]))
+         doc["date"], _age(baz.get("rows_returned"))))
+    A("| distinct hosts in the Bazaar | %s | CDP Bazaar | %s | %s |"
+      % (_v(baz.get("distinct_hosts")), doc["date"], _age(baz.get("distinct_hosts"))))
+    A("")
+    if nst.get("stale"):
+        _age_sentence = (
+            "the reason this document carries that column at all: they are %s days old, past "
+            "the %s-day threshold, and every one of them says so in words rather than being "
+            "presented as current" % (nst.get("age_days"), nst.get("threshold_days")))
+    else:
+        _age_sentence = ("inside the %s-day threshold on this run" % nst.get("threshold_days"))
+    A("*The `age of that figure` column is not a decoration: it is the number that was "
+      "missing, and it is read from each figure's own `as_of` rather than typed. **A source "
+      "that publishes no build date is shown as such, not as fresh.** The nsgoods rows are "
+      "%s; the Bazaar rows show %s because that catalogue is walked on this run.*"
+      % (_age_sentence, _age(baz.get("rows_returned"))))
     A("")
     # THE PAGE-SIZE CORRECTION, 18.12.2026, and it is ours rather than a third party's.
     if baz.get("catalogue_total") and baz.get("pages_walked"):
@@ -1332,27 +1608,69 @@ def render_markdown(doc: dict) -> str:
           "a duplicated row, because 1,000 is a suspiciously round number to find.**"
           % _v(baz.get("catalogue_total")))
         A("")
+        if walked_all:
+            # NOT SILENT ABOUT A CLEAN WALK EITHER: equality of two counts is evidence, not
+            # proof, on a list that moves. *A guard that says nothing when it passes is a guard
+            # nobody can tell from one that never ran.*
+            A("*On this run the walk's rows returned **equal the source's own "
+              "`pagination.total` exactly (%s)**, which is the strongest evidence of coverage "
+              "a live, mutating list allows — *it is equality of two counts, not a proof that "
+              "no row moved between two pages.* The catalogue total is theirs and is "
+              "unaffected.*" % _v(baz.get("catalogue_total")))
+            A("")
         # AND IF THE WALK DID NOT COVER THE CATALOGUE, SAY SO HERE RATHER THAN ABOVE A ROW THAT
         # CLAIMS "all pages". *A partial walk and a small catalogue are the same number in a
         # finished document, and only one of them is true.*
+        #
+        # THE OFFSETS ARE NAMED, NOT SUMMARISED, AND THAT IS FIX (b) OF 19.12.2026: a bare
+        # "102 rows short" tells a reader that something is wrong and nothing about where, so
+        # the page record is printed as a table of the offsets that came back short of what
+        # the same page's `pagination.total` promised. *A count is a symptom; an offset is a
+        # finding.*
         if not walked_all:
             _r = (baz.get("rows_returned") or {}).get("value")
             _t = (baz.get("catalogue_total") or {}).get("value")
-            A("**THIS RUN'S WALK WAS PARTIAL: %s rows of %s.** *Every figure derived from the "
-              "walk -- the rows walked, the distinct hosts, the largest host's share, our own "
-              "row count -- is a count over PART of the catalogue on this run and must not be "
-              "used as a denominator without saying so. The catalogue total itself still comes "
-              "from `pagination.total` and is unaffected; only the walk is short.*"
+            A("**THIS RUN'S WALK DID NOT COVER THE CATALOGUE: %s rows of %s.** *Every figure "
+              "derived from the walk — the rows walked, the distinct hosts, the largest host's "
+              "share, our own row count — is a count over PART of the catalogue on this run "
+              "and must not be used as a denominator without saying so. The catalogue total "
+              "itself still comes from `pagination.total` and is unaffected; only the walk is "
+              "short.*"
               % (_v(baz.get("rows_returned")), _v(baz.get("catalogue_total"))))
-            if isinstance(_r, int) and isinstance(_t, int) and _t > _r:
-                A("")
-                A("*The measured shortfall is **%s rows**, and the likeliest cause is not a "
-                  "dead page but a LIVE list: this walk pages with `limit=1000` and a numeric "
-                  "`offset`, so a row added or removed between two pages shifts what a later "
-                  "offset returns. That is exactly why both numbers are printed here instead of "
-                  "one -- and why the walked count is never used as the catalogue's size.*"
-                  % _v({"value": _t - _r}))
             A("")
+            short_pages = baz.get("walk_short_pages") or []
+            if short_pages:
+                A("**The offsets that came back SHORT, named rather than counted:** "
+                  "*each of these returned fewer rows than the `pagination.total` read on the "
+                  "same page said that offset owed.*")
+                A("")
+                A("| offset | rows returned | rows owed there | rows missing |")
+                A("|---|---|---|---|")
+                for p in short_pages:
+                    A("| %s | %s | %s | %s |"
+                      % ("{:,}".format(p["offset"]), "{:,}".format(p["rows_returned"]),
+                         "{:,}".format(p["rows_expected"]), "{:,}".format(p["rows_missing"])))
+                A("")
+                A("*The walk STOPS at the first short page, which is correct for a stable list "
+                  "and is exactly what leaves the gap on a live one: this walk pages with "
+                  "`limit=1000` and a numeric `offset`, so a row added or removed between two "
+                  "pages shifts what a later offset returns.* **The gap is reported rather "
+                  "than patched on purpose — a second read of a short offset answers with "
+                  "whatever now sits there, not with the rows that were missed, so a patched "
+                  "walk would claim a coverage it still does not have.** *And the walked count "
+                  "is never used as the catalogue's size.*")
+                A("")
+            else:
+                A("**No offset came back short — and that is still not completeness.** *The "
+                  "walk read **%s rows** against a `pagination.total` of **%s**, i.e. **%s "
+                  "rows past the end the source promised**: rows re-served because the list "
+                  "shifted under a numeric offset, so the same row can be read twice while the "
+                  "total stays put.* **Nothing is reported missing, and nothing is claimed "
+                  "complete either:** *the two counts disagree, so the walked set is printed "
+                  "as `%s rows this run read` and never as the catalogue's size.*"
+                  % (_v(baz.get("rows_returned")), _v(baz.get("catalogue_total")),
+                     _v(baz.get("walk_overrun_rows")), _v(baz.get("rows_returned"))))
+                A("")
     # ── THE CAVEAT, AS ITS OWN HEADED LINE, BECAUSE NOBODY ELSE PUBLISHES IT ────
     #
     # The owner asked for this on 17.12.2026, and the reason is worth stating: every
@@ -1372,6 +1690,18 @@ def render_markdown(doc: dict) -> str:
           "beside each other.*"
           % (_v(cov), _v(ns.get("scanned_resources")), _v(ns.get("indexed_resources"))))
         A("")
+        # THE AGE IS REPEATED HERE ON PURPOSE, and it is the second half of the staleness fix:
+        # this is the line the document tells a reader to read BEFORE quoting any market
+        # percentage, so it is the worst possible place for a six-day-old rate to look current.
+        if nst.get("stale"):
+            A("**AND THE SCAN IT IS MEASURED OVER IS %s OLD.** *The coverage figure above, "
+              "and every other nsgoods rate in this document, comes from a scan the source "
+              "built on %s — %s days before this pulse, past the %s-day threshold. So these are "
+              "rates over a scan that is itself out of date, and the age travels with the "
+              "percentage.*"
+              % ("%d DAYS" % nst.get("age_days"), nst.get("built_at"),
+                 nst.get("age_days"), nst.get("threshold_days")))
+            A("")
         A("*That matters because the shape of a scan is not the shape of the index: a "
           "scanner that reaches %s%% of hosts preferentially reaches the hosts that "
           "ANSWER. **So a high scan coverage and a high payability rate are partly the "
@@ -1564,12 +1894,23 @@ def render_markdown(doc: dict) -> str:
               "customer.*")
             A("")
     if doc["market"].get("largest_host_share_pct") is not None:
+        # THE DENOMINATOR OF THIS SHARE IS THE WALKED SET, AND WHETHER IT EQUALS THE CATALOGUE
+        # IS A COMPUTED FACT, NOT A LINE TO TYPE. The old text asserted "the walk is complete,
+        # so the two are the same here" as prose -- *which is the defect of DEFECT 2 in this
+        # very paragraph: a claim of completeness that the walk had not earned.*
+        if walked_all:
+            _denom = ("the walk's rows returned equal the catalogue's own total on this run, so "
+                      "the two denominators coincide here — and which one a percentage is over "
+                      "is still the whole point")
+        else:
+            _denom = ("**The walk did NOT cover the catalogue's own total** on this run, so "
+                      "these two denominators are different numbers and the share above is "
+                      "over the walked set only — *it must never be quoted as a share of the "
+                      "%s-row catalogue*" % _v(baz.get("catalogue_total")))
         A("**Concentration of the catalogue:** *the largest single host holds **%s%%** of "
-          "the **%s rows** this run walked — **not** of the %s in the catalogue, and the "
-          "difference matters at this scale: the walk is complete, so the two are the same "
-          "here, and saying which one a percentage is over is the whole point.*"
+          "the **%s rows** this run walked — **not** of the %s in the catalogue. %s.*"
           % (doc["market"]["largest_host_share_pct"], _v(baz.get("rows_returned")),
-             _v(baz.get("catalogue_total"))))
+             _v(baz.get("catalogue_total")), _denom))
         A("")
     # ── THE DUPLICATES, REPORTED BECAUSE A CATALOGUE ROW IS THEIRS TO REMOVE ────
     dd = baz.get("duplicates_detail") or {}
@@ -1700,10 +2041,19 @@ def render_markdown(doc: dict) -> str:
     A("  * Our listed paths: %s" % ", ".join("`%s`" % p for p in (baz.get("our_paths") or [])))
     pprice = place.get("price") or {}
     if pprice.get("market_median_usdc") is not None:
-        A("* **Price:** our floor is **$%s** against a market median of **$%s** — *%s.*"
+        # THE MEDIAN IS nsgoods', SO IT INHERITS nsgoods' AGE. *A stale median printed as "a
+        # market median" beside a live quote of our own floor is the same defect as the stale
+        # index count, one section further down.*
+        _median_age = (ns.get("median_price_usdc") or {}).get("age_days")
+        _median_note = ("" if not nst.get("stale") else
+                        " *— but that median is **%s days old** (%s, past the %s-day "
+                        "threshold); our floor is read live, the median is not.*"
+                        % (_median_age, nst.get("built_at"), nst.get("threshold_days")))
+        A("* **Price:** our floor is **$%s** against a market median of **$%s** — *%s.*%s"
           % (pprice.get("our_floor_usdc"), pprice.get("market_median_usdc"),
              "at or below the median" if pprice.get("we_are_at_or_below_median")
-             else "ABOVE the median"))
+             else "ABOVE the median", _median_note))
+        A("")
     ae = m.get("agent_economy", {})
     wallets = ae.get("our_paying_wallets") or {}
     A("* **As others rate us:** *Agent Economy reports **$%s settled (14d)** and **%s "

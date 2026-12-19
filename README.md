@@ -101,6 +101,7 @@ from the amounts the 402 challenges actually demand:
 | `GET /api/arb/opportunities` | 0.005 |
 | `GET /api/v1/verify-seller` | 0.05 |
 | `GET /api/v1/verify-seller/cached` | 0.005 |
+| `GET /api/v1/since` | 0.005 |
 | `GET /api/v1/demand-census` | 0.25 |
 | `GET /api/v1/endpoint-demand` | 0.25 |
 
@@ -236,6 +237,7 @@ anything:
 | `GET /api/arb/opportunities/sample` | `/api/arb/opportunities` |
 | `GET /api/v1/verify-seller/sample` | `/api/v1/verify-seller` |
 | `GET /api/v1/verify-seller/cached/sample` | `/api/v1/verify-seller/cached` |
+| `GET /api/v1/since/sample` | `/api/v1/since` |
 | `GET /api/v1/demand-census/sample` | `/api/v1/demand-census` |
 | `GET /api/v1/endpoint-demand/sample` | `/api/v1/endpoint-demand` |
 
@@ -249,7 +251,7 @@ blockchain/wallet.py     # Base wallet, USDC transfers, on-chain verification
 scripts/                 # On-chain recon tools, demo agent, E2E helpers
 examples/demo_agent/     # Public reference x402 client
 docs/                    # Audit reports, recon findings, outreach docs
-tests/                   # Test suite (2131 tests)
+tests/                   # Test suite (2137 tests)
 ```
 
 ## Verification
@@ -263,7 +265,7 @@ tests/                   # Test suite (2131 tests)
   canonical v2 challenges (CAIP-2 `eip155:8453`, atomic units, bazaar schema)
 - **23/23 adversarial audit** (mystery-agent simulation, 2026-08-29 — a dated
   snapshot; see the banner in `docs/MYSTERY_AGENT_REPORT.md`)
-- **2131 automated tests** in this repository
+- **2137 automated tests** in this repository
 
 ## Docs
 
