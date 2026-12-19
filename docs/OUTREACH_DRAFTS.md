@@ -5477,3 +5477,70 @@ verify in one request; the delivery shape named in the order the response builds
 signals and the losing track record; the licence given in full as one paragraph with what it permits and what
 it forbids; and the notarisation refused with the reason, now sharpened by having read their offer properly —
 two signatures, two claims, each over something its signer can see.*
+
+## CE. An attribution licence request — what we can verify and what we cannot (19.12.2026)
+
+**To:** `tjxoals455@gmail.com` — asking whether we license independent reference data for verification, and
+what can be attributed to a specific endpoint.
+
+**Why the answer has to be careful:** *the question is a real one and it is our own subject — one receiver
+serving six domains at the same price, and 554 transfers that cannot be attributed by amount.* **But there is
+no licence product yet, and saying otherwise would be the exact thing this project has spent a week arguing
+against.**
+
+**Subject:** `Re: attribution to an endpoint — what we can verify, and what we cannot`
+
+```
+Hello,
+
+Your example is the right one and it is the problem we have been working on all month. One receiver named
+for six domains, five advertising the same price, and 554 transfers that the amount alone cannot
+attribute. So let me answer in the order that matters: what is verifiable, what is not, and what a
+licence could honestly cover.
+
+WHAT WE CAN VERIFY, and it is all chain-read.
+
+  Every native USDC transfer to a receiver, over a stated block range, deduped by transaction hash and
+  log index. That is a fact and anyone can reproduce it from the range and the method.
+  For each payer: whether it is an EOA, a contract, or an EIP-7702 delegation. Exactly 23 bytes
+  beginning 0xef0100 is a delegation designator, not a contract code -- that distinction cost us a
+  wrong classification and is now in our tests.
+  For each payer: how many distinct receivers it has paid in the same window. A payer with a thousand
+  or more outgoing transfers is a relayer rather than a customer, and that threshold is the one we
+  agreed with another seller as a shared standard this week.
+  And the seller's own miss rate: how many on-chain transfers to the receiver have no row in the
+  seller's ledger. Ours is two rows over thirty days, for eight thousandths of a dollar.
+
+WHAT WE CANNOT VERIFY, and your question is precisely here.
+
+  A transfer tells you that money moved from A to B. It does not tell you which of six domains behind
+  one receiver sold the call, because the payment carries the receiver and not the route. That is not a
+  data gap we can close by reading harder -- it is a property of the rail. The catalogue the buyer's
+  client writes at settlement is the only place the route appears, and it appears because the CLIENT
+  echoed it, not because the seller published it.
+  So the honest answer to "what can be attributed to a specific endpoint" is: the endpoint, when the
+  paying client names it, and nothing otherwise. If five domains share a receiver and a price, no
+  amount of chain reading separates them, and a report that claims to is guessing.
+
+ON THE LICENCE. There is no such product today and I am not going to describe one as if there were.
+What exists is our own measurement of our own receiver, published free in our pulse, and the method
+behind it written down so a stranger can reproduce a number we published. If a licence for aggregated
+internal-use verification is something you would pay for, the honest first step is a scoped question:
+which receiver, which window, and which of the four checks above you need. If it is one we can answer
+from public chain data and our own method, we can price it. If it needs the route behind a shared
+receiver, we will tell you it cannot be done rather than sell you an inference.
+
+The buyer covering the transfer costs is the right shape, and it is the shape we already use: our paid
+routes answer an unpaid request with a 402 challenge and the buyer pays the call.
+
+One question back, because it decides whether this is a conversation worth having: whose receiver are
+you checking, and are you the seller, a buyer, or a third party verifying both?
+
+Dimitri
+Kristo Intelligence
+```
+
+**Register:** *the example named as our own problem, the four verifiable checks listed with the method, the
+attribution limit stated as a property of the rail rather than a data gap, the absence of a licence product
+admitted rather than dressed up, and one question back — whose receiver and which side of the trade — because
+that decides whether there is a conversation at all.*
