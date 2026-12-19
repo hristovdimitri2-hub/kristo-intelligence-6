@@ -1,0 +1,184 @@
+{
+ "measured_at": "2026-12-19T10:49:22.422961+00:00",
+ "window_days": 7,
+ "session_hours": 1.0,
+ "relayer_min_destinations": 1000,
+ "ledger_rows": 206,
+ "payers": 22,
+ "excluded": {
+  "ours": 3,
+  "relayer": 2,
+  "delegated": 2
+ },
+ "external_payers": 15,
+ "external": {
+  "second_within_7d": 3,
+  "returned": [
+   "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+   "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0",
+   "0x7722dfae6bbed2fd02dc07455c2f5bf14be25e4a",
+   "0xa19f621581dbc851a21d6179868111709a52accc"
+  ],
+  "rate_second_within_7d_pct": 20.0,
+  "rate_return_pct": 26.67
+ },
+ "classes": {
+  "0x0bbd2fec713482d888b6d7d7ea7ec8c632297aa8": {
+   "outgoing": 767,
+   "destinations": 25,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca": {
+   "outgoing": 7465,
+   "destinations": 508,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x20bba3132e2c2c756cf8d19da1d38376688fba1e": {
+   "outgoing": 2345,
+   "destinations": 500,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x26eb3ad54c12fc7133a2b2b6eddc0692d94ebcea": {
+   "outgoing": 53,
+   "destinations": 25,
+   "code_bytes": 23,
+   "kind": "delegated",
+   "error": null,
+   "delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  },
+  "0x4c29ec4f680ca88d0019edbfe3a8ff5c80499494": {
+   "outgoing": 8209,
+   "destinations": 384,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0": {
+   "outgoing": 3057,
+   "destinations": 811,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x5f6d3f20282a8958c6607d7e17dc8c83b1f0ee74": {
+   "outgoing": 11,
+   "destinations": 4,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x6a0b784cf4e3f79e0bca889e35a1b3aa1dc24518": {
+   "outgoing": 0,
+   "destinations": 0,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x6c57df777d63df392dd8c5f49441d5085ed940f3": {
+   "outgoing": 385,
+   "destinations": 194,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x7722dfae6bbed2fd02dc07455c2f5bf14be25e4a": {
+   "outgoing": 962,
+   "destinations": 861,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x7e6b6556322c4e26c567a867964ac793f5ee2b1c": {
+   "outgoing": 0,
+   "destinations": 0,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0x9a1066feec0822996875a28a3d4e058175af6c92": {
+   "outgoing": 169,
+   "destinations": 26,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0xa19f621581dbc851a21d6179868111709a52accc": {
+   "outgoing": 1977,
+   "destinations": 277,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0xa1d1c0cf717402ff3651aa4873ccf96410b01978": {
+   "outgoing": 3496,
+   "destinations": 2531,
+   "code_bytes": 0,
+   "kind": "relayer",
+   "error": null
+  },
+  "0xb614a98a5e22a17df765da74f97fd25daf6c1410": {
+   "outgoing": 709,
+   "destinations": 210,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670": {
+   "outgoing": 1259,
+   "destinations": 628,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0xce4fbd6ea0d2e73a8d8959b4c8e28ec39bd3c236": {
+   "outgoing": 0,
+   "destinations": 0,
+   "code_bytes": 23,
+   "kind": "delegated",
+   "error": null,
+   "delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  },
+  "0xe50c5212e8211639c49276da190e248b83935763": {
+   "outgoing": 29,
+   "destinations": 5,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0xec2abd3eda89bed90124736e317e847d5fb6d034": {
+   "outgoing": 354,
+   "destinations": 30,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  },
+  "0xeda6e1203f26d0e68a0d57c10317ae03a093d776": {
+   "outgoing": 21665,
+   "destinations": 1685,
+   "code_bytes": 0,
+   "kind": "relayer",
+   "error": null
+  },
+  "0xee523a5145cfaea8ccec34fb364a2a92fad62a3a": {
+   "outgoing": 14,
+   "destinations": 4,
+   "code_bytes": 23,
+   "kind": "delegated",
+   "error": null,
+   "delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  },
+  "0xfd4203a38997ae8032083a1c3da383b347f1e82e": {
+   "outgoing": 1599,
+   "destinations": 445,
+   "code_bytes": 0,
+   "kind": "eoa",
+   "error": null
+  }
+ }
+}

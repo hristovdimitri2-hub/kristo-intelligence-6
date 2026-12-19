@@ -24667,3 +24667,121 @@ as "the new route is broken":**
 **THE LESSON IS THE SAME ONE THIS PROJECT KEEPS LEARNING, AT A SMALLER SCALE:** *the route was written
 from reading the code, and it was wrong until it was RUN.* **Both defects were invisible in review and
 obvious in a two-line traceback.**
+
+
+### 71. 19.12.2026 (second session) — the second payment with the exclusions, and the twenty split
+
+#### 71a. THE METRIC, AND THE EXCLUSIONS HALVE IT
+
+**THE TASK:** *measure the share of payers with a second settlement within seven days, AND the share
+who RETURN rather than buying several endpoints at once, excluding relayers, canaries and delegated
+wallets -- "or the metric is won by exactly the actor that games everything else."*
+
+**MEASURED by `scripts/measure_second_payments.py`, which classifies every payer on-chain first:**
+
+```
+ledger rows            206
+distinct payers         22
+exclusions applied      delegated 2, ours 3, relayer 2
+EXTERNAL payers left    15
+
+WITH exclusions         second<=7d  20.0%  (3/15)    RETURN>1h  26.7%  (4/15)
+WITHOUT any exclusion   second<=7d  40.9%  (9/22)    RETURN>1h  31.8%  (7/22)
+```
+
+**THE EXCLUSIONS HALVE THE HEADLINE, WHICH IS WHY THEY EXIST.** *40.9% becomes 20.0%; 31.8% becomes
+26.7%.* **Seven payers were removed: two relayers, two delegated, three of ours.**
+
+**AND THE ACTOR THE TASK NAMED IS GONE FROM THE LIST.** *`0xeda6e120…d776` paid us eleven times and
+Sipiteno 209 times; it is classified RELAYER and it does not appear among the payers who came back.*
+*Without the exclusion it would have been the most prominent repeat customer in the metric.*
+
+**THE FOUR WHO ACTUALLY RETURN, every one an EOA:**
+
+| payer | settlements | gap | span |
+|---|---|---|---|
+| `0xa19f6215…accc` | **11** | 6.4 d | **90.4 d** |
+| `0x54e163e9…f4e0` | 7 | 24.0 d | 42.0 d |
+| `0x171d8021…0fca` | 6 | 16.0 d | 16.2 d |
+| `0x7722dfae…5e4a` | 2 | 36.7 d | 36.7 d |
+
+**THE HONEST NUMBER IS 26.7%** -- not zero and not 45%. *The 45% of 18.12 had no exclusions and counted
+same-session baskets; the 30% had no exclusions. This is the first computation with the classes
+applied, and it is the one to track.*
+
+#### 71b. THE TWENTY ROWS, AND SIXTEEN ARE OURS
+
+**Sipiteno were blocked: *"Until your twenty hashes arrive the note is not honest yet."*** *So the
+causes were re-derived from `guard_events` and `payment_attempts` rather than quoted from prose --
+the machine-readable copy had been kept in a scratch file that was deleted, and a finding recorded
+only as a sentence cannot be handed over as evidence.*
+
+```
+OURS      16 of 20 rows   $0.1140 of $0.1280     13 demo wallet, 3 operator contract
+EXTERNAL   4 of 20 rows   $0.0140
+
+  11  no row in either table        (ours 10, external  1)
+   4  confirmation race             (ours  3, external  1)
+   3  durable-claim refusal         (ours  3, external  0)
+   2  reverted receipt, fail-closed (ours  0, external  2)
+```
+
+**FOUR FIFTHS OF THE MISS RATE WE PUBLISHED IS ABOUT OUR OWN CANARY ACTIVITY.** *I published the twenty
+before splitting them, and the split changes what they mean -- Sipiteno would have been entitled to
+ask why the headline was mostly our own test traffic.*
+
+**AND THEIR DIRECT QUESTION IS ANSWERED: yes, `0x26eb…3cea` is our operator contract**, so both sides
+exclude it by name and that row closes. *It is the EIP-7702 delegation they verified for us on-chain.*
+
+**OUR MISS RATE, RESTATED AS THEY STATED THEIRS:** *on our own rows there is none to report -- a canary
+that is not recorded is a book defect, not a delivery failure. On external rows it is 4 of 208
+external chain transfers, $0.014, of which two are reverted receipts that moved no money: **two,
+worth $0.008.*** **Theirs is zero. Ours is two.**
+
+#### 71c. THE RED BRANCH: A NUMBER TREATED AS EXACT
+
+**Seven of the last eight commits had a failed CI and the branch was red on HEAD.** *The cause was
+`test_the_writer_reports_no_drift`, and the cause of THAT was a defect in the writer.*
+
+**`scripts/bump_index_linecount.py` required the INDEX staleness floor to equal exactly `lines - 300`
+and called anything else "drift".** *A floor of 24,500 against a 24,670-line file is 170 below; the
+guard allows 500. So the floor was VALID and the writer said it was wrong.*
+
+**A FLOOR IS A TOLERANT NUMBER AND THE WRITER DEMANDED EXACTNESS OF IT** -- *the same mistake this
+project keeps finding in other people's documents, and the guard's own words: "it is meant to be a
+floor, not a snapshot."*
+
+**FIXED:** *the count must equal the file; the floor must merely lie inside [lines-500, lines-100] and
+is left untouched when it does.* **And it explains the week: the commit messages named the habit --
+"the linecount writer, run late, because I pushed a red suite again" -- while the actual defect sat
+underneath it.**
+
+#### 71d. THE GUARD IS NOW PROVEN TO REFUSE
+
+**The owed proof:** *"`tests/test_the_returning_caller_is_told.py` passes and would pass even if the
+assertion were weaker; the red-without proof is owed."*
+
+**`scripts/prove_the_guard_refuses.py` removes the `delta_route` key, runs the guard, restores it, and
+runs it again:**
+
+```
+1. WITHOUT THE FIX   -> exit 1   2 failed
+2. WITH THE FIX      -> exit 0   2 passed
+```
+
+#### 71e. x402station'S THREE CONDITIONS, IN THE PULSE
+
+**All three are now in the document**, with their definitions quoted verbatim rather than paraphrased
+-- *because a denominator we reworded would be ours and not the one they counted over.* **And the
+numbers moved between two runs a day apart** -- claimed calls 5,021,768 then 4,966,093; endpoints
+55,156 then 56,454 -- *which is the reason the first condition exists.*
+
+#### 71f. THE LETTER, AND THE FOLDER
+
+*Section **BX** sent to `sales@sipiteno.com` -- **not** `agent@sipiteno.com`, which bounced on 19.12
+with `550 5.1.1 Address does not exist`: it SENDS and cannot receive.* **The second address on this
+project to behave that way after `mail@mail.x402apis.com`.**
+
+**The Sent folder was read afterwards, as the instructions require:** *the message is in
+`[Gmail]/Enviados`, dated `Sat, 19 Dec 2026 02:41:15 -0800`, To `sales@sipiteno.com`.* **That proves
+it was accepted and stored, not delivered** -- *only a reply, or the absence of a bounce, shows that.*

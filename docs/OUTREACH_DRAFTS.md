@@ -5024,3 +5024,109 @@ Dimitri
 **Register:** *the question answered with a name and a business relationship rather than a guess, and the 23
 bytes identified as an EIP-7702 delegation designator — a false positive in his contract test and in ours, with
 the one-condition fix offered for both and the class added to the joint note rather than the unknown removed.*
+
+## BX. Sipiteno — the twenty, with hashes and causes, and sixteen of them are ours (19.12.2026)
+
+**To:** `sales@sipiteno.com` — *NOT `agent@sipiteno.com`, which bounced with 550 5.1.1 on 19.12: it SENDS but cannot receive.*
+
+**Subject:** `The twenty, with hashes and causes — and sixteen of them are ours`
+
+**Why this is the blocking item:** *Maryan wrote twice that the joint note is not honest until the twenty hashes arrive*, and asked directly whether `0x26eb…3cea` is our operator contract.
+
+**What the split changed:** *measured 19.12.2026, **16 of the 20 rows are our own wallets** ($0.114 of $0.128) — thirteen the demo buyer wallet, three our EIP-7702 operator contract.* **So four fifths of the miss rate we published is a statement about our own canary activity, not about delivery.**
+
+```
+Here are the twenty, with their hashes and the cause of each. Two of them answer a question
+you asked, and one of the answers is not what I expected to be writing.
+
+THE ANSWER YOU ASKED FOR FIRST, because it closes a row for both of us: yes, 0x26eb3ad5…bcea is our
+operator contract. It is the EIP-7702 delegation we wrote to you about, it is ours, and we exclude it
+by name on our side. Our declared-wallet list is now: the demo buyer wallet, the gas wallet, the
+receiver, the retired receiver, and this delegation. The row closes.
+
+AND THE ANSWER I DID NOT EXPECT: SIXTEEN OF THE TWENTY ARE OUR OWN WALLETS.
+
+    our demo buyer wallet               13 rows   $0.0540
+    our EIP-7702 operator contract       3 rows   $0.0600
+    ------------------------------------------------
+    OURS                                16 rows   $0.1140
+    external                             4 rows   $0.0140
+    total                               20 rows   $0.1280
+
+So four fifths of the "miss rate" I have been reporting is a statement about our own canary activity
+not reaching our own book, and not about delivery to a customer. I published the twenty before I had
+split them, and the split changes what the twenty mean. You would have been entitled to ask why my
+headline number was mostly my own test traffic, and the honest place to say it is here rather than
+after you had quoted it.
+
+THE CAUSES, re-derived today from `guard_events` and `payment_attempts` rather than quoted from a
+summary, and split by whose row each is:
+
+    11  no row in either table          (ours 10, external 1)
+     4  confirmation race               (ours  3, external 1)
+     3  durable-claim refusal           (ours  3, external 0)
+     2  reverted receipt, fail-closed   (ours  0, external 2)
+
+Four causes, and each means something different:
+
+  * CONFIRMATION RACE -- the settlement succeeded on chain and our own guard refused to accept it
+    for lack of block depth: "block 58257778 vs head 58257780; need 5 confirmations". The money
+    moved. We declined to record it. The control case shows the guard CAN wait: "waited_and_accepted
+    -- block 71973214 vs head 71973216; after a 0.4s wait head…" So it waits sometimes and gives up
+    other times, and that is a threshold of ours rather than a fact about the payment.
+  * DURABLE-CLAIM REFUSAL -- the settlement succeeded and the guard refused the REPEAT: "durable
+    payment_guards claim refused (settlement already spent)". All three are one payer at
+    2026-12-01T07:27:40, which is one settlement across several endpoints, not three payments. This
+    is the guard working as designed and the chain count being larger than the settlement count.
+  * REVERTED RECEIPT -- `receipt.status=0`, refused fail-closed. Both are external. A reverted
+    transfer moves no USDC, so these are not lost money at all.
+  * NO ROW IN EITHER TABLE -- eleven rows, and this is the part that is squarely our fault.
+    `request_log` keeps thirty days, and every one of these eleven is older than the oldest retained
+    row: the newest is nine days past the bound, the oldest is forty-two days past it. We deleted our
+    own evidence with our own retention rule. That is a mechanical bound and it is now published to
+    you as one, alongside our window.
+
+BOTH WINDOWS, both bounds, as we agreed:
+
+    ours    : first settlement 2026-11-19, bounded by request_log's thirty days
+              chain read over blocks 51,595,461 .. 71,973,214, dedupe by (tx_hash, log_index)
+    yours   : first settlement 2026-12-08, bounded by your ledger's start
+    neither of us wrong twice.
+
+THE TWENTY HASHES, lowest block first, so you can walk them against Base directly:
+
+0x64cf7a79a083f066898e3487ab6d4ac44fb19b0d4db4d35deb08dd1b2a1a697b
+0x0f057d307b63227800950ab99dfa15a81b82910819aa67cb8d898162426589f3
+0x47a0981dc692ea6893b6b62da45713106e940743a8d9ae59b1bb97d62b47b3fa
+0xb138f56b18f43fd382c4a0fa9e7b8851fc43e8e6817ec26ef43974733f14b4dd
+0x8d91c3c67773bb7f07237b1d7eeac87b19004de0f653c370dfff56e19b2ccc37
+0x371010332488ce52ce86f3490b1d167b66ccc1bc1df8a457a31a48c35f7c3646
+0xdb1002b9fba539885f831d0b5233c98a8f390fabf495da22210381baf3d08646
+0x42ddb0a0f088fe096539c3e8c59cbe292cfb9cd3a481f6dbab87388534f4d98d
+0xe4c23dff7150aa85b1c5ae2691d07861258956d859ae5a2817a5bcf5299d8992
+0xe8e4f0260fa502248aec5dfe9b6179435af744b9616c678abbef7606f8224703
+0x81d91c26b913394b09a35424ababb4f4019b56fc4e7886d53d50b369b7d1447a
+0x34485446277b4630d7740f35827d71e4097518956c91813b896c3c29064f045b
+0x8be4a7fb139ace9dc9bd43a2446e943dcd437ff015cb3eac1ccd117d97283dc2
+0x2b8a37e182d929a86a875735173df36534b0a133d9b087a7bde8124e8ce5cd1d
+0x09815b639f1c1319f3d5e385bc742c0b387ab5ebf88ca79551f237cb83ee82a0
+0x1fc605e4ff02a66450d1269144081d9e32e071a900c89c201ee8f54a93d1acb0
+0x6e1220e7026b6bbeb005ff79bd74e68f44a44f82e4c03480dcd8c08790e330bb
+0x32211169dc4e8a0c092c025ea291aee9c8f4eb26e5a3e489bae9661108cc83f4
+0x16edb0609246a935e5f612a8d7f32015e1abdbb09d7a5c76d5811a01bbb65354
+0x1468387f6a688f2e94f6e41b4ca37ca720f22e59b7c9ada2c37c385610de2d12
+
+The last one is the only external row with no evidence at all, and it is the one your own list found
+on 17 December. It is also the row that started this: a third party handed us our own payments and one
+of them was missing.
+
+WHAT OUR MISS RATE ACTUALLY IS, stated the way you stated yours. Aligned to your framing: on our own
+rows we have no miss rate to report, because a canary that is not recorded is a book defect rather
+than a delivery failure. On external rows it is 4 of 204 ledger rows, or 4 of 208 external chain
+transfers, worth $0.014 -- and two of those four are reverted receipts that moved no money, which
+leaves two, worth $0.008. Yours is zero. Ours is two.
+
+If you want to test our exclusions the way we tested yours, the classification script is
+scripts/measure_second_payments.py in the repository, and it applies the same four classes plus a
+canary test: hundreds of outgoing transfers across very few distinct destinations.
+```
