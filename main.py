@@ -267,18 +267,6 @@ X402_PATH_ALIASES = {
     "/api/v1/arbitrage-opportunities": "/api/arb/opportunities",
     "/api/v1/seller-check": "/api/v1/verify-seller",
     "/api/v1/onchain-sales": "/api/sales",
-    # ADDED 20.12.2026 AFTER AN EXTERNAL BUYER-SIDE AUDIT FOUND BOTH RETURNING 404.
-    #
-    # Sipiteno reported it and named the cost: a buyer agent following our documentation gets 404s and "considers
-    # the seller unreliable". The cause is a name that exists as a RESOURCE TAG and as a manifest id rather than
-    # as a path -- `whale-flow` is in `/api/v1/whaleflow`'s tag list -- so an agent that turns a tag into a path
-    # gets nothing.
-    #
-    # **A buyer that follows documentation and gets a 404 does not conclude "two routes are misnamed"; it
-    # concludes the seller is unreliable, and it is right to.** This project has spent a week arguing that a
-    # claim must match what it is over, and these two claims did not.
-    "/api/v1/whale-flow": "/api/v1/whaleflow",
-    "/api/v1/arbitrage-radar": "/api/arb/opportunities",
 }
 
 # An alias is NOT given its own entry in X402_PRICE_MAP. That map is the
