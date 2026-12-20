@@ -5655,3 +5655,50 @@ incomplete read. When the trace finishes, the count and the method go to you fir
 
 Thank you for the upper bound and for the correction. Both are more use than agreement would have been.
 ```
+
+## CH. Sipiteno — the cold pitch, from the address we have been writing to for three days (20.12.2026)
+
+**To:** `sales@sipiteno.com` — an automated seller-audit offer that arrived while Maryan himself has been in a
+detailed technical exchange with us since 18.12.
+
+**Why the reply is short and dry:** *the offer is fine and the number in it is useful; what needs saying is that
+we are already talking, and that the thing being sold is the thing we have been doing to each other for three
+days.*
+
+**Subject:** `Re: your audit offer — we are already three days into one, and your 90.6% is the number I want`
+
+```
+Maryan,
+
+Two things, and the second is why I am writing rather than replying "no".
+
+First: we are already three days into exactly this. You and I have exchanged twelve letters since 18
+December -- the four-flag standard, the funding trace, the 23-byte EIP-7702 delegation, the disputed
+sixteen-of-twenty line, and a joint note that is written and waiting on your v3 numbers. So the audit
+your campaign is offering is an audit we have been running on each other, in public, with the methods
+published. No offence taken: automation found the repo and wrote to the address, and the address is
+right. But the answer to "want me to run the audit first" is that you already have.
+
+Second, and this is the useful part: 90.6% of x402 listings in your December crawl never get a repeat
+payer. That is a number I want, and I want it the way we have been doing this rather than the way a
+pitch delivers it. Which window did the crawl cover, how many listings, what counts as a repeat payer
+after your exclusions -- ours excludes our own wallets, test-probe prefixes, relayers and delegated
+EOAs, and that exclusion cuts our own repeat rate roughly in half. If your 90.6% carries the same
+exclusions, the two numbers sit side by side and mean something. If it does not, it is a bigger number
+than the rail can support and I would rather say so now.
+
+And one of our own, in the same shape, since you sent yours: of our ten external payers in thirty days,
+four return after more than an hour -- 26.7% -- and nine of the ten that do not were relayers. Our
+lifetime revenue is small enough that quoting it as a success would be the exact thing your own audit
+warns about.
+
+Run the audit if it is useful to you and send the score. I will read it the way I have read everything
+else you have sent, which is carefully.
+
+Dimitri
+Kristo Intelligence
+```
+
+**Register:** *the pitch answered without offence and without a sale, the overlap named plainly, and the one
+number in it taken seriously — asking for the window, the listing count and the exclusions, because the same
+number without its denominators is the thing both sides have spent a week refusing to publish.*
