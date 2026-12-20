@@ -87,9 +87,11 @@ authorization window, or an already-used transaction).
 
 ### Prices
 
-These eight routes are the complete paid surface. The table is checked against the
-live price map by `tests/test_visibility_seo.py`, so the README cannot drift away
-from the amounts the 402 challenges actually demand:
+These routes are the complete paid surface. The table is checked against the
+live price map by `tests/test_visibility_seo.py` — both directions, so a route
+cannot be served without a price here and a price here cannot outlive its route —
+and the README therefore cannot drift away from the amounts the 402 challenges
+actually demand:
 
 | Route | USDC per call |
 |---|---|

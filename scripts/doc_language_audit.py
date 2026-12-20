@@ -6,8 +6,8 @@ Two jobs, both mechanical:
 1. LANGUAGE (default): count Cyrillic characters in every tracked text file and
    print the ones that still have any. The owner's rule is that every document
    in the repository is English; this is the command that enforces it. Exit 1 if
-   any markdown file still contains Cyrillic, except the generated owner-facing
-   files listed in OWNER_FACING_GENERATED below.
+   any markdown file still contains Cyrillic, except the files addressed to the
+   owner — see OWNER_FACING_GENERATED and OWNER_FACING_DIRS below.
 
 2. FACTS (--diff): compare every modified markdown file against its HEAD version
    and report any identifier that vanished — hex tokens, URLs, numbers, code
@@ -77,6 +77,30 @@ OWNER_FACING_GENERATED = {
     "docs/PROMPT_FOR_NEXT_SESSION.md",
 }
 
+#: AND THE DIRECTORY ITSELF, ADDED 20.12.2026 — because the comment above describes a
+#: DIRECTORY and the code below checked a SET OF FILENAMES. **The two had disagreed since
+#: 09.12 and nothing could see it: every file in `docs/DRAFTS_for_owner/` happened to be
+#: English except the two that were listed by name, so the audit was right by accident and
+#: would have gone red on the next Bulgarian file written there.** *It did, on
+#: `ai_lounge_post.md`, which is the kind of file the directory exists for.*
+#:
+#: **The rule the directory encodes is about the READER, not about the language:** anything
+#: addressed to the owner is Bulgarian, because he reads Bulgarian; anything that is a
+#: document OF the repository is English. *A filename list cannot express "addressed to the
+#: owner" and the directory can, which is why the directory is the exemption and the two
+#: names above are kept only so the older entries stay readable.*
+#:
+#: **Files here are still counted and printed in the table below, so nothing is hidden** —
+#: only the exit code is spared.
+OWNER_FACING_DIRS = ("docs/DRAFTS_for_owner/",)
+
+
+def is_owner_facing(path):
+    """Is this file addressed to the owner rather than a document of the repository?"""
+    normalised = path.replace("\\", "/")
+    return (normalised in OWNER_FACING_GENERATED
+            or normalised.startswith(OWNER_FACING_DIRS))
+
 
 def tracked():
     r = subprocess.run(["git", "ls-files"], cwd=ROOT,
@@ -127,7 +151,7 @@ def language_audit():
             print("%7d  %s" % (n, path))
 
     md_bad = [p for rows in by_ext.values() for _, p in rows
-              if p.lower().endswith(".md") and p not in OWNER_FACING_GENERATED]
+              if p.lower().endswith(".md") and not is_owner_facing(p)]
     if not_utf8:
         print("\n=== files that are not valid UTF-8: %d ===" % len(not_utf8))
         for p in not_utf8:
@@ -139,9 +163,9 @@ def language_audit():
     for p in sorted(md_bad):
         print("not-English: %s" % p)
     exempt = sorted(p for rows in by_ext.values() for _, p in rows
-                    if p in OWNER_FACING_GENERATED)
+                    if is_owner_facing(p))
     if exempt:
-        print("exempt (generated owner-facing, Bulgarian by design): %s"
+        print("exempt (addressed to the owner, Bulgarian by design): %s"
               % ", ".join(exempt))
     return 1 if (md_bad or not_utf8) else 0
 

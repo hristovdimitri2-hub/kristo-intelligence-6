@@ -155,3 +155,88 @@ in different clothes: go and look at the source.**
 
 > **Before saying a number, a date, a recipient, a count or a "done": go and look at where it actually lives.
 > Then say it.**
+
+
+---
+
+## 12. A TOOL AND A GUARD THAT BOTH CHECK ONE DIRECTION
+
+**What happened (20.12.2026), two instances in one afternoon.**
+
+**FIRST: `ast.unparse` discards comments.** *Finishing the census-delta route, I found the test-list
+nodes with `ast` and appended to them -- and the prompt warned that `ast.unparse` rewrites the whole
+file.* **The dry run is the only reason it was caught: the files came back 2,000 to 4,000 characters
+SMALLER.** *A test file whose comments explain why an assertion exists returns with the assertions
+intact and the reasons gone.* **Six files would have run, and the explanations would have been silently
+deleted.**
+
+**Why it is a new shape rather than a repeat:** *the tool WORKS -- it parses, it rewrites, the result
+runs, and every test passes.* **Nothing fails, and the loss is invisible to every check in the
+repository, because a missing comment is not a missing assertion.**
+
+**SECOND: a route outside `X402_PRICE_MAP` is not "unannounced", it is FREE.** *The plan called Layer 1
+"a green intermediate stage".* **Measured: `HTTP 200` with the full paid report returned to anyone --
+new 999, stopped 623, returned 871.** *And Render deploys automatically, so committing that layer alone
+would have published the $25 product to the internet for nothing.*
+
+**AND NO GUARD CATCHES IT.** *The suite asserts that every PRICED route is SERVED. It does not assert
+that every SERVED route is PRICED.* **The guards check one direction, and the other direction is the one
+that gives the product away.**
+
+**THE CHECK FOR THE FIRST:** *a tool that rewrites a whole file must be dry-run and its output DIFFED
+against the source, and the difference must be ONLY the intended change.* **A reformatter that removes
+bytes is removing something, and it is never only whitespace.**
+
+**THE CHECK FOR THE SECOND:** *before adding a route, ask what happens between the route existing and
+the route being priced -- and check it with a request rather than by reading the plan.* **An unpriced
+route is invisible to every guard here.**
+
+**AND THE SHAPE THEY SHARE, which is the one worth remembering:** *both were found by looking at the
+thing itself -- the diff, and the response -- rather than at what the plan or the suite said about it.*
+**Item 5 says the file is the truth and the summary is a pointer to it. This is the same lesson where
+the "file" is a tool's own output and the "summary" is a green test run.**
+
+---
+
+## 13. A COMMENT THAT DESCRIBED A RULE THE CODE DID NOT IMPLEMENT
+
+**What happened (20.12.2026).** *Writing a new owner-facing draft, I read `scripts/doc_language_audit.py`
+to see where such a file belongs. The comment above the exemption set says, in capitals, that
+`docs/DRAFTS_for_owner/` **IS A DIRECTORY** and is exempt because a message to the owner is Bulgarian by
+design.*
+
+**The code beneath it checked a SET OF FILENAMES.**
+
+```python
+OWNER_FACING_GENERATED = {          # four exact paths, two of them inside that directory
+    "docs/AP2_RADAR.md",
+    "docs/DRAFTS_for_owner/OWNER_STEPS.md",
+    "docs/DRAFTS_for_owner/note_to_notorious_dev.md",
+    "docs/PROMPT_FOR_NEXT_SESSION.md",
+}
+md_bad = [p for p in rows if p.endswith(".md") and p not in OWNER_FACING_GENERATED]
+```
+
+**The comment and the code had disagreed since 09.12.2026 and nothing could see it**, because every
+other file in that directory happened to be English. *The audit was RIGHT BY ACCIDENT: it passed for
+eleven days for a reason that had nothing to do with the rule it claimed to enforce.* **The first
+Bulgarian file written there -- which is the only kind of file the directory exists for -- would have
+turned the branch red, and the natural reading of that failure would have been "the file is in the
+wrong place" rather than "the guard is narrower than its own documentation".**
+
+**Why it is the same family as items 5 and 12:** *a comment is a summary, and here the summary was more
+correct than the thing it described.* **I had read the comment and believed it, and the belief was
+right -- the code was wrong. That is the one case where reading the prose instead of the source gives
+the right answer, and it is still the wrong method, because I could not tell which of the two was
+wrong until I read both.**
+
+**THE CHECK:** *when a guard's documentation states a rule in terms of a CATEGORY -- a directory, a
+prefix, a suffix, a class of file -- open the code and confirm it tests the category and not a list
+that currently happens to match it.* **A list and a category look identical on the day they are
+written, and they differ on the day it matters.**
+
+**AND THE SECOND HALF, which is the part that makes it a guard rather than a fix:** *after widening the
+exemption, prove it still refuses.* **A Bulgarian file created in `docs/` and staged made the audit
+exit 1 and print `not-English: docs/_lang_guard_probe.md`; the probe was then deleted by exact path.**
+*Widening a guard without watching it fail is how a guard becomes a decoration.*
+

@@ -6,8 +6,10 @@ the nine test files, correctly, rather than leave the branch red.*
 
 ---
 
-You are the agent on Kristo Intelligence, working in
-`C:\Users\AlienWare\Desktop\проекти\kristo-intelligence-6`.
+You are the agent on Kristo Intelligence, working in the `kristo-intelligence-6` checkout on
+the owner's Desktop. *The parent folder's name is Cyrillic, so the literal path is not written
+here: `scripts/doc_language_audit.py` counts every Cyrillic character in a tracked document, and
+this file is English. The full path is in `docs/PROMPT_FOR_NEXT_SESSION.md`.*
 
 **ONE TASK: finish the census-delta route, $25 a month.** *It is seventy per cent done and the previous session
 left a report that names every remaining line. **Read it before touching anything.***
