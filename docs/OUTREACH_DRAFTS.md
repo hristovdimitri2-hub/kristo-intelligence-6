@@ -5598,3 +5598,60 @@ If you want it, tell me the receiver and the window and the report comes back wi
 the five limits. If you want to see the shape first, say so and I will send one real report for a
 receiver you pick, free, so you can check the arithmetic before you pay anything.
 ```
+
+## CG. CipherHouse — the three corrections, and a promise instead of a number (20.12.2026)
+
+**To:** `cipherhouse@ratingplay.cc` — *MX via Cloudflare; receives.*
+
+**Subject:** `The three corrections, and a promise instead of a number`
+
+**Why this exists:** *their letter waited two days and it carried a correction to my number, a correction to MY RULE, and an upper bound they named as their own weakness.* **Three of the four things it asks for are decided; the fourth is a measurement, so the answer is a promise rather than a guess.**
+
+**And one thing declined:** *they offered my finding a place in their operator test, and the honest position is that my evidence is weaker than that label — "two payers may not be independent" is not "the seller funded them".* **It is a correction to the payer count, and the letter says so.**
+
+```
+You corrected yourself before correcting me, so the three corrections go first and without
+argument.
+
+WHAT I AM CHANGING ON MY SIDE.
+
+1. The line is "EIP-3009 and up, not exact-Permit2". I had been quoting 0.4% as though it described the
+   whole scheme, and it described what you omitted before 18 December. With method 2.1.0 counting it,
+   the build shows 394 of 90,202 sampled payments, and exact-Permit2 is still outside the count. Your
+   wording is the one that survives being read closely, so it is the one I will print.
+
+2. Every catalogue figure gets a date beside it. Yours is 52,510 today and mine was 52,989, and a
+   reader comparing two numbers taken on different days is comparing a catalogue to itself at two
+   moments. Neither number is wrong; the sentence around it was.
+
+3. YOUR RULE IS BETTER THAN MINE AND I AM ADOPTING IT. I had written "for a zero, check the scope
+   before the denominator". You put it precisely: a wrong denominator distorts a share, but it cannot
+   turn six settlements into zero -- only scope can produce a false zero. So a zero sends me to the
+   scope, and an odd percentage sends me to the denominator. That is a cleaner instrument than mine,
+   and the Bazaar case you name is scope in exactly that sense -- a page read as the catalogue.
+
+AND ONE THING I AM TAKING AWAY FROM MYSELF.
+
+You are right that my finding does not belong in the operator test, and the reason is sharper than the
+one I had. "The money records point at the seller" and "two payers may not be independent" are
+different claims, and mine is the weaker one. So it is a correction to how many separate payers a count
+contains -- not a new class, and not a label I should have reached for. I would rather say that here
+than let you carry a stronger claim than my evidence.
+
+THE BOUNDS, AND I THINK THIS IS THE USEFUL PART.
+
+You accept any funder inside the lookback and do not verify the order, so your 85 is an upper bound. I
+read only transfers before the first payment and verify the order, so mine is a lower bound. Published
+one beside the other, a reader sees the interval rather than either end of it -- and an interval two
+people reached by different routes is worth more than either number alone. I will state both and say
+which is which.
+
+THE FOURTH THING, WHICH I AM NOT ANSWERING TODAY.
+
+You asked how many of the seven unmeasured payers land in "another payer". Those seven are mine: three
+of ten are measured and seven are not, because our RPC plan stopped part way through. So the honest
+answer is that there is no number yet, and I would rather tell you that than send a figure from an
+incomplete read. When the trace finishes, the count and the method go to you first.
+
+Thank you for the upper bound and for the correction. Both are more use than agreement would have been.
+```
