@@ -17,4 +17,5 @@ claim at all.*
 | the receiver-check route and its five surfaces | session-19 | 2026-12-19T14:33:14 | done |
 | the ledger names the product that earned the money | session-20 | 2026-12-19T15:33:06 | done |
 | census delta route | session-22 | 2026-12-20T17:34:11 | ACTIVE |
-| census delta finish | session-23 | 2026-12-20T18:29:50 | **ACTIVE** |
+| census delta finish | session-23 | 2026-12-20T18:29:50 | ACTIVE |
+| census delta layers | session-24 | 2026-12-20T18:42:26 | **ACTIVE** |
