@@ -26,7 +26,11 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 ```
 
 **How to tell that a copy is stale:**
-- `HANDOVER.md` must be **over -214 lines** and must reach **§FD**.
+- `HANDOVER.md` **is the public POINTER, not the record.** The full chronological record --
+  **24,967 lines** -- is in **`kristo-intelligence-data`** (private), moved there on
+  **2026-12-19**. The pointer itself is **86 lines**, and this line is the freshness check:
+  *if it names a repository, a record length and a move date, it is current; if any of the three is
+  missing, the pointer has gone stale and a reader cannot tell what they are holding.*
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
 - If you see a file `HANDOVER.md.` (with a dot) — that is a manual copy through the
   web editor, it is not a version. The live repo does not contain it.
@@ -73,7 +77,7 @@ answering on 15 paths**, and the two counts are both true.*
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 86 lines (the PUBLIC SUMMARY; the full 24,967-line record is private) |
+| **the whole history and decisions** | **`HANDOVER.md`** — the public POINTER at the private record, 86 lines |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
