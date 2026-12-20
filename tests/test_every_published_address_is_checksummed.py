@@ -202,9 +202,6 @@ def test_every_address_in_the_discovery_documents_is_valid(path):
 #: `.gitleaks.toml`'s: allowlist the VALUE in a named place with a reason, never a whole
 #: directory, and never the rule.**
 DOCUMENTED_QUOTATIONS = {
-    "HANDOVER.md":
-        "the section that documents this very mistake quotes the wrong form as its "
-        "evidence; correcting it there would destroy the evidence and the lesson",
     "docs/NEXT_ACTIONS.md":
         "the summary row quotes the query that was sent with the wrong case, which is part "
         "of why that query returned zero rows",

@@ -1,0 +1,74 @@
+{
+ "schema_version": 1.0,
+ "what_this_is": "SYNTHETIC FIXTURE. A reconciliation between a third party's list of settlements to our receiver and our own ledger.",
+ "why_hash_and_not_time": "A time-window join cannot separate two payments in the same block.",
+ "source": {
+  "party": "a third party",
+  "received": "2026-12-18",
+  "their_window": "30 days",
+  "their_blocks": "69000000..69300000",
+  "their_method": "getLogs on the receiver"
+ },
+ "our_side": {
+  "table": "payment_guards",
+  "window": "30 days",
+  "note": "fixture"
+ },
+ "counts": {
+  "theirs": 4,
+  "ours": 7,
+  "matched": 3,
+  "amount_mismatches": 0,
+  "theirs_total_usdc": 0.024,
+  "ours_matched_total_usdc": 0.024
+ },
+ "theirs_not_ours": [
+  {
+   "tx_hash": "0x1468387f6a688f2e94f6e41b4ca37ca720f22e59b7c9ada2c37c385610de2d12",
+   "paid_to": "0x1111111111111111111111111111111111111111",
+   "payer": "0x2222222222222222222222222222222222222222",
+   "usdc": 0.006,
+   "time_utc": "2026-12-01T00:00:00+00:00",
+   "block": 69228407,
+   "log_index": 3,
+   "chain_verified": true,
+   "chain_evidence": "one Transfer log to the receiver in that block, not in our ledger"
+  }
+ ],
+ "ours_not_theirs": [
+  {
+   "tx_hash": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+   "payer": "0x3333333333333333333333333333333333333333",
+   "usdc": 0.003,
+   "time_utc": "2026-12-02T00:00:00+00:00",
+   "endpoint": "/api/v1/signal",
+   "why": "inside our window, outside theirs"
+  },
+  {
+   "tx_hash": "0xcececececececececececececececececececececececececececececececece",
+   "payer": "0x3434343434343434343434343434343434343434",
+   "usdc": 0.003,
+   "time_utc": "2026-12-02T01:00:00+00:00",
+   "endpoint": "/api/v1/signal",
+   "why": "inside our window, outside theirs"
+  },
+  {
+   "tx_hash": "0xcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcf",
+   "payer": "0x3535353535353535353535353535353535353535",
+   "usdc": 0.003,
+   "time_utc": "2026-12-02T02:00:00+00:00",
+   "endpoint": "/api/v1/signal",
+   "why": "inside our window, outside theirs"
+  },
+  {
+   "tx_hash": "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+   "payer": "0x3636363636363636363636363636363636363636",
+   "usdc": 0.003,
+   "time_utc": "2026-12-02T03:00:00+00:00",
+   "endpoint": "/api/v1/stats",
+   "why": "inside our window, outside theirs"
+  }
+ ],
+ "open_question": "ONE PAYMENT IS PROVEN, AND IT IS NOT PROVEN TO BE THE ONLY ONE. Their list covers a window we cannot reproduce in full, so completeness is not claimed.",
+ "why_we_could_not_see_it_ourselves": "Every instrument we have reads the ledger, and the defect is that this row never reached it."
+}

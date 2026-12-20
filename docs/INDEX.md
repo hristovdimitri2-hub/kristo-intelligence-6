@@ -26,7 +26,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 ```
 
 **How to tell that a copy is stale:**
-- `HANDOVER.md` must be **over 24 500 lines** and must reach **§GJ**.
+- `HANDOVER.md` must be **over -214 lines** and must reach **§FD**.
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
 - If you see a file `HANDOVER.md.` (with a dot) — that is a manual copy through the
   web editor, it is not a version. The live repo does not contain it.
@@ -73,7 +73,7 @@ answering on 15 paths**, and the two counts are both true.*
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 24,968 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — chronological record, 86 lines (the PUBLIC SUMMARY; the full 24,967-line record is private) |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
@@ -89,7 +89,7 @@ answering on 15 paths**, and the two counts are both true.*
 
 | file | lines | what it is |
 |---|---|---|
-| `HANDOVER.md` | — | **The main document.** Chronological record from 09.11 onward, one dated section after another. Every section says whether it is a measurement or a conclusion. **Its length and its last section number are stated once, in §0 above, and are checked by `tests/test_index_is_not_stale.py`** — a second copy here would go stale, which is what the 4381/§66 this row used to carry had done |
+| `HANDOVER.md` | — | **The PUBLIC SUMMARY.** The full chronological record is private now; this points at it, at `docs/OPEN_TASKS.md`, and at the reviewer report. Every section says whether it is a measurement or a conclusion. **Its length and its last section number are stated once, in §0 above, and are checked by `tests/test_index_is_not_stale.py`** — a second copy here would go stale, which is what the 4381/§66 this row used to carry had done |
 | `docs/PROJECT_CHRONOLOGY.md` | 264 | Full chronology from the freeze on 27.08 |
 | `docs/CONTEXT_AND_ROADMAP.md` | 488 | Context and the way forward |
 | `docs/ACTION_BOARD.md` | 395 | Task board, including unaddressed ones (F-findings) |

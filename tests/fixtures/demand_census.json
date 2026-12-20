@@ -1,0 +1,69 @@
+{
+ "generated_at": "2026-12-03T06:50:00+00:00",
+ "window": {
+  "requests": 30,
+  "sales": 30,
+  "attempts": 30
+ },
+ "totals": {
+  "requests": 100,
+  "distinct_user_agents": 4,
+  "agents_challenged_on_paid_routes": 3,
+  "agents_delivered_on_paid_routes": 2,
+  "agents_ever_paid": 1
+ },
+ "payments": {
+  "count": 2,
+  "total_usdc": 0.02,
+  "by_payer_class": {
+   "eoa": 2
+  }
+ },
+ "attempts": {
+  "count": 3,
+  "distinct_payers": 2,
+  "by_outcome": {
+   "settled": 2,
+   "rejected": 1
+  }
+ },
+ "agents": [
+  {
+   "user_agent": "Agent402/1.0",
+   "first_seen": "2026-11-03T06:19:02+00:00",
+   "last_seen": "2026-12-03T06:49:26+00:00",
+   "requests": 60,
+   "challenged": 50,
+   "delivered": 20,
+   "ever_paid": true
+  },
+  {
+   "user_agent": "CarbonMonitor/0.9",
+   "first_seen": "2026-11-03T06:19:02+00:00",
+   "last_seen": "2026-12-03T06:49:26+00:00",
+   "requests": 7,
+   "challenged": 7,
+   "delivered": 1,
+   "ever_paid": false
+  },
+  {
+   "user_agent": "x402station/0.1 (+https://x402station.io)",
+   "first_seen": "2026-11-20T00:00:00+00:00",
+   "last_seen": "2026-12-03T06:00:00+00:00",
+   "requests": 40,
+   "challenged": 40,
+   "delivered": 0,
+   "ever_paid": false
+  },
+  {
+   "user_agent": "x402-list-monitor/0.1",
+   "first_seen": "2026-11-25T00:00:00+00:00",
+   "last_seen": "2026-12-03T05:00:00+00:00",
+   "requests": 12,
+   "challenged": 12,
+   "delivered": 0,
+   "ever_paid": false
+  }
+ ],
+ "method": "SYNTHETIC FIXTURE. The real census is the paid deliverable of /api/v1/demand-census and lives in the private data repository."
+}

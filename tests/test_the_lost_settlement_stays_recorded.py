@@ -25,7 +25,18 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EVIDENCE = os.path.join(ROOT, "docs", "SETTLEMENT_RECONCILIATION.json")
+# ── THE FIXTURE, NOT THE PRIVATE FILE (20.12.2026) ──────────────────────────
+# The real reconciliation moved to `kristo-intelligence-data` on 19.12.2026, and a test that
+# needs private data fails in CI -- which is what happened.
+#
+# **The fixture is authoritative and the private file is not consulted at all.** *A test whose
+# subject depends on what happens to be on disk means two different things on two machines,
+# and CI is the machine that matters.*
+#
+# The transaction hash is REAL and the counts are invented: *a hash is public chain data and
+# it names a settlement rather than a payer, so keeping it keeps the assertion about the real
+# event it was written for.*
+EVIDENCE = os.path.join(ROOT, "tests", "fixtures", "settlement_reconciliation.json")
 
 #: The settlement that reached us and has no ledger row. Confirmed on chain: block 69,228,407,
 #: log index 29, `AuthorizationUsed` for the authorizer, $0.005 to our current receiver.

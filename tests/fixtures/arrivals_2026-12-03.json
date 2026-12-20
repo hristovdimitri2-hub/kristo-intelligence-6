@@ -1,0 +1,108 @@
+{
+ "measured_at": "2026-12-03T09:00:00+00:00",
+ "window_start": "2026-11-03T06:19:02+00:00",
+ "window_end": "2026-12-03T06:49:26+00:00",
+ "window_days": 30.02,
+ "source": {
+  "document": "demand_census.json",
+  "generated_at": "2026-12-03T09:00:00+00:00",
+  "sha256": "582fe49a857312bd7e30a93f8460d090cf77da036927c46a7ba7ebcd33486988"
+ },
+ "note": "SYNTHETIC FIXTURE. Every count below is invented; the structure is what the test protects. The real snapshot lives in the private data repository.",
+ "crawlers": [
+  {
+   "crawler": "Agent402",
+   "window_start": "2026-11-03T06:19:02+00:00",
+   "window_end": "2026-12-03T06:49:26+00:00",
+   "measured_at": "2026-12-03T09:00:00+00:00",
+   "arrivals": 123,
+   "challenged": 100,
+   "delivered": 40,
+   "ever_paid": 2,
+   "user_agent_count": 3,
+   "user_agents": [
+    {
+     "user_agent": "Agent402/1.0",
+     "arrivals": 60
+    },
+    {
+     "user_agent": "Agent402/2.0",
+     "arrivals": 40
+    },
+    {
+     "user_agent": "Agent402-bot/1.0",
+     "arrivals": 23
+    }
+   ]
+  },
+  {
+   "crawler": "CarbonMonitor",
+   "window_start": "2026-11-03T06:19:02+00:00",
+   "window_end": "2026-12-03T06:49:26+00:00",
+   "measured_at": "2026-12-03T09:00:00+00:00",
+   "arrivals": 7,
+   "challenged": 7,
+   "delivered": 1,
+   "ever_paid": 0,
+   "user_agent_count": 1,
+   "user_agents": [
+    {
+     "user_agent": "CarbonMonitor/0.9",
+     "arrivals": 7
+    }
+   ]
+  },
+  {
+   "crawler": "NeverMatched",
+   "window_start": "2026-11-03T06:19:02+00:00",
+   "window_end": "2026-12-03T06:49:26+00:00",
+   "measured_at": "2026-12-03T09:00:00+00:00",
+   "arrivals": 0,
+   "challenged": 0,
+   "delivered": 0,
+   "ever_paid": 0,
+   "user_agent_count": 0,
+   "user_agents": []
+  },
+  {
+   "crawler": "x402station",
+   "window_start": "2026-11-03T06:19:02+00:00",
+   "window_end": "2026-12-03T06:49:26+00:00",
+   "measured_at": "2026-12-03T09:00:00+00:00",
+   "arrivals": 40,
+   "challenged": 40,
+   "delivered": 0,
+   "ever_paid": 0,
+   "user_agent_count": 1,
+   "user_agents": [
+    {
+     "user_agent": "x402station/0.1 (+https://x402station.io)",
+     "arrivals": 40
+    }
+   ]
+  },
+  {
+   "crawler": "x402-list-monitor",
+   "window_start": "2026-11-03T06:19:02+00:00",
+   "window_end": "2026-12-03T06:49:26+00:00",
+   "measured_at": "2026-12-03T09:00:00+00:00",
+   "arrivals": 12,
+   "challenged": 12,
+   "delivered": 0,
+   "ever_paid": 0,
+   "user_agent_count": 1,
+   "user_agents": [
+    {
+     "user_agent": "x402-list-monitor/0.1",
+     "arrivals": 12
+    }
+   ]
+  }
+ ],
+ "unmatched_top": [
+  {
+   "user_agent": "SomeUnlistedBot/1.0",
+   "arrivals": 5
+  }
+ ]
+}

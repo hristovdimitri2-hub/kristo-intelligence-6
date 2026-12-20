@@ -32,8 +32,15 @@ sys.path.insert(0, ROOT)
 
 from scripts import record_arrival_windows as record  # noqa: E402
 
-CENSUS = os.path.join(ROOT, "snapshots", "demand_census.json")
-SNAPSHOTS = os.path.join(ROOT, "snapshots")
+# ── THE FIXTURES, NOT THE PRIVATE DATA (20.12.2026) ───────────────────────
+# `snapshots/` moved to `kristo-intelligence-data` on 19.12.2026 and a test that needs it
+# fails in CI. **What this file protects is a STRUCTURE** -- that a published arrivals figure
+# carries the window it was measured over -- *and that property does not need a real payer row
+# to be true.* The fixture carries the same shape and the same window values the assertions
+# already name.
+_FIX = os.path.join(ROOT, "tests", "fixtures")
+CENSUS = os.path.join(_FIX, "demand_census.json")
+SNAPSHOTS = _FIX
 
 
 def _census(agents, start="2026-11-03T06:19:02+00:00",
