@@ -43,33 +43,44 @@ def test_the_writer_reports_no_drift():
         "`python scripts/bump_index_linecount.py --write`:\n%s" % (r.stdout or ""))
 
 
-def test_the_writer_leaves_slack_inside_the_guards_limit():
-    """A writer that leaves no slack turns every later edit into a CI failure.
-
-    *That is how a guard gets deleted rather than obeyed*, so the margin it sets must sit well
-    inside the 500 the staleness guard allows.
-    """
+def test_the_pointer_names_the_repository_the_length_and_the_date():
+    """THE GUARD, for the shape the file now has. A pointer missing any of the three is not one."""
     text = open(INDEX, encoding="utf-8").read()
-    floor = int(re.search(r"must be \*\*over ([\d\s]+) lines\*\*", text)
-                .group(1).replace(" ", "").replace(",", ""))
+    assert "kristo-intelligence-data" in text, (
+        "docs/INDEX.md no longer names the private repository that holds the record -- a pointer "
+        "that does not say where the record is, is not a pointer")
+    assert re.search(r"\*\*[\d,]+ lines\*\*", text), (
+        "docs/INDEX.md no longer states the RECORD's length, so a reader cannot tell how much "
+        "they are not holding")
+    assert re.search(r"20\d\d-\d\d-\d\d", text), (
+        "docs/INDEX.md no longer states when the record moved, so an auditor cannot date the copy")
+
+
+def test_the_pointer_length_is_the_file_length():
+    """The one clause a script can verify by itself: the pointer states its own size, and it is true."""
+    text = open(INDEX, encoding="utf-8").read()
+    match = re.search(r"The pointer itself is \*\*(\d+) lines\*\*", text)
+    assert match, "docs/INDEX.md no longer states the pointer's own length"
     lines = open(HANDOVER, encoding="utf-8").read().count("\n") + 1
-    slack = lines - floor
-    assert 0 <= slack <= 500, "the floor is outside the guard's own range (%d)" % slack
-    assert slack >= 100, (
-        "the floor leaves only %d lines of slack, so the next section written will fail CI "
-        "before anybody remembers to run the writer" % slack)
+    assert int(match.group(1)) == lines, (
+        "docs/INDEX.md says the pointer is %s lines and the file has %d" % (match.group(1), lines))
 
 
-def test_both_numbers_are_present_and_distinct():
-    """Two numbers about one file, and a document that carries only one is the defect.
+def test_the_record_length_is_plausible_and_not_the_pointer_length():
+    """Two numbers about two files, and a document that carries the same one twice is the defect.
 
-    *The exact count must equal the file; the floor must merely be near it.* If they ever become
-    the same number, one of them has stopped doing its job.
+    *The record is long and the pointer is short; if they ever match, one of them is about the
+    wrong file.*
     """
     text = open(INDEX, encoding="utf-8").read()
-    count = re.search(r"chronological record, ([\d,]+) lines", text)
-    floor = re.search(r"must be \*\*over ([\d\s]+) lines\*\*", text)
-    assert count, "docs/INDEX.md no longer states the exact line count"
-    assert floor, "docs/INDEX.md no longer states the staleness floor"
-    assert count.group(1) != floor.group(1), (
-        "the count and the floor are the same number, so one of them has stopped working")
+    record = re.search(r"--\s*\n?\s*\*\*([\d,]+) lines\*\*", text)
+    pointer = re.search(r"The pointer itself is \*\*(\d+) lines\*\*", text)
+    assert record, "docs/INDEX.md no longer states the record's length"
+    assert pointer, "docs/INDEX.md no longer states the pointer's length"
+    record_n = int(record.group(1).replace(",", ""))
+    pointer_n = int(pointer.group(1))
+    assert record_n >= 1000, (
+        "the stated record length is %d, which is not plausible for a 24,000-line record" % record_n)
+    assert record_n != pointer_n, (
+        "the record and the pointer are stated as the same length, so one of them is about the "
+        "wrong file")

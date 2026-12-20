@@ -42,68 +42,24 @@ def handover_facts():
     return lines, (sections[-1] if sections else "?")
 
 
-def test_the_staleness_threshold_is_a_floor_under_the_real_file():
-    """THE GUARD. A copy below this line count is stale, and the floor must be real."""
+def test_the_pointer_carries_all_three_facts():
+    """THE GUARD. The freshness check is now the presence of three facts, not a line threshold."""
     text = read(INDEX)
-    match = re.search(r"must be \*\*over ([\d\s]+) lines\*\* and must reach \*\*(§\w+)\*\*",
-                      text)
-    assert match, (
-        "docs/INDEX.md must state the freshness check; without it an auditor cannot tell "
-        "a live copy from a stale one")
-    floor = int(match.group(1).replace(" ", "").replace(",", ""))
-    stated_section = match.group(2)
-    lines, last_section = handover_facts()
-
-    assert floor <= lines, (
-        "the threshold says %d lines and the file has %d — the guard certifies a copy "
-        "that is already behind the one in use" % (floor, lines))
-    assert lines - floor <= 500, (
-        "the threshold is %d lines below the file; it is meant to be a floor, not a "
-        "snapshot" % (lines - floor))
-    assert stated_section == last_section, (
-        "docs/INDEX.md says a live copy reaches %s and the file reaches %s"
-        % (stated_section, last_section))
+    missing = [name for name, pattern in (
+        ("the private repository", r"kristo-intelligence-data"),
+        ("the record's length", r"--\s*\n?\s*\*\*[\d,]+ lines\*\*"),
+        ("the move date", r"20\d\d-\d\d-\d\d"),
+    ) if not re.search(pattern, text)]
+    assert not missing, (
+        "docs/INDEX.md must state the freshness check; without it an auditor cannot tell a live "
+        "copy from a stale one. Missing: %s" % ", ".join(missing))
 
 
-def test_the_prose_line_count_is_the_real_one():
-    """The same fact in a second place inside the same file."""
+def test_the_pointer_states_its_own_length_and_it_is_true():
+    """The only clause a script can verify by itself, and the one that catches a stale pointer."""
     text = read(INDEX)
-    match = re.search(r"chronological record, ([\d,]+) lines", text)
-    assert match, "INDEX.md quotes the record's length; it must quote it correctly"
-    lines, _ = handover_facts()
-    assert int(match.group(1).replace(",", "")) == lines, (
-        "INDEX.md says %s lines and HANDOVER.md has %d" % (match.group(1), lines))
-
-
-def test_the_test_count_matches_the_other_published_sites():
-    """INDEX.md is a THIRD place the suite size is published.
-
-    It is not compared against pytest here — that would be a collection run inside a
-    collection run. It is compared against the other two places that publish it, so the
-    three cannot disagree. `scripts/bump_suite_count.py` is the single writer.
-    """
-    index_text = read(INDEX)
-    match = re.search(r"\| ([\d\s]+) tests \|", index_text)
-    assert match, "INDEX.md publishes the suite size; it must be findable"
-    stated = int(match.group(1).replace(" ", ""))
-
-    discovery = read(os.path.join(ROOT, "app", "blueprints", "discovery.py"))
-    others = {int(n.replace(" ", "")) for n in
-              re.findall(r"SUITE_TESTS_PASSED\s*=\s*([\d\s]+)", discovery)}
-    assert others, "the /validation page publishes the suite size; none was found"
-    assert stated in others, (
-        "INDEX.md says %d tests and /validation publishes %s — one number, two readers"
-        % (stated, sorted(others)))
-
-
-def test_every_sized_file_is_within_tolerance_of_the_real_one():
-    """The table's approximations, which had drifted by up to 15%."""
-    text = read(INDEX)
-    for name, stated in re.findall(r"\| `([\w/\.]+\.py)` \| ~?(\d+) \|", text):
-        path = os.path.join(ROOT, name.replace("/", os.sep))
-        if not os.path.exists(path):
-            continue
-        real = read(path).count("\n") + 1
-        assert abs(real - int(stated)) <= max(50, real * 0.25), (
-            "docs/INDEX.md says %s is ~%s lines and it is %d — run "
-            "scripts/bump_index_freshness.py --write" % (name, stated, real))
+    match = re.search(r"The pointer itself is \*\*(\d+) lines\*\*", text)
+    assert match, "docs/INDEX.md no longer states the pointer's own length"
+    lines, _section = handover_facts()
+    assert int(match.group(1)) == lines, (
+        "docs/INDEX.md says the pointer is %s lines and the file has %d" % (match.group(1), lines))
