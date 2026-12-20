@@ -54,8 +54,31 @@ _ARCHIVE_CANDIDATES = [
     REPO / "snapshots" / "archive",
     REPO.parent / "kristo-intelligence-data" / "snapshots" / "archive",
 ]
-DATA_IS_AVAILABLE = any(c.is_dir() for c in _ARCHIVE_CANDIDATES)
-ARCHIVE = next((c for c in _ARCHIVE_CANDIDATES if c.is_dir()), _ARCHIVE_CANDIDATES[0])
+
+
+def _has_snapshots(d):
+    """A directory that EXISTS is not an archive; one that HOLDS a snapshot is.
+
+    THIS COST A RED CHECK ON 20.12.2026, and the shape of it is worth keeping. `snapshots/archive/`
+    still exists in the public repository and holds one file -- its README -- because the data moved out
+    on 19.12 and the directory did not. *The old rule took the first candidate that WAS A DIRECTORY, so
+    it selected the empty one and reported "archived months: (none)" while the December snapshot sat in
+    the private checkout.*
+
+    **An empty placeholder is not an absence of data and it is not a presence of data either** -- and a
+    check that cannot tell the two apart will report the wrong one roughly half the time.
+    """
+    try:
+        return any(d.glob("demand_census_*.json"))
+    except OSError:
+        return False
+
+
+DATA_IS_AVAILABLE = any(_has_snapshots(c) for c in _ARCHIVE_CANDIDATES)
+# Prefer the candidate that actually holds a snapshot; fall back to the first that exists at all, so
+# the "not on this machine" message still names a sensible path.
+ARCHIVE = next((c for c in _ARCHIVE_CANDIDATES if _has_snapshots(c)),
+               next((c for c in _ARCHIVE_CANDIDATES if c.is_dir()), _ARCHIVE_CANDIDATES[0]))
 
 
 # ── Our own output is UTF-8, wherever this runs ─────────────────────────────
