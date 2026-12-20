@@ -117,6 +117,31 @@ def archived_months(archive: pathlib.Path = ARCHIVE) -> set:
 def check(today: date, archive: pathlib.Path = ARCHIVE) -> int:
     month = "%04d-%02d" % (today.year, today.month)
     have = archived_months(archive)
+
+    # ── AN ABSENT ARCHIVE IS NOT AN OVERDUE SNAPSHOT ────────────────────────────
+    #
+    # THIS COST A RED BRANCH IN CI, and the mistake is worth naming: the availability flag below was
+    # computed and then never used, so the check reported "MISSING and overdue" on every CI run --
+    # where the archive cannot exist, because it is private.
+    #
+    # **"I could not look" and "I looked and it was not there" are different answers, and a check that
+    # gives the first when it means the second is wrong on every machine but one.** *A check that fails
+    # on every push in CI is a check that gets deleted rather than read.*
+    #
+    # So this SKIPS, loudly, and says why -- which is the same shape as the guard that forbids reading
+    # the environment here: *the scheduled job that runs this has no credentials and installs nothing,
+    # and in CI it also has no data.*
+    #
+    # AND THE GUARD IS BLUNT ON PURPOSE, which is why this comment does not spell the forbidden name:
+    # *it checks the whole source for a substring, so writing the name here would trip it exactly as
+    # reading it would.* **A comment that trips a guard is a guard nobody can trust.**
+    if not DATA_IS_AVAILABLE:
+        print("census snapshot for %s: NOT CHECKED -- the archive is not on this machine" % month)
+        print("  looked in: %s" % ", ".join(str(c) for c in _ARCHIVE_CANDIDATES))
+        print("  The archive is private data (kristo-intelligence-data) and CI does not have it.")
+        print("  **This is a skip, not a pass:** run this where the archive lives to check the month.")
+        return 0
+
     if month in have:
         print("census snapshot for %s: present (%d month(s) archived)"
               % (month, len(have)))
