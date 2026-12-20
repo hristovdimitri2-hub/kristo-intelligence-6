@@ -220,6 +220,8 @@ jobs:
 
       - name: Any label running on evidence that expired?
         run: python3 scripts/remeasure_labels.py --check
-
-      - name: Is this month's demand-census snapshot taken?
-        run: python3 scripts/check_census_snapshot.py
+      # THE CENSUS CHECK IS NOT RUN HERE, AND THAT IS A DECISION RATHER THAN AN OMISSION.
+      # It exits 1 when the month is not archived -- including when the archive is absent,
+      # because "I could not look" must not be reported as "I looked and it was fine".
+      # **CI has no archive: it is private data.** The check runs in `label-windows.yml`,
+      # the scheduled job, which runs where the data lives.

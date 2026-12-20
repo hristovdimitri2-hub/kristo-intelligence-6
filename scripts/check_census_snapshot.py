@@ -118,30 +118,17 @@ def check(today: date, archive: pathlib.Path = ARCHIVE) -> int:
     month = "%04d-%02d" % (today.year, today.month)
     have = archived_months(archive)
 
-    # ── AN ABSENT ARCHIVE IS NOT AN OVERDUE SNAPSHOT ────────────────────────────
+    # ── THE CHECK IS STRICT, AND THAT IS DELIBERATE ─────────────────────────────
     #
-    # THIS COST A RED BRANCH IN CI, and the mistake is worth naming: the availability flag below was
-    # computed and then never used, so the check reported "MISSING and overdue" on every CI run --
-    # where the archive cannot exist, because it is private.
+    # It exits 1 whenever the month is not archived, INCLUDING when the archive is not here at all.
+    # **An empty archive means this check cannot run, and returning zero would be a pass that hides a
+    # missing check.** *"I could not look" must never be reported as "I looked and it was fine".*
     #
-    # **"I could not look" and "I looked and it was not there" are different answers, and a check that
-    # gives the first when it means the second is wrong on every machine but one.** *A check that fails
-    # on every push in CI is a check that gets deleted rather than read.*
-    #
-    # So this SKIPS, loudly, and says why -- which is the same shape as the guard that forbids reading
-    # the environment here: *the scheduled job that runs this has no credentials and installs nothing,
-    # and in CI it also has no data.*
-    #
-    # AND THE GUARD IS BLUNT ON PURPOSE, which is why this comment does not spell the forbidden name:
-    # *it checks the whole source for a substring, so writing the name here would trip it exactly as
-    # reading it would.* **A comment that trips a guard is a guard nobody can trust.**
-    if not DATA_IS_AVAILABLE:
-        print("census snapshot for %s: NOT CHECKED -- the archive is not on this machine" % month)
-        print("  looked in: %s" % ", ".join(str(c) for c in _ARCHIVE_CANDIDATES))
-        print("  The archive is private data (kristo-intelligence-data) and CI does not have it.")
-        print("  **This is a skip, not a pass:** run this where the archive lives to check the month.")
-        return 0
-
+    # THE ENVIRONMENT THAT CANNOT RUN IT SIMPLY DOES NOT CALL IT. `ci.yml` had a step invoking this and
+    # CI has no archive, because the archive is private -- so that step was removed. The scheduled job
+    # in `label-windows.yml` keeps it, and that job runs where the data is. **A check that cannot run
+    # somewhere should not be invoked there; teaching it to pass there is the same defect as a guard
+    # that skips.**
     if month in have:
         print("census snapshot for %s: present (%d month(s) archived)"
               % (month, len(have)))
