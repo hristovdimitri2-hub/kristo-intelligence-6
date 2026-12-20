@@ -272,6 +272,34 @@ KRISTO_RECEIVER_CHECK_PRICE = float(
 KRISTO_RECEIVER_CHECK_MONTHLY_PRICE = float(
     os.getenv("KRISTO_RECEIVER_CHECK_MONTHLY_PRICE", "50.00"))  # up to five receivers, re-run
 
+# ── THE CENSUS DELTA (20.12.2026, owner-approved at $25 a month) ──────────
+# THE THIRD PRODUCT, AND THE ONLY ONE THAT IS A SERIES RATHER THAN A SNAPSHOT.
+#
+# The receiver check answers "what happened to this address", once. This answers **"what changed in
+# this market since last month"**, and the answer is only meaningful against a previous reading.
+# *One snapshot is a picture; two are the start of a row.*
+#
+# WHY IT CANNOT BE COPIED, and this is the whole product rather than a boast: **the comparison needs
+# two monthly snapshots taken from inside the service.** *Anyone can read a catalogue today; nobody
+# else has last month's reading of THEIR OWN rail, because nobody else counted it and published how.*
+# **The archive is the asset, not the current file** -- which is why `snapshots/archive/` was the part
+# that had to leave the public repository first.
+#
+# WHY $25 AND NOT MORE OR LESS. *The same as the one-off receiver check, so a buyer never has to work
+# out which of our products is the dearer one* -- and recurring, because a delta has value only as a
+# series. **A single month's change is a curiosity; twelve are a trend.**
+KRISTO_CENSUS_DELTA_PRICE = float(
+    os.getenv("KRISTO_CENSUS_DELTA_PRICE", "25.00"))     # /api/v1/census-delta, per month
+
+#: THE BASELINE THE DELTA IS MEASURED FROM, as a snapshot date.
+#:
+#: **This moves every month, and it moving is the product rather than maintenance.** *The report says
+#: which two readings it compares, so the number is reproducible by anyone holding the same two files
+#: -- and a baseline that silently followed "the previous snapshot" would make an old report
+#: unreproducible the moment a new month arrived.* **A dated baseline is what lets a subscriber keep
+#: last month's report and still check it.**
+KRISTO_CENSUS_DELTA_BASELINE = os.getenv("KRISTO_CENSUS_DELTA_BASELINE", "2026-11-24")
+
 # ── Human products (NOT x402 routes) ──────────────────────────────────────
 # The Telegram VIP-analysis unlock is paid in USDC like a route but is a HUMAN
 # product, so it is deliberately NOT in X402_PRICE_MAP. It lives here anyway so
