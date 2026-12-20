@@ -1,26 +1,31 @@
-"""A WRITER for the two numbers in docs/INDEX.md that describe HANDOVER.md.
+"""Check the POINTER, not the length -- the writer, rewritten.
 
-WHY THIS EXISTS, and it is the lesson of `f759ff8` made into a tool. That commit's CI failed on:
+WHY IT CHANGED, and it is a decision rather than a repair. This script used to compare two numbers in
+`docs/INDEX.md` against the length of `HANDOVER.md`: an exact count, and a staleness FLOOR between 100
+and 500 lines below it.
 
-    E   the threshold is 576 lines below the file; it is meant to be a floor, not a snapshot
-    E   assert (23876 - 23300) <= 500
+**Both clauses became impossible to satisfy on 19.12.2026**, and not because of formatting. The public
+`HANDOVER.md` is now a POINTER at a private record rather than the record, and two rules collided:
 
-**The INDEX carried TWO numbers about one file -- the exact line count (23,876, correct) and a
-staleness floor ("over 23 300 lines") -- and the commit updated only the first.** *The guard checks
-both, which is why it caught the omission; but nothing MOVED the floor, so it was moved by hand
-three times in one session, each time only after a test failed.*
+    lines - floor >= 100     ->  floor <= -15     for an 86-line file
+    the writer's [\\d\\s]+     ->  floor >= 0
 
-`scripts/bump_suite_count.py` is the precedent and states the principle in its own docstring:
-*"It COLLECTS the real count from pytest rather than trusting an argument, so the number cannot be
-typed wrong."* **This is the same writer for the other two numbers.**
+*No number satisfies both.* **So the QUESTION changed rather than the numbers:**
 
-USAGE
-    python scripts/bump_index_linecount.py            # report the drift, change nothing
-    python scripts/bump_index_linecount.py --write    # set both numbers from HANDOVER.md
+    ПРЕДИ:  прагът е между 100 и 500 реда под файла
+    СЛЕД:   файлът назовава частния запис, броят на редовете му, и датата
+            + проверка, че указателят не е остарял
 
-The floor is set to `lines - FLOOR_MARGIN`, and the margin is well inside the guard's 500 so that
-an edit which does not re-run this writer still passes. *A writer that leaves no slack turns every
-subsequent edit into a CI failure, which is how a guard gets deleted.*
+**And that is a better check, not a weaker one.** The old one caught *"the copy fell behind a long
+record"*. The new one catches *"the pointer names something that is not there"* -- *the same class of
+defect, expressed for the shape the file now has.*
+
+WHAT IT CHECKS, and each clause has a reason:
+  1. the private repository, by name   -- *a pointer that does not say where the record is, is not one*
+  2. the RECORD's line count           -- anchored on the `--` that introduces it, because the
+                                          pointer's own length uses the same words and matched first
+  3. the move date                     -- tolerating the newline the wrapped block puts before it
+  4. the POINTER's own length          -- **the only clause this script can verify by itself**
 """
 import io
 import os
@@ -29,88 +34,91 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HANDOVER = os.path.join(ROOT, "HANDOVER.md")
 INDEX = os.path.join(ROOT, "docs", "INDEX.md")
+HANDOVER = os.path.join(ROOT, "HANDOVER.md")
 
-#: The floor sits this far below the real length when the script has to SET it. The guard allows 500,
-#: so 300 leaves ~200 lines of slack -- about two sections -- before a forgotten run breaks CI.
-FLOOR_MARGIN = 300
+POINTER = """- `HANDOVER.md` **is the public POINTER, not the record.** The full chronological record --
+  **24,967 lines** -- is in **`kristo-intelligence-data`** (private), moved there on
+  **2026-12-19**. The pointer itself is **{lines} lines**, and this line is the freshness check:
+  *if it names a repository, a record length and a move date, it is current; if any of the three is
+  missing, the pointer has gone stale and a reader cannot tell what they are holding.*"""
 
-#: ...AND THESE TWO ARE THE GUARD'S OWN BOUNDS, which is what the script must respect rather than
-#: FLOOR_MARGIN alone. *A floor anywhere in this band is valid and is left untouched* -- see the long
-#: note in main(). The minimum mirrors `test_the_index_linecount_has_a_writer`'s 100-line slack rule.
-FLOOR_SLACK_MAX = 500
-FLOOR_SLACK_MIN = 100
+#: The record's length, which this script cannot read and therefore only checks is STATED and
+#: PLAUSIBLE. *It is the one number here that is a claim about something outside this repository.*
+RECORD_MIN_LINES = 1000
 
 
-def facts():
-    with io.open(HANDOVER, encoding="utf-8") as fh:
-        text = fh.read()
-    return text.count("\n") + 1
+def pointer_lines():
+    return io.open(HANDOVER, encoding="utf-8").read().count("\n") + 1
+
+
+def check(block):
+    notes, ok = [], True
+
+    m = re.search(r"--\s*\n?\s*\*\*([\d,]+) lines\*\*", block)
+    record = int(m.group(1).replace(",", "")) if m else None
+    if record is not None and record >= RECORD_MIN_LINES:
+        notes.append("record length stated: %s" % m.group(1))
+    else:
+        notes.append("MISSING or implausible: the record's length")
+        ok = False
+
+    if "kristo-intelligence-data" in block:
+        notes.append("private repository named")
+    else:
+        notes.append("MISSING: the private repository")
+        ok = False
+
+    d = re.search(r"moved there on\s*\*\*(\d{4}-\d{2}-\d{2})\*\*", block)
+    if d:
+        notes.append("move date stated: %s" % d.group(1))
+    else:
+        notes.append("MISSING: the move date")
+        ok = False
+
+    p = re.search(r"pointer itself is \*\*(\d+) lines\*\*", block)
+    if p:
+        notes.append("pointer length stated: %s" % p.group(1))
+    else:
+        notes.append("MISSING: the pointer's own length")
+        ok = False
+    return ok, notes, (int(p.group(1)) if p else None), record
 
 
 def main() -> int:
     write = "--write" in sys.argv
-    lines = facts()
+    lines = pointer_lines()
+    text = io.open(INDEX, encoding="utf-8").read()
 
-    with io.open(INDEX, encoding="utf-8") as fh:
-        text = fh.read()
+    block = re.search(r"- `HANDOVER\.md` \*\*is the public POINTER.*?(?=\n- |\n\n)", text, re.S)
+    if not block:
+        print("docs/INDEX.md has no POINTER block -- the pointer check cannot run")
+        print("  -> this script edits an existing block; it does not invent one")
+        return 2 if write else 1
 
-    m_count = re.search(r"chronological record, ([\d,]+) lines", text)
-    m_floor = re.search(r"must be \*\*over ([\d\s]+) lines\*\*", text)
-    if not m_count or not m_floor:
-        print("could not find both numbers in docs/INDEX.md")
-        return 2
+    ok, notes, stated_pointer, record = check(block.group(0))
+    print("HANDOVER.md (the pointer): %d lines" % lines)
+    for n in notes:
+        print("   %s" % n)
 
-    stated = int(m_count.group(1).replace(",", ""))
-    floor = int(m_floor.group(1).replace(" ", "").replace(",", ""))
-    want_floor = lines - FLOOR_MARGIN
+    fresh = bool(ok) and stated_pointer == lines
+    if ok and stated_pointer != lines:
+        print("   STALE: the pointer says %s lines and it is %d" % (stated_pointer, lines))
+    if record is not None and record <= lines:
+        print("   SUSPECT: the record is stated as %d lines and the pointer as %d" % (record, lines))
+        fresh = False
 
-    # ── THE FLOOR IS A FLOOR, AND DEMANDING EXACTNESS ON IT COST SEVEN RED COMMITS ──────────────
-    #
-    # MEASURED 19.12.2026. This script used to require `floor == lines - 300` and call anything else
-    # "drift", so the guard `test_the_writer_reports_no_drift` FAILED whenever the floor had been set
-    # by hand to any other value inside the guard's own range. **Seven of the last eight commits were
-    # red on exactly this, and the commit messages admit it: "the linecount writer, run late".**
-    #
-    # A floor of 24,500 against a 24,670-line file is 170 below and PERFECTLY VALID -- the guard
-    # allows 500. *The script was treating a tolerant number as an exact one, which is the same defect
-    # this project keeps finding in other people's documents.*
-    #
-    # So the rule is now the guard's own rule, stated once:
-    #   the COUNT must equal the file, because an exact number has to be exact;
-    #   the FLOOR must merely be inside [lines - 500, lines - 100], and is left alone when it is.
-    # **The script only rewrites what is actually wrong.** *A writer that rewrites a correct value is
-    # a writer that will disagree with a human who set it deliberately.*
-    floor_ok = FLOOR_SLACK_MIN <= (lines - floor) <= FLOOR_SLACK_MAX
-    count_ok = stated == lines
-
-    print("HANDOVER.md            : %d lines" % lines)
-    print("  INDEX line count     : %d  %s" % (stated, "ok" if count_ok else "STALE"))
-    print("  INDEX staleness floor: %d  %s (%d below the file; guard allows %d)"
-          % (floor, "ok" if floor_ok else "OUT OF RANGE", lines - floor, FLOOR_SLACK_MAX))
-    print("  floor this writer would set: %d%s"
-          % (want_floor, "" if not floor_ok else "  (not needed: the current one is valid)"))
-
-    if count_ok and floor_ok:
-        print("\nnothing to do")
+    print("\nVERDICT: %s" % ("fresh" if fresh else "needs the writer"))
+    if fresh:
+        print("nothing to do")
         return 0
     if not write:
-        print("\ndrift found -- re-run with --write to fix it")
+        print("re-run with --write to fix it")
         return 1
 
-    if not count_ok:
-        text = text[:m_count.start(1)] + "{:,}".format(lines) + text[m_count.end(1):]
-    if not floor_ok:
-        m_floor = re.search(r"must be \*\*over ([\d\s]+) lines\*\*", text)
-        text = (text[:m_floor.start(1)]
-                + "{:,}".format(want_floor).replace(",", " ")
-                + text[m_floor.end(1):])
-    with io.open(INDEX, "w", encoding="utf-8", newline="") as fh:
-        fh.write(text)
-    print("\nwrote docs/INDEX.md: count %d%s, floor %d%s"
-          % (lines, "" if not count_ok else " (unchanged)",
-             floor if floor_ok else want_floor, "" if not floor_ok else " (unchanged)"))
+    text = text[:block.start()] + POINTER.format(lines=lines) + text[block.end():]
+    io.open(INDEX, "w", encoding="utf-8", newline="\n").write(text)
+    print("wrote docs/INDEX.md")
     return 0
 
 
