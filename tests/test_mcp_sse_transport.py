@@ -210,7 +210,12 @@ def test_every_mcp_tool_advertises_the_paywall_real_price():
                        # budget, and a route that is not a tool must not claim to be one. It IS
                        # published in /mcp.json's `http_endpoints_extra`.
                        "/api/v1/since",
-                       "/api/v1/receiver-check"}
+                       "/api/v1/receiver-check",
+                       # THE CENSUS DELTA (20.12.2026), the fourth named exclusion and for the same
+                       # reason as the three above: the tools array is an external contract with a
+                       # byte budget measured against 4,096, and a route that is not a tool must not
+                       # claim to be one. It IS published in /mcp.json's `http_endpoints_extra`.
+                       "/api/v1/census-delta"}
     expected = sorted(r["endpoint"] for r in main.REAL_X402_ROUTES
                       if r["endpoint"] not in not_yet_an_mcp_tool)
     assert sorted(routes) == expected, (

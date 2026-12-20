@@ -59,6 +59,10 @@ def test_dynamic_x402_discovery_and_one_free_agent_demo(v6_client):
         # 19.12.2026: the second-payment route.
         "/api/v1/since",
         "/api/v1/receiver-check",
+        # 20.12.2026: the month-over-month census delta, promoted with its canary still to run --
+        # the same precedent every entry above it set, and the reason is unchanged: a paid route
+        # absent from the discovery document is a route no client can find.
+        "/api/v1/census-delta",
     }
 
     first = client.post(

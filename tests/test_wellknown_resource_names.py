@@ -46,6 +46,10 @@ EXPECTED_CANONICAL_PATHS = [
     # entry above it -- the order before it is frozen.
     "/api/v1/since",
     "/api/v1/receiver-check",
+    # Appended 20.12.2026, when the census delta became a route of its own. Appended for the same
+    # reason as every entry above it: the order of the twelve before it is frozen, and a new
+    # publication has no business reshuffling what directories already list.
+    "/api/v1/census-delta",
 ]
 
 #: THE FIVE ALIASES LIVE IN A SEPARATE `aliases[]` ARRAY, NOT IN THIS LIST, AND THAT

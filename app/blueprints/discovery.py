@@ -1693,6 +1693,57 @@ def receiver_check_sample():
     })
 
 
+@discovery_bp.route("/api/v1/census-delta/sample")
+def census_delta_sample():
+    """Free sample of the census delta -- the document shape, and all five limits with it.
+
+    THE SHAPE COMES FROM THE ONE SOURCE, `_BAZAAR_OUTPUT_EXAMPLES`, like every other sample's: *a
+    free sample that showed a shape the paid route no longer returns would teach a buyer to expect
+    the wrong document*, and this route's whole product is the document.
+
+    AT $25 THE SAMPLE HAS TO CARRY THE LIMITS, not a taste of the numbers. **A buyer deciding
+    whether this is worth a month's price must be able to read what the report cannot say before
+    paying**, so the five `cannot_say` lines travel in the example itself -- including the two that
+    would otherwise be read as sales claims: a stopped agent may be a rename, and the payment rows
+    MIX OUR OWN TEST TRAFFIC WITH CUSTOMERS, so nothing in the report is revenue.
+
+    THE NUMBERS ARE ILLUSTRATIVE AND THE SAMPLE SAYS SO WHERE THE DOCUMENT DOES: the movements are
+    the product, so the free copy publishes the shape and not the reading.
+    """
+    from main import _BAZAAR_OUTPUT_EXAMPLES
+
+    example = dict(_BAZAAR_OUTPUT_EXAMPLES["/api/v1/census-delta"])
+    example["notes"] = [
+        "No query parameters: the two readings compared are named by the service, not chosen by "
+        "the caller, so a plain GET is the whole request.",
+        "Every figure states its month, its window and its denominator, and whether it is a total "
+        "or a MINIMUM. `new_agents` is the minimum: an agent that arrived and left inside the "
+        "month was captured by neither reading.",
+        "The five `cannot_say` lines are part of every report, paid or free. Read the fourth "
+        "twice: the payment rows mix our own test traffic with customers, so nothing here is "
+        "revenue until the payer is known not to be ours.",
+        "The report is built from two archived files rather than from a live query, which is what "
+        "makes it reproducible: `python scripts/census_delta.py --json out.json` prints the same "
+        "document, and the document names the two readings it compared.",
+        "The dates and counts above are illustrative. The live document names the two readings, "
+        "so a subscriber can re-check last month's report against the same two files.",
+    ]
+    return jsonify({
+        "input": {
+            "type": "http",
+            "method": "GET",
+            "queryParams": {},
+            "note": ("No parameters. The baseline is a date this service carries rather than an "
+                     "argument: the report names the two readings it compares, so last month's "
+                     "report stays reproducible after a new month is archived."),
+            "example_url": request.host_url.rstrip("/") + "/api/v1/census-delta",
+        },
+        "output_example": example,
+        "paid_route": "/api/v1/census-delta",
+        "disclaimer": _sample_disclaimer("/api/v1/census-delta"),
+    })
+
+
 @discovery_bp.route("/api/v1/since/sample")
 def since_sample():
     """Free sample of the second-call product, and the only sample here with NO parameters.
@@ -2005,6 +2056,10 @@ def _a2a_sample_builders() -> dict:
         # THE RECEIVER CHECK (19.12.2026). Without this row the A2A catalogue would skip a route
         # that IS in the vitrine -- the "advertised and then 404ing" case this dict prevents.
         "/api/v1/receiver-check": receiver_check_sample,
+        # THE CENSUS DELTA (20.12.2026). Without this row the A2A catalogue would skip the one
+        # product here whose free sample is the ONLY way to read the limits before paying $25 --
+        # which is the case this dict exists to prevent, at the price where it matters most.
+        "/api/v1/census-delta": census_delta_sample,
     }
 
 
@@ -3832,13 +3887,24 @@ def api_mcp_manifest():
                 {"path": "/api/v1/verify-seller/cached", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/verify-seller/cached"),
                  "description": "The cheap half of the seller audit: a cached verdict about any USDC receiver, answered without reading the chain. Call it in the moment before paying an unfamiliar seller, when $0.05 is more than the question is worth (requires ?receiver=0x…)"},
+                # THE RECEIVER CHECK (19.12.2026). It DOES read a parameter -- `receiver` is
+                # required and the route answers 400 without it -- unlike the second-payment route
+                # below, which reads none. The comment that sat here said the opposite (it described
+                # `/api/v1/since`), and it is moved down to the entry it is true of rather than left
+                # to mislead the next reader of this list.
+                {"path": "/api/v1/receiver-check", "method": "GET",
+                 "cost_usdc": _route_price("/api/v1/receiver-check"),
+                 "description": "Every USDC transfer into a receiver YOU name, every payer classified on-chain as EOA/CONTRACT/DELEGATED, and six explicit limits. Requires ?receiver=0x…"},
+                # THE CENSUS DELTA (20.12.2026). It reads NO parameters: the two readings it
+                # compares are named by the service, so there is nothing a client could pass -- and
+                # the description says so rather than leaving a generated client to guess.
+                {"path": "/api/v1/census-delta", "method": "GET",
+                 "cost_usdc": _route_price("/api/v1/census-delta"),
+                 "description": "The month-over-month movement on this service's own paywall: agents that arrived, stopped and returned between two archived readings, plus both months' requests, agents, payers and payments. Every figure is marked a total or a minimum and names its window; the payment rows mix our own test traffic with customers"},
                 # THE SECOND-PAYMENT ROUTE (19.12.2026). It reads NO query parameters -- the
                 # footprint comes from the settlement, not from the caller -- and the description
                 # says so, because a generated client with nothing to pass needs to know that is
                 # normal rather than a missing schema.
-                {"path": "/api/v1/receiver-check", "method": "GET",
-                 "cost_usdc": _route_price("/api/v1/receiver-check"),
-                 "description": "Every USDC transfer into a receiver YOU name, every payer classified on-chain as EOA/CONTRACT/DELEGATED, and six explicit limits. Requires ?receiver=0x…"},
                 {"path": "/api/v1/since", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/since"),
                  "description": "The change since YOUR last paid call: whale transfers and on-chain sales recorded since then, plus the routes you have bought. It exists for the SECOND call (no query parameters; the footprint comes from your payment)"},
@@ -4036,16 +4102,37 @@ def well_known_x402_scan():
             # rather than a feature**, because it exists for a caller who has called before.
             {
                 "url": f"{base_url}/api/v1/since",
+                "name": "Kristo — What Changed Since",
+                "description": ("The change since YOUR last paid call, over the routes YOU bought. "
+                                "For an agent returning rather than one arriving."),
+            },
+            # THE TWO ENTRIES ABOVE HAD EACH OTHER'S NAME AND DESCRIPTION, AND THE SWAP IS FIXED
+            # HERE (20.12.2026) RATHER THAN CARRIED INTO A NEW ENTRY. Measured on the served
+            # document: `/api/v1/since` was named "Kristo — Receiver Check" with the receiver
+            # check's description, and `/api/v1/receiver-check` was named "Kristo — What Changed
+            # Since" with the second-call product's. *No guard could see it -- every check here
+            # reads the URLs, the count and the lengths, and a name is none of those.* It is fixed
+            # in the commit that adds a third entry to this list because a document that mislabels
+            # two products while gaining a third is a document no reader should be handed.
+            {
+                "url": f"{base_url}/api/v1/receiver-check",
                 "name": "Kristo — Receiver Check",
                 "description": ("Every transfer into a receiver you name, every payer "
                                 "classified on-chain, and six explicit lines saying what the "
                                 "report cannot claim."),
             },
+            # THE CENSUS DELTA (20.12.2026). Appended for the reason every entry above was appended:
+            # the order before it is frozen, and a new publication has no business reshuffling what
+            # directories already list. **It is the only resource here whose product is a
+            # COMPARISON**, which is why the name says delta rather than census -- two products on
+            # one rail must not read as one card, the defect this file calls "one product, two
+            # cards" arriving from the other direction.
             {
-                "url": f"{base_url}/api/v1/receiver-check",
-                "name": "Kristo — What Changed Since",
-                "description": ("The change since YOUR last paid call, over the routes YOU bought. "
-                                "For an agent returning rather than one arriving."),
+                "url": f"{base_url}/api/v1/census-delta",
+                "name": "Kristo — x402 Demand Delta",
+                "description": ("Month over month on this service's own paywall: agents arrived, "
+                                "stopped and returned, and both months' totals, each marked total "
+                                "or minimum."),
             },
     ]
     # x402lint S6 "well-known-x402" (measured 19.11): this file answered 200
@@ -4475,6 +4562,24 @@ def mcp_json():
                 "mcp_tool": None,
                 "note": ("a paid HTTP endpoint, not an MCP tool: pass ?receiver= and it "
                          "answers. No tool of this name exists on /mcp."),
+            },
+            # THE CENSUS DELTA (20.12.2026), published here for the reason this key exists: it is a
+            # paid HTTP route that is NOT an MCP tool, and a route nobody can find is a route that
+            # was not published. *The tools array is full and stays exactly the protocol's tools.*
+            {
+                "name": "x402_census_delta",
+                "description": ("Month over month on this service's own paywall: agents arrived, "
+                                "stopped and returned between two archived readings, and the "
+                                "requests, agents, payers and payments for both months."),
+                "endpoint": f"{base_url}/api/v1/census-delta",
+                "method": "GET",
+                "cost_usdc": _route_price("/api/v1/census-delta"),
+                "free_sample": f"{base_url}/api/v1/census-delta/sample",
+                "free_tier_eligible": bool(FREE_TIER_LIMIT),
+                "mcp_tool": None,
+                "note": ("a paid HTTP endpoint, not an MCP tool: it takes no parameters and the two "
+                         "readings it compares are named by the service. No tool of this name "
+                         "exists on /mcp."),
             },
         ],
         "free_endpoints": [
@@ -4915,6 +5020,19 @@ def openapi_spec():
                 "\u2014 a caller with no history is told read='first_call' rather than handed a "
                 "delta, and a failed read is read='failed', never a zero.",
                 _route_price("/api/v1/since"),
+            )},
+            # THE CENSUS DELTA (20.12.2026). It takes NO query parameters, so `_paid_op` appends its
+            # "Takes no parameters" sentence and the SERVED description has to stay clear of 400 with
+            # that sentence in it (x402lint warns from 400, the facilitator refuses above 500). The
+            # full text lives in the 402 challenge and the free sample, neither of which has the cap.
+            "/api/v1/census-delta": {"get": _paid_op(
+                "x402 census delta — demand, month over month",
+                "The month-over-month movement on this service's paywall, from two archived "
+                "readings -- agents that arrived, stopped and returned, plus both months' totals. "
+                "Every figure is marked total or minimum and carries its window and denominator; "
+                "payment rows MIX OUR OWN TEST TRAFFIC WITH CUSTOMERS. Worth reading when the "
+                "question is what changed.",
+                _route_price("/api/v1/census-delta"),
             )},
             "/api/v1/agents": {"get": _free_op(
                 "Agent catalog (free)",

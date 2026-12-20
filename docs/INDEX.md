@@ -49,10 +49,10 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 | **Recipient** | `0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844` (changed 16.11.2026) |
 | **Gas wallet** | derived from `WALLET_PRIVATE_KEY`, not a constant in the code |
 
-Paid routes (13): `/api/v1/signal`, `/api/v1/whaleflow`,
+Paid routes (14): `/api/v1/signal`, `/api/v1/whaleflow`,
 `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`,
 `/api/v1/verify-seller`, `/api/v1/verify-seller/cached`, `/api/v1/since`, `/api/v1/receiver-check`,
-`/api/v1/demand-census`, `/api/v1/endpoint-demand`,
+`/api/v1/demand-census`, `/api/v1/endpoint-demand`, `/api/v1/census-delta`,
 `/mcp` (GET only — POST is the free MCP transport).
 
 **`/api/v1/verify-seller/cached` is the cheap tier (18.12.2026): $0.005, and it never reads
@@ -66,8 +66,8 @@ before paying** — *see `docs/PLAN_CACHED_VERDICT.md`.*
 `/api/v1/seller-check` → `/api/v1/verify-seller`, `/api/v1/onchain-sales` →
 `/api/sales`. *An alias is the SAME product under a second name, not a second
 product, which is why it has no row of its own in `X402_PRICE_MAP` — the price is
-resolved from the canonical route at charge time. So the catalogue is **10 products
-answering on 15 paths**, and the two counts are both true.*
+resolved from the canonical route at charge time. So the catalogue is **14 products
+answering on 19 paths**, and the two counts are both true.*
 `tests/test_the_catalogue_has_one_size.py` keeps this list equal to the source.
 
 ---

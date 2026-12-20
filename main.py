@@ -62,6 +62,11 @@ from config import (
     KRISTO_RECEIVER_CHECK_MONTHLY_PRICE,
     KRISTO_DEMAND_CENSUS_PRICE,
     KRISTO_ENDPOINT_DEMAND_PRICE,
+    # THE CENSUS DELTA (20.12.2026, owner-approved at $25 a month). Two names, and the
+    # second one is not a price: **the baseline is a DATE, because it is the thing that makes
+    # last month's report reproducible.** See the note beside the route itself.
+    KRISTO_CENSUS_DELTA_PRICE,
+    KRISTO_CENSUS_DELTA_BASELINE,
 )
 
 # ── Real-time market data integration ─────────────────────────────────────
@@ -182,6 +187,20 @@ X402_PRICE_MAP = {
     # answers the question that recurs, because a receiver's history is a snapshot when it is
     # asked for and a moving picture afterwards. *Two prices because they are two questions.*
     "/api/v1/receiver-check": KRISTO_RECEIVER_CHECK_PRICE,
+    # THE CENSUS DELTA (20.12.2026, owner-approved at $25 a month). **The third product in the
+    # report band, and the only one that is a SERIES rather than a snapshot:** the receiver check
+    # answers "what happened to this address" once, the demand census answers "who is calling
+    # today", and this one answers **"what changed in this market since last month"**.
+    #
+    # IT IS PRICED PER REPORT LIKE THE RECEIVER CHECK AND FOR THE SAME REASON: the answer is a
+    # document, and the document is the same one `scripts/census_delta.py` prints. Two readings
+    # taken a month apart are the asset; one reading is a picture, two are the start of a row.
+    #
+    # **THE ROUTE, THE PRICE AND THE PAID SET LAND TOGETHER, AND THAT IS NOT A STYLE RULE.** A
+    # route outside this map is not "unannounced" -- it is FREE, and it serves the whole $25
+    # document to anyone who asks (measured 20.12.2026: HTTP 200 with all 999/623/871 movements).
+    # Render deploys on every push, so there is no ordering in which that is safe.
+    "/api/v1/census-delta": KRISTO_CENSUS_DELTA_PRICE,
     # Demand census (24.11.2026, owner-approved): the per-agent table read out
     # of our own production ledger, sold as a snapshot.
     #
@@ -338,6 +357,12 @@ X402_RESOURCE_TAGS = {
     # about a market, so "x402" is the one generic word it may share.
     "/api/v1/demand-census": ["demand-census", "x402-demand", "agent-traffic",
                               "paywall-analytics", "x402"],
+    # THE CENSUS DELTA (20.12.2026), and its words are the words of a MOVEMENT rather than of a
+    # snapshot: what a buyer searches for here is the change, the trend and the month-over-month
+    # comparison. It shares "agent-traffic" and "x402" with the census beside it because it is
+    # the same rail measured twice; the three that are its own are the three that name the job.
+    "/api/v1/census-delta": ["census-delta", "demand-delta", "month-over-month",
+                             "agent-traffic", "x402"],
 }
 X402_DEFAULT_RESOURCE_TAGS = ["crypto", "whale-tracking", "x402", "arbitrage",
                               "signals"]
@@ -404,6 +429,14 @@ X402_RESOURCE_SERVICE_NAMES = {
     # the map is for: CDP matches this beside tags and description, and an agent searching
     # "receiver check" matches it.
     "/api/v1/receiver-check": "Kristo receiver check",
+    # THE CENSUS DELTA (20.12.2026), named after its job like every other paid route. **The name
+    # has to separate it from the census beside it**: the census sells the current table, this one
+    # sells the MOVEMENT between two readings, and a shared label would put two products behind one
+    # word in the index that matches on this field. 26 characters, inside the spec's 32.
+    #
+    # "demand" is in it because that is the rail being measured, and "delta" because that is the
+    # product; "report" because it is one, priced per report rather than per call.
+    "/api/v1/census-delta": "Kristo demand delta report",
 }
 X402_DEFAULT_SERVICE_NAME = "Kristo Intelligence"
 
@@ -576,6 +609,13 @@ X402_PAID_ENDPOINTS = {"/api/sales", "/api/stats", "/api/bot-status",
                        # THE RECEIVER CHECK, 19.12.2026. Priced per report, and the only route
                        # here whose subject is the CALLER'S OWN address.
                        "/api/v1/receiver-check",
+                       # THE CENSUS DELTA (20.12.2026). Priced per report at $25, like the
+                       # receiver check beside it and for the same reason -- the answer is a
+                       # document. **It is also the one paid route whose product is TWO FILES
+                       # rather than one**, which is why it carries an unready guard: the archive
+                       # is private data and is not in this repository, so a deployment that has
+                       # not been given it must refuse BEFORE settlement rather than sell a 503.
+                       "/api/v1/census-delta",
                        # The demand census (24.11.2026). Paywalled and priced
                        # exactly like the routes above. It HAS a row in
                        # REAL_X402_ROUTES since 26.11.2026, when its paid canary
@@ -716,6 +756,13 @@ X402_FREE_ENDPOINTS = {
     # paying first. The sample is hand-written and contains no real agent, so it
     # discloses the schema and nothing about who calls us.
     "/api/v1/demand-census/sample",
+    # The census delta's free twin (20.12.2026). It is here for the reason every other paid route
+    # has one, and the reason is the strongest at this price: **a buyer deciding whether $25 is
+    # worth it must be able to see the exact document -- the five `cannot_say` limits included --
+    # without paying first.** The sample is built from `_BAZAAR_OUTPUT_EXAMPLES`, so it is the
+    # declaration the 402 carries and cannot drift from it, and its numbers are illustrative:
+    # it discloses the shape and nothing about who calls us.
+    "/api/v1/census-delta/sample",
     # And the endpoint-demand sample, 07.12.2026, for the same reason one step further out: the
     # buyer of this route is deciding whether to MEASURE a market, and the shape of the answer —
     # the window, the coverage, the `cannot_say` block — is what the decision turns on. Served
@@ -2601,8 +2648,23 @@ def _get_dynamic_price(ip: str, endpoint: str = "") -> float:
     # is exactly the route a discount must not undercut.
     # `/api/v1/endpoint-demand` joins them at $0.25: the 11th paid call would otherwise buy a
     # $0.25 measurement for $0.01, which is the same 96% cut the census line above refuses.
+    #
+    # THE CENSUS DELTA (20.12.2026) joins them at $25.00, and there the arithmetic is not a 96% cut
+    # but a 99.96% one: `min(0.01, 25.0)` is one cent for a $25 report. **The rule the three lines
+    # above establish is that the dearest product we sell is the one a volume discount must never
+    # reach**, and this is now the dearest.
+    #
+    # AND AN OPEN FINDING, MEASURED ON THIS LINE RATHER THAN SUSPECTED: **`/api/v1/receiver-check` at
+    # $25.00 IS NOT IN THIS TUPLE**, and it should be. Verified 20.12.2026 by driving the function
+    # with a spent volume counter -- `_get_dynamic_price("203.0.113.99", "/api/v1/receiver-check")`
+    # returns **0.01** once ten paid calls have been made from that address, while the same call for
+    # the census returns 0.25. *The fix is one string here.* It is deliberately NOT made in this
+    # commit: it changes the amount an existing live route charges, and an amount a buyer is charged
+    # is the owner's decision, not this change's. It is recorded here because this is the line the
+    # next editor reads, and because the same defect will be created again by the next $25 route
+    # that is added to the map without being added to this tuple.
     if canonical in ("/api/v1/verify-seller", "/api/v1/demand-census",
-                     "/api/v1/endpoint-demand"):
+                     "/api/v1/endpoint-demand", "/api/v1/census-delta"):
         return base
     with _lock:
         paid_count = _paid_calls_usage.get(ip, 0)
@@ -2680,6 +2742,96 @@ _BAZAAR_OUTPUT_EXAMPLES = {
         ],
         "note": ("`receiver` is REQUIRED and it is YOUR address, not ours. A real report for a "
                  "receiver you pick is available free before you pay -- ask."),
+    },
+
+    # THE CENSUS DELTA (20.12.2026). **The example is the SHAPE of the document
+    # `scripts/census_delta.py` writes**, because that document is what a paid call returns -- and a
+    # schema shown to a buyer that nests differently from the document it describes is a wrong
+    # answer however right the numbers in it are (the lesson recorded beside the census example).
+    #
+    # THE NUMBERS ARE ILLUSTRATIVE, AND THAT IS A PRICING RULE RATHER THAN TIDINESS. This example
+    # rides in every unpaid 402, so it is world-readable: **the movements ARE the product**, and a
+    # challenge that carried this month's real 999/623/871 would hand the $25 report to anyone who
+    # asked for the price. So the shape is published and the reading is not -- the same rule the
+    # census example follows one route over with an invented agent row.
+    #
+    # THE FIVE `cannot_say` LINES ARE IN THE EXAMPLE IN FULL, not summarised, because they are the
+    # product rather than a disclaimer -- the precedent the receiver check set with its six
+    # `cannot_claim` lines, and the reason a buyer can read the limits BEFORE paying.
+    "/api/v1/census-delta": {
+        "report": "/api/v1/census-delta",
+        "generated_at": "2026-12-20T00:00:00+00:00",
+        "compares": {
+            "baseline_file": "demand_census_2026-11-24.json",
+            "current_file": "demand_census_2026-12-20.json",
+            "baseline_measured_at": "2026-11-24T20:42:29+00:00",
+            "current_measured_at": "2026-12-20T08:02:53+00:00",
+            "note": ("Two archived readings of this service's own ledger. **Everything between "
+                     "them that neither reading captured is invisible to this report.** The "
+                     "movements and counts below are ILLUSTRATIVE and are not this month's "
+                     "reading: a free challenge publishes the shape, and the reading is what the "
+                     "call buys."),
+        },
+        "movements": {
+            "new_agents": {"value": 12, "kind": "minimum",
+                           "why": ("agents seen in the current reading and not in the baseline. "
+                                   "**A minimum rather than a total:** an agent that arrived and "
+                                   "left inside the month was never captured by either reading.")},
+            "stopped_agents": {"value": 7, "kind": "exact",
+                               "why": ("agents in the baseline with no trace in the current "
+                                       "reading, over that reading's own window")},
+            "returned_agents": {"value": 31, "kind": "exact",
+                                "why": ("agents present in BOTH readings. This is the only one of "
+                                        "the three that is a return rather than an arrival or a "
+                                        "departure.")},
+            "net_change": {"value": 5, "kind": "derived",
+                           "why": "new minus stopped; not a count of anything measured"},
+        },
+        "both_months": {
+            # The four cohorts are kept ARITHMETICALLY consistent with the movements above, so a
+            # buyer who checks the example finds the same two ways to the same three numbers the
+            # real report gives: baseline = returned + stopped (31 + 7), current = returned + new
+            # (31 + 12). An example that did not add up would teach a reader to distrust the real one.
+            "requests": {"baseline": 412, "current": 388, "change_pct": -5.8,
+                         "kind": "total",
+                         "denominator": "this service's own request_log, 30 days"},
+            "distinct_user_agents": {"baseline": 38, "current": 43, "change_pct": 13.2,
+                                     "kind": "total", "denominator": "distinct strings, not people"},
+            "agents_challenged_on_paid_routes": {"baseline": 11, "current": 14, "kind": "total",
+                                                 "denominator": ("agents that reached a paid route "
+                                                                 "and were asked to pay")},
+            "agents_ever_paid": {"baseline": 3, "current": 4, "kind": "total",
+                                 "denominator": "every payer in the ledger's own retained window"},
+            "payments_count": {"baseline": 9, "current": 12, "kind": "total",
+                               "denominator": ("rows in our ledger, WHICH MIXES OUR OWN TEST "
+                                               "TRAFFIC WITH CUSTOMERS. A sale is not claimed by "
+                                               "this figure.")},
+            "payments_total_usdc": {"baseline": 0.061, "current": 0.094, "kind": "total",
+                                    "denominator": ("as above -- and not split by payer "
+                                                    "relationship, so it must not be quoted as "
+                                                    "revenue")},
+        },
+        "method": {
+            "source": "two archived demand-census snapshots taken from this service's own ledger",
+            "files": ["demand_census_2026-11-24.json", "demand_census_2026-12-20.json"],
+            "how": ("load both files, index each by `user_agent`, and compare the two key sets: "
+                    "new = current-only, stopped = baseline-only, returned = in both. **No "
+                    "network, no ledger, no environment variable** -- anyone holding the same two "
+                    "files gets the same numbers."),
+            "reproduce": "python scripts/census_delta.py --json out.json",
+        },
+        "cannot_say": [
+            "Anything that happened between the two readings and was captured by NEITHER is "
+            "invisible.",
+            "`distinct_user_agents` counts distinct strings, not people: one agent changing its "
+            "user-agent mid-month appears as two.",
+            "A stopped agent may be a rename rather than a departure, and this report cannot tell "
+            "the two apart.",
+            "The payment figures are ledger rows and they MIX OUR OWN TEST TRAFFIC WITH CUSTOMERS. "
+            "Nothing here is revenue until the payer is known not to be ours.",
+            "A month's window and the previous month's may differ in length; each reading states "
+            "its own, and they are not normalised to a common period.",
+        ],
     },
 
     # THE SECOND-PAYMENT ROUTE (19.12.2026). The example is the DELTA shape, because a delta is what
@@ -3151,6 +3303,14 @@ def _bazaar_example_required(endpoint: str) -> dict:
 # params we cannot see" (x402 Doctor bazaar-input). `days` is declared because
 # the handler reads it, even though it is optional and clamped.
 X402_INPUT_QUERY_PARAMS = {
+    # `/api/v1/census-delta` (20.12.2026) IS DELIBERATELY ABSENT FROM THIS MAP, AND ITS ABSENCE IS
+    # THE DECLARATION. It takes NO input: the two readings it compares are named by
+    # `KRISTO_CENSUS_DELTA_BASELINE` and by the newest archived snapshot, so a caller has nothing to
+    # pass and nothing it could pass would change the answer. **The 402 therefore publishes the
+    # explicit empty map** -- `queryParams: {}` with `additionalProperties: false` and the sentence
+    # "No query parameters: none are required" -- which is how a route that reads no `request.args`
+    # says so. An entry here would be a claim that the handler reads a parameter it does not, and
+    # `test_only_routes_that_read_arguments_have_a_declarations_entry` refuses exactly that.
     # THE RECEIVER CHECK (19.12.2026). It reads `receiver` and `days`, and the declaration says so --
     # `test_declared_input_matches_handler` drives the real view and compares.
     "/api/v1/receiver-check": {
@@ -4486,6 +4646,46 @@ REAL_X402_ROUTES: List[dict] = [
         "endpoint": "/api/v1/receiver-check",
         "method": "GET",
         "price_usdc": KRISTO_RECEIVER_CHECK_PRICE,
+    },
+    {
+        # THE CENSUS DELTA (20.12.2026, owner-approved at $25 a month). **The third product in the
+        # report band and the only one that is a SERIES**: the receiver check and the demand census
+        # are both snapshots -- one about an address, one about today's traffic -- and this one is
+        # the change between two of them. *One reading is a picture; two are the start of a row.*
+        #
+        # WHY IT CANNOT BE COPIED, and this is the product rather than a boast: the comparison needs
+        # TWO monthly readings taken from INSIDE this service. *Anyone can read a catalogue today;
+        # nobody else holds last month's reading of their own rail, because nobody else counted it*
+        # -- and `docs/X402_DEMAND_CENSUS.md` publishes the method, so the archive is the asset and
+        # the arithmetic is not.
+        #
+        # ITS CANARY HAS NOT RUN, AND THIS VITRINE'S RULE SAYS SO OUT LOUD -- the precedent
+        # `/api/v1/endpoint-demand` set on 07.12.2026: *a sentence stating that nothing has settled
+        # yet serves the rule better than keeping the route invisible*, because a paid route absent
+        # from the discovery document is a route no client can find.
+        #
+        # THE DESCRIPTION IS INSIDE THE FACILITATOR'S 500-CHARACTER LIMIT, which is a payment limit
+        # and not a style one: verify and settle are rejected above it, so an over-long description
+        # refuses the buyer's money. Measured on the served string, 487 characters.
+        #
+        # AND THE FIVE LIMITS ARE NOT SUMMARISED AWAY HERE, because they are the product rather than
+        # a disclaimer: the free sample and the paid document carry all five in full, and this
+        # sentence carries the one that would otherwise be read as a sales claim -- the payment rows
+        # MIX OUR OWN TEST TRAFFIC WITH CUSTOMERS, so nothing here is revenue.
+        "id": "census-delta",
+        "name": "x402 Demand Census Delta",
+        "description": (
+            "X402 demand census delta: the month-over-month movement on this service's own paywall, "
+            "from two archived readings -- agents that arrived, stopped and returned, plus both "
+            "months' requests, agents, payers and payments. Every figure states its month, window "
+            "and denominator and is marked a total or a minimum, and five explicit limits travel "
+            "with each report, including that payment rows MIX OUR OWN TEST TRAFFIC WITH CUSTOMERS. "
+            "Worth reading when the question is what changed, not what is."
+        ),
+        "category": "intelligence",
+        "endpoint": "/api/v1/census-delta",
+        "method": "GET",
+        "price_usdc": KRISTO_CENSUS_DELTA_PRICE,
     },
 ]
 
@@ -7276,6 +7476,87 @@ def _demand_census_ready() -> bool:
     return True
 
 
+# ── The census delta's two readings (GET /api/v1/census-delta) ─────────────
+# THE DOCUMENT IS BUILT FROM TWO FILES AND NOTHING ELSE, by `scripts/census_delta.py` -- the same
+# module an operator runs by hand. **The builder is imported rather than re-implemented**: the
+# script is what the free sample describes and what a subscriber re-runs to check a report, so a
+# second copy of the comparison here would be a second answer to one question, and the two would
+# eventually disagree in public. That is the rule this file states beside the census generator and
+# beside `services.seller_audit`, applied to the one product whose whole claim is reproducibility.
+#
+# THE BASELINE IS A DATE FROM config.py, NOT "THE PREVIOUS SNAPSHOT", and the difference is the
+# product. The document names the two files it compared, so **a subscriber can re-check LAST
+# MONTH'S report against the same two files**; a baseline that silently followed the newest
+# snapshot would make an old report unreproducible the moment a new month was archived. *A dated
+# baseline is what lets a subscriber keep last month's report and still check it.*
+#
+# IT IS REBUILT PER REQUEST RATHER THAN CACHED, deliberately. Measured on 20.12.2026: **33 ms** to
+# read both files and assemble the whole document, against a $25 price and one request at a time.
+# A cache would buy nothing and would make the document's only moving field -- `generated_at` --
+# describe a request that was not this one. *The census beside it is cached because it is 1.2M
+# rows of aggregation; this one is two files and a set difference.*
+#
+# AND IT CANNOT BE SERVED EVERYWHERE. The archive is PRIVATE DATA and is deliberately not in this
+# repository (`.gitignore`, `snapshots/`), so a deployment that has not been given it has nothing
+# to sell. That is why the route is in `_X402_UNREADY_PRODUCERS`: **the refusal has to happen
+# BEFORE settlement, not after it**, or a buyer pays $25 and receives a 503.
+class _CensusDeltaUnavailable(Exception):
+    """The two archived readings are not both on disk, or one of them is unreadable.
+
+    A distinct type for the same reason `_DemandCensusUnavailable` is one: a paid route that
+    500s tells the buyer nothing about whether to retry, and a SystemExit raised by a
+    command-line script must never reach the request.
+    """
+
+
+def _census_delta_build() -> dict:
+    """The delta document, or raise `_CensusDeltaUnavailable`.
+
+    **Readiness is asked by BUILDING the answer rather than by a second, narrower check.** A guard
+    that asks a different question from the handler is how "ready" and "deliverable" drift apart --
+    the arb radar's snapshot/clock pair cost this project exactly that lesson on 03.12.2026. The
+    price of asking it this way is one rebuild, measured at 33 ms.
+    """
+    try:
+        from scripts import census_delta as _census_delta
+    except Exception as exc:                                   # noqa: BLE001
+        raise _CensusDeltaUnavailable(
+            "the comparison module `scripts/census_delta.py` is not importable here (%s)"
+            % type(exc).__name__) from exc
+
+    archive = _census_delta.find_archive()
+    if archive is None:
+        raise _CensusDeltaUnavailable(
+            "no archived demand-census readings on this deployment: the two files are produced by "
+            "`scripts/build_demand_census.py` and kept in the PRIVATE data repository, because the "
+            "archive is the product")
+    try:
+        baseline_file, current_file, baseline_doc, current_doc = (
+            _census_delta.load_snapshots(archive, KRISTO_CENSUS_DELTA_BASELINE, None))
+    except SystemExit as exc:
+        # THE SCRIPT ANSWERS A MISSING BASELINE WITH `SystemExit`, which is right on a command line
+        # and wrong in a request: an exit inside a handler takes the worker down instead of
+        # answering the buyer. Caught and converted, never swallowed.
+        raise _CensusDeltaUnavailable(str(exc)) from exc
+    except (OSError, ValueError) as exc:
+        raise _CensusDeltaUnavailable(
+            "the archived readings in %s are not readable JSON (%s)"
+            % (archive, type(exc).__name__)) from exc
+
+    return _census_delta.build_report(
+        _census_delta.delta(baseline_doc, current_doc),
+        os.path.basename(baseline_file), os.path.basename(current_file))
+
+
+def _census_delta_ready() -> bool:
+    """Whether a payable request could be answered at all."""
+    try:
+        _census_delta_build()
+    except _CensusDeltaUnavailable:
+        return False
+    return True
+
+
 #: Paid routes whose product comes from an in-process cache filled by a
 #: background producer, mapped to (producer name, error code). Only routes
 #: whose "nothing yet" is indistinguishable from "nothing found" belong here:
@@ -7294,6 +7575,13 @@ _X402_UNREADY_PRODUCERS = {
                                "no_opportunities_to_deliver"),
     "/api/v1/demand-census": ("the demand census snapshot",
                               "no_census_to_deliver"),
+    # AND THE ONE THAT NEEDS TWO FILES RATHER THAN ONE (20.12.2026). Same class of producer as the
+    # census -- an operator-run script, nothing a thread in this process can fill -- but the product
+    # is a COMPARISON, so "is it there" means "are BOTH readings there". *An archive holding one
+    # month cannot compute a delta, and the honest answer to a $25 request in that state is a
+    # refusal that moves no money.*
+    "/api/v1/census-delta": ("the two archived readings",
+                             "no_census_delta_to_deliver"),
     # AND THE FIRST ONE WHOSE "HAS IT RUN" DEPENDS ON THE REQUEST. Every producer above either
     # has a product in hand or does not; this route's product is per-endpoint, so the guard asks
     # a narrower question — "do we hold a snapshot for the `payTo` this caller named" — and
@@ -7310,6 +7598,11 @@ _UNREADY_PRODUCER_NOTES = {
         "The census is generated offline, from the production ledger, by "
         "scripts/build_demand_census.py; this deployment has not been given a "
         "snapshot yet."),
+    "/api/v1/census-delta": (
+        "The delta compares TWO archived demand-census readings, and this deployment does not "
+        "hold both of them. The archive is deliberately private -- it is the part of this product "
+        "that cannot be copied -- so it is not in the public repository and a deployment must be "
+        "given it. Until then there is nothing to compare and nothing is charged."),
     "/api/v1/endpoint-demand": (
         "Each endpoint's demand is measured offline by scripts/build_endpoint_demand.py, "
         "because `eth_getLogs` is chunk-capped and a 30-day window is about 13 million blocks. "
@@ -7343,10 +7636,11 @@ def _kick_unready_producer(canonical: str) -> None:
     still receives the 503 with Retry-After, and the authorization is never
     presented to a facilitator. It converts "never" into "shortly".
     """
-    if canonical == "/api/v1/demand-census":
+    if canonical in ("/api/v1/demand-census", "/api/v1/census-delta"):
         # Nothing to kick, and pretending otherwise would be a lie about what
         # will change: the snapshot comes from an operator-run script against
         # the production database, so no thread started here can produce it.
+        # The census delta's two readings are archived BY THE SAME OPERATOR, for the same reason.
         return
     if canonical in _unready_kick_attempted:
         return
@@ -7419,6 +7713,13 @@ def _x402_unready_payload(endpoint: str):
         # evidence and there is no partial state to read.
         produced = _demand_census_ready()
         evidence = {"demand_census_snapshot": _DEMAND_CENSUS_SNAPSHOT_PATH}
+    elif canonical == "/api/v1/census-delta":
+        # THE SAME QUESTION WITH TWO FILES IN IT: "has the producer run" is "are BOTH readings on
+        # disk, and does the configured baseline name one of them". The evidence names the baseline
+        # as well as the archive, because the baseline is the half that moves every month and a
+        # refusal that printed only a path could not tell a missing archive from a moved date.
+        produced = _census_delta_ready()
+        evidence = {"census_delta_baseline": KRISTO_CENSUS_DELTA_BASELINE}
     elif canonical == "/api/v1/endpoint-demand":
         # AND THE FIRST BRANCH WHOSE ANSWER DEPENDS ON THE REQUEST. Every producer above has a
         # product or does not; this one's product is per-RECEIVER, so "has the producer run" is
@@ -9502,6 +9803,57 @@ def api_receiver_check():
         "A real report for a receiver you pick is available free before you pay anything -- ask, and "
         "it comes back with the same four checks and the same six limits.")
     return _safe_jsonify(out)
+
+
+# ── THE CENSUS DELTA (GET /api/v1/census-delta, $25 a month) ────────────────
+# THE ONLY PRODUCT HERE WHOSE ANSWER IS A COMPARISON, and the only one that is worth nothing as a
+# single reading: *one snapshot is a picture, two are the start of a row.* What it compares, and
+# why the comparison cannot be copied, is stated at its `REAL_X402_ROUTES` entry; how it is
+# computed is `scripts/census_delta.py`, which is the module this route calls.
+#
+# THE PAID ANSWER IS THE SCRIPT'S OWN DOCUMENT, UNCHANGED -- no wrapper, no extra fields, no
+# summary, no price echoed back. **A subscriber can run `python scripts/census_delta.py --json
+# out.json` and receive the same document it paid for**, and that sentence is the product: a route
+# that reshaped the document would break the only claim worth making about it. The `report` field
+# inside the document already names this path.
+#
+# AND EVERY FIGURE IN IT CARRIES WHAT THE HOUSE STYLE DEMANDS -- its month, its window, its
+# denominator, and whether it is a total or a MINIMUM -- because a partially-read window must never
+# be able to simulate a full count. The five `cannot_say` limits travel in the document itself and
+# in the free sample rather than being summarised here; they are the product, not a disclaimer.
+@app.route("/api/v1/census-delta")
+def api_census_delta():
+    """PAID ($25 a month): what changed between two archived readings of this service's own rail."""
+    _record_request("api_census_delta", True)
+    try:
+        document = _census_delta_build()
+    except _CensusDeltaUnavailable as exc:
+        # THE 503 IS NOT A 500 AND IT IS NOT A SILENT 200, for the census's reason exactly: a
+        # document that is missing must say so, and a paid route that answers with an empty delta
+        # would have taken money for a non-answer. In production the paywall's unready guard has
+        # already refused this BEFORE settlement (see `_X402_UNREADY_PRODUCERS`); **this branch is
+        # the belt to that braces, for the moment between the guard and the handler.**
+        #
+        # So this body claims nothing about money: by the time a handler runs, a settlement may
+        # have happened, and `payment_taken: false` would then be the lie. What it does claim is
+        # exact: no document was delivered, and a retry cannot build one.
+        log.warning("census delta unavailable: %s", exc)
+        resp = jsonify({
+            "ok": False,
+            "error": "no_census_delta_to_deliver",
+            "message": (
+                "No document was delivered: %s. The delta is assembled by an operator from two "
+                "archived readings and never by the request, so retrying returns this same "
+                "refusal until those readings are in place. Quote request_id %s and we will make "
+                "it right." % (exc, getattr(g, "request_id", ""))
+            ),
+            "retryable": True,
+            "request_id": getattr(g, "request_id", ""),
+        })
+        resp.status_code = 503
+        resp.headers["Retry-After"] = "3600"
+        return resp
+    return _safe_jsonify(document)
 
 
 # ── Demand census (GET /api/v1/demand-census, $0.25) ────────────────────────

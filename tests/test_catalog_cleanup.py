@@ -50,6 +50,9 @@ REAL_ENDPOINTS = {
     # 20 external payers, 6 of whom make a genuine return, one of them weekly for 90 days.
     "/api/v1/since",
     "/api/v1/receiver-check",
+    # THE CENSUS DELTA (20.12.2026): the month-over-month comparison, $25 a month -- the second
+    # report-priced product and the only one that needs two archived readings to answer at all.
+    "/api/v1/census-delta",
     # THE CHEAP TIER (18.12.2026): the cached verdict at $0.005, promoted with its canary
     # still to run — the same precedent as endpoint-demand above, and for the same reason: a
     # paid route absent from the vitrine is a route no catalogue can list. The promotion note

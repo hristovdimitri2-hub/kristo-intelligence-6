@@ -105,8 +105,15 @@ def test_the_price_is_the_new_constant_and_is_not_hardcoded():
     # census is the top of the PER-CALL band; the receiver check is the report band.*
     # **Two bands, because they answer two kinds of question** -- and the invariant below now
     # says per-call, which is what it always meant.
-    PER_CALL = {r: p for r, p in main.X402_PRICE_MAP.items()
-                if r != "/api/v1/receiver-check"}
+    #
+    # AND THE REPORT BAND HOLDS TWO ROUTES SINCE 20.12.2026: `/api/v1/census-delta` is the same
+    # kind of product one series further out -- a $25 document, priced per report -- so it leaves
+    # the PER-CALL set for the same reason the receiver check does. **This is the literal that had
+    # to be READ rather than appended to:** the next assertion is a RELATIONSHIP, and a $25 route
+    # left inside the per-call set would have broken it in the one direction that flatters nobody
+    # -- the census would have looked like the top of a band whose ceiling was $25.
+    REPORT_PRICED = {"/api/v1/receiver-check", "/api/v1/census-delta"}
+    PER_CALL = {r: p for r, p in main.X402_PRICE_MAP.items() if r not in REPORT_PRICED}
     # AT OR ABOVE EVERY OTHER ROUTE, NOT STRICTLY ABOVE. This read `>` until 07.12.2026, when
     # `/api/v1/endpoint-demand` was added at the same $0.25 — it is the same kind of product one
     # level down (a dated snapshot built offline, read once to decide whether to build or list),
@@ -119,9 +126,9 @@ def test_the_price_is_the_new_constant_and_is_not_hardcoded():
     assert sorted(route for route, price in PER_CALL.items()
                   if price >= float(KRISTO_DEMAND_CENSUS_PRICE)) == [
         "/api/v1/demand-census", "/api/v1/endpoint-demand"]
-    # AND THE REPORT BAND IS NAMED TOO, so a second report-priced product cannot appear unread.
+    # AND THE REPORT BAND IS NAMED TOO, so a THIRD report-priced product cannot appear unread.
     assert sorted(route for route, price in main.X402_PRICE_MAP.items()
-                  if price > max(PER_CALL.values())) == ["/api/v1/receiver-check"]
+                  if price > max(PER_CALL.values())) == sorted(REPORT_PRICED)
 
 
 def test_nothing_else_in_the_price_map_moved():

@@ -105,6 +105,7 @@ actually demand:
 | `GET /api/v1/verify-seller/cached` | 0.005 |
 | `GET /api/v1/since` | 0.005 |
 | `GET /api/v1/receiver-check` | 25.00 |
+| `GET /api/v1/census-delta` | 25.00 |
 | `GET /api/v1/demand-census` | 0.25 |
 | `GET /api/v1/endpoint-demand` | 0.25 |
 
@@ -242,6 +243,7 @@ anything:
 | `GET /api/v1/verify-seller/cached/sample` | `/api/v1/verify-seller/cached` |
 | `GET /api/v1/since/sample` | `/api/v1/since` |
 | `GET /api/v1/receiver-check/sample` | `/api/v1/receiver-check` |
+| `GET /api/v1/census-delta/sample` | `/api/v1/census-delta` |
 | `GET /api/v1/demand-census/sample` | `/api/v1/demand-census` |
 | `GET /api/v1/endpoint-demand/sample` | `/api/v1/endpoint-demand` |
 

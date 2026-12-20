@@ -100,8 +100,15 @@ def test_the_price_comes_from_the_single_source():
 #:
 #: **The invariant is unchanged, and it is the one that matters: nothing that reads the chain
 #: PER CALL may be cheaper than the audit.**
+#:
+#: THE CENSUS DELTA JOINED ON 20.12.2026, AND IT NEEDS THE OTHER REASON RATHER THAN THE AUDIT'S.
+#: It reads TWO ARCHIVED FILES and never the chain, so it is the census's case exactly: no per-call
+#: RPC work, nothing for the abuse floor to protect. At $25 it is also the second-highest price in
+#: the map, and the assertion below is derived -- so leaving it out would have failed on the
+#: `dearer` comparison rather than passing quietly. *Named here rather than excluded silently, so a
+#: FOURTH route above the audit cannot appear without this constant being read.*
 ABOVE_THE_AUDIT = ("/api/v1/demand-census", "/api/v1/endpoint-demand",
-                   "/api/v1/receiver-check")
+                   "/api/v1/receiver-check", "/api/v1/census-delta")
 
 
 def test_it_is_the_dearest_route_that_reads_the_chain_per_call():

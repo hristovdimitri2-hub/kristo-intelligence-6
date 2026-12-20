@@ -164,7 +164,12 @@ def test_every_paid_route_appears_with_its_exact_price(client):
         # TWELVE, NOT ELEVEN, SINCE 19.12.2026. `/api/v1/receiver-check` joined the vitrine at
     # $25.00 -- **the first product here priced per REPORT rather than per call**, and the
     # first whose subject is the BUYER'S OWN address rather than the market or a seller.
-    assert len(expected) == 12, "the live set is twelve routes: %s" % sorted(expected)
+        # THIRTEEN, NOT TWELVE, SINCE 20.12.2026. `/api/v1/census-delta` joined the vitrine at
+    # $25.00 -- **the only product here that is a SERIES rather than a snapshot**, and the only
+    # one whose answer is a comparison of two archived readings. *It shares the report band with
+    # the receiver check because it is the same kind of product, not because it met the same
+    # price; see test_demand_census.py's band assertion.*
+    assert len(expected) == 13, "the live set is thirteen routes: %s" % sorted(expected)
 
     served = _fetched(_test_client)
     llms = served["/llms.txt"]
