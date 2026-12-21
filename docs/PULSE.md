@@ -1,6 +1,6 @@
 # The x402 Pulse — 2026-12-21
 
-**Built 2026-12-21T15:35:29Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
+**Built 2026-12-21T16:14:34Z from the public data of everyone who already measures this market.** *Every figure names its source and the date that source reported it. Our own position is computed from the field, never typed.*
 
 **Free, and meant to be.** *Re-run `scripts/build_pulse.py` to reproduce every line; it is read-only on every source it reads.*
 
@@ -10,13 +10,13 @@
 
 | population | count | what it counts | source | as of |
 |---|---|---|---|---|
-| x402apis | **145,400 endpoints** from 2,937 providers | a MERGED claimed catalogue — the Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage | no date published |
-| CDP Bazaar | **51,209 rows** | one facilitator's discovery catalogue | CDP Bazaar `pagination.total` | 2026-12-21T15:35:29 |
+| x402apis | **145,411 endpoints** from 2,937 providers | a MERGED claimed catalogue — the Bazaar, providers' OpenAPI documents and x402-list.com | x402apis homepage | no date published |
+| CDP Bazaar | **51,166 rows** | one facilitator's discovery catalogue | CDP Bazaar `pagination.total` | 2026-12-21T16:14:34 |
 | x402station | **4,749,379 claimed calls** over 30 days | CALLS, not endpoints, cross-checked against probes | x402station wash-adjusted | 2026-12-21T15:04:01 |
 
 **They are three DIFFERENT populations, and a sum of them would be a fourth number nobody measured.** *They are not three estimates of one quantity: x402apis is larger than the Bazaar because it MERGES sources, not because the market is bigger; x402station counts calls rather than listings, so its number cannot be compared with either count above.* **This document will not add them, average them, or call any one of them "the market".**
 
-*And the dates do not match, which is the second reason not to blend them:* **x402apis publishes no date at all** — *its two counts are live text on its own page and it states no as_of anywhere, so the document says **no date published** rather than leaving the cell empty, because an empty cell reads as fresh* — while the Bazaar was counted at 2026-12-21T15:35:29 by this run and x402station dates its own aggregate to 2026-12-21T15:04:01.
+*And the dates do not match, which is the second reason not to blend them:* **x402apis publishes no date at all** — *its two counts are live text on its own page and it states no as_of anywhere, so the document says **no date published** rather than leaving the cell empty, because an empty cell reads as fresh* — while the Bazaar was counted at 2026-12-21T16:14:34 by this run and x402station dates its own aggregate to 2026-12-21T15:04:01.
 
 *Every figure below names the population it describes.*
 
@@ -27,19 +27,25 @@
 | resources in the last full scan | 54,044 | nsgoods | 2026-12-20T11:29:42 | **1 day** |
 | scan coverage of the index | 28.4% | nsgoods | 2026-12-20T11:29:42 | **1 day** |
 | median observed price | $0.005 | nsgoods | 2026-12-20T11:29:42 | **1 day** |
-| resources in the CDP Bazaar catalogue | 51,209 | CDP Bazaar | 2026-12-21 | **0 days** |
-| …of which we walked (PARTIAL — see below) | 51,210 | CDP Bazaar | 2026-12-21 | **0 days** |
+| resources in the CDP Bazaar catalogue | 51,166 | CDP Bazaar | 2026-12-21 | **0 days** |
+| …of which we walked (PARTIAL — see below) | 51,165 | CDP Bazaar | 2026-12-21 | **0 days** |
 | distinct hosts in the Bazaar | 3,770 | CDP Bazaar | 2026-12-21 | **0 days** |
 
 *The `age of that figure` column is not a decoration: it is the number that was missing, and it is read from each figure's own `as_of` rather than typed. **A source that publishes no build date is shown as such, not as fresh.** The nsgoods rows are inside the 2-day threshold on this run; the Bazaar rows show **0 days** because that catalogue is walked on this run.*
 
-**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **51,209** rows, and this run walked **52 pages** to count them.*
+**The Bazaar is PAGINATED, and this document used to quote one page as the catalogue.** *`limit=1000` is a page size; the endpoint's own `pagination.total` reads **51,166** rows, and this run walked **52 pages** to count them.*
 
-*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 51,209-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
+*Every figure this project published from this endpoint before 18.12.2026 — "3 of 1,000", "2 of 1,000", "581 distinct hosts" — was a count over the first page of a 51,166-row catalogue.* **It was found by accident, while looking for a duplicated row, because 1,000 is a suspiciously round number to find.**
 
-**THIS RUN'S WALK DID NOT COVER THE CATALOGUE: 51,210 rows of 51,209.** *Every figure derived from the walk — the rows walked, the distinct hosts, the largest host's share, our own row count — is a count over PART of the catalogue on this run and must not be used as a denominator without saying so. The catalogue total itself still comes from `pagination.total` and is unaffected; only the walk is short.*
+**THIS RUN'S WALK DID NOT COVER THE CATALOGUE: 51,165 rows of 51,166.** *Every figure derived from the walk — the rows walked, the distinct hosts, the largest host's share, our own row count — is a count over PART of the catalogue on this run and must not be used as a denominator without saying so. The catalogue total itself still comes from `pagination.total` and is unaffected; only the walk is short.*
 
-**No offset came back short — and that is still not completeness.** *The walk read **51,210 rows** against a `pagination.total` of **51,209**, i.e. **1 rows past the end the source promised**: rows re-served because the list shifted under a numeric offset, so the same row can be read twice while the total stays put.* **Nothing is reported missing, and nothing is claimed complete either:** *the two counts disagree, so the walked set is printed as `51,210 rows this run read` and never as the catalogue's size.*
+**The offsets that came back SHORT, named rather than counted:** *each of these returned fewer rows than the `pagination.total` read on the same page said that offset owed.*
+
+| offset | rows returned | rows owed there | rows missing |
+|---|---|---|---|
+| 51,000 | 165 | 166 | 1 |
+
+*The walk STOPS at the first short page, which is correct for a stable list and is exactly what leaves the gap on a live one: this walk pages with `limit=1000` and a numeric `offset`, so a row added or removed between two pages shifts what a later offset returns.* **The gap is reported rather than patched on purpose — a second read of a short offset answers with whatever now sits there, not with the rows that were missed, so a patched walk would claim a coverage it still does not have.** *And the walked count is never used as the catalogue's size.*
 
 ### Read this before quoting any market percentage below
 
@@ -129,7 +135,7 @@
 
 *And it is worth stating what the floor means, because it cuts both ways: the 25th place is eight payers, so a board this shallow does not need ten customers to admit us — it needs eight, of which at least one actually behaves like a customer.*
 
-**Concentration of the catalogue:** *the largest single host holds **2.81%** of the **51,210 rows** this run walked — **not** of the 51,209 in the catalogue. **The walk did NOT cover the catalogue's own total** on this run, so these two denominators are different numbers and the share above is over the walked set only — *it must never be quoted as a share of the 51,209-row catalogue*.*
+**Concentration of the catalogue:** *the largest single host holds **2.78%** of the **51,165 rows** this run walked — **not** of the 51,166 in the catalogue. **The walk did NOT cover the catalogue's own total** on this run, so these two denominators are different numbers and the share above is over the walked set only — *it must never be quoted as a share of the 51,166-row catalogue*.*
 
 ### Two payabilities, and why they are not one number
 
@@ -148,7 +154,7 @@
 |---|---|---|---|
 | classified payer addresses | 2,736 | CipherHouse | 2026-12-20 23:12:28 UTC |
 | share behaving like scripts | 63.4% | CipherHouse | 2026-12-20 23:12:28 UTC |
-| top-10 hosts' share of Bazaar rows | 18.93% | CDP Bazaar | 2026-12-21 |
+| top-10 hosts' share of Bazaar rows | 18.92% | CDP Bazaar | 2026-12-21 |
 
 **A correction they published about themselves, carried here because it is the same defect class this project keeps finding:** *their window math assumed 2 s blocks until 6 Dec, so figures published before then covered ~3 days, not 30*
 
@@ -166,10 +172,10 @@
 
 ## 3. Our place
 
-*Computed from the field above at 2026-12-21T15:35:29Z. A null is ABSENT, which is not the same as being last.*
+*Computed from the field above at 2026-12-21T16:14:34Z. A null is ABSENT, which is not the same as being last.*
 
 * **x402 Trust:** **not on the graded board** — *absent from the graded board.*
-* **CDP Bazaar:** **17 rows** listed of 51,210 resources from 3,770 distinct hosts (**0.033%**).
+* **CDP Bazaar:** **17 rows** listed of 51,165 resources from 3,770 distinct hosts (**0.033%**).
   * Our listed paths: `/api/arb/opportunities`, `/api/bot-status`, `/api/sales`, `/api/stats`, `/api/v1/demand-census`, `/api/v1/endpoint-demand`, `/api/v1/signal`, `/api/v1/verify-seller`, `/api/v1/whaleflow`, `/mcp#get_arbitrage_opportunities`, `/mcp#get_bot_status`, `/mcp#get_demand_census`, `/mcp#get_market_stats`, `/mcp#get_onchain_sales`, `/mcp#get_trading_signal`, `/mcp#get_whale_flow`, `/mcp#verify_seller_receiver`
 * **Price:** our floor is **$0.005** against a market median of **$0.005** — *at or below the median.*
 
@@ -182,8 +188,7 @@
 
 | what | was | now | change |
 |---|---|---|---|
-| `field.bazaar_rows_returned` | 51212 | 51210 | -2 |
-| `field.bazaar_distinct_hosts` | 3768 | 3770 | 2 |
+| `field.bazaar_rows_returned` | 51210 | 51165 | -45 |
 
 *The series is the product: this document is regenerated daily and each run appends one point.*
 
