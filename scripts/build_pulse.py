@@ -522,7 +522,13 @@ def src_trust():
 
 
 def src_x402apis():
-    """A MERGED CLAIMED CATALOGUE THAT LISTS US, and the first of the three populations.
+    """A MERGED CLAIMED CATALOGUE, and the first of the three populations.
+
+    **THE SECOND AND THIRD WORDS USED TO READ "THAT LISTS US", AND OUR OWN MEASUREMENT SAYS
+    IT DOES NOT.** *`names_us` has been `False` on every run in `PULSE_SERIES.jsonl` since
+    17.12.2026 -- 34 runs -- so the claim was never supported by the field that exists to
+    test it.* **Left as a correction rather than quietly deleted, because "a directory lists
+    us" is the kind of sentence that gets copied into a letter.**
 
     WHAT IT IS, and it is why it is named as a POPULATION rather than as "the market":
     x402apis aggregates the CDP Bazaar, providers' own OpenAPI documents and x402-list.com,
@@ -531,6 +537,23 @@ def src_x402apis():
     `https://x402apis.com/index.md` reads **131,417 endpoints from 4,976 providers** while
     the homepage HTML read **131,415 endpoints from the same 4,976 providers** in the same
     hour -- *the count is live, and two renderings of one page differed by two.*
+
+    **AND IT REORDERED ITS OWN SENTENCE ON 21.12.2026**, which is a change to the PAGE rather
+    than to the market and had to be read as one. *The homepage now prints*
+
+        2,937 Providers listed   145,397 endpoints
+
+    *where it used to print "N Endpoints listed" beside "From N providers".* **Endpoints rose
+    131,415 -> 145,400 across those three days and PROVIDERS FELL 4,976 -> 2,937.** *The two
+    move in opposite directions, and neither is a measurement of the market: this is one
+    claimed catalogue, and a provider count that falls by 41% while its endpoint count rises
+    is a change in how it groups hosts at least as much as a change in who is trading.* **Both
+    readings are kept rather than the newer one alone, because the delta between them is the
+    only part of this that is ours.**
+
+    **AND THE THIRD FIGURE IT USED TO PRINT IS GONE.** *"N M Paid calls, 30 days" no longer
+    appears on the homepage, so that key is written only when the sentence is still there.*
+    **The parser reads both word orders; the block in `src_populations` says why that matters.**
 
     **IT PUBLISHES NO as_of DATE FOR ANY OF THESE COUNTS.** So every figure below carries
     `as_of = "no date published"` rather than a timestamp of ours: our read time is
@@ -1007,27 +1030,57 @@ def src_populations():
     st, body = get("https://x402apis.com/")
     if st == 200:
         txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
-        m = re.search(r"(\d[\d,]*)\s*</?[^>]*>?\s*Endpoints listed|"
-                      r"Search\s+(\d[\d,]*)\s+Endpoints listed", txt)
-        if not m:
-            m = re.search(r"(\d[\d,]{3,})\s+Endpoints listed", txt)
-        n = None
-        if m:
-            n = int(next(g for g in m.groups() if g).replace(",", ""))
-        mp = re.search(r"From\s+(\d[\d,]*)\s+providers", txt)
+        # ── THE PAGE REORDERED ITS OWN SENTENCE ON 21.12.2026 ───────────────────────
+        #
+        # Until that day the homepage read "N Endpoints listed" beside "From N providers".
+        # From it, the same two numbers are printed the other way round:
+        #
+        #     Search 2,937 Providers listed 145,397 endpoints. 201 new this week
+        #
+        # **Both forms are read, newest first, and the old one is kept rather than
+        # replaced**, because a third party's wording is not ours to freeze and it may change
+        # back. *The failure this prevents is the one that turned the pulse workflow red on
+        # 21.12.2026: the page answered HTTP 200, so the source counted as READ, the old
+        # sentence no longer matched, and the figure came out `None` -- a source marked
+        # readable and carrying no number, which is exactly what `figure_or_named` in the
+        # pulse test exists to refuse.* **A parser that only knows yesterday's sentence
+        # reports a healthy source as an empty one, and the check that catches it blames the
+        # document rather than the parser.**
+        pair = re.search(r"([\d,]+)\s+Providers listed\s+([\d,]+)\s+endpoints", txt, re.I)
+        if pair:
+            providers_raw, endpoints_raw = pair.group(1), pair.group(2)
+            pair_method = ("the paired sentence on the rendered homepage, 'N Providers "
+                           "listed N endpoints' -- their order since 21.12.2026")
+        else:
+            m = re.search(r"(\d[\d,]*)\s*</?[^>]*>?\s*Endpoints listed|"
+                          r"Search\s+(\d[\d,]*)\s+Endpoints listed", txt)
+            if not m:
+                m = re.search(r"(\d[\d,]{3,})\s+Endpoints listed", txt)
+            endpoints_raw = next(g for g in m.groups() if g) if m else None
+            mp = re.search(r"From\s+(\d[\d,]*)\s+providers", txt)
+            providers_raw = mp.group(1) if mp else None
+            pair_method = ("the sentences this page used until 21.12.2026, 'N Endpoints "
+                           "listed' beside 'From N providers'")
+        n = int(endpoints_raw.replace(",", "")) if endpoints_raw else None
         out["x402apis_endpoints"] = figure(
             n, "x402apis", "no date published",
-            "the count rendered on x402apis.com's homepage; it publishes no catalogue API",
+            pair_method,
             note=("a CLAIMED population: x402apis aggregates the CDP Bazaar, providers' "
                   "OpenAPI documents and x402-list.com, so it is larger than the Bazaar "
                   "because it merges sources rather than because it is a bigger market. "
                   "THEIR PAGE CARRIES NO as_of DATE, so 'no date published' is stated "
                   "rather than left blank: a figure whose age is unknown is a weaker figure, "
                   "and the reader deserves to know which kind they are looking at"))
-        if mp:
+        if providers_raw:
             out["x402apis_providers"] = figure(
-                int(mp.group(1).replace(",", "")), "x402apis", "no date published",
-                "the provider count rendered beside it")
+                int(providers_raw.replace(",", "")), "x402apis", "no date published",
+                "the provider count rendered beside it, in the same sentence")
+        # AND THE THIRD FIGURE THIS PAGE USED TO RENDER IS GONE, which is a finding rather
+        # than a silence. Until 21.12.2026 it printed "N M Paid calls, 30 days"; the
+        # homepage no longer carries that sentence, so the key below is written only when
+        # the page still publishes it. *Recorded here because an absent key and a zero look
+        # the same to a reader, and the difference is whether the source stopped publishing
+        # or we stopped reading.*
         mr = re.search(r"([\d.]+)M\s+Paid calls, 30 days", txt)
         if mr:
             out["x402apis_paid_calls_30d_millions"] = figure(

@@ -39,8 +39,35 @@ jobs:
           python-version-file: ".python-version"
       - name: Any label running on evidence that expired?
         run: python scripts/remeasure_labels.py --check
-      - name: Is this month's demand-census snapshot taken?
-        run: python scripts/check_census_snapshot.py
+      # ── THE CENSUS CHECK IS NOT RUN HERE EITHER, AND IT TOOK A RED JOB TO SEE WHY ────────
+      #
+      # The step that stood here was:
+      #
+      #     - name: Is this month's demand-census snapshot taken?
+      #       run: python scripts/check_census_snapshot.py
+      #
+      # **It was put here on 20.12.2026, when the same step was removed from `ci.yml`, on the
+      # stated ground that this is "the scheduled job, which runs where the data IS".** *That
+      # ground is false, and the file above it says so: this job is `runs-on: ubuntu-24.04`,
+      # a GitHub-hosted runner that clones THIS repository — the public one, where `snapshots/`
+      # is gitignored on purpose because the data is private.*
+      #
+      # So the check ran every day on a machine with no archive, reported
+      # `archived months: (none)`, and failed. **Measured on run 50805013987, 21.12.2026:
+      # "census snapshot for 2026-12: MISSING and overdue", exit 1.** *A scheduled check that
+      # fails every day is a check nobody reads, which is worse than no check, because the
+      # red is indistinguishable from the day it is right.*
+      #
+      # **The lesson is not about this script. It is that "the data is there" was asserted
+      # about a runner without reading the runner.** *Both workflows use hosted runners and
+      # neither has private data; the only difference between them is the schedule.*
+      #
+      # WHERE IT RUNS NOW: by the operator, on the machine that holds the archive, as a
+      # monthly duty with a date on it — the snapshot is due by the 20th and the command is
+      # `python scripts/check_census_snapshot.py`. **The check stays strict** — it exits 1
+      # whenever the month is not archived, and a test forbids teaching it to pass vacuously.
+      # *The archive itself now reaches the service through the build-time clone of
+      # `kristo-intelligence-data`; see HANDOVER §FB.*
 
   addresses:
     # THE LIVE SURFACE, CHECKED ONCE A DAY, ADDED 07.12.2026.
