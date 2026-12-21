@@ -240,3 +240,40 @@ exemption, prove it still refuses.* **A Bulgarian file created in `docs/` and st
 exit 1 and print `not-English: docs/_lang_guard_probe.md`; the probe was then deleted by exact path.**
 *Widening a guard without watching it fail is how a guard becomes a decoration.*
 
+---
+
+## 14. A PARTIAL VIEW OF A SURFACE IS NOT THE SURFACE
+
+**What happened (21.12.2026), twice in one morning, both times to the owner rather than to me.**
+
+**FIRST: I sent him to comment on a post that does not exist.** *The home feed of a community site
+shows a large "Featured Member" card, and I read it as a post.* **It is a profile shown as an
+advertisement, and it has no comment box, because there is nothing to comment on.** *The owner spent
+the better part of an hour opening profiles and scrolling, asking three times where the button was.
+The posts were further down the same page the whole time, below an onboarding checklist I had told
+him to scroll past and then stopped describing at.*
+
+**SECOND, and this one reached a subagent: my brief said the new paid route needed no free sample and
+that `/api/v1/receiver-check` had none either.** *Both were false.* **Receiver-check has a sample, two
+tests fetch `<route>/sample` for every route in the vitrine, and the route would have failed both.**
+*The subagent found it because it ran the tests; I had asserted it because I had seen the route
+without its sample in the two files I happened to read.*
+
+**WHY THEY ARE ONE MISTAKE.** *In both cases I described a structure — where a control is, what a
+surface contains — from a PARTIAL VIEW of it: a screenshot with the bottom cut off, a file read
+without the test that reads it.* **And in both cases the description sounded confident, which is what
+made it expensive: the owner does not check me, and a subagent with a wrong brief spends its time
+discovering that the brief is wrong.** *The subagent turned out to be the better model here: when its
+brief was wrong it said so, item by item, in its report. That is the behaviour to copy.*
+
+**THE CHECK:** *before telling anyone where a control is or what a surface contains, name the view
+that shows it. If the view is a screenshot, the view is partial — and "I do not know where that is,
+show me the page" is a complete and cheap answer.* **And when writing the same claim into a brief, the
+brief must carry the uncertainty rather than the conclusion:** *"I believe X, verify it" costs one
+line and saves an afternoon.*
+
+**AND THE PART WORTH KEEPING:** *the owner's own words, rendered from his Bulgarian because this
+document is English — "I cannot find my way around any of this" — are the signal.* **When the person
+being instructed loses the thread twice, the instruction is wrong, not the person. He said it three
+times before I stopped sending him to profiles.**
+
