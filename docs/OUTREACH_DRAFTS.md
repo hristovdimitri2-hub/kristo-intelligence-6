@@ -5702,3 +5702,55 @@ Kristo Intelligence
 **Register:** *the pitch answered without offence and without a sale, the overlap named plainly, and the one
 number in it taken seriously — asking for the window, the listing count and the exclusions, because the same
 number without its denominators is the thing both sides have spent a week refusing to publish.*
+
+---
+
+## CI. Tickspan — the free report, without asking you to pick anything first (21.12.2026)
+
+**To:** `tjxoals455@gmail.com` — the party who asked, on 19.12, whether we license independent reference data
+for attribution checks, and whether a one-time internal-use licence "would fit a paid budget".
+
+**Why this letter exists, and it is a correction of our own:** *§CF answered his question with the product, the
+four checks and the price — and then closed by asking him to name a receiver and a window before we would show
+him anything.* **Two days of silence followed.** *A buyer who asks "does this fit a budget" and receives seven
+hundred words plus a request for input has been given work, not an answer.* **This one leads with the free
+sample, which needs nothing from him, and answers his question in one sentence before it asks for anything.**
+
+**And it is the only inbound commercial inquiry this service has ever had about the $25 product** — which is
+why the follow-up is worth more than a nudge. *The owner's own read, twice now, is that this product is the
+strongest thing here; this is the first evidence from outside that anybody agrees.*
+
+**Subject:** `Re: You asked about a receiver — here is the shape, free, before you decide`
+
+```
+One correction to my last letter, and it is the useful part: it asked you to do work
+before showing you anything. It ended by asking you to pick a receiver and a window
+before I would show you the shape. That was the wrong order.
+
+So here is the shape now, and it costs you nothing and needs no wallet:
+
+  https://kristo-intelligence-api.onrender.com/api/v1/receiver-check/sample
+
+That is a real response with example values — the same four checks and the same five
+cannot-claim lines a paid run returns. Read it before you decide anything. If those four
+checks do not answer the question you actually have, tell me and I will say so rather
+than sell you the report.
+
+And the question you asked, answered plainly this time: yes, a one-time internal-use
+licence for aggregate checks is something we will sell. $25 for one receiver and one
+window, and that includes the chain read. Your offer to cover the initial transfer cost
+is not needed — we read the chain ourselves, and nothing has to move for us to measure
+what moved.
+
+If you send me the receiver from your 554-transfer sample and the window, I will run the
+real report against it and send it to you before you pay anything. One address is all I
+need. I would rather you check the arithmetic against your own case than take my word
+for the shape of it.
+
+Dimitri
+Kristo Intelligence
+```
+
+**Register:** *short, the deliverable first, the question answered in one sentence, and exactly one thing
+asked for — an address. The previous letter's failure was not its content but its order.*
+
