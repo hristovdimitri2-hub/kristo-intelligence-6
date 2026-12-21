@@ -30,64 +30,55 @@
 ## 3. Лансирай проекта си
 
 **Къде:** AI Lounge → **Изграждане** (Build) → **Лансирай проекта си**.
-*Безплатно до края на декември, и след като го пуснеш, всички разработчици в същата категория
-получават известие.*
+Адресът на формата е `lounge.ai/launch`.
 
-**Какво се попълва:**
+> **БЕЗПЛАТНО ДО 31 ДЕКЕМВРИ, И ОТ 1 ЯНУАРИ Е ЧАСТ ОТ PRO.** *Тоест това е единственото от
+> осемте, което има срок. Направи го първо.*
 
-**Име на проекта**
-```
-Kristo Intelligence
-```
+**Формата иска само три неща.** *Няма поле за категория, за цени и за дълго описание — затова
+текстът тук е различен от първоначалния: събрано е в едно поле.*
 
-**Едно изречение (tagline)**
+**Връзка** (полето с `https://`)
 ```
-Check a seller before you pay it — a live x402 API for AI agents on Base.
+https://kristo-intelligence-api.onrender.com/
 ```
+*Това е страницата, не суровото API — проверено, коренът отговаря с истинска HTML страница.*
 
-**Категория**
+**Име** („Какво пускате на пазара?“)
 ```
-Developer tools / AI infrastructure / Agent payments
-```
-
-**Линк**
-```
-https://kristo-intelligence-api.onrender.com
+Kristo Intelligence — x402 API for AI agents on Base
 ```
 
-**Хранилище**
+**Какво прави и за кого е предназначено**
+*(подсказката иска три неща: какво прави, какво е новото, и какво искаш от членовете — звезди,
+обратна връзка, първи потребители. Текстът по-долу ги покрива и трите.)*
 ```
-https://github.com/hristovdimitri2-hub/kristo-intelligence-6
+What it does: a live x402 API on Base for AI agents. Agents pay per call in USDC
+— no signup, no API keys, no subscription, from $0.005. The flagship route
+answers the question an agent has right before it pays a stranger: give it any
+Base address and it reads that address's incoming USDC from the chain and returns
+the distinct payers, repeat-payer concentration, and treasury flows separated
+out — and it says so when its own read was partial, so a thin read reports as a
+floor and never as a zero.
+
+Who it is for: developers building agents that have to decide whether to trust a
+counterparty before spending.
+
+What is new: a $25 monthly census delta — what moved in this market month over
+month, which agents appeared, which stopped and which came back — and a $25 full
+audit of any single receiver. Every paid route has a free /sample twin, so the
+shape can be seen before anything is spent.
+
+What I would like from members: feedback, and stars on the repository. I would
+rather be told where it breaks than be told it looks good. If you build agents
+that pay for data, point one at this and tell me what happened.
+
+Repo: https://github.com/hristovdimitri2-hub/kristo-intelligence-6
 ```
 
-**Описание**
-```
-AI agents are starting to pay for things on their own, and the first thing an
-agent needs before it pays a stranger is to know whether that stranger is real.
-Nothing on the rail answers that today.
+**Изображения** — по избор, до четири. *Може да се пропусне; нищо не се губи.*
 
-Kristo Intelligence is a live x402 API on Base that answers it from the chain.
-Give it any Base address and it reads that address's incoming USDC and returns
-the distinct payers, how concentrated they are, how much of the flow is treasury
-rather than customers, and an explicit statement of how much of the window it
-actually read — so a thin read reports as a floor and never as a zero. It is the
-one route here that reads live chain logs per call.
-
-The rest of the surface is market data and reports: trading-agent signals, whale
-flow, arbitrage spreads, market stats, a full $25 audit of any single receiver,
-and a $25 monthly census delta that says what moved in this market month over
-month.
-
-The rule I work by is that the measurement gets published rather than the pitch.
-My own trading-signal track record is a losing one and it ships free with every
-paid response. Every claim in the repository carries a date and a source, and
-says whether it is a measurement or an inference.
-
-No signup, no API keys, no subscription. Pay per call in USDC, from $0.005.
-
-What I want from this community is in the post below: somebody building agents
-that pay for data, who will point one at this and tell me where it breaks.
-```
+**Връзка към видеото** — по избор. *Също може да се пропусне.*
 
 ---
 
