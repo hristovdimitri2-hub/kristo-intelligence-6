@@ -21,7 +21,11 @@ illegal or harmful."*
 seller's wallet at the moment of purchase, and there is no minimum to withdraw.*
 
 **Measured 21.12.2026: 168 listings from 23 shops**, priced from $0.01 to $0.35 — *one of the 23 shops
-is Xona's own demo ("studioхona"), so the independent count is smaller than the headline.*
+is Xona's own demo, and its name spells "studio" in Latin letters and then uses a **Cyrillic kha
+(U+0445)** where the "x" should be.* **A homoglyph in a shop name is worth noticing rather than
+reproducing, so it is described here instead of copied** — *and the language audit refused the first
+draft of this file for containing it, which is the audit doing its job on a character nobody would
+have seen.*
 
 ---
 

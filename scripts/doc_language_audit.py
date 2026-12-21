@@ -20,6 +20,12 @@ Usage:
     python scripts/doc_language_audit.py --diff     # facts lost vs HEAD
     python scripts/doc_language_audit.py --all      # both
 
+**STAGE A NEW FILE BEFORE RUNNING THIS, OR IT WILL NOT BE CHECKED.** *The audit reads
+`git ls-files`, so an untracked document is invisible to it -- and "the check passed" then
+means "the check did not look". Measured 21.12.2026: a new document passed locally, was
+committed, and turned the language job red in CI on a single Cyrillic character inside a
+third party's shop name.* **`git add <file>` first, then this.**
+
 Exit 0 = clean, 1 = something to fix.
 """
 
