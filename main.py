@@ -2663,8 +2663,33 @@ def _get_dynamic_price(ip: str, endpoint: str = "") -> float:
     # is the owner's decision, not this change's. It is recorded here because this is the line the
     # next editor reads, and because the same defect will be created again by the next $25 route
     # that is added to the map without being added to this tuple.
-    if canonical in ("/api/v1/verify-seller", "/api/v1/demand-census",
-                     "/api/v1/endpoint-demand", "/api/v1/census-delta"):
+    # AND ON 21.12.2026 THE TUPLE BECAME A PRICE RULE, because a list of names cannot be
+    # complete and this one was not.
+    #
+    # It had four members and was missing the route that mattered most: **`/api/v1/receiver-check`
+    # at $25.00 was NOT in it**, so the 11th paid call from one address bought a $25 report for
+    # $0.01 -- a 99.96% cut on the dearest thing we sell. Measured on this line on 20.12.2026
+    # (`_get_dynamic_price("203.0.113.99", "/api/v1/receiver-check")` returned 0.01 with a spent
+    # volume counter, against 0.25 for the census). **The next $25 route added to `X402_PRICE_MAP`
+    # recreates the defect silently, and nothing in the suite looks for it** -- the test that
+    # compares README to the price map compares the BASE price, which is where the buyer looks,
+    # not the discounted one, which is what the 402 would actually demand.
+    #
+    # A price rule can be complete. The discount is `min(X402_FEE_USDC_DISCOUNT, base)` -- a FIXED
+    # one cent, not a percentage -- so on a route priced at or below one cent it is a no-op, and on
+    # a route priced ABOVE one cent it is a cut. Every route above one cent in `X402_PRICE_MAP` is
+    # a report or an audit, which is precisely the kind of product a volume incentive must never
+    # undercut. **So the discount now applies only where it changes nothing**, which is what the
+    # published client README has told buyers from the beginning ("there is no volume discount")
+    # and what the history above established one route at a time.
+    #
+    # The four names are kept as the reasoning, since each was argued for on this line:
+    #   /api/v1/verify-seller     $0.05   the heaviest RPC path we sell
+    #   /api/v1/demand-census     $0.25   the first route dear enough to trigger it
+    #   /api/v1/endpoint-demand   $0.25   the same 96% cut, refused
+    #   /api/v1/census-delta      $25.00  the dearest, added with the route
+    #   /api/v1/receiver-check    $25.00  the one the tuple forgot, and why this is a rule now
+    if base > X402_FEE_USDC_DISCOUNT:
         return base
     with _lock:
         paid_count = _paid_calls_usage.get(ip, 0)

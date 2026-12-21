@@ -129,13 +129,20 @@ rather than a live scan, because `eth_getLogs` is chunk-capped, and an endpoint
 nobody has measured yet is refused with `payment_taken: false` rather than sold
 an empty aggregate.
 
-`/api/v1/demand-census` is the dearest call here and the only one that sells a
-**measurement rather than data**: the per-agent demand table behind this
-service's own paywall — every user agent that reached a 402, when it first and
-last arrived, how many requests it made and whether it ever paid, plus every
-payment attempt by outcome. The aggregate and the method are public in
-[`docs/X402_DEMAND_CENSUS.md`](docs/X402_DEMAND_CENSUS.md); the per-agent table
-is the part that is sold.
+`/api/v1/demand-census` sells a **measurement rather than data**: the per-agent
+demand table behind this service's own paywall — every user agent that reached a
+402, when it first and last arrived, how many requests it made and whether it
+ever paid, plus every payment attempt by outcome. The aggregate and the method
+are public in [`docs/X402_DEMAND_CENSUS.md`](docs/X402_DEMAND_CENSUS.md); the
+per-agent table is the part that is sold.
+
+`/api/v1/census-delta` is the same table **month over month** — what moved
+between two dated readings of it: which agents appeared (*a minimum, not a
+count*), which stopped, which came back, and how the totals changed. It is the
+dearest call here at **$25.00**, together with `/api/v1/receiver-check`, and
+neither is reachable by the volume discount — that is a rule about price rather
+than a list of names, so a dearer route added later cannot be discounted by
+accident.
 
 Every one of them has a **free `/sample` twin** returning the real response
 shape with example data — see the discovery list below. Try the shape before
@@ -257,7 +264,7 @@ blockchain/wallet.py     # Base wallet, USDC transfers, on-chain verification
 scripts/                 # On-chain recon tools, demo agent, E2E helpers
 examples/demo_agent/     # Public reference x402 client
 docs/                    # Audit reports, recon findings, outreach docs
-tests/                   # Test suite (2143 tests)
+tests/                   # Test suite (2144 tests)
 ```
 
 ## Verification
@@ -271,7 +278,7 @@ tests/                   # Test suite (2143 tests)
   canonical v2 challenges (CAIP-2 `eip155:8453`, atomic units, bazaar schema)
 - **23/23 adversarial audit** (mystery-agent simulation, 2026-08-29 — a dated
   snapshot; see the banner in `docs/MYSTERY_AGENT_REPORT.md`)
-- **2143 automated tests** in this repository
+- **2144 automated tests** in this repository
 
 ## Docs
 

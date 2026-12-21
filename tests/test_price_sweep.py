@@ -381,6 +381,49 @@ def test_the_live_402_challenge_matches_the_price_map(client):
         assert accepts[0]["payTo"].lower() == main.X402_RECEIVER_ADDRESS.lower()
 
 
+def test_the_volume_discount_never_undercuts_a_report(client):
+    """A fixed one-cent discount must not price a $25 report.
+
+    Written 21.12.2026, because it was LIVE until the commit beside it:
+    `/api/v1/receiver-check` at $25.00 was absent from the tuple
+    `_get_dynamic_price` enumerates, so the 11th paid call from one address was
+    quoted **$0.01** for a $25 report -- a 99.96% cut, on the dearest product we
+    sell. *Measured, not suspected:* with a spent volume counter the function
+    returned 0.01 for that route against 0.25 for the census.
+
+    The fix was to stop enumerating names and test the PRICE, so the next dear
+    route cannot be discounted by accident. **This asserts the rule rather than
+    the five names**, and the `assert dear` below is the half that keeps it from
+    going quietly vacuous -- a rule with nothing priced above the threshold is a
+    rule no longer being tested.
+    """
+    _test_client, main = client
+    ip = "198.51.100.7"
+    with main._lock:
+        main._paid_calls_usage[ip] = main.X402_VOLUME_THRESHOLD + 1
+    try:
+        dear = {endpoint: float(price)
+                for endpoint, price in main.X402_PRICE_MAP.items()
+                if float(price) > main.X402_FEE_USDC_DISCOUNT}
+        assert dear, (
+            "no route is priced above the %s discount, so this test asserts "
+            "nothing" % main.X402_FEE_USDC_DISCOUNT)
+        for endpoint, base in dear.items():
+            charged = main._get_dynamic_price(ip, endpoint)
+            assert charged == round(base, 6), (
+                "%s is priced at $%s, but a caller past the %s-call volume "
+                "threshold is quoted $%s" % (
+                    endpoint, base, main.X402_VOLUME_THRESHOLD, charged))
+    finally:
+        with main._lock:
+            main._paid_calls_usage.pop(ip, None)
+
+    # The route the tuple forgot, and the route whose arrival proved the tuple
+    # could not be trusted. Both are $25 and neither may ever be discounted.
+    for endpoint in ("/api/v1/receiver-check", "/api/v1/census-delta"):
+        assert float(main.X402_PRICE_MAP[endpoint]) == 25.0
+
+
 def test_the_telegram_vip_button_quotes_the_config_price(client):
     """The bot's own product price comes from config, not from a literal."""
     _test_client, main = client
