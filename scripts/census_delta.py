@@ -30,12 +30,38 @@ from datetime import datetime, timezone
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-#: Where the two archived readings live, in the order they are looked for. *The private checkout is
-#: first because that is where they are; the public one is kept as a fallback so a reader who copied the
-#: files in gets the same answer.*
+#: The directory the private checkout lands in when the SERVICE builds, and the name
+#: `scripts/record_arrival_windows.py` already reads. *Kept identical so the two agree on where
+#: the private data is instead of each guessing.*
+KRISTO_DATA_DIR = os.environ.get("KRISTO_DATA_DIR", os.path.join(ROOT, "kristo-data"))
+
+#: Where the two archived readings live, in the order they are looked for.
+#:
+#: ── THE TWO DEPLOYED PATHS COME FIRST, AND THE ORDER IS THE LESSON ──────────────────────────
+#:
+#: Until 21.12.2026 this list held ONLY the two local paths. **So the route worked on the machine
+#: that wrote it and was unable to sell on the deployment**, and the failure was invisible from
+#: both ends:
+#:
+#:   * the Render build command clones the private repository to `./kristo-data`, so on the
+#:     service the archive is at `/opt/render/project/src/kristo-data/snapshots/archive` --
+#:     *a directory neither candidate named;*
+#:   * `/api/v1/demand-census` had worked in production for a month because
+#:     `KRISTO_DEMAND_CENSUS_SNAPSHOT` names its file explicitly. **This route was written
+#:     without the equivalent, and nothing noticed, because "no archive" and "an archive holding
+#:     one reading" produce the same generic refusal.**
+#:
+#: **The general shape is worth keeping: a path list built by looking at your own machine is a
+#: description of your machine.** *Two of these four are true on a laptop and two are true on the
+#: service, and a route that is only ever tested where it was written cannot tell which it got.*
+#:
+#: `KRISTO_CENSUS_ARCHIVE` is the explicit override, the same shape the demand census uses, for a
+#: deployment that puts the data somewhere else again.
 ARCHIVE_CANDIDATES = [
-    os.path.join(ROOT, "snapshots", "archive"),
+    os.environ.get("KRISTO_CENSUS_ARCHIVE", ""),
+    os.path.join(KRISTO_DATA_DIR, "snapshots", "archive"),
     os.path.join(os.path.dirname(ROOT), "kristo-intelligence-data", "snapshots", "archive"),
+    os.path.join(ROOT, "snapshots", "archive"),
 ]
 
 

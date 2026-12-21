@@ -604,3 +604,93 @@ def test_a_log_line_that_is_not_ours_is_ignored():
     for line in ("", "DC", "DC nope", "TA 1/1 abc",
                  "2026-11-24 demand census job starting"):
         assert census._chunk(line) is None
+
+
+# ── the census DELTA's archive, which is a different file in a different place ───────────────
+
+CENSUS_DELTA_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "scripts", "census_delta.py")
+
+
+def _load_census_delta_fresh(name):
+    """Load `scripts/census_delta.py` as a NEW module, so the env is read again.
+
+    Deliberately not `importlib.reload`: reloading mutates the module object every other test
+    shares, and a test that changes its neighbours is worse than no test.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, CENSUS_DELTA_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_deployed_data_directory_is_searched_for_the_archive(tmp_path, monkeypatch):
+    """A path list built by looking at your own machine describes your machine.
+
+    THE DEFECT THIS PINS, measured on the live service on 21.12.2026. `/api/v1/census-delta`
+    answered a correct $25 402 and could not deliver:
+
+        GET /api/v1/census-delta  (with any credential)  ->  503 no_census_delta_to_deliver
+        GET /api/v1/demand-census (same credential)      ->  401 invalid_standard_payment
+
+    The second line is the control: the demand census IS ready, and gets as far as checking the
+    payment. The difference was a PATH. The Render build command clones the private repository
+    to `./kristo-data`, and `ARCHIVE_CANDIDATES` named only two LOCAL directories, so on the
+    service `find_archive()` returned None. **`/api/v1/demand-census` had worked in production
+    for a month only because `KRISTO_DEMAND_CENSUS_SNAPSHOT` names its file explicitly.**
+
+    So this test builds the DEPLOYED shape -- `<data dir>/snapshots/archive` holding two readings
+    -- points `KRISTO_DATA_DIR` at it, and asserts that `find_archive()` returns it. *Nothing
+    else in the suite touches this module at all, which is why a route that could not sell
+    passed 2,128 tests.*
+    """
+    archive = tmp_path / "snapshots" / "archive"
+    archive.mkdir(parents=True)
+    for name in ("demand_census_2026-11-24.json", "demand_census_2026-12-20.json"):
+        (archive / name).write_text("{}", encoding="utf-8")
+
+    monkeypatch.setenv("KRISTO_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("KRISTO_CENSUS_ARCHIVE", raising=False)
+
+    module = _load_census_delta_fresh("census_delta_deployed_shape")
+    assert module.find_archive() == str(archive), (
+        "the archive at <KRISTO_DATA_DIR>/snapshots/archive is not reached, which is the "
+        "directory the service's build clones the private data into")
+
+
+def test_the_archive_can_be_named_explicitly(tmp_path, monkeypatch):
+    """The override the demand census already had, so a deployment can put the data anywhere."""
+    archive = tmp_path / "somewhere" / "else"
+    archive.mkdir(parents=True)
+    (archive / "demand_census_2026-11-24.json").write_text("{}", encoding="utf-8")
+    (archive / "demand_census_2026-12-20.json").write_text("{}", encoding="utf-8")
+
+    monkeypatch.setenv("KRISTO_CENSUS_ARCHIVE", str(archive))
+    monkeypatch.setenv("KRISTO_DATA_DIR", str(tmp_path / "not-here"))
+
+    module = _load_census_delta_fresh("census_delta_override")
+    assert module.find_archive() == str(archive)
+
+
+def test_one_archived_reading_is_not_an_archive(tmp_path, monkeypatch):
+    """`find_archive` finds a DIRECTORY; `load_snapshots` is what refuses a lone reading.
+
+    Kept separate because they fail differently and the difference is what made the deployment
+    bug invisible: a directory holding one file satisfies the first and is refused by the
+    second, and both reach the buyer as the same generic 503.
+    """
+    archive = tmp_path / "snapshots" / "archive"
+    archive.mkdir(parents=True)
+    (archive / "demand_census_2026-11-24.json").write_text("{}", encoding="utf-8")
+
+    monkeypatch.setenv("KRISTO_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("KRISTO_CENSUS_ARCHIVE", raising=False)
+
+    module = _load_census_delta_fresh("census_delta_one_reading")
+    assert module.find_archive() == str(archive)
+    with pytest.raises(SystemExit) as failure:
+        module.load_snapshots(module.find_archive())
+    assert "at least two" in str(failure.value)
