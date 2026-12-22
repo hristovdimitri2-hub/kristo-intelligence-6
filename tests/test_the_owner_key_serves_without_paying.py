@@ -126,3 +126,125 @@ def test_mcp_tools_call_with_a_wrong_key_still_gets_the_challenge(client):
     envelope = r.get_json() or {}
     structured = (envelope.get("result") or {}).get("structuredContent") or {}
     assert structured.get("error") == "payment_required", structured
+
+
+def test_mcp_tools_call_owner_key_is_not_told_to_pay_for_a_tool_that_is_not_ready(client):
+    """An owner call gets the route's own answer, never a bill.
+
+    MEASURED 22.12.2026, after `a86e5dc` was live: `get_whale_flow` still answered
+    `payment_required` with the owner's key, while the other six tools answered free. *The bypass
+    was reached and DID forward the call -- and then fell through to the challenge builder because
+    the route had not answered 200. The whale-flow route answers 503 while its store is empty.*
+
+    **A 402 means "pay me and you will get it".** Answering it to the one caller who is never
+    charged turns a data problem into a fictional bill, and it is the exact failure the bypass was
+    written to remove -- it just removed it from six tools out of seven.
+    """
+    r = client.post("/mcp", headers=_bearer(OWNER_TEST_KEY), json={
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "get_whale_flow", "arguments": {}}})
+    assert r.status_code == 200, r.status_code
+    envelope = r.get_json() or {}
+    result = envelope.get("result") or {}
+    structured = result.get("structuredContent") or {}
+    assert structured.get("error") != "payment_required", (
+        "the owner was told to pay for a tool he is never charged for: %s" % structured)
+    assert r.headers.get("PAYMENT-REQUIRED") is None, "a challenge leaked to the owner"
+
+
+def test_mcp_tools_call_whale_flow_without_a_key_still_gets_the_challenge(client):
+    """And the same tool must still ask anybody else to pay."""
+    r = client.post("/mcp", json={
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "get_whale_flow", "arguments": {}}})
+    envelope = r.get_json() or {}
+    structured = (envelope.get("result") or {}).get("structuredContent") or {}
+    assert structured.get("error") == "payment_required", structured
+
+
+def test_mcp_tools_call_whale_flow_with_a_wrong_key_still_gets_the_challenge(client):
+    r = client.post("/mcp", headers=_bearer("not-the-owner-key"), json={
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "get_whale_flow", "arguments": {}}})
+    envelope = r.get_json() or {}
+    structured = (envelope.get("result") or {}).get("structuredContent") or {}
+    assert structured.get("error") == "payment_required", structured
+
+
+def test_mcp_owner_call_gets_the_route_error_when_its_store_is_down(client, monkeypatch):
+    """THE LIVE DEFECT, REPRODUCED EXACTLY.
+
+    On the live service `/api/v1/whaleflow` answers **503 `whaleflow_store_unavailable`** while its
+    store is not available, and the owner's MCP call for `get_whale_flow` was answered with a
+    `payment_required` challenge instead of that 503. *Measured 22.12.2026 with the real owner key,
+    against the deployment of `a86e5dc`.* The route's 503 comes from the exception below, so
+    raising it here reproduces the live condition rather than approximating it.
+    """
+    import main
+
+    rows, sales = _spy_counters(monkeypatch)
+
+    def broken(**kwargs):
+        raise RuntimeError("store is down, as it is on the live service today")
+
+    monkeypatch.setattr(main.dashboard_db, "whaleflow_summary", broken)
+
+    r = client.post("/mcp", headers=_bearer(OWNER_TEST_KEY), json={
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "get_whale_flow", "arguments": {}}})
+    assert r.status_code == 200, r.status_code
+    result = (r.get_json() or {}).get("result") or {}
+    sc = result.get("structuredContent") or {}
+
+    assert sc.get("error") != "payment_required", (
+        "the owner was told to pay for a store outage: %s" % sc)
+    assert sc.get("error") == "whaleflow_store_unavailable", sc
+    assert sc.get("owner_call") is True, sc
+    assert sc.get("charged") is False, sc
+    assert result.get("isError") is True, "a failed owner call must say it is an error"
+    assert "nothing is charged" in str(sc.get("message", "")), sc.get("message")
+    # The route answers a BUYER, so its own sentence says a payment was recorded and is not lost.
+    # That sentence must not survive as the top-level message -- it is false for this caller --
+    # but it is kept for the record rather than deleted.
+    assert "route_message" in sc, "the route's own wording was dropped instead of kept"
+    assert "payment is recorded" in sc["route_message"], sc["route_message"]
+    assert rows == [], "an owner MCP call must not become a request_log row"
+    assert sales == [], "an owner MCP call must not become a sale"
+
+
+# ── the second challenge builder, which is not the paywall ───────────────────
+
+def test_the_catalog_playground_does_not_charge_the_owner(client, monkeypatch, tmp_path):
+    """THE OTHER PLACE A 402 IS BUILT, found by enumerating them rather than by being told.
+
+    `/api/v1/agents/<id>/playground` raises its own challenge through
+    `_catalog_x402_payment_required_response`, outside `_x402_paywall` -- so the owner bypass in the
+    paywall never sees it, and an owner session testing his own catalogue was throttled as a
+    stranger. *The same defect as `get_whale_flow`, in the one other spot that produces a 402 on its
+    own; the search that found it is `status_code = 402` plus the three challenge builders.*
+    """
+    import main
+    from integrations.catalog_store import CatalogStore
+
+    monkeypatch.setattr(main, "catalog_store", CatalogStore(tmp_path / "catalog.db"))
+    # The demo itself is not what this test is about; the gate in front of it is.
+    monkeypatch.setattr(main, "_run_catalog_agent_demo",
+                        lambda agent, text: {"echo": text})
+
+    def playground(key=None):
+        headers = _bearer(key) if key else {}
+        return client.post("/api/v1/agents/demand-census/playground",
+                           headers=headers, json={"input": "hello there"})
+
+    first = playground()
+    assert first.status_code == 200, first.status_code  # the free one is spent here
+
+    second = playground()
+    assert second.status_code == 402, (
+        "the free playground request was not actually exhausted, so this test proves nothing")
+
+    with_key = playground(OWNER_TEST_KEY)
+    assert with_key.status_code != 402, (
+        "the owner was asked to pay for his own catalogue's playground")
+    assert with_key.status_code == 200, with_key.status_code
+    assert with_key.get_json().get("access") == "owner_key", with_key.get_json().get("access")

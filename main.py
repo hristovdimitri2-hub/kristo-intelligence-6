@@ -10594,7 +10594,18 @@ def api_agent_playground(agent_id: str):
     bearer_token = authorization[7:].strip() if authorization.lower().startswith("bearer ") else ""
     entitlement = _verify_agent_access_token(bearer_token, agent_id) if bearer_token else None
     result = _run_catalog_agent_demo(agent, user_input)
-    if not entitlement and not catalog_store.consume_free_playground_request(
+    # ── THE SECOND 402 IN THIS CODEBASE THAT IS NOT THE PAYWALL, AND THE OWNER IS NOT A BUYER ──
+    #
+    # This route builds its own challenge through `_catalog_x402_payment_required_response`, so the
+    # owner bypass inside `_x402_paywall` never sees it. *Found on 22.12.2026 by enumerating every
+    # place a 402 is produced rather than by waiting for a report -- the same defect as
+    # `get_whale_flow`, in the one other spot that raises a challenge on its own.*
+    #
+    # The owner check comes FIRST so three things happen at once: the playground limit is not
+    # consulted, so an owner call consumes no free slot; the 402 is unreachable for him; and
+    # `record_call` below still does not run, because that needs an entitlement he does not have.
+    # **An owner session testing his own catalogue must not be throttled as a stranger.**
+    if not entitlement and not _is_owner_request() and not catalog_store.consume_free_playground_request(
         agent_id, _playground_client_key_hash(_get_client_ip())
     ):
         return _catalog_x402_payment_required_response(agent)
@@ -10605,7 +10616,9 @@ def api_agent_playground(agent_id: str):
         {
             "ok": True,
             "agent": agent,
-            "access": "active_entitlement" if entitlement else "one_free_playground_request",
+            "access": ("active_entitlement" if entitlement
+                       else "owner_key" if _is_owner_request()
+                       else "one_free_playground_request"),
             "result": result,
         }
     )

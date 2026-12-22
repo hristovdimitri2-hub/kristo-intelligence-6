@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2153
+SUITE_TESTS_PASSED = 2158
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2991,9 +2991,12 @@ def _mcp_dispatch(body):
                 with _app.test_client() as client:
                     resp = client.get(path, query_string=query, headers={
                         "Authorization": request.headers.get("Authorization", "")})
-                owner_body = (resp.get_json(silent=True)
-                              if resp.status_code == 200 else None)
-                if isinstance(owner_body, dict):
+                # THE BODY IS READ WHATEVER THE STATUS, because the answer to show the owner is the
+                # one the route wrote -- and on the live service that answer arrives with a 503.
+                # *Reading it only on 200 was the first version of this fix, and it threw away the
+                # very cause it was written to report.*
+                owner_body = resp.get_json(silent=True)
+                if resp.status_code == 200 and isinstance(owner_body, dict):
                     return "response", {
                         "jsonrpc": "2.0", "id": msg_id,
                         "result": {
@@ -3002,6 +3005,46 @@ def _mcp_dispatch(body):
                             "structuredContent": owner_body,
                         },
                     }
+
+                # ── AND WHEN THE ROUTE DOES NOT ANSWER 200, THE OWNER STILL GETS ITS ANSWER ──
+                #
+                # MEASURED ON THE LIVE SERVICE, 22.12.2026, after `a86e5dc` was deployed:
+                #
+                #     GET /api/v1/whaleflow  with the owner key  ->  HTTP 503 whaleflow_store_unavailable
+                #     MCP get_bot_status     with the owner key  ->  200, data
+                #     MCP get_whale_flow     with the owner key  ->  payment_required   <-- the defect
+                #
+                # **The bypass was reached and DID forward the call.** It then fell through to the
+                # challenge builder because the route had not answered 200 -- so ONE tool out of
+                # seven still told the owner to pay, and the reason was a data problem rather than a
+                # price. *The other six tools worked only because their routes happened to answer
+                # 200 on the day.*
+                #
+                # **A 402 means "pay me and you will get it".** Answering it to the one caller who
+                # is never charged turns an unavailable store into a fictional bill, and it is the
+                # exact failure this bypass was written to remove.
+                detail = dict(owner_body) if isinstance(owner_body, dict) else {
+                    "ok": False, "status": resp.status_code}
+                # THE ROUTE DOES NOT KNOW WHO IS ASKING, SO IT ANSWERS A BUYER. *The 503 above says
+                # "Your payment is recorded and NOT lost" -- to a caller who has not paid and will
+                # not.* Its machine-readable cause is kept; the sentence that assumes a payment is
+                # replaced with the truth rather than left to contradict the note beside it.
+                if "message" in detail:
+                    detail["route_message"] = detail.pop("message")
+                detail["owner_call"] = True
+                detail["charged"] = False
+                detail["message"] = (
+                    "The owner key was accepted, so nothing is charged and no payment is expected. "
+                    "The route answered HTTP %s and this is its answer rather than a price."
+                    % resp.status_code)
+                return "response", {
+                    "jsonrpc": "2.0", "id": msg_id,
+                    "result": {
+                        "content": [{"type": "text", "text": json.dumps(detail)}],
+                        "structuredContent": detail,
+                        "isError": True,
+                    },
+                }
 
             # ── CAN THEY ACTUALLY BUY? ────────────────────────────────────────
             #
