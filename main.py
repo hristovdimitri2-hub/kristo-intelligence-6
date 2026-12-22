@@ -4146,6 +4146,23 @@ def _is_admin_request() -> bool:
     return bool(configured and supplied and hmac.compare_digest(supplied, configured))
 
 
+def _is_owner_request() -> bool:
+    """True when the request carries `Authorization: Bearer <OWNER_API_KEY>`.
+
+    Owner-only bypass of the x402 paywall (owner instruction 22.12.2026), used by
+    the owner's own assistant. Unset or empty OWNER_API_KEY -> always False.
+    `Authorization: Payment ...` (MPP) never matches: it is not a Bearer.
+    """
+    configured = (os.getenv("OWNER_API_KEY", "") or "").strip()
+    if not configured:
+        return False
+    raw = (request.headers.get("Authorization", "") or "").strip()
+    if not raw.lower().startswith("bearer "):
+        return False
+    supplied = raw[7:].strip()
+    return bool(supplied) and hmac.compare_digest(supplied, configured)
+
+
 #: Session key for the one-click operator view of the sales table.
 _OPERATOR_VIEW_KEY = "operator_view"
 
@@ -4909,6 +4926,12 @@ def _build_x402_discovery(base_url: str) -> dict:
 @app.after_request
 def _capture_live_request(response):
     """Store a bounded, credential-free stream for the protected operations view."""
+    # AN OWNER CALL IS NOT TRAFFIC TO COUNT (22.12.2026). It carries the owner's
+    # bearer key, it settles nothing, it is not a payer and not a challenge — so
+    # it must not become a `request_log` row either: the demand census and every
+    # paid-route denominator read that table.
+    if g.get("x402_owner_call"):
+        return response
     try:
         path = request.path
         source = "telegram" if path == "/api/telegram-webhook" else "api" if path.startswith("/api/") else "web"
@@ -8016,6 +8039,11 @@ def _x402_paywall():
         })
         resp.headers["Allow"] = ", ".join(allowed)
         return resp, 405
+
+    # Owner key (22.12.2026): served free, never settled, never a sale or free-tier slot.
+    if _is_owner_request():
+        g.x402_owner_call = True
+        return None
 
     # Always-free endpoints — no paywall
     #

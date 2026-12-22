@@ -290,12 +290,12 @@ PAYER_EVIDENCE = {
         # DATE and the COUNTS have to be written back here by hand. A gate whose printed
         # remedy does not clear it teaches the reader to ignore the gate, so the message
         # was fixed in the same change.
-        "measured_on": "2026-12-15",
+        "measured_on": "2026-12-22",
         "window_days": 7,
         "window_effective_days": 7,
         "receivers": 0,
         "transfers": 0,
-        "note": "DORMANT. Re-measured 15.12.2026 over a FULLY READ 7 days "
+        "note": "DORMANT. Re-measured 22.12.2026 over a FULLY READ 7 days "
                 "(3,024,001/3,024,001 blocks, complete): zero outgoing USDC "
                 "transfers to zero receivers. In September the same 7-day rule "
                 "— which then covered 0.7 days — found 158 receivers and 48 "
@@ -304,7 +304,7 @@ PAYER_EVIDENCE = {
                 "it pays us again it is still that crawler and not a human "
                 "customer. A fully read window of silence is a measurement, not "
                 "a gap, and the two must not be confused. Previous measurements: "
-                "06.12.2026 and 29.11.2026, identical figures.",
+                "15.12.2026, 06.12.2026 and 29.11.2026, identical figures.",
     },
     "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986": {
         "label": "market_crawler_6777",
