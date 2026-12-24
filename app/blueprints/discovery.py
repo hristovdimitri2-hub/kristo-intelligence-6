@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2158
+SUITE_TESTS_PASSED = 2163
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1356,6 +1356,64 @@ def whaleflow_sample():
         "paid_route": "/api/v1/whaleflow",
         "disclaimer": _sample_disclaimer("/api/v1/whaleflow"),
     }), 200
+
+
+#: Where the published forecasts live. *A named constant rather than a path built inside the
+#: handler, so a test can point it at an empty directory and prove the route SAYS SO instead of
+#: pretending the payload is there.*
+FORECASTS_PUBLISHED_FILE = None
+
+
+@discovery_bp.route("/api/v1/forecasts")
+def forecasts_published():
+    """Foresight's forecasts, free to read — and the free read is the point.
+
+    ── WHY A FREE ROUTE EXISTS IN A PAID API ────────────────────────────────────
+    OWNER DECISION, 24.12.2026, in his own words: *"Let us put the forecasts out as a free address so
+    agents can see them. That is the visibility test: does anybody read them at all. If nobody reads
+    them for free, nobody will pay."*
+
+    **That is the whole design. A free read is not generosity; it is the cheapest demand measurement
+    this project can buy.** *Every other product here is behind a 402, so we cannot tell a product
+    nobody wants from a product nobody can find. This one we can: `request_log` counts it, and a
+    route nobody calls is a fact rather than a theory.*
+
+    ── WHAT IS SERVED, AND WHY IT IS SERVED WHOLE ───────────────────────────────
+    *The payload is written by `foresight export-forecasts` in the sibling repository and committed
+    here as a file.* **A deliberately crippled free tier would measure nothing but the crippling** --
+    so every forecast goes out complete: the claim, its probability, the date it becomes checkable,
+    and `steelman`, which is the strongest argument AGAINST the claim.
+
+    **And `calibration` is present and null rather than absent.** *The record is one week old, so
+    there is no Brier score yet.* **An absent field reads as "not measured"; a null one with a reason
+    reads as "measured, and there is nothing to report yet"** -- and the second will still be true in
+    three months, when the number arrives and is published in the same field.
+
+    ── WHAT IS NOT SERVED ───────────────────────────────────────────────────────
+    **Nothing about who buys anything.** *No payer, no address, no request count, no cost.* The
+    publisher drops the internal row ids too, and a test in that repository refuses the payload if
+    one ever reappears. *A free read is a read, not an inventory.*
+    """
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "data", "forecasts_published.json")
+    path = FORECASTS_PUBLISHED_FILE or path
+    try:
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except FileNotFoundError:
+        # NOT A 404. "This has not been published yet" and "this does not exist" are different
+        # answers, and an agent that reads the first will come back.
+        return jsonify({
+            "ok": False,
+            "error": "forecasts_not_published_yet",
+            "message": ("No forecasts have been published to this deployment yet. The weekly export "
+                        "writes them; this route serves whatever the last export left here."),
+        }), 503
+    except (OSError, ValueError) as exc:
+        log.error("forecasts payload unreadable: %s", exc)
+        return jsonify({"ok": False, "error": "forecasts_unreadable",
+                        "message": "The published forecasts could not be read."}), 503
+    return jsonify(payload), 200
 
 
 @discovery_bp.route("/api/sales/sample")
@@ -5661,6 +5719,26 @@ def llms_txt():
 - Free on purpose. A trust layer that has to buy a wallet before it can verify our number will not
   verify it."""
 
+    # ── THE FREE ROUTE THAT IS ALSO A MEASUREMENT ────────────────────────────────
+    #
+    # The comment above `refusal_census_block` says it: *"a free route advertised nowhere is a route
+    # no trust layer can find."* **This block exists for the same reason and answers a harder
+    # question** -- not "can an agent verify our number" but **"will an agent read a forecast at
+    # all"**. *Owner decision, 24.12.2026: put them out free, because if nobody reads them for free
+    # nobody will pay.* **A route nobody calls is then a fact rather than a theory.**
+    forecasts_block = f"""## Forecasts — FREE, no payment
+
+- GET {base_url}/api/v1/forecasts — every open forecast: a falsifiable claim, the probability
+  attached to it, the date it becomes checkable, and `steelman`, which is the strongest argument
+  AGAINST the claim, written when the claim was made.
+- `calibration` carries our Brier score once resolved forecasts exist. **It is present and null
+  rather than absent, with a reason** — an absent field reads as "not measured", a null one reads as
+  "measured, and there is nothing to report yet".
+- Free on purpose, and stated plainly: this is the only product here whose demand we can measure,
+  because every other one is behind a paywall and a product nobody buys cannot be told apart from a
+  product nobody can find.
+- Nothing about who buys anything is in this payload. No payer, no address, no request count."""
+
     content = f"""# Kristo Intelligence API
 
 > AI-powered DeFi trading signals and crypto market intelligence.
@@ -5785,6 +5863,8 @@ Use them to build and test a client before spending anything.
 {sample_lines}
 
 {refusal_census_block}
+
+{forecasts_block}
 
 #### Free: an honest on-chain audit of our own receiver
 
