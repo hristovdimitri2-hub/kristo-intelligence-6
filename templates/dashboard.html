@@ -220,6 +220,33 @@
     <span id="generated-at"></span>
   </div>
 
+  <!-- ── FORESIGHT ORACLE ────────────────────────────────────────────────────────
+       WHAT THIS IS AND WHY IT IS ON THIS PAGE.
+
+       Foresight Oracle is the sibling project: every week it reads new research publications,
+       groups them into topics, analyses them, and publishes forecasts that each carry a
+       probability and a date. **Its forecasts are served FREE by THIS service**, at
+       /api/v1/forecasts, on purpose -- the owner's decision of 24.12.2026: *"let us put them out as
+       a free address so agents can see them. That is the visibility test: does anybody read them
+       at all. If nobody reads them for free, nobody will pay."*
+
+       SO THE NUMBER THAT MATTERS HERE IS NOT THE FORECAST COUNT. **It is how many times the free
+       route has been read, and by whom.** *A product nobody reads and a product nobody wants look
+       identical from the inside*, and this panel is the only place the two can be told apart --
+       because every other product on this page is behind a 402, where "not bought" and "not
+       found" are the same observation.
+
+       The read count comes from this service's own request log, not from Foresight. It is a
+       measurement of this deployment's traffic rather than a claim by the other project.
+  -->
+  <h2>🔭 Foresight Oracle <span class="src">братският проект · прогнозите са безплатни за четене</span></h2>
+  <div class="cards" id="foresight-cards"></div>
+  <table style="margin-top:10px;">
+    <thead><tr><th>Прогноза</th><th>Вероятност</th><th>Срок</th><th>Област</th></tr></thead>
+    <tbody id="foresight-body"><tr><td colspan="4" class="empty">Изчакване на данни…</td></tr></tbody>
+  </table>
+  <div class="note" id="foresight-note" style="margin-top:8px;"></div>
+
   <!-- ── НАЙ-ВАЖНОТО ────────────────────────────────────────────────────────
        Първото, което човек пита, и последното, което страницата отговаряше:
        кога беше последната продажба, в кой ден, кой плати, човек или бот.
@@ -1275,6 +1302,73 @@ function renderCallers(s) {
 let failures = 0;
 let staleRetries = 0;      // бързите препитвания, докато таблото е застояло
 
+/* ── FORESIGHT ORACLE ─────────────────────────────────────────────────────────
+
+   See the comment above the panel's markup for why it is here at all.
+
+   TWO SOURCES, DELIBERATELY KEPT APART:
+
+     * the READ COUNT comes from `s.requests.top_paths`, which is THIS service's own request log --
+       so it is a measurement of this deployment rather than a claim by the other project. *It is
+       also the number the whole exercise exists to produce.*
+     * the FORECASTS come from the free route itself, fetched live rather than duplicated in the
+       dashboard payload -- so there is one copy of them and it cannot go stale behind this page.
+
+   AND IT MUST SURVIVE THE ROUTE BEING ABSENT. A deployment where the forecasts were never
+   published answers 503 with a reason; the panel says so in words instead of showing zeros, because
+   **"nobody has published yet" and "nobody is reading" are different facts and a zero would
+   collapse them.** */
+async function renderForesight(s) {
+  const cards = $('foresight-cards'), body = $('foresight-body'), note = $('foresight-note');
+  if (!cards) return;
+
+  const paths = ((s || {}).requests || {}).top_paths || [];
+  const row = paths.find(p => p && p.path === '/api/v1/forecasts');
+  const reads = row ? row.n : 0;
+
+  let payload = null, problem = null;
+  try {
+    const r = await fetch('/api/v1/forecasts', { cache: 'no-store' });
+    payload = await r.json();
+    if (!r.ok) problem = (payload && payload.message) || ('HTTP ' + r.status);
+  } catch (e) {
+    problem = String(e);
+  }
+
+  const open = (payload && payload.forecasts) || [];
+  const cal = (payload && payload.calibration) || {};
+
+  cards.innerHTML =
+    bigCard(open.length || '—', 'Публикувани прогнози',
+            payload ? (payload.iso_week || '') + ' · безплатни за четене'
+                    : 'още няма публикуван набор',
+            open.length ? 'hero' : 'warn') +
+    bigCard(reads, 'Отваряния на безплатния адрес',
+            reads ? 'броят се в регистъра на тази услуга'
+                  : 'никой още не го е отворил — това е измерването',
+            reads ? '' : 'warn') +
+    bigCard(cal.n_scored || 0, 'Проверени прогнози',
+            (cal.brier === null || cal.brier === undefined)
+              ? 'още няма узрели; оценката се публикува, когато съществува'
+              : 'оценка на Брайър: ' + cal.brier,
+            cal.n_scored ? '' : 'warn');
+
+  body.innerHTML = open.length
+    ? open.slice(0, 8).map(f =>
+        '<tr><td>' + esc(String(f.claim || '').slice(0, 160)) + '</td><td>' +
+        (f.probability === null || f.probability === undefined ? '—' : f.probability) + '</td><td>' +
+        (f.horizon_months === null || f.horizon_months === undefined ? '—'
+          : f.horizon_months + ' мес.') + '</td><td>' + esc(f.domain || '—') + '</td></tr>'
+      ).join('')
+    : '<tr><td colspan="4" class="empty">Няма публикувани прогнози.</td></tr>';
+
+  note.textContent = problem
+    ? 'Безплатният адрес не отговори: ' + problem
+    : 'Адресът е /api/v1/forecasts — безплатен, без плащане и без ключ. Всяко отваряне се записва ' +
+      'в регистъра, затова числото горе е измерване, а не предположение. ' +
+      'Ако то остане нула, значи никой не ги чете — и това е отговорът, който търсим.';
+}
+
 async function load() {
   try {
     const r = await fetch('/api/dashboard/data', {cache: 'no-store'});
@@ -1308,6 +1402,9 @@ async function load() {
     renderRoutes(s.routes || {});
     renderRequests(s.requests || {});
     renderFunnel(s.requests || {});
+    // The sibling project's panel. It reads the free route live and takes its READ COUNT from
+    // `s.requests`, so it needs the whole section object rather than one of its own.
+    await renderForesight(s);
     renderPayapi(s.payapi || {});
     renderCharts(d.daily_sales_28 || d.daily_sales || [], d.hourly_requests || []);
     // Адресът идва от payload-а, не от този файл: ако някога се смени, таблото
