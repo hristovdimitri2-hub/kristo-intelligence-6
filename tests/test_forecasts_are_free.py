@@ -63,6 +63,28 @@ def test_llms_txt_tells_an_agent_where_the_free_forecasts_are(client):
     assert "steelman" in text, "the terms of what is served must travel with the pointer"
 
 
+def test_the_free_route_is_announced_in_the_openapi_document(client):
+    """A FREE ROUTE NOBODY CAN FIND MEASURES NOTHING.
+
+    The forecasts are published free so that *"does anybody read them"* becomes a measurement rather
+    than a guess. **The measurement only means something once an agent can reach the address**, so
+    announcing it is the other half of the experiment rather than marketing.
+
+    AND IT IS NOT AN MCP TOOL, WHICH IS A MEASURED LIMIT: *adding one more row to `server.json`'s
+    publisher extension took it to 4,387 bytes against the registry's 4,096-byte cap, and the
+    failure is a 400 no linter reports.* **That surface is full, so this one carries the route.**
+    """
+    spec = client.get("/openapi.json").get_json()
+    assert "/api/v1/forecasts" in spec["paths"], sorted(spec["paths"])
+    op = spec["paths"]["/api/v1/forecasts"]["get"]
+    assert op.get("security") == [], (
+        "the free route must declare no security requirement, or an agent reads it as payable")
+    assert "steelman" in op["description"], (
+        "the terms of what is served must travel with the pointer")
+    assert "503" in op["responses"], (
+        "'nothing published yet' must be a documented answer, not an undocumented surprise")
+
+
 def test_an_unpublished_deployment_says_so_rather_than_404(client, monkeypatch, tmp_path):
     """`Has not been published yet` and `does not exist` are different answers.
 

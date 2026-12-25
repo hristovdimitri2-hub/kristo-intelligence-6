@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2163
+SUITE_TESTS_PASSED = 2167
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -5186,6 +5186,44 @@ def openapi_spec():
             # P1.1, documented here because the readiness criterion says so and because an OpenAPI
             # document that omits the one route a trust layer is meant to read is a document that
             # describes a different service.
+            # ── FORESIGHT ORACLE'S FORECASTS: FREE, AND ON THE SURFACES THAT HAVE ROOM ──
+            #
+            # THEY ARE NOT AN MCP TOOL, AND THAT IS A MEASURED LIMIT RATHER THAN AN OVERSIGHT.
+            # *Adding one more row to `server.json`'s publisher extension took it to 4,387 bytes
+            # against the registry's 4,096-byte cap, and the failure is a 400 that no linter
+            # reports.* **So this surface is full, and the free route is announced where there is
+            # space: llms.txt, this document, and its own handler.**
+            #
+            # **AND A FREE ROUTE NOBODY CAN FIND MEASURES NOTHING.** *The owner's decision of
+            # 24.12.2026 was to publish the forecasts free precisely so that "does anybody read
+            # them" becomes a measurement rather than a guess* -- and that measurement only means
+            # something once an agent can reach the address. Announcing it is not marketing; it is
+            # the other half of the experiment.
+            "/api/v1/forecasts": {"get": {
+                "summary": "Foresight Oracle's forecasts — free, no payment",
+                "description": (
+                    "Every open forecast from the sibling project: a falsifiable claim, the "
+                    "probability attached to it, the date it becomes checkable, and `steelman` — "
+                    "the strongest argument AGAINST the claim, written when the claim was made. "
+                    "`calibration` carries our Brier score once resolved forecasts exist; it is "
+                    "present and null with a reason rather than omitted, because an absent field "
+                    "reads as 'not measured' while a null one reads as 'measured, and there is "
+                    "nothing to report yet'. Free on purpose: this is the only product here whose "
+                    "demand can be measured, because everything else sits behind a 402 where "
+                    "'nobody bought it' and 'nobody found it' are the same observation. Nothing "
+                    "about who buys anything is in the payload."),
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The published forecasts, their score and how to read them",
+                        "content": {"application/json": {"schema": {"type": "object"}}},
+                    },
+                    "503": {
+                        "description": ("Nothing has been published to this deployment yet — a "
+                                        "different answer from 'this route does not exist'"),
+                    },
+                },
+            }},
             "/api/v1/refusal-census": {"get": {
                 "summary": "Refusal census — what was refused at the paywall, classified (free)",
                 "description": (
