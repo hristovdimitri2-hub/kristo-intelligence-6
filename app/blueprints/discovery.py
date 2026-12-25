@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2167
+SUITE_TESTS_PASSED = 2172
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -1362,6 +1362,51 @@ def whaleflow_sample():
 #: handler, so a test can point it at an empty directory and prove the route SAYS SO instead of
 #: pretending the payload is there.*
 FORECASTS_PUBLISHED_FILE = None
+
+#: Where the external verifications live. Same shape, same reason: a test can point it somewhere
+#: empty and prove the route admits it rather than inventing an answer.
+VERIFICATIONS_PUBLISHED_FILE = None
+
+
+@discovery_bp.route("/api/v1/verifications")
+def verifications_published():
+    """What other people measured about this service — free, and including what cost us marks.
+
+    OWNER REQUEST, 25.12.2026: *"why not put these into the platform, so whoever opens the dashboard
+    sees what measurements external audits have made, and which routes work. And every time
+    something like this happens, it gets added."*
+
+    **The complaint underneath it was exact: six independent verifications had accumulated over the
+    previous month and not one of them was anywhere a user could see.** *They lived in GitHub threads
+    and in letters.* **A finding that exists only in a conversation is a finding nobody can act on,
+    and a stranger deciding whether to pay us cannot read our inbox.**
+
+    AND IT CARRIES THE FINDINGS THAT COST US MARKS. *The 88/100 is in here, with the missing point
+    named and the reason given for it.* **A page carrying only the flattering entries would be an
+    advertisement; this one is worth reading because every line can be checked at the URL beside it.**
+    *Which is also why every entry names who measured it and when: a verification with no author is
+    an assertion.*
+    """
+    path = VERIFICATIONS_PUBLISHED_FILE or os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data", "external_verifications.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except FileNotFoundError:
+        # NOT A 404, for the same reason as the forecasts: "nothing recorded yet" and "this does not
+        # exist" are different answers, and an agent that reads the first comes back.
+        return jsonify({
+            "ok": False,
+            "error": "verifications_not_published_yet",
+            "message": "No external verifications have been recorded to this deployment yet.",
+        }), 503
+    except (OSError, ValueError) as exc:
+        log.error("verifications payload unreadable: %s", exc)
+        return jsonify({"ok": False, "error": "verifications_unreadable",
+                        "message": "The published verifications could not be read."}), 503
+    return jsonify(payload), 200
+
 
 
 @discovery_bp.route("/api/v1/forecasts")

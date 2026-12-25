@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-25T11:30:00Z",
+  "how_to_read": "Things other people measured about this service, with who measured them, when, and where their finding can be read in full. This file is edited by hand when a third party publishes something, so it accumulates rather than being regenerated. It includes findings that cost us marks: a page that only carries the flattering ones is an advertisement, and the point of this one is that a stranger can check every line.",
+  "verifications": [
+    {
+      "who": "Sipiteno Ltd — PaidByBots",
+      "kind": "live probe + catalogue listing",
+      "measured_on": "2026-12-25",
+      "what": "All seven of our routes in the Coinbase CDP Bazaar index, probed live, unpaid.",
+      "found": "All seven return a clean x402 v2 HTTP 402, in 143-169 ms, settling to Base USDC 0xB4Fc...C844. Listed in the directory at no cost.",
+      "url": "https://paidbybots.com/?q=kristo-intelligence-api.onrender.com",
+      "verdict": "pass"
+    },
+    {
+      "who": "Sipiteno Ltd — payment-conformance scorecard",
+      "kind": "8-point x402 readiness check",
+      "measured_on": "2026-12-25",
+      "what": "Whether a buyer agent can parse our wall and pay it: challenge shape, body-first readability, CORS, the PAYMENT-REQUIRED header.",
+      "found": "v2 body ok — the strongest verdict. 7 of 8 criteria pass, scoring 88/100. The one that does not is a native-MPP/Tempo strictness check, which looks for a single WWW-Authenticate header carrying method=\"tempo\". We do not claim that method, because we cannot yet verify an MPP credential, and advertising a payment path we cannot honour is worse than the missing point.",
+      "url": "https://sipiteno.com/x402-seller-scorecard",
+      "verdict": "pass, 7/8"
+    },
+    {
+      "who": "Sipiteno Ltd",
+      "kind": "protocol conformance review",
+      "measured_on": "2026-12-25",
+      "what": "Our 402 returns two WWW-Authenticate header lines — `x402 ...` and `Payment ... method=\"evm\"`. Is that a deviation?",
+      "found": "Allowed, not a deviation. RFC 9110 section 11.6.1 and the MPP challenges specification both explicitly permit multiple WWW-Authenticate header lines. Their 7/8 is a native-Tempo strictness check and they will say so on the scorecard. Multi-challenge parsers scan the joined list and find Payment after x402; only naive single-challenge parsers stop at the first.",
+      "url": "https://sipiteno.com/x402-seller-scorecard",
+      "verdict": "confirmed correct"
+    },
+    {
+      "who": "paidbybots.com/check",
+      "kind": "endpoint validity check",
+      "measured_on": "2026-12-25",
+      "what": "Independent validator: is this a valid x402 v2 endpoint?",
+      "found": "Passes.",
+      "url": "https://paidbybots.com/check",
+      "verdict": "pass"
+    },
+    {
+      "who": "zambodotdev, x402 Foundation issue #4367",
+      "kind": "source review and independent execution",
+      "measured_on": "2026-11-28",
+      "what": "Read `scripts/x402_idempotency.py`, reviewed the decision logic and ran the test suite isolated from the application dependencies.",
+      "found": "The three outcomes the docstring claims are the three the code returns. The claim is written before the send and a refused decision leaves no claim behind. All eight tests pass offline. One precision point raised against the docstring rather than the behaviour.",
+      "url": "https://github.com/x402-foundation/x402/issues/4367",
+      "verdict": "pass, one note"
+    },
+    {
+      "who": "minia2auk, x402 Foundation issue #4367",
+      "kind": "independent replication",
+      "measured_on": "2026-11-27",
+      "what": "Our claim that a Bazaar catalogue row is a receipt of the last settled call rather than a declaration by the seller.",
+      "found": "Replicated on their own data at millisecond precision: on every row they checked, `lastCrawledAt` equals their own settlement timestamp exactly. Their evidence is stronger than ours, and they answered the question we could not.",
+      "url": "https://github.com/x402-foundation/x402/issues/4367",
+      "verdict": "replicated"
+    },
+    {
+      "who": "DSHCorrectover, x402 Foundation issue #4510",
+      "kind": "independent replay",
+      "measured_on": "2026-11-29",
+      "what": "Whether our conformance dry run could be reproduced from the published artefacts alone.",
+      "found": "72 of 72 evaluated files fetched and hashed to the value the index lists. The evaluated-set digest recomputed from downloaded bytes matches ours exactly, and their offline replay prints the same result. Three rules from our run were adopted into their drafting.",
+      "url": "https://github.com/x402-foundation/x402/issues/4510",
+      "verdict": "replicated"
+    }
+  ]
+}

@@ -247,6 +247,31 @@
   </table>
   <div class="note" id="foresight-note" style="margin-top:8px;"></div>
 
+  <!-- ── WHAT OTHER PEOPLE MEASURED ABOUT US ─────────────────────────────────────
+       OWNER REQUEST, 25.12.2026: *"why not put these into the platform, so whoever opens the
+       dashboard sees what measurements external audits have made, and which routes work. And every
+       time something like this happens, it gets added."*
+
+       **The complaint was exact.** Six independent verifications had accumulated in one month -- a
+       live probe of all seven routes, a conformance review that quoted RFC 9110 back at us, two
+       independent replays of our own code by strangers -- and **not one of them was anywhere a user
+       could see.** *They lived in GitHub threads and in letters, which is where a finding goes to be
+       forgotten.*
+
+       IT CARRIES THE ENTRY THAT COST US MARKS. The 88/100 is in there, with the missing point named
+       and the reason given. *A page listing only the flattering findings would be an advertisement;
+       this one is worth reading because every line can be checked at the link beside it.* **Which is
+       why each entry names who measured it and when: a verification with no author is an
+       assertion.**
+  -->
+  <h2>🔎 Външни проверки <span class="src">какво са измерили други за нас · с име, дата и линк</span></h2>
+  <div class="cards" id="verif-cards"></div>
+  <table style="margin-top:10px;">
+    <thead><tr><th>Кой</th><th>Какво измери</th><th>Какво намери</th><th>Дата</th><th></th></tr></thead>
+    <tbody id="verif-body"><tr><td colspan="5" class="empty">Изчакване на данни…</td></tr></tbody>
+  </table>
+  <div class="note" id="verif-note" style="margin-top:8px;"></div>
+
   <!-- ── НАЙ-ВАЖНОТО ────────────────────────────────────────────────────────
        Първото, което човек пита, и последното, което страницата отговаряше:
        кога беше последната продажба, в кой ден, кой плати, човек или бот.
@@ -1369,6 +1394,57 @@ async function renderForesight(s) {
       'Ако то остане нула, значи никой не ги чете — и това е отговорът, който търсим.';
 }
 
+/* ── WHAT OTHER PEOPLE MEASURED ABOUT US ──────────────────────────────────────
+
+   See the comment above the panel's markup for why it is here.
+
+   TWO THINGS IT MUST NOT DO. *It must not show only the passes* -- the 88/100 is in the payload and
+   gets shown with the same weight as the passes, because a page of green ticks is read as
+   advertising and skipped. **And it must not hide the source**: every row carries who measured it,
+   when, and a link, so a reader can go and disagree with the finding rather than take it. */
+async function renderVerifications() {
+  const cards = $('verif-cards'), body = $('verif-body'), note = $('verif-note');
+  if (!cards) return;
+
+  let payload = null, problem = null;
+  try {
+    const r = await fetch('/api/v1/verifications', { cache: 'no-store' });
+    payload = await r.json();
+    if (!r.ok) problem = (payload && payload.message) || ('HTTP ' + r.status);
+  } catch (e) {
+    problem = String(e);
+  }
+
+  const rows = (payload && payload.verifications) || [];
+  const passes = rows.filter(v => String(v.verdict || '').indexOf('pass') === 0).length;
+  const named = rows.filter(v => v.who).length;
+
+  cards.innerHTML =
+    bigCard(rows.length, 'Външни проверки',
+            rows.length ? 'записани с име, дата и линк' : 'още няма записани',
+            rows.length ? 'hero' : 'warn') +
+    bigCard(named, 'С посочен източник',
+            'всяка може да се провери на линка до нея',
+            named === rows.length ? 'hero' : 'warn') +
+    bigCard(passes + ' / ' + rows.length, 'Минават',
+            'останалите са записани с причината, не скрити',
+            passes === rows.length ? 'hero' : 'warn');
+
+  body.innerHTML = rows.length
+    ? rows.map(v => {
+        const link = v.url
+          ? '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">отвори</a>' : '—';
+        return '<tr><td>' + esc(v.who || '—') + '</td><td>' + esc(v.what || '') +
+               '</td><td>' + esc(v.found || '') + '</td><td>' + esc(v.measured_on || '') +
+               '</td><td>' + link + '</td></tr>';
+      }).join('')
+    : '<tr><td colspan="5" class="empty">Няма записани външни проверки.</td></tr>';
+
+  note.textContent = problem
+    ? 'Списъкът с проверки не се зареди: ' + problem
+    : (payload && payload.how_to_read) || '';
+}
+
 async function load() {
   try {
     const r = await fetch('/api/dashboard/data', {cache: 'no-store'});
@@ -1405,6 +1481,9 @@ async function load() {
     // The sibling project's panel. It reads the free route live and takes its READ COUNT from
     // `s.requests`, so it needs the whole section object rather than one of its own.
     await renderForesight(s);
+    // What other people measured about us. It takes no section: its payload is published on its own
+    // free route, so the list can grow by editing a file rather than by editing this page.
+    await renderVerifications();
     renderPayapi(s.payapi || {});
     renderCharts(d.daily_sales_28 || d.daily_sales || [], d.hourly_requests || []);
     // Адресът идва от payload-а, не от този файл: ако някога се смени, таблото
