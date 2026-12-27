@@ -389,18 +389,30 @@ PAYER_EVIDENCE = {
     "0x4c29ec4f680ca88d0019edbfe3a8ff5c80499494": {
         "label": "market_crawler_4c29ec",
         "basis": "behaviour",
-        "measured_on": "2026-12-12",
+        "measured_on": "2026-12-27",
         "window_days": 13,
-        "receivers": 212,
-        "transfers": 3315,
-        "usdc": 21.6098,
-        "note": "Re-measured 12.12.2026 over a REAL 13 days (5,616,001/"
-                "5,616,001 blocks, complete). 3,315 transfers to 212 distinct "
-                "receivers — about 114 receivers a week, still more than twice "
-                "the crawler threshold, and RISING from the 182 the 29.11 reading "
-                "reported: 16 receivers a day now against 14 then, on $21.61 of "
-                "USDC. The class holds and the trend is upward, which is what a "
-                "crawler doing more work looks like — not an operator.",
+        "receivers": 159,
+        "transfers": 2593,
+        "usdc": 14.676442,
+        # THE TREND REVERSED, AND THE ENTRY BELOW CLAIMED IT WAS RISING.
+        #
+        # *The 12.12 reading was 212 receivers and 3,315 transfers, and it said the class held and
+        # the trend was upward: "16 receivers a day now against 14 then".* **This one is down on
+        # both -- 159 receivers and 2,593 transfers, about 12 receivers a day against 16.**
+        #
+        # **The class still holds:** 159 distinct receivers over a real 13 days is far above the
+        # crawler threshold, and the scan was complete (5,616,001 of 5,616,001 blocks). *But the
+        # direction reported a fortnight ago is wrong, and it is worth saying so in the entry rather
+        # than quietly replacing the number.* **A measurement that only ever rises is a measurement
+        # nobody is checking.**
+        "note": "Re-measured 27.12.2026 over a REAL 13 days (5,616,001/5,616,001 "
+                "blocks, complete). 2,593 transfers to 159 distinct receivers on "
+                "$14.68 of USDC. **Down from the 12.12 reading of 212 receivers and "
+                "3,315 transfers, which is the opposite of what that entry reported: "
+                "it called the trend upward.** The class still holds -- 159 is more "
+                "than twice the crawler threshold -- but 12 receivers a day is fewer "
+                "than the 16 measured a fortnight ago, and a crawl rate is allowed to "
+                "fall.",
     },
     "0xe50c5212e8211639c49276da190e248b83935763": {
         "label": "own_key", "basis": "identity", "measured_on": "2026-11-09",
