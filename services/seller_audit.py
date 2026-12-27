@@ -28,6 +28,8 @@ is meant to be used by somebody deciding whether to send money.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import threading
 import time
@@ -210,6 +212,49 @@ def stamp_figure_status(report: dict) -> dict:
     return report
 
 
+#: WHAT THE DIGEST IS OVER, WRITTEN DOWN BESIDE THE DIGEST RATHER THAN LEFT TO BE INFERRED.
+#:
+#: Romans Sereda, AI Lounge, 26.12.2026: *"I'd want a digest in every answer and the transactions only
+#: on request. The digest is one short line, so the response stays small. An agent that doubts the
+#: number asks for the rows, hashes them and compares. **The order and format of the rows would have
+#: to be written down first. Otherwise two honest sides get two different hashes.**"*
+#:
+#: **He is right, and this project already learned it the expensive way.** *A conformance run of ours
+#: published a digest over an evaluated set, and a third party could not reproduce it until the
+#: formula was published -- path, a NUL, the lowercase sha256 of the exact bytes, an LF, ASCII-sorted.*
+#: **Two honest sides with two unstated orderings get two different hashes, and the disagreement looks
+#: like dishonesty.** So the sentence below is part of the product rather than a comment about it.
+DIGEST_ALGORITHM = (
+    "sha256 over the UTF-8 bytes of a compact JSON array (separators ',' and ':', keys sorted) of one "
+    "object per transfer, each carrying exactly the string fields payer, amount_usdc, block_number "
+    "and tx_hash, with missing values as empty strings; the array is sorted by (block_number as an "
+    "integer, tx_hash, payer) before hashing. The rows are NOT in the response: the digest covers "
+    "what was counted, so a caller that wants to check us reads the same block range from the chain "
+    "and recomputes it."
+)
+
+
+def _transfers_digest(transfers: List[dict]) -> str:
+    """`sha256:...` over the transfers this report counted, canonically.
+
+    *Sorted by a stable key and serialised with `sort_keys`, so two runs over the same rows agree byte
+    for byte* -- the same discipline `services/refusal_census.py` uses for its own digest, and for the
+    same reason: **a timestamp says when the read happened, not what it read.**
+
+    **An empty list still produces a digest**, deliberately: *"nothing was counted" is a claim like any
+    other, and it should be as checkable as a count of two hundred.*
+    """
+    canonical = json.dumps(
+        sorted(({"payer": str(t.get("payer") or ""),
+                 "amount_usdc": str(t.get("amount_usdc") or ""),
+                 "block_number": str(t.get("block_number") or ""),
+                 "tx_hash": str(t.get("tx_hash") or "")}
+                for t in (transfers or [])),
+               key=lambda r: (int(r["block_number"] or 0), r["tx_hash"], r["payer"])),
+        sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def build_audit(transfers: List[dict], coverage: Optional[dict], *,
                 receiver: str, days: int, now: Optional[datetime] = None,
                 failed_reason: str = "") -> dict:
@@ -259,6 +304,24 @@ def build_audit(transfers: List[dict], coverage: Optional[dict], *,
             "endpoints_tried": cov.get("endpoints_tried"),
         },
         "verdict": _verdict(read, classified, cov),
+        # ── THE DIGEST, AND THE SENTENCE THAT MAKES IT CHECKABLE ──────────────────
+        #
+        # Romans Sereda asked for exactly this: *"a digest in every answer and the transactions only on
+        # request. The digest is one short line, so the response stays small. An agent that doubts the
+        # number asks for the rows, hashes them and compares."*
+        #
+        # **AND HE ADDED THE HALF THAT MAKES IT WORK: "the order and format of the rows would have to
+        # be written down first, otherwise two honest sides get two different hashes."** *So
+        # `digest_algorithm` travels in the same payload as the digest rather than in a footnote
+        # somewhere else.* **A digest without its canonicalisation is a number two honest people will
+        # disagree about, and the disagreement reads as dishonesty.**
+        #
+        # *This is the gap I admitted in the thread two days ago: we were auditable but not
+        # self-auditing, because checking us required an RPC and there was no digest of the rows.*
+        # **The digest does not remove the RPC -- it removes the need to TRUST us while using one.**
+        "reference_digest": _transfers_digest(transfers),
+        "digest_algorithm": DIGEST_ALGORITHM,
+        "transfers_counted": len(transfers or []),
         # `classified` is published as-is: it already separates large
         # treasury/exchange flows and reviewer canaries from operator payments,
         # so the headline cannot be inflated by either.
