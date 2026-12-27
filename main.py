@@ -10178,6 +10178,59 @@ def home():
 
 
 
+@app.route("/forecasts")
+def forecasts_page():
+    """The forecasts as a page, because they existed twice and neither place could be found.
+
+    THE OWNER'S QUESTION, 27.12.2026: *"the most important thing is that nobody has read them. Zero
+    reads. That is the same problem as the door -- we have a product nobody finds."*
+
+    **He was right, and the cause was structural rather than promotional.** *The forecasts lived in
+    exactly two places:* **a JSON response on this API -- free, live, and read zero times -- and a
+    dashboard that runs on `127.0.0.1:8787`, which is the owner's own machine.** **A free product that
+    lives only in a JSON is a product nobody will open, and a dashboard on localhost has exactly one
+    reader.**
+
+    SO THIS IS A DOOR RATHER THAN A NEW PRODUCT. *It reads the same file `/api/v1/forecasts` serves,
+    through the same constant, so there is no second copy to drift* -- **the failure this repository has
+    already had twice on the front page, once with a retired receiver address and once with a price
+    production did not charge.**
+
+    **And it shows what the JSON cannot:** *the claim, the probability, the date it becomes checkable,
+    and `steelman` -- the strongest argument against it, written when the claim was made.* **A person
+    can read that without parsing anything.**
+
+    *Unreadable file means a plain 503, not an empty list:* **"there are no forecasts" and "we could not
+    read them" are different answers, and this project keeps insisting on the difference.**
+    """
+    _record_request("forecasts_page", True)
+    from app.blueprints.discovery import FORECASTS_PUBLISHED_FILE
+
+    path = FORECASTS_PUBLISHED_FILE or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "app", "data", "forecasts_published.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except (OSError, ValueError) as exc:
+        log.error("forecasts page could not read the payload: %s", exc)
+        return ("<h1>Forecasts are not available from this deployment</h1>"
+                "<p>The published forecasts could not be read. This page will work again when they "
+                "can be, and it says so rather than showing an empty list.</p>"), 503
+
+    rows = payload.get("forecasts") or []
+    due_dates = sorted(r.get("due", "") for r in rows if r.get("due"))
+    return render_template(
+        "forecasts.html",
+        forecasts=rows,
+        count=payload.get("count") or len(rows),
+        domains=len({r.get("domain") for r in rows if r.get("domain")}),
+        earliest=due_dates[0][:10] if due_dates else None,
+        calibration=payload.get("calibration"),
+        generated_at=payload.get("generated_at"),
+        iso_week=payload.get("iso_week"),
+    )
+
+
 @app.route("/launch")
 def launch_landing():
     """Public sales landing page for live product launch.

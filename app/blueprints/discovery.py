@@ -182,7 +182,7 @@ def _prime_dependency_cache():
 #
 # UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
 # falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2189
+SUITE_TESTS_PASSED = 2194
 SUITE_LAST_RUN = "2026-11-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -5426,6 +5426,17 @@ def sitemap_xml():
     # not HTML, but crawlers and agent registries do use sitemaps to find them.
     pages = [
         ("/", "1.0", "daily"),
+        # ── THE FORECASTS PAGE, AND IT IS THE REASON A SITEMAP EXISTS ──────────────
+        #
+        # *The owner's finding on 27.12.2026 was that 77 free forecasts had been read zero times.*
+        # **They lived in a JSON response and in a dashboard on `127.0.0.1:8787`, and neither is a place
+        # a person visits.** *A JSON is for agents; a localhost dashboard has exactly one reader.*
+        #
+        # **So the page exists now -- and a page a crawler is not told about is a page nobody finds**,
+        # which would be the same failure renamed rather than fixed. *It carries real content: 77
+        # falsifiable claims with probabilities, due dates and the argument against each one, which is
+        # why it is worth indexing rather than merely submitting.*
+        ("/forecasts", "0.9", "daily"),
         ("/validation", "0.8", "weekly"),
         ("/pricing", "0.8", "weekly"),
         ("/launch", "0.7", "weekly"),

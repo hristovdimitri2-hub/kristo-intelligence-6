@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasts — Kristo Intelligence × Foresight Oracle</title>
+<meta name="description" content="{{ count }} falsifiable forecasts with probabilities, due dates, and the strongest argument against each one. Free to read, no signup, and scored in public once they resolve.">
+<style>
+  :root{--bg:#0b0e14;--fg:#e6edf3;--muted:#8b949e;--line:#21262d;--green:#3fb950;--amber:#d29922;--blue:#58a6ff;--red:#f85149}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:27px;margin:0 0 6px;font-weight:650}
+  .sub{color:var(--muted);margin:0 0 26px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:22px 0}
+  .card{background:#11151c;border:1px solid var(--line);border-radius:9px;padding:14px}
+  .big{font-size:24px;font-weight:700}
+  .lbl{color:var(--muted);font-size:12px;margin-top:3px}
+  .note{background:#11151c;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:13px 15px;margin:22px 0;font-size:14px;color:#c9d1d9}
+  .f{background:#11151c;border:1px solid var(--line);border-radius:9px;padding:15px;margin:12px 0}
+  .fh{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+  .claim{font-size:15px;margin:0 0 9px;font-weight:550}
+  .p{font-weight:700;font-size:17px;white-space:nowrap}
+  .meta{color:var(--muted);font-size:12.5px;margin:0}
+  .steel{margin:10px 0 0;font-size:13.5px;color:#a9b4c0;border-top:1px solid var(--line);padding-top:9px}
+  .steel b{color:var(--amber)}
+  code{background:#161b22;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  a{color:var(--blue)}
+  .dom{display:inline-block;background:#161b22;border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:11.5px;color:var(--muted)}
+  .hi{color:var(--green)}.mid{color:var(--amber)}.lo{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── WHY THIS PAGE EXISTS ────────────────────────────────────────────────────
+       THE OWNER'S QUESTION, 27.12.2026: *"the most important thing is that nobody has read them.
+       Zero reads. That is the same problem as the door -- we have a product nobody finds."*
+
+       **He was right, and the cause was structural rather than promotional.** *These forecasts lived in
+       exactly two places:* **a JSON response on this API, which is free and live and had been read zero
+       times, and a dashboard that runs on `127.0.0.1:8787` -- the owner's own machine.** **A free product
+       that lives only in a JSON is a product nobody will open**, and a dashboard on localhost is a
+       dashboard with one reader.
+
+       SO THIS IS A DOOR RATHER THAN A NEW PRODUCT. *It renders the same file `/api/v1/forecasts`
+       serves, from the same source, with no second copy to drift* -- and it says what the JSON cannot:
+       **what each forecast actually claims, and the strongest argument against it, in a form a person
+       can read without parsing anything.**
+  -->
+  <h1>Forecasts we can be checked on</h1>
+  <p class="sub">
+    <b>{{ count }}</b> falsifiable claims, each with a probability and the date it becomes checkable.
+    <b>Free to read. No signup, no key, no call.</b><br>
+    Made by <b>Foresight Oracle</b>, published here because a forecast nobody can find is not a forecast.
+  </p>
+
+  <div class="grid">
+    <div class="card"><div class="big hi">{{ count }}</div><div class="lbl">open forecasts</div></div>
+    <div class="card"><div class="big" style="color:var(--blue)">{{ domains }}</div><div class="lbl">domains</div></div>
+    <div class="card"><div class="big" style="color:var(--muted)">{{ earliest or '—' }}</div><div class="lbl">first one resolves</div></div>
+  </div>
+
+  <!-- ── THE CALIBRATION PANEL, AND IT REFUSES TO FLATTER US ─────────────────────
+       `brier` is null until a forecast is due, and this renders the reason rather than a dash. *A
+       missing number and a number that does not exist yet are different answers*, and only one of them
+       is worth coming back for.
+  -->
+  <div class="note">
+    <b>How this is scored.</b>
+    {% if calibration and calibration.brier is not none %}
+      Brier score <b>{{ calibration.brier }}</b> over {{ calibration.n_scored }} resolved forecasts.
+      {% if calibration.baseline and calibration.baseline.base_rate is not none %}
+        Base rate <b>{{ calibration.baseline.base_rate }}</b> — the share of our own forecasts that came
+        true, over the cohort named in the method.
+      {% endif %}
+    {% else %}
+      <b>No score yet, and here is why:</b> {{ calibration.note if calibration and calibration.note else 'no forecast has reached its horizon.' }}
+      <b>It is published when it exists rather than estimated now.</b>
+    {% endif %}
+    Every claim below carries its own <b>steelman</b> — the strongest honest case against it, written on
+    the day the claim was made and never edited afterwards.
+  </div>
+
+  <p class="meta" style="margin-bottom:14px">
+    Machine-readable: <code>GET /api/v1/forecasts</code> — the same rows, free, with a digest.
+    {% if generated_at %}Last published {{ generated_at }} ({{ iso_week }}).{% endif %}
+    <b>Nothing here is investment advice.</b>
+  </p>
+
+  {% for f in forecasts %}
+  <div class="f">
+    <div class="fh">
+      <p class="claim">{{ f.claim }}</p>
+      <span class="p {% if f.probability >= 0.7 %}hi{% elif f.probability >= 0.4 %}mid{% else %}lo{% endif %}">
+        {{ '%.0f'|format(f.probability * 100) }}%
+      </span>
+    </div>
+    <p class="meta">
+      <span class="dom">{{ f.domain }}</span>
+      becomes checkable <b>{{ f.due[:10] }}</b>
+      · {{ f.horizon_months }} months
+      · claimed {{ f.made_on }}
+      · <span style="color:var(--muted)">{{ f.status }}</span>
+    </p>
+    {% if f.steelman %}
+    <p class="steel"><b>The case against it:</b> {{ f.steelman }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <p class="meta" style="margin-top:28px">
+    {% if generated_at %}Published {{ generated_at }}.{% endif %}
+    <a href="/">Kristo Intelligence</a> — the API these forecasts come from, and where every payment
+    attempt against it is published, including the ones that failed.
+  </p>
+
+</div>
+</body>
+</html>
