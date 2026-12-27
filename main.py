@@ -10126,12 +10126,45 @@ def home():
     prices = [float(r["price_usdc"]) for r in routes]
     cheapest = min(prices)
     example = min(routes, key=lambda r: float(r["price_usdc"]))
+    # ── WHY US, AND IT IS BUILT FROM THE LIVE PUBLIC CENSUS RATHER THAN TYPED HERE ──
+    #
+    # FOUND BY LOOKING AT THIS SERVICE THE WAY A STRANGER DOES, 27.12.2026. **The wall is better than
+    # the front door.** *A caller who reaches a 402 is told the amount, the address, two rails for
+    # paying it and how to retry. A visitor who reaches `/` is told we are "AI-powered DeFi trading
+    # signals and crypto market intelligence" — which is a description of a category, and there are
+    # hundreds of sellers in it.*
+    #
+    # **Nothing on the first page said why us, and the one thing that IS ours to say is a number: this
+    # service publishes every payment attempt against it, including the ones that failed.** *Nobody
+    # else on this rail does that, and it is the only claim here a reader can check without trusting
+    # us.*
+    #
+    # SO IT COMES FROM `/api/v1/refusal-census`, THE SAME LIVE ROUTE A STRANGER CAN CALL. *Not a
+    # constant typed into the template, for the reason the prices above are not: a number typed twice
+    # is a number that will diverge, and this one would diverge in the direction of flattering us.*
+    # **If the ledger cannot be read, `census` is None and the section does not render** -- an honest
+    # absence rather than a stale figure left standing on the front page.
+    census = None
+    try:
+        from services import refusal_census
+
+        since, until = refusal_census.default_window(30)
+        try:
+            rows = dashboard_db.payment_attempt_rows(since.isoformat(), until.isoformat())
+            recorded_since = dashboard_db.payment_attempts_since() or ""
+        except Exception as exc:                                # noqa: BLE001
+            log.warning("front page could not reach the ledger: %s", exc)
+            rows, recorded_since = None, ""
+        census = refusal_census.build(since, until, rows, recorded_since)
+    except Exception as exc:                                    # noqa: BLE001
+        log.warning("front page census unavailable: %s", exc)
     return render_template(
         "landing.html",
         routes=routes,
         cheapest=cheapest,
         cheapest_route=example,
         free_tier_limit=FREE_TIER_LIMIT,
+        census=census,
         # THE RECEIVER IS PASSED IN, NOT TYPED INTO THE TEMPLATE. The demo terminal
         # hardcoded `0xd4cdA900…` — the receiver rotated out on 16.11 whose key was
         # destroyed — so the first page a visitor sees instructed them to pay an

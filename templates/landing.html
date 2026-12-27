@@ -102,6 +102,46 @@
     <div class="card"><div class="big" style="color:var(--amber)">{% if free_tier_limit %}{{ free_tier_limit }}{% else %}0{% endif %}</div><div class="lbl">{% if free_tier_limit %}free call per client{% else %}free calls — every unpaid call is a 402{% endif %}</div></div>
   </div>
 
+  <!-- ── WHY US, WHICH THE FIRST PAGE DID NOT SAY ────────────────────────────────
+       FOUND BY LOOKING AT THIS SERVICE THE WAY A STRANGER DOES, 27.12.2026. **The wall is better than
+       the front door.** *A caller who reaches a 402 is told the amount, the address, two rails for
+       paying it, and how to retry. A visitor who reaches this page was told we are "DeFi market
+       intelligence for AI agents" — which describes a category, and there are hundreds of sellers in
+       it.* **Nothing here said why us.**
+
+       THE ONE THING THAT IS OURS TO SAY IS A NUMBER: this service publishes every payment attempt
+       made against it, including the ones that failed. *Nobody else on this rail does that, and it is
+       the only claim on this page a reader can check without trusting us.*
+
+       AND IT IS LIVE, from the same free route a stranger can call — `/api/v1/refusal-census`. *Not a
+       constant typed into this template, for the reason the prices above are not: a number typed
+       twice is a number that will diverge, and this one would diverge in the direction of flattering
+       us.* **When the ledger cannot be read the section does not render at all** — an honest absence,
+       rather than a stale figure left standing on the front page where nobody would notice it had
+       stopped being true.
+  -->
+  {% if census and census.readable and census.totals %}
+  <div class="try" style="border-left:3px solid var(--amber)">
+    <p class="p" style="margin-bottom:10px">
+      <b>Every payment attempt against this API, including the ones that failed.</b><br>
+      <span style="color:var(--muted);font-size:13px">
+        Last {{ census.window.days|int }} days, measured from the production ledger and readable at
+        <code>/api/v1/refusal-census</code>. Nobody else on this rail publishes this.
+      </span>
+    </p>
+    <div class="grid" style="margin-bottom:10px">
+      <div class="card"><div class="big" style="color:var(--blue)">{{ census.totals.attempts }}</div><div class="lbl">credentials presented</div></div>
+      <div class="card"><div class="big" style="color:var(--green)">{{ census.totals.settled }}</div><div class="lbl">settled</div></div>
+      <div class="card"><div class="big" style="color:var(--amber)">{{ census.totals.refused }}</div><div class="lbl">refused — every one of them named below</div></div>
+    </div>
+    <p class="p" style="margin:0;font-size:13px;color:var(--muted)">
+      Refusals broken down: {% for k, v in census.by_outcome.items() %}{% if k != 'settled' %}{{ k }} <b>{{ v }}</b>{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}.
+      <b>A failed settlement is a payment we did not get paid for</b>, and it is in this count rather
+      than in a support inbox.
+    </p>
+  </div>
+  {% endif %}
+
   <div class="try">
     <p class="p" style="margin-bottom:10px">All {{ routes|length }} paid routes and their exact price (the 402 challenge always states the same amount):</p>
     <table style="width:100%;border-collapse:collapse;font-size:13px">
