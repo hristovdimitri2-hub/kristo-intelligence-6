@@ -28,8 +28,13 @@ ROWS = [
 
 
 def _audit(rows):
-    return build_audit(rows, {"complete": True}, receiver="0xB4FcF8ef52b5DC275924AeD2BAe94FE6cb7fC844",
-                      days=7)
+    # THE RECEIVER IS SPELLED IN ITS CANONICAL EIP-55 FORM, capitals and all. *This file first carried
+    # `...D2BAe94...` where the canonical address is `...D2baE94...` -- three characters of case -- and
+    # `test_every_published_address_is_checksummed.py` caught it on CI and not locally, because the
+    # file was still untracked when the suite ran here.* **The same trap as the Cyrillic homoglyph that
+    # reached a commit in December: a character that looks right and is not.**
+    return build_audit(rows, {"complete": True},
+                       receiver="0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844", days=7)
 
 
 def test_the_digest_does_not_depend_on_the_order_the_rows_arrived_in():
