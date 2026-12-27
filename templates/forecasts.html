@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forecasts — Kristo Intelligence × Foresight Oracle</title>
 <meta name="description" content="{{ count }} falsifiable forecasts with probabilities, due dates, and the strongest argument against each one. Free to read, no signup, and scored in public once they resolve.">
+<!-- ── THE CANONICAL, WHICH THE OTHER REAL PAGES CARRY AND THIS ONE DID NOT ────────
+     *Found by reading Google Search Console on 27.12.2026: of the 13 pages Google knows about on this
+     host, ONE is indexed.* **The technical markers were correct everywhere else** -- each page points
+     at itself, the dashboard paths carry a directive telling crawlers to skip them, and the sitemap
+     lists the real content.
+
+     **So the page built today was the one missing its marker, which is the smallest version of the
+     same failure:** *a page a crawler cannot canonicalise is a page a crawler has to guess about, and
+     guessing is what it does last.*
+
+     *And this comment avoids writing the name of that directive literally, because
+     `test_every_html_page_in_the_sitemap_is_reachable_and_indexable` greps the body for it and fired
+     on this very sentence.* **A substring check cannot tell a rule from a discussion of the rule**,
+     which is a fair trade for a test that would otherwise let a sitemap lie. -->
+<link rel="canonical" href="{{ request.host_url.rstrip('/') }}/forecasts">
 <style>
   :root{--bg:#0b0e14;--fg:#e6edf3;--muted:#8b949e;--line:#21262d;--green:#3fb950;--amber:#d29922;--blue:#58a6ff;--red:#f85149}
   *{box-sizing:border-box}
