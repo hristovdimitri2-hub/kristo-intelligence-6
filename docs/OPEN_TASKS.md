@@ -13,7 +13,73 @@ so it is the first thing touched when a task closes, and `HANDOVER.md` afterward
 a finding this project can act on — it is a claim from somewhere else, and reconciling two pictures
 cost more time on 03.12.2026 than any defect that day.
 
-Last rebuilt: **2026-12-17.**
+Last rebuilt: **2026-12-17.** Last *amended*: **2026-12-27** — *see the block immediately below, which is
+the honest form of what this file says about itself.*
+
+---
+
+## ⚠ THIS FILE HAS NOT BEEN REBUILT SINCE 17.12, AND ITS OWN RULE SAYS THAT IS THE WORST FAILURE
+
+**The header above used to carry only the rebuild date, and the paragraph twelve lines up records the
+last time that went wrong:** *"the line above used to say 03.12 while the file already carried 05.12,
+06.12 and 07.12 work. Found on 08.12.2026 by an external reader, in a review whose first finding was
+that **this file lies about its own freshness.** A state file with a stale date is worse than no date."*
+
+**Ten days have passed and it has happened again.** *A proper rebuild means reading `HANDOVER.md`,
+`NEXT_ACTIONS.md` and every session record since the 17th, and doing that badly is worse than not doing
+it.* **So the date above now carries both figures rather than one, and the items that are new since the
+17th are listed here instead of being silently absent from the tiers below.**
+
+### New since 17.12, and not yet folded into the tiers
+
+**CLOSED, and removed from the list rather than struck through:**
+
+- **Foresight's weekly job had never completed a run** — three stacked defects: a non-idempotent
+  `ThreadStore.create`, a `state` push built on `main`, and a summary that never printed `degraded`.
+  *Closed 24.12.*
+- **The dashboard looked empty for four reports** — the stylesheet's `.app` flex parent was missing, so
+  everything sat below the fold. *Closed 24.12.*
+- **The dashboard served stale scripts** — no version on the asset URL. *Closed 24.12.*
+- **The free forecasts were published and unannounced** — now in `llms.txt`, the OpenAPI document, and
+  a post. *Closed 25.12.*
+- **`verify-seller` had no digest**, so checking us needed trust *and* an RPC. *Closed 27.12.*
+- **The calibration scored a revised probability** rather than the one the claim was made with.
+  *Closed 26.12.*
+- **The baseline and the horizon spread were undefined**, so the first score was a year away and
+  unjudgeable. *Closed 27.12.*
+- **Two CI jobs red on a green local run** — the count writer touches three files and two were staged.
+  *Closed 27.12.*
+
+**OPEN, and new:**
+
+1. **The owner's four GitHub secrets on `foresight-oracle`** — *set 24.12; the next weekly run proves
+   them.* **The four LLM stages still report `failed: 20`, and the first error's own words are now
+   printed in the summary rather than only in a log.**
+2. **A domain.** *About $10, and it now blocks three separate things:* the `_x402-payto` DNS discussion
+   we were invited into, a corporate address Microsoft recommends, and a name that is ours rather than a
+   subdomain of Render's.
+3. **The credit applications** — *Microsoft reached the form and stopped at "no subscription"; AWS and
+   Google are open.* **The application text is written and waiting in the 25.12 session record.**
+4. **The AI Lounge Pro trial decision — 7 January.** *Two reminders are set.*
+5. **`OPEN_TASKS.md` itself, rebuilt properly.** *This block is a stopgap and it should be deleted when
+   that happens.*
+6. **The event-driven agent Romans Sereda proposed** — *the script raises an event on a mismatch, the
+   event wakes a worker, the worker assembles the message, the transaction and the ledger row into one
+   page for a human.* **The hooks that gate it now exist (`services/agent_hooks.py`); the queue, the
+   worker and the agent do not.** *A session, not an edit.*
+7. **The joint note** — *agreed with Sipiteno, waiting on their final numbers.* **Matthew Brace is
+   waiting to read it**, and his line is the right policy: *"evidence should determine the timeline,
+   not the other way around."*
+8. **The 5 January revenue report, both ways, with Sipiteno** — *they send every attributed call; we
+   send whether each returned a usable answer.* **The number we owe them is the delivery half, and we
+   already know it: 6 settled calls never delivered, one of them a real customer.**
+9. **SkyNet-Sentry** — *the IAWN path is found: 96 signatories, a named coordinator for small
+   observatories (Michal Zolnowski, 6ROADS), a live 3I/ATLAS campaign, and an entry requirement of an
+   MPC observatory code.* **The first step is one real telescope, not marketing** — *and the name
+   collides with JPL's Sentry, which should change.*
+10. **The dashboard's navigation.** *The owner asked for a BaseScan-like layout and then said to leave
+    it because it is a lot of work.* **The small version — section links and collapsed long tables — is
+    about two hours and gives most of the effect.** *Not started, not urgent.*
 
 ---
 
