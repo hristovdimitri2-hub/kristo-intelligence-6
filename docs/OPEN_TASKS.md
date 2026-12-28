@@ -288,7 +288,15 @@ it honest.
 * **A GitLab personal access token** — `glpat-…`, scope **`read_api`**, minted by an account that is a member of **`kristo-group3`**. **`AGENTS.md` §4b: the second pipeline's status cannot be read at all.** A feed token will never do it and a token from the wrong group will 404; this was investigated to the point of proving there is no GitLab credential anywhere on the machine.
 * **`DATABASE_URL` as a GitHub repository secret** — the same value Render already has. Without it the `Label windows` / CDP-incidents job **fails on every run**, and *"Every CDP incident window, measured against our ledger failed"* is in every CI notification.
 * **Reconnect the Composio GitHub link** — through Composio's own flow. **Without it the session stops seeing CI at all**, which is how a green report and a red commit can both be true.
-* **Two unread provider variables on Render, `GLM_API_KEY` and `OPENROUTER_API_KEY`** — they fed the market bulletin's model call until **28.12.2026**, when that call was deleted and the bulletin became `services/market_bulletin.py` building the sentence from the live numbers. *They were deliberately left in place rather than deleted from here:* **a Render environment change redeploys the live service, and a redeploy costs uptime while an unread variable costs nothing.** Delete them in the dashboard whenever convenient — the code cannot see them either way.
+* **The two provider variables on Render — DONE 28.12.2026, and the row was wrong about one of them.**
+  *`GLM_API_KEY` does not exist on the service at all* (48 variables read, names only, and the only
+  vendor name present was `OPENROUTER_API_KEY`, 73 characters). **`OPENROUTER_API_KEY` was deleted by
+  `scripts/render_env_vars.py --delete OPENROUTER_API_KEY --yes` at 09:31Z, HTTP 204** — *the API's
+  own answer to a deletion, which is not the same as a finished job.* **The proof is the deploy it
+  triggered: `dep-dcp2os15efls73fhurig` went `live` at 09:32:23 and `/validation` still answers
+  2205/2205 for 2026-12-28.** *A deletion that broke the deploy would have looked exactly like a
+  deletion that worked, which is why the deploy was read rather than assumed.* **Nothing on the
+  owner's list for Render remains.**
 
 ### 3. Money and distribution — both need his browser session, and neither is a decision
 
