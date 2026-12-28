@@ -272,7 +272,7 @@ def test_the_published_menu_matches_the_handled_commands(monkeypatch):
     monkeypatch.setattr(telegram_sales, "_api_call",
                         lambda *args, **kwargs: {"ok": True})
     monkeypatch.setattr(telegram_sales, "get_market_snapshot", lambda: {})
-    monkeypatch.setattr(telegram_sales, "generate_market_bulletin",
+    monkeypatch.setattr(telegram_sales, "build_market_bulletin",
                         lambda snapshot: "тестов бюлетин")
 
     advertised = {entry["command"] for entry in telegram_sales.BOT_COMMANDS}

@@ -41,7 +41,7 @@ from typing import Dict, List, Optional, Tuple
 import math
 from flask import Flask, g, jsonify, redirect, render_template, request, session
 
-# ── Central configuration (bound wallet address, GLM, etc.) ────────────────
+# ── Central configuration (bound wallet address, prices, etc.) ─────────────
 from config import (
     BASE_CHAIN_ID,
     BASE_RPC_URL,

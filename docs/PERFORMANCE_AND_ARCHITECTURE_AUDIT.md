@@ -95,7 +95,7 @@ these files (verified with a full search) — the discrepancy is only in the ass
 | `integrations/stripe_checkout.py` | 20 057 B | Human subscriptions (the second, off-chain rail) |
 | `integrations/catalog_store.py`, `crm_store.py`, `research_store.py`, `verified_sales.py` | 46 370 / 30 029 / 12 197 / 5 827 B | Catalog of agents, CRM/leads, research, seeded verified sales |
 | `services/connectors.py` | 46 329 B | x402 facilitator chain (self-broadcast → CDP → PayAI), EIP-712 precheck, broadcast |
-| `services/telegram_sales.py`, `sentinel.py`, `market_data.py`, `verifier.py`, `arb_radar.py`, `signal_track_record.py`, `trading_agent.py`, `coingecko.py`, `defi_signals.py`, `base_listener.py`, `ai_engine.py` | 45 158 … 3 470 B | Sales via Telegram, Sentinel monitoring/reports, CoinGecko/DEXScreener, signal verification, arbitrage, track record |
+| `services/telegram_sales.py`, `sentinel.py`, `market_data.py`, `verifier.py`, `arb_radar.py`, `signal_track_record.py`, `trading_agent.py`, `coingecko.py`, `defi_signals.py`, `base_listener.py`, `market_bulletin.py` | 45 158 … 3 470 B | Sales via Telegram, Sentinel monitoring/reports, CoinGecko/DEXScreener, signal verification, arbitrage, track record, the market bulletin built from live values |
 | `blockchain/wallet.py` | 8 594 B | Base wallet, USDC transfers, `pay_request_fee()` (**dead code**, no callers) |
 | `src/nexus/*` | 7 files | The NEXUS "intelligent" layer (`mount_nexus_engine`) |
 | `config.py` | 4 819 B | Single source of prices/addresses (`KRISTO_*_PRICE`, `BOUND_BASE_FEE_RECEIVER`) |

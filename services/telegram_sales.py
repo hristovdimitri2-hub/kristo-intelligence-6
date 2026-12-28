@@ -33,7 +33,12 @@ from typing import Optional
 import requests
 
 from services.market_data import get_market_snapshot
-from services.ai_engine import generate_market_bulletin
+# 28.12.2026: this was `services.ai_engine.generate_market_bulletin`, a call to an
+# OpenAI-compatible endpoint carrying the (false) label "AI анализ (GLM)". The
+# sentence is built from the live numbers by this program now; see the module
+# docstring for why a dependency was being paid for two sentences about three
+# numbers.
+from services.market_bulletin import build_market_bulletin, format_change, format_price
 
 # ── Central configuration (bound wallet address) ───────────────────────────
 from config import get_base_fee_receiver
@@ -472,44 +477,11 @@ def _format_bulletin_text(snapshot: dict) -> str:
     degen_price = degen.get("price_usd")
     degen_change = degen.get("change_24h")
 
-    def _fmt(val, suffix=""):
-        """A price printed with enough SIGNIFICANT digits to still be that price.
-
-        THE DEFECT THIS FIXES, seen on a bulletin the owner actually received:
-
-            CoinGecko     DEGEN  $0.00079304
-            our bulletin  DEGEN  $0.0008
-
-        `f"{val:,.4f}"` prints four DECIMAL places. That is right for ETH at
-        $2,090.77 and destroys a sub-cent token: rounding 0.00079304 to 0.0008 is
-        a 0.9% error, and this is a number we SELL as a trading signal. Anyone
-        checking our DEGEN figure against anywhere else would find we disagree by
-        nearly a percent, on the output of the product.
-
-        Four decimals was a formatting choice made for one token and applied to
-        every token. The magnitude now decides, and sub-dollar prices are printed
-        with trailing zeros stripped so the number stays recognisable whatever
-        its size — with a fixed ceiling, because an unbounded format would print
-        machine noise as though it were precision.
-        """
-        if val is None:
-            return "N/A"
-        if not isinstance(val, float):
-            return f"{val}{suffix}"
-        magnitude = abs(val)
-        if magnitude >= 1000:
-            text = f"{val:,.2f}"                  # 2,090.77
-        elif magnitude >= 1:
-            text = f"{val:,.4f}"                  # 1.2345
-        else:
-            text = f"{val:.8f}".rstrip("0").rstrip(".")   # 0.00079304
-        return f"{text}{suffix}"
-
-    def _fmt_change(val):
-        if val is None:
-            return "N/A"
-        arrow = "🟢" if val >= 0 else "🔴"
-        return f"{arrow} {val:+.2f}%"
+    # The price and change formatters live in `market_bulletin` now, so the
+    # bulletin and the `/start` sentence cannot disagree about how a number is
+    # printed. See `format_price` for the DEGEN $0.0008 measurement.
+    _fmt = format_price
+    _fmt_change = format_change
 
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -866,7 +838,7 @@ def process_webhook_update(update: dict) -> Optional[dict]:
     if cmd in ("/start", "/help"):
         try:
             snapshot = get_market_snapshot()
-            ai_bulletin = generate_market_bulletin(snapshot)
+            bulletin = build_market_bulletin(snapshot)
         except Exception as exc:
             log.warning("Telegram %s degraded by external service: %s", cmd, exc)
             sent = _send_text(token, str(chat_id), _service_unavailable_reply())
@@ -878,14 +850,14 @@ def process_webhook_update(update: dict) -> Optional[dict]:
                 "degraded": True,
             }
 
-        # ── Build the reply: AI analysis + market data + payment button ──
+        # ── Build the reply: bulletin + market data + payment button ──
         keyboard = _build_vip_inline_keyboard()
 
         reply = (
             f"🤖 *Kristo Intelligence Bot*\n\n"
             f"_{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}_\n\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
-            f"🧠 *AI анализ (GLM)*:\n{ai_bulletin}\n\n"
+            f"🧠 *Пазарен бюлетин*:\n{bulletin}\n\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
             f"📊 *Пазарни данни (DEXScreener + CoinGecko)*:\n"
         )

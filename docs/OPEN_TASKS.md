@@ -13,7 +13,7 @@ so it is the first thing touched when a task closes, and `HANDOVER.md` afterward
 a finding this project can act on — it is a claim from somewhere else, and reconciling two pictures
 cost more time on 03.12.2026 than any defect that day.
 
-Last rebuilt: **2026-12-17.** Last *amended*: **2026-12-27** — *see the block immediately below, which is
+Last rebuilt: **2026-12-17.** Last *amended*: **2026-12-28** — *see the block immediately below, which is
 the honest form of what this file says about itself.*
 
 ---
@@ -288,6 +288,7 @@ it honest.
 * **A GitLab personal access token** — `glpat-…`, scope **`read_api`**, minted by an account that is a member of **`kristo-group3`**. **`AGENTS.md` §4b: the second pipeline's status cannot be read at all.** A feed token will never do it and a token from the wrong group will 404; this was investigated to the point of proving there is no GitLab credential anywhere on the machine.
 * **`DATABASE_URL` as a GitHub repository secret** — the same value Render already has. Without it the `Label windows` / CDP-incidents job **fails on every run**, and *"Every CDP incident window, measured against our ledger failed"* is in every CI notification.
 * **Reconnect the Composio GitHub link** — through Composio's own flow. **Without it the session stops seeing CI at all**, which is how a green report and a red commit can both be true.
+* **Two unread provider variables on Render, `GLM_API_KEY` and `OPENROUTER_API_KEY`** — they fed the market bulletin's model call until **28.12.2026**, when that call was deleted and the bulletin became `services/market_bulletin.py` building the sentence from the live numbers. *They were deliberately left in place rather than deleted from here:* **a Render environment change redeploys the live service, and a redeploy costs uptime while an unread variable costs nothing.** Delete them in the dashboard whenever convenient — the code cannot see them either way.
 
 ### 3. Money and distribution — both need his browser session, and neither is a decision
 

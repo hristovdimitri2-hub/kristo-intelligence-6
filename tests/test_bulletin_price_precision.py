@@ -13,34 +13,26 @@ one.
 
 Four decimals was a formatting choice made for one token and applied to all of
 them. The magnitude now decides.
+
+WHERE THE FORMATTER LIVES, AND WHY THIS FILE CHANGED ON 28.12.2026. It used to be
+a closure inside `send_market_bulletin`, and this test lifted it by EXEC'ing the
+source — *"a copy would pass while the shipped formatter stayed wrong"*. That was
+the right instinct and the wrong mechanism: the test broke the moment the closure
+moved, and a test that breaks on a refactor instead of on a defect gets edited
+rather than read. **The rule now lives in `services/market_bulletin.format_price`,
+shared by the bulletin and the `/start` sentence, and this file imports the
+shipped function.** The source checks that remain are about USAGE — that both
+callers still format through it — not about re-implementing it.
 """
 
 import re
 from pathlib import Path
 
-SRC = (Path(__file__).resolve().parent.parent
-       / "services" / "telegram_sales.py").read_text(encoding="utf-8")
+from services.market_bulletin import format_price as FMT
 
-
-def _bulletins_fmt():
-    """The `_fmt` defined inside `send_market_bulletin`, lifted for testing.
-
-    It is a closure over nothing, so the honest way to test the REAL one is to
-    execute the source rather than to re-type it — a copy would pass while the
-    shipped formatter stayed wrong.
-    """
-    start = SRC.index("    def _fmt(val, suffix=\"\"):")
-    end = SRC.index("    def _fmt_change(", start)
-    body = SRC[start:end]
-    # De-indent one level so it can be exec'd at module scope.
-    body = "\n".join(line[4:] if line.startswith("    ") else line
-                     for line in body.splitlines())
-    ns: dict = {}
-    exec(compile(body, "<bulletin _fmt>", "exec"), ns)  # noqa: S102
-    return ns["_fmt"]
-
-
-FMT = _bulletins_fmt()
+REPO = Path(__file__).resolve().parent.parent
+BULLETIN_SRC = (REPO / "services" / "market_bulletin.py").read_text(encoding="utf-8")
+SALES_SRC = (REPO / "services" / "telegram_sales.py").read_text(encoding="utf-8")
 
 
 # ── the defect itself ───────────────────────────────────────────────────────
@@ -88,21 +80,40 @@ def test_a_non_float_passes_through():
     assert FMT("1234.5") == "1234.5"
 
 
+def test_a_whole_number_is_formatted_like_a_number():
+    """A volume arrives from JSON as `412000`, an int. It used to fall through the
+    non-float branch and print as `412000` while the same value as a float printed
+    as `412,000.00` — two renderings of one quantity, decided by the JSON parser."""
+    assert FMT(412000) == "412,000.00"
+
+
 def test_the_suffix_still_applies():
     assert FMT(2090.77, " USD") == "2,090.77 USD"
     assert FMT(0.00079304, " USDC") == "0.00079304 USDC"
 
 
-def test_the_formatter_is_still_used_for_both_tokens():
+# ── usage: the rule must be the one the product actually runs ───────────────
+
+def test_both_callers_format_through_the_shared_rule():
     """A formatter nobody calls fixes nothing."""
     for token in ("eth_price", "degen_price"):
-        assert "_fmt(%s)" % token in SRC, "%s is no longer formatted" % token
-    assert "_fmt_change(" in SRC
+        assert "_fmt(%s)" % token in SALES_SRC, "%s is no longer formatted" % token
+    assert "_fmt_change(" in SALES_SRC
+    assert "format_price" in SALES_SRC and "format_change" in SALES_SRC, (
+        "telegram_sales no longer imports the shared formatter")
+    assert "def format_price(" in BULLETIN_SRC
 
 
-def test_no_fixed_decimal_format_survives_in_the_bulletin_formatter():
-    """The exact expression that caused this, gone."""
-    assert 'f"{val:,.4f}{suffix}"' not in SRC, (
+def test_the_rule_is_written_once():
+    """Written twice, it was reintroduced wrong in an afternoon.
+
+    The first version of `market_bulletin` carried its own `f"${v:,.2f}"` for the
+    bulletin sentences and printed DEGEN as `$0.00` on its first run — the same
+    defect, one magnitude further down, because the format existed in two files.
+    """
+    assert "def _fmt(val" not in SALES_SRC, (
+        "a second copy of the formatter is back in telegram_sales.py")
+    assert re.search(r"def format_price\(", BULLETIN_SRC)
+    assert 'f"{val:,.4f}{suffix}"' not in BULLETIN_SRC, (
         "the fixed four-decimal format is back, and it prints sub-cent prices "
         "wrong by up to a hundred percent")
-    assert re.search(r"def _fmt\(val", SRC)

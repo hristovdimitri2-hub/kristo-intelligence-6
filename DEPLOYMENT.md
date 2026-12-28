@@ -238,7 +238,7 @@ preserved on local disk). For new deployments, prefer Render (Option A).
 | `TELEGRAM_BOT_TOKEN` | Optional | — | From @BotFather |
 | `TELEGRAM_VIP_CHAT_ID` | Optional | — | Chat ID for VIP bulletins |
 | `COINGECKO_API_KEY` | Optional | — | Demo/Pro plan key |
-| `OPENROUTER_API_KEY` | Optional | — | For AI market bulletins |
+| ~~`OPENROUTER_API_KEY`~~ | **Removed 28.12.2026** | — | Fed the market bulletin's model call. The bulletin is now built from the live numbers by `services/market_bulletin.py`; the variable is unread and may be deleted from the environment. |
 | `APP_PUBLIC_URL` | Optional | — | `https://your-domain.com` |
 | `WEBHOOK_PUBLIC_URL` | Optional | — | Same as APP_PUBLIC_URL |
 | `KRISTO_WORKER_MODE` | Optional | `false` | Set `true` only in worker process |

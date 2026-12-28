@@ -6,7 +6,8 @@ Kristo Intelligence v6 — Live System Test
 End-to-end automated test that verifies:
 
   a) Real ETH/USDC price extraction from DEXScreener API (no demo data).
-  b) GLM AI model generates a short market bulletin from the live data.
+  b) the market bulletin is built from the live data by this program, offline,
+     and carries the values it was handed.
   c) BASE_FEE_RECEIVER points exactly to the bound wallet address:
        0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f
 
@@ -67,20 +68,33 @@ def check_dexscreener_eth_usdc_price() -> dict:
     return result
 
 
-def check_glm_bulletin(market_data: dict) -> str:
+def check_market_bulletin(market_data: dict) -> str:
     """
-    Test (b): Feed live data to the GLM AI model and generate a short bulletin.
-    Returns the bulletin text. Fails if the bulletin is empty.
-    """
-    from services.ai_engine import generate_market_bulletin
+    Test (b): build the market bulletin from live data, offline, and check it
+    carries the numbers it was given. Fails if the bulletin is empty or if a
+    value it was handed does not appear in the sentence.
 
-    log.info("Test (b): Generating market bulletin via GLM AI model...")
-    bulletin = generate_market_bulletin(market_data)
+    28.12.2026: this used to call a model on an OpenAI-compatible endpoint. The
+    check is stronger now, because there is no provider to blame: the sentence is
+    built here, so the test can assert that the ETH price it passed in is the
+    price that came out.
+    """
+    from services.market_bulletin import build_market_bulletin
+
+    log.info("Test (b): Building the market bulletin from the live values...")
+    bulletin = build_market_bulletin(market_data)
 
     if not bulletin or len(bulletin.strip()) < 10:
-        raise AssertionError("GLM AI bulletin is empty or too short.")
+        raise AssertionError("Market bulletin is empty or too short.")
 
-    log.info("  ✅ Bulletin generated (%d chars): %s",
+    price = (((market_data or {}).get("tokens") or {}).get("eth") or {}).get("price_usd")
+    if price is not None:
+        expected = f"${float(price):,.2f}"
+        if expected not in bulletin:
+            raise AssertionError(
+                f"Bulletin does not carry the price it was given ({expected}): {bulletin!r}")
+
+    log.info("  ✅ Bulletin built (%d chars): %s",
              len(bulletin), bulletin[:120].replace("\n", " ") + "...")
     return bulletin
 
@@ -126,7 +140,7 @@ def main():
         results["a_dexscreener_price"] = False
         price_data = None
 
-    # ── Test (b): GLM AI bulletin ──────────────────────────────────────────
+    # ── Test (b): market bulletin, built offline ───────────────────────────
     try:
         # Build a minimal market_data dict from the DEXScreener price result
         if price_data and price_data.get("price_usd") is not None:
@@ -152,11 +166,11 @@ def main():
             from services.market_data import get_market_snapshot
             market_data = get_market_snapshot()
 
-        bulletin = check_glm_bulletin(market_data)
-        results["b_glm_bulletin"] = True
+        bulletin = check_market_bulletin(market_data)
+        results["b_market_bulletin"] = True
     except Exception as exc:
         log.error("  ❌ Test (b) FAILED: %s", exc)
-        results["b_glm_bulletin"] = False
+        results["b_market_bulletin"] = False
         bulletin = None
 
     # ── Test (c): BASE_FEE_RECEIVER address binding ────────────────────────

@@ -104,12 +104,21 @@ def base_rpc_candidates() -> tuple:
     return tuple(out)
 
 
-# ── OpenAI-compatible AI Engine configuration ─────────────────────────────
-# OpenRouter is the default provider; GLM remains supported through the
-# existing GLM_* variables for backwards compatibility.
-GLM_API_BASE = os.getenv("GLM_API_BASE", "https://openrouter.ai/api/v1")
-GLM_API_KEY = os.getenv("GLM_API_KEY") or os.getenv("OPENROUTER_API_KEY", "")
-GLM_MODEL = os.getenv("GLM_MODEL", "openai/gpt-4o-mini")
+# ── There is no AI-provider configuration here any more ───────────────────
+#
+# 28.12.2026, the owner's instruction: *"Искам всичката работа, която я върши
+# GLM, вече да я вършим тук или да се върши самостоятелно, да не зависим от
+# други програми, дали са платени, дали не са платени."*
+#
+# `GLM_API_BASE`, `GLM_API_KEY` and `GLM_MODEL` lived here. They configured a
+# call to OpenRouter (`openai/gpt-4o-mini`) to write a two-sentence market
+# bulletin out of three live numbers, and the sentence was shown to a customer
+# under the label "AI анализ (GLM)". *So the variables named one provider, the
+# endpoint was a second, the model was a third, and the customer was told a
+# fourth thing.* The sentence is now built by `services/market_bulletin.py` from
+# the numbers themselves: no key, no provider, no prices, and no failure mode of
+# somebody else's account. `OPENROUTER_API_KEY` / `GLM_API_KEY` may still be set
+# in a deploy environment; nothing reads them.
 
 
 # ── x402 Product Prices ───────────────────────────────────────────────────

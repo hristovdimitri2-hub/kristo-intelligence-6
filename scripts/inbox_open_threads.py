@@ -32,6 +32,13 @@ from email.header import decode_header, make_header
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# A REPORT THAT DIES HALFWAY IS WORSE THAN NO REPORT. *Measured 28.12.2026: this script
+# printed 45 of its 140 rows and then raised UnicodeEncodeError on a `→` in a subject line,
+# because Windows hands Python a cp1251 stdout. The rows it had already printed looked like
+# the whole answer.* Subject lines arrive in every language, so the stream is pinned to
+# UTF-8 with replacement rather than left to the console's idea of an encoding.
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 from inbox_digest import (  # noqa: E402
     credentials, flatten, header_text, is_bulk, body_text,
 )

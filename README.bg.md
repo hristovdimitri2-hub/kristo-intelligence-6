@@ -198,9 +198,6 @@ See `.env.example` for all options. Key ones:
 | `AGENT_POLL_INTERVAL` | `300` | Interval between cycles (seconds) |
 | `AGENT_MAX_GAS_GWEI` | `0.5` | Maximum gas price in Gwei |
 | `COINGECKO_API_KEY` | — | Optional CoinGecko API key |
-| `OPENROUTER_API_KEY` | — | OpenRouter key for AI market bulletins |
-| `GLM_API_BASE` | `https://openrouter.ai/api/v1` | OpenAI-compatible AI endpoint |
-| `GLM_MODEL` | `openai/gpt-4o-mini` | AI model identifier |
 | `ADMIN_API_TOKEN` | — | Token required in `X-Admin-Token` for CRM/admin routes |
 
 ## 🌍 Distribution in the x402 ecosystem

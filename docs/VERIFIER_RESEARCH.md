@@ -60,9 +60,11 @@ $/1M tokens). The estimate is for a verdict request: ~400 tokens input
 | `deepseek/deepseek-chat` | 0.257 | 1.029 | ~$0.00011 |
 
 Notes: GLM-4.5-**Flash** is missing from OpenRouter (`glm-4.5-air` is available,
-as is `glm-4.6` @ 0.43/1.75 — expensive for this job). The current `GLM_MODEL`
-for bulletins is not mandatory here — a "yes/no" verdict does not need a large
-model.
+as is `glm-4.6` @ 0.43/1.75 — expensive for this job). The `GLM_MODEL` setting this
+paragraph used to defer to was deleted on 28.12.2026 with the bulletin's model
+call: the bulletin is assembled from the numbers by
+`services/market_bulletin.py`, so there is no bulletin model to keep out of this
+comparison. A "yes/no" verdict does not need a large model either way.
 
 **Recommendation:** `qwen/qwen3.7-flash` (cheapest) or `openai/gpt-5-nano`
 (a more familiar provider). Format: `max_tokens≈5`, the answer strictly `yes`/
