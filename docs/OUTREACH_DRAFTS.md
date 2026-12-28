@@ -5924,4 +5924,81 @@ server over our OWN eight tools and our OWN hosted endpoint. It answers initiali
 with our own measurements is the cheapest reputation this project can buy in a channel where our
 listing lives; post 2 is one ask with three named answers, the last of which we would act on ourselves.*
 
+---
+
+## CK2. Glama — their own form says the import should have happened, and it has not (28.12.2026)
+
+**Where:** the same `#support` channel. **This replaces §CK post 2 as the thing to send**, because the
+Add-Server form was opened on 28.12 and it changed the question: *a form that names a third route is
+better evidence than anything we had reasoned from the outside.*
+
+**What the form itself says, measured 28.12.2026** — Glama's `Add MCP Server` dialog has two tabs:
+
+* **Runs from source** — *"For servers whose source code is on GitHub and that users run themselves…
+  If your server is hosted and users connect to a URL, use the 'Hosted endpoint' tab."* After approval
+  it emails for a **Dockerfile** to run automated safety and quality checks.
+* **Hosted endpoint** — *"For servers you host, which users connect to over a URL. The implementation
+  may be open source or closed source."* Fields are Name, Description, **MCP Endpoint URL**. And its
+  closing line: ***"After approval, we'll email you a link to claim the connector."***
+* and in the hosted tab's blue note: ***"Publishing to the official MCP Registry? Skip this form:
+  Glama imports Registry endpoints hourly, and you can claim the listing after."***
+
+**So the hosted tab produces a CONNECTOR — which we already have** (complete, 8 tools, grade A), *so
+submitting there would create a second copy of a record that exists*, and the runs-from-source tab is
+described as being for servers users run themselves, which ours is not.
+
+**And the registry route has already failed silently for two and a half months.** Measured 28.12.2026
+against the official registry (`registry.modelcontextprotocol.io`):
+
+| | |
+|---|---|
+| name | `io.github.hristovdimitri2-hub/kristo-intelligence` |
+| versions published, all `active` | **7** — 1.0.0 on **2026-10-10**, then 6.0.0 … **6.3.2 on 2026-12-01** |
+| remote | `https://kristo-intelligence-api.onrender.com/mcp` |
+| repository | `https://github.com/hristovdimitri2-hub/kristo-intelligence-6` |
+
+**And Glama holds no row for it:** `/mcp/servers/io.github.hristovdimitri2-hub/kristo-intelligence`
+returns **404**; `/mcp/servers/hristovdimitri2-hub/kristo-intelligence-6` returns 200 but with the
+*index* page for a title, not a record; a search for `kristo-intelligence` returns **64 servers, none
+of them ours**; and the score badge still renders *"This MCP server is not listed on Glama"*.
+
+*The first search looked like a hit and was not: a query for `io.github.hristovdimitri2-hub` appeared
+to contain our name, but the page echoes the query back, so the substring was the search term itself.
+**An echoed word is not a record** — the real rows had to be extracted as links before this could be
+stated.*
+
+**Subject (Discord has no subject):** *the measured question, under 1,500 characters so it fits.*
+
+```
+A measured question about the Registry import, because your own form says it should have happened.
+
+Your Add Server form, Hosted endpoint tab, says: "Publishing to the official MCP Registry? Skip this
+form: Glama imports Registry endpoints hourly, and you can claim the listing after."
+
+We are in that registry: io.github.hristovdimitri2-hub/kristo-intelligence, seven published versions,
+the newest 6.3.2 on 1 December, all "active". Remote
+https://kristo-intelligence-api.onrender.com/mcp, repository
+https://github.com/hristovdimitri2-hub/kristo-intelligence-6.
+
+Measured a minute ago: /mcp/servers/io.github.hristovdimitri2-hub/kristo-intelligence is a 404. A
+search of your servers index for "kristo-intelligence" returns 64 servers, none of them ours. Our
+score badge still renders "This MCP server is not listed on Glama".
+
+So one of three things is true and I would rather be told which than guess:
+
+1. The hourly import has a condition we do not meet — say which field, and we will fix the registry
+   record rather than ask you to.
+2. The import created a record that needs claiming and I have not found the claim link — point me at it.
+3. A hosted endpoint is deliberately not imported, in which case that line in the form is misleading,
+   the connector is the only listing, and I will close our PR rather than leave it open.
+
+I am not resubmitting while your 17 November and 1 December letters say "do not resubmit", and I am not
+asking you to build anything. Which of the three is it?
+```
+
+**Register:** *the question is now grounded in Glama's own published instruction and in a registry
+record that is two and a half months old, so it cannot be answered with "we don't have a way to list
+these" — either the import runs and something is wrong with our record, or the line in their form is
+false. Both are answerable, and both are theirs to answer.*
+
 

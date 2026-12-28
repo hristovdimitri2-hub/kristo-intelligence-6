@@ -4,7 +4,10 @@
 external auditor, or a person coming back after a month. Read this before you go
 looking for files.
 
-**Last change:** 26.11.2026.
+**Last change:** 28.12.2026. *This line is written by hand and nothing checks it; it was five
+weeks stale on 28.12.2026, which is the defect this file exists to catch in other people's
+copies. The facts it certifies are the three in §0, and those two ARE checked
+(`tests/test_index_is_not_stale.py`).*
 
 ---
 
@@ -60,14 +63,23 @@ the chain.** *The full audit beside it costs $0.05 and does the 63-request scan.
 two PATHS because a price that depended on a query parameter is a price no buyer could check
 before paying** — *see `docs/PLAN_CACHED_VERDICT.md`.*
 
-**Five of these also answer under a buyer-worded alias** (`X402_PATH_ALIASES` in
+**Seven of these also answer under a buyer-worded alias** (`X402_PATH_ALIASES` in
 `main.py`): `/api/v1/trading-signals` → `/api/v1/signal`, `/api/v1/whale-alerts` →
 `/api/v1/whaleflow`, `/api/v1/arbitrage-opportunities` → `/api/arb/opportunities`,
 `/api/v1/seller-check` → `/api/v1/verify-seller`, `/api/v1/onchain-sales` →
-`/api/sales`. *An alias is the SAME product under a second name, not a second
-product, which is why it has no row of its own in `X402_PRICE_MAP` — the price is
-resolved from the canonical route at charge time. So the catalogue is **14 products
-answering on 19 paths**, and the two counts are both true.*
+`/api/sales`, **`/api/v1/whale-flow` → `/api/v1/whaleflow`** and
+**`/api/v1/arbitrage-radar` → `/api/arb/opportunities`**. *An alias is the SAME product
+under a second name, not a second product, which is why it has no row of its own in
+`X402_PRICE_MAP` — the price is resolved from the canonical route at charge time. So the
+catalogue is **14 products answering on 21 paths**, and the two counts are both true.*
+
+**The last two were added on 28.12.2026, and the reason was a 404 measured from outside.**
+Sipiteno (`docs/SIPITENO_AUDIT_OF_US_20DEC.md`) audited this service from buyer behaviour
+alone: *"a buyer agent following the documentation gets 404s and considers the seller
+unreliable."* **Measured again on 28.12.2026: both hyphenated names answered 404 while the
+routes behind them answered 402.** *A claim that does not resolve is the defect this project
+treats as the worst kind, because the buyer cannot tell it from a product that was never
+built.*
 `tests/test_the_catalogue_has_one_size.py` keeps this list equal to the source.
 
 ---

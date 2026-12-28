@@ -52,7 +52,7 @@ EXPECTED_CANONICAL_PATHS = [
     "/api/v1/census-delta",
 ]
 
-#: THE FIVE ALIASES LIVE IN A SEPARATE `aliases[]` ARRAY, NOT IN THIS LIST, AND THAT
+#: THE SEVEN ALIASES LIVE IN A SEPARATE `aliases[]` ARRAY, NOT IN THIS LIST, AND THAT
 #: WAS A GUARD'S DECISION RATHER THAN MINE. The first attempt at publishing them
 #: (17.12.2026) appended them to `resources[]`, and
 #: `test_discovery_document_matches_the_live_402` refused it: *"one product must not

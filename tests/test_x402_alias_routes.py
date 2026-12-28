@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The buyer-worded alias routes — five claims, each of them checked.
+"""The buyer-worded alias routes — seven claims, each of them checked.
 
 WHY THIS FILE EXISTS. The CDP catalogue's search ranks on the words a resource
 PUBLISHES. When the aliases were added the premise was written down as "the words
@@ -32,6 +32,19 @@ ALIASES = {
     "/api/v1/arbitrage-opportunities": ("/api/arb/opportunities", "arbitrage"),
     "/api/v1/seller-check": ("/api/v1/verify-seller", "seller"),
     "/api/v1/onchain-sales": ("/api/sales", "on-chain sales"),
+    # ── TWO ADDED 28.12.2026, AND THE REASON IS NOT A SEARCH QUERY ─────────────────────────
+    # Sipiteno's free outside audit of this service scored it 8/10 -- the best discovery position
+    # they have measured -- and named the defect that costs most: **the names we advertise do not
+    # resolve.** *"A buyer agent following the documentation gets 404s and considers the seller
+    # unreliable."* **Measured here on 28.12.2026: `/api/v1/whale-flow` and
+    # `/api/v1/arbitrage-radar` answered 404 while the routes behind them answered 402.**
+    #
+    # THE FIRST ATTEMPT WAS THESE TWO LINES ALONE, ON 20.12.2026, AND FOUR GUARDS REFUSED IT --
+    # including this file's own registry check below. They were right: an alias is a route with a
+    # description, a when-to-use line, tags, its own published name and a funnel entry.
+    # `docs/DEFECT_A_ATTEMPTED_AND_REVERTED.md` holds the five places; all five are in this change.
+    "/api/v1/whale-flow": ("/api/v1/whaleflow", "whale flow"),
+    "/api/v1/arbitrage-radar": ("/api/arb/opportunities", "arbitrage radar"),
 }
 
 

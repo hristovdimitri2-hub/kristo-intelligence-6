@@ -271,7 +271,8 @@ X402_PRICE_MAP = {
 # their existing catalogue rows, because two of them are already indexed and paid
 # for.
 #
-# FIVE, NOT SEVEN, ON PURPOSE. Two candidate names would have been misleading
+# TWO NAMES ARE STILL LEFT WITHOUT AN ALIAS ON PURPOSE, and the reason survives the
+# list growing to seven (28.12.2026). Two candidate names would have been misleading
 # rather than merely optimistic, and a name that overpromises costs a buyer's
 # $0.005 once and their trust permanently:
 #   * /api/stats is this service's own counters plus an ETH price and the Fear &
@@ -286,6 +287,25 @@ X402_PATH_ALIASES = {
     "/api/v1/arbitrage-opportunities": "/api/arb/opportunities",
     "/api/v1/seller-check": "/api/v1/verify-seller",
     "/api/v1/onchain-sales": "/api/sales",
+    # ── TWO MORE (28.12.2026), AND THE REASON IS AN OUTSIDE AUDIT, NOT A SEARCH ──────────
+    #
+    # Sipiteno -- a seller on the same rail, 634 pay-per-call tools -- ran a free seller audit of
+    # this service from buyer behaviour alone and scored it **8/10, the best discovery position
+    # they have measured**. The defect they named as the one that costs most is this one:
+    # **`/api/v1/whale-flow` and `/api/v1/arbitrage-radar` answered 404** while `/api/v1/whaleflow`
+    # and `/api/arb/opportunities` answered 402. *Re-measured here on 28.12.2026 and still true.*
+    #
+    # THEIR REASON, WHICH IS WHY IT IS WORTH TWO ROUTES: *a buyer agent that follows the
+    # documentation and gets a 404 does not conclude "two routes are misnamed" -- **it concludes the
+    # seller is unreliable, and it is right to.*** This project has spent a month arguing that a
+    # claim must match what it is over; the hyphen was the claim and it did not resolve.
+    #
+    # THE FIRST ATTEMPT ADDED THESE TWO LINES ALONE, ON 20.12.2026, AND FOUR GUARDS REFUSED IT.
+    # They were right: an alias is a route with a description, a when-to-use line, tags, its own
+    # published name and a funnel entry, not a path. `docs/DEFECT_A_ATTEMPTED_AND_REVERTED.md` holds
+    # the five places, which is why this attempt is one commit that touches all five.
+    "/api/v1/whale-flow": "/api/v1/whaleflow",
+    "/api/v1/arbitrage-radar": "/api/arb/opportunities",
 }
 
 # An alias is NOT given its own entry in X402_PRICE_MAP. That map is the
@@ -352,6 +372,12 @@ X402_RESOURCE_TAGS = {
                              "x402-seller", "onchain-audit", "base"],
     "/api/v1/onchain-sales": ["onchain-sales", "usdc-settlements",
                               "payment-history", "revenue", "base"],
+    # The two names an outside audit found unanswerable (28.12.2026). Their own words, and the
+    # hyphen is in the first tag of each because the search matches the words in the tag.
+    "/api/v1/whale-flow": ["whale-flow", "large-transfers", "smart-money",
+                           "whale-watching", "usdc"],
+    "/api/v1/arbitrage-radar": ["arbitrage-radar", "price-spread", "cross-venue",
+                                "dex-arbitrage", "base"],
     # Its own words, and they are the words of its own job: this is the only
     # row on the service that is about the DEMAND for x402 data rather than
     # about a market, so "x402" is the one generic word it may share.
@@ -398,6 +424,13 @@ X402_RESOURCE_SERVICE_NAMES = {
     "/api/v1/arbitrage-opportunities": "Kristo DEX arbitrage spread",
     "/api/v1/seller-check": "Kristo seller check",
     "/api/v1/onchain-sales": "Kristo onchain sales",
+    # The two names an outside audit found unanswerable (28.12.2026), named after their job like
+    # every other paid route and DELIBERATELY DISTINCT from the route each one fronts: the catalogue
+    # matches this field, and a buyer searching the hyphenated name cannot match "Kristo whale
+    # transfers". *A shared name would put one label over two paths, which is the defect this map
+    # exists to remove.*
+    "/api/v1/whale-flow": "Kristo whale flow feed",
+    "/api/v1/arbitrage-radar": "Kristo arbitrage radar",
     "/api/v1/demand-census": "Kristo demand census",
     # The MCP surface's GET (25.11.2026), named after its job like every other
     # paid route: what the caller gets is the tool catalogue and its terms.
@@ -542,6 +575,24 @@ CHALLENGE_DESCRIPTIONS = {
         "totals by token. Real settlement history, not a projection. Worth "
         "reading when an agent wants proof that this service is paid for what "
         "it sells."
+    ),
+    # ── The two names an outside audit found unanswerable (28.12.2026) ──────
+    # Same rule as every alias above: the same handler at the same price, said in the words the
+    # name is searched for. *Sipiteno measured the 404 from outside and the repair is these words.*
+    "/api/v1/whale-flow": (
+        "Whale flow on Base under its own name: USDC transfers of $5M or more with "
+        "labeled counterparties, scanned continuously, and the response always states "
+        "the block it read to. This is the same feed as /api/v1/whaleflow, published "
+        "under the hyphenated name a buyer types. It is worth reading when an agent is "
+        "watching for one very large transfer rather than for a market view."
+    ),
+    "/api/v1/arbitrage-radar": (
+        "Arbitrage radar across Base DEX venues: live price gaps per pair with both "
+        "venues, the spread percentage and an estimated profit that is an upper "
+        "bound — an estimated gas cost is deducted and swap fees and price impact "
+        "are not. The same measurement as /api/arb/opportunities, published under the "
+        "name it is searched for. Relevant when an agent is comparing two venues and "
+        "needs to know whether a spread is still open."
     ),
     "/api/v1/demand-census": (
         "X402 demand census: the per-agent table behind this service's own "
@@ -4822,10 +4873,12 @@ def _real_routes_payload() -> List[dict]:
 
 
 def _alias_disclosure(base_url: str) -> List[dict]:
-    """The five buyer-worded aliases, published so a search can reach them.
+    """The seven buyer-worded aliases, published so a search can reach them.
 
     WHY THIS EXISTS, and it is the buyer's finding of 17.12.2026. `X402_PATH_ALIASES`
-    registers five aliases ON PURPOSE, and the comment above it records the measurement
+    registers seven aliases ON PURPOSE -- five of them from the 10.11 measurement below, and
+    two added 28.12.2026 because an outside audit found the names we advertised returning
+    404 -- and the comment above it records the measurement
     that justifies them: CDP ranks a listing by the buyer's words, not by the path --
     the query "verify seller" misses `/api/v1/verify-seller` completely while
     `/api/v1/seller-check`, the SAME handler at the SAME price, ranks #2 of 17, and the
@@ -4836,6 +4889,8 @@ def _alias_disclosure(base_url: str) -> List[dict]:
     Measured 17.12.2026, from the buyer's position: **0 of 6 published surfaces named
     any of the five.** They were charged, priced and working -- and unreachable by the
     search they were built to win. The vocabulary was written and never published.
+    *The set is seven since 28.12.2026; this block is derived, so the count here is the
+    count that is served.*
 
     WHY THEY ARE NOT IN `REAL_X402_ROUTES` AND THIS IS NOT THAT LIST. The vitrine is
     the set of routes whose plumbing is PROVEN BY A SETTLED CANARY (`ROUTE_CANARIES`),

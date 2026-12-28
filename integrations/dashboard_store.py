@@ -406,6 +406,14 @@ FUNNEL_ROUTES = [
     "/api/v1/arbitrage-opportunities",
     "/api/v1/seller-check",
     "/api/v1/onchain-sales",
+    # THE TWO NAMES AN OUTSIDE AUDIT FOUND UNANSWERABLE (28.12.2026). In the funnel for the reason
+    # this list exists -- a paid route missing here is invisible -- **and these two are the rows
+    # whose funnel answers a question the canonical ones cannot**: they exist only because the name
+    # we advertised returned 404, so the first thing to read is whether the new name is reached at
+    # all. *A name nobody calls is a name that bought nothing, and its canonical twin's traffic
+    # would never show that.*
+    "/api/v1/whale-flow",
+    "/api/v1/arbitrage-radar",
 ]
 
 # ── Payment attempts: the four things that can happen to a presented payload ──

@@ -3967,6 +3967,7 @@ def api_mcp_manifest():
     """MCP (Model Context Protocol) manifest for AI agent M2M payments."""
     from main import (
         _record_request,
+        _alias_disclosure,
         VIP_MONTHLY_USDC,
         VIP_THRESHOLD_USDC,
     )
@@ -4095,11 +4096,42 @@ def api_mcp_manifest():
                 {"path": "/api/v1/demand-census", "method": "GET",
                  "cost_usdc": _route_price("/api/v1/demand-census"),
                  "description": "The per-agent demand table behind this service's own paywall ($0.25, the dearest call here)"},
+                # ── THE TWO THE HAND-WRITTEN LIST HAD LOST (28.12.2026) ─────────────
+                #
+                # **Measured: this manifest named 12 of the 21 paths the paywall charges for.** The
+                # hand-written comment above says exactly why that happens — *"a route promoted into
+                # REAL_X402_ROUTES does not appear here by itself"* — and it happened twice, to the
+                # product most likely to be bought by an agent (`/mcp`, the whole MCP surface) and to
+                # the route whose job is measuring OTHER people's endpoints. An audit of our own
+                # outgoing claims found it, which is the correct place for it to be found and the
+                # wrong place for it to stay.
+                #
+                # *A catalogue that cannot count its own rows is the defect this project has spent
+                # December finding in other people's listings.*
+                {"path": "/api/v1/endpoint-demand", "method": "GET",
+                 "cost_usdc": _route_price("/api/v1/endpoint-demand"),
+                 "description": "The demand for ANY x402 endpoint, measured rather than self-reported: the endpoint's own unpaid 402 is read, the payTo it names is taken, and settlements to that address on Base are served as a dated aggregate with its coverage stated"},
+                {"path": "/mcp", "method": "GET",
+                 "cost_usdc": _route_price("/mcp"),
+                 "description": "The MCP surface's summary document: the transport endpoints and the client list, with every MCP tool billed per call over x402. The POST half is the free MCP transport itself; the same document is free at /mcp.json"},
                 {"path": "/api/mcp/manifest", "method": "GET", "cost_usdc": 0.0,
                  "description": "This manifest (free)"},
                 {"path": "/dashboard", "method": "GET", "cost_usdc": 0.0,
                  "description": "HTML dashboard (free)"},
             ],
+            # ── THE ALIASES, DERIVED (28.12.2026) ───────────────────────────────────────
+            #
+            # The same seven names `/.well-known/x402` publishes, and **the same builder**
+            # (`main._alias_disclosure`), because two hand-written copies of one list is how the
+            # catalogue count went wrong in the first place. An alias is the SAME product under a
+            # second name, so it gets its own array rather than a second row in `available` --
+            # *one product must not appear twice, which is the rule that refused the first attempt
+            # at publishing the aliases in December.*
+            #
+            # Listed here because a buyer's agent reads THIS document, and a name that is charged but
+            # unpublished is a name nobody can find. The price is read from the canonical route, so an
+            # alias can never advertise a number we do not charge.
+            "aliases": _alias_disclosure(base_url),
         },
         "instructions": {
             "payment": f"Send USDC to {fee_receiver} on Base network",
@@ -4352,12 +4384,15 @@ def well_known_x402_scan():
             }],
         })
 
-    # ── THE FIVE ALIASES, AND WHY THEY GET THEIR OWN ARRAY ──────────────────────
+    # ── THE SEVEN ALIASES, AND WHY THEY GET THEIR OWN ARRAY ─────────────────────
     #
     # Measured 17.12.2026 from the buyer's position: **0 of 6 surfaces named any of
     # the five aliases**, and this file is the one directories actually crawl --
     # x402scan probes it on registration, x402 Doctor reads its names, and the
-    # Bazaar's discovery pass reads `endpoints[]`.
+    # Bazaar's discovery pass reads `endpoints[]`. *Two more joined them on
+    # 28.12.2026, when Sipiteno's outside audit found `/api/v1/whale-flow` and
+    # `/api/v1/arbitrage-radar` returning 404 while the routes behind them were live;
+    # the count is read below rather than typed here.*
     #
     # `/.well-known/x402.json` (built by `main._build_x402_discovery`) gained an
     # `aliases[]` block first and that was HALF the job: the two well-known paths have
