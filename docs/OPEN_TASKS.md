@@ -267,9 +267,11 @@ read in a minute; these are handovers.
 
 ## The strategic question, which is the owner's
 
-**Measured 28.12.2026: 16 paying strangers, 7 of them returned (44%), and $0.491 of external revenue
-lifetime.** *The market's median sale is twenty-one cents.* **That is not a defect in execution — it
-is the ceiling of the inbound channel**, and no amount of seller-side polish moves it.
+**Measured 28.12.2026, 15:05Z: 17 paying strangers, 55 settlements, $0.501 of external revenue
+lifetime — and it moved inside the day.** *The same two endpoints read **16 / 53 / $0.491** at 10:18Z,
+so a seventeenth stranger paid us within those five hours and the total crossed fifty cents.* **The
+market's median sale is twenty-one cents.** **That is not a defect in execution — it is the ceiling of
+the inbound channel**, and no amount of seller-side polish moves it.
 
 **The one measure, and it has a date: one payment from an address that is not ours, for something
 expensive, by 20.01.2027.** *Everything in this file is either owed to a person, or it is the
