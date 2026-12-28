@@ -89,8 +89,21 @@ immediately."* Everything in this tier is an answer owed to a named person, and 
    * **"457 agents, twelve payments, 5.5 cents, 135 attempts"** — our own draft file admits it was
      stale the day after it was sent, and no correction ever went out.
    * **The refusal census figures** sent to PayAI (134 settled / 63 refused) read 15 / 20 live.
-   * **One letter goes to everyone still holding the old numbers**, with the current figure, its
-     window and its date. *This is the A1+A2 correction and it is the highest-value letter here.*
+   * **DONE WHERE IT WAS BEING READ — 28.12.** Every public thread this project is party to was
+     searched for the phrase itself rather than for the section it came from: **`x402scan` #1340**
+     carried it, in our comment of 24.11 (*"the new host and the seven routes"*), and **is corrected
+     in place** (comment `8149711821`, with the 24.11 → 28.12 table and the manifest as the
+     authority). The working-group thread **#19** (0 of 8 comments) and **`x402#4127`** (0 of 95)
+     never carried it — *the phrase was in our draft file far more often than on the page.*
+   * **DECISION — no broadcast, and the reason is recorded rather than assumed.** The ten emailed
+     recipients are cold (none has replied since 29.11), and **both** stale figures *understated* us:
+     seven routes instead of 21, five and a half cents instead of the live `clean_number`. So no
+     recipient was misled about what we are or about risk, and a correction that is an outreach
+     upside rather than a truth repair **goes out attached to the next letter to each rather than as
+     a broadcast to ten non-responders** — ten near-identical corrections buy nothing and spend the
+     attention the one live thread needs.
+   * **The rule that does not bend:** neither figure is quoted again, and every future letter carries
+     the live number **with its window and its date**.
 2. **A whole live thread is missing from the letter record.** *The Sipiteno / PaidByBots
    "Payment-conformance scorecard" exchange of 25–26.12 — six inbound replies, a **15% revshare on
    verified external calls we originate**, a live listing of 7 of our routes on PaidByBots, our 88/100
@@ -250,6 +263,7 @@ read in a minute; these are handovers.
 | **A hanging store makes every `/health` probe pay the full read budget** — a failed read never populates the cache, so ten probes leave ten blocked threads | cache the FAILURE too, with a short TTL |
 | **The CDP fallback has never been seen carrying live traffic.** *Four incident windows measured, all UNEXERCISED; no incident has cost us a sale* | a paid call **during** an incident — the instrument catches it automatically if one happens |
 | **`docs/INDEX.md`'s "Last change" line has no writer** and was five weeks stale when this file was rebuilt. *The three facts it certifies are checked; the date is not* | a derived date, or delete the line — *a date nobody writes is the defect it warns about* |
+| **One test failed once in a full local run and passed in the next: `test_chain_readable_vs_monitor.py::test_a_healthy_monitor_alone_is_still_enough`.** *Run 1 of 2 on 28.12: **1 failed, 2196 passed** — `monitor_ready` was `False` while `ready` was `True`. Run 2: **2197 passed**. The file alone: **25/25**.* **A test that fails one run in two is a test whose isolation is not proven**, and this project has fixed that class at the root before (*production threads do not start under pytest*, 28.09) | the cause, **named before the next "the suite is green" is written** — is `/health` touching a live RPC or a shared stamp under load? |
 
 ## The strategic question, which is the owner's
 

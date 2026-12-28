@@ -14,6 +14,28 @@ from `/.well-known/x402`. Prices: `$0.005` (stats, sales, bot-status, arb, verif
 
 ---
 
+### ADDENDUM, later the same day — two findings have moved and one action is closed
+
+**1. The charged-path count is 21, not 19.** After this audit ran, the two names an outside audit had
+measured as **404** were added properly — `/api/v1/whale-flow` and `/api/v1/arbitrage-radar` — taking
+the aliases from five to **seven** and the charged paths from **19 to 21**. Measured 28.12, 14:05: the
+live `/api/mcp/manifest` **and** the local one both name **21 of 21**, and both new names answer
+**402 at the price they advertise** from outside (`0.01` and `0.005`). *Every "19" in this document is
+the count at the moment of its run rather than today's; it is left standing, because an audit that
+edits its own dated findings is no longer a record of what it found.*
+
+**2. A1's correction is closed where it was being read, and declined as a broadcast.** Every public
+thread this project is party to was searched for the phrase itself: only
+**`Merit-Systems/x402scan#1340`** carried it (our comment of 24.11, *"the new host and the seven
+routes"*), and it is **corrected in place** (comment `8149711821`). `wg-domain-discovery#19` and
+`x402-foundation/x402#4127` returned **0 matches** — *the phrase lived in our draft file far more
+often than on the page.* The ten emailed recipients are cold, and **both stale figures understated us
+rather than overstating us**, so the correction is an outreach upside and not a truth repair: it goes
+into the next letter to each, and no broadcast is sent. *The part that matters is the prohibition —
+neither figure is quoted again.*
+
+---
+
 ## A. FALSE PRICES AND BROKEN PROMISES — deal with these first
 
 ### A1. "seven paid routes, $0.005 to $0.05" — false on both halves, and never corrected to most recipients

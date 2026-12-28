@@ -1,0 +1,15 @@
+Maryan — you offered a free audit and then ran it unprompted on 20 December, and this is the reply, eight days late. Three things, and the first is that **the defect you named as the one that costs most is fixed and verified.**
+
+**1. The two names that did not resolve now answer 402.** You wrote: *"a buyer agent following the documentation gets 404s and considers the seller unreliable."* Measured again before the fix, on 28 December: `/api/v1/whale-flow` and `/api/v1/arbitrage-radar` answered **404** while `/api/v1/whaleflow` and `/api/arb/opportunities` answered **402**. As of today both hyphenated names answer **402 at the right price with the live `payTo`**, and they are published on both well-known discovery documents.
+
+**And your diagnosis was right about the cause, not only the symptom.** The first attempt, on 20 December, added the two paths and nothing else — and four of our own guards refused it, correctly: an alias here is a route with a description, a when-to-use line, its own tags, its own published name and a funnel entry. *The fix was five places, not one, and the guards that refused it are the reason the second attempt is complete.* Your finding is recorded as `docs/SIPITENO_AUDIT_OF_US_20DEC.md` in the repository, and the fix cites it.
+
+**2. Your pricing finding is recorded as a product decision, not a defect — and I am not going to pretend I have acted on it.** *"Buyer agents do cheap checks first; an aggregated tier at $0.02 with $0.50 as the deep read would catch the loop traffic and sell it at a premium."* That is the same shape as the cached-verdict route we already sell at $0.005, one level up, and it is now written into our open list as a decision with your name on the reasoning. **An aggregated receiver-check at $0.02 is not built, and I would rather tell you that than let you read the file and assume it was.**
+
+**3. The Launch Sprint: no, and the arithmetic is the reason rather than the offer.** Lifetime external revenue for this service is **$0.491 across 53 settlements**. $99 is roughly two hundred times that, and the free audit you ran has already produced the value — *two defects found, the worse one fixed the same week.* **A paid sprint would be the largest outgoing payment this project has ever made, to fix a service that has not yet been paid $1 by the market.** That is not a judgement on the work; it is what the numbers say.
+
+**What we owe you, and it has a date: 5 January.** The revenue statement both ways — *you send every attributed call, we send whether each returned a usable answer.* We already know our half is uncomfortable: **six settled calls never delivered, one of them a real customer**, and that is the number going in the statement rather than a rounded one.
+
+**And one thing I would like from you, since the joint note is still waiting on your final numbers.** Send them whenever they are ready; *Matthew Brace is waiting to read the note*, and his line is the right policy — evidence should determine the timeline, not the other way around.
+
+— Dimitri, kristo-intelligence-api.onrender.com

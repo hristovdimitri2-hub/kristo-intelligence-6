@@ -130,3 +130,12 @@ kristo-data/
 data_private/
 docs/REPEAT_PAYERS.json
 docs/SETTLEMENT_RECONCILIATION.json
+
+# ── THE SCRATCH AREA THE POSTED TEXTS WERE WRITTEN IN (28.12.2026) ──────────
+# **The texts themselves are kept in `docs/POSTED/`, which is the record of what was actually said.**
+# This directory is where they are typed before they are posted, plus one-off probes (`bytes`, status
+# codes, a live-surface check) that proved the claim being made. It sat **untracked and un-ignored**
+# for weeks, which is one `git add -A` away from a working file landing in a public repository.
+# Nothing here is needed to build, test or explain this service — so it is ignored rather than
+# curated, and anything that turns out to be needed gets promoted into `scripts/` or `docs/` instead.
+_tools/
