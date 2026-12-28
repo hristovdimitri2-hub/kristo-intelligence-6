@@ -1,10 +1,11 @@
 # Session 28.12.2026 — no more AI vendors
 
-**The owner's instruction, verbatim:**
+**The owner's instruction, verbatim, translated from Bulgarian** — *this repository's
+documents are English, so the words are his and the language is not:*
 
-> *"Искам всичката работа, която я върши GLM, вече да я вършим тук или да се върши
-> самостоятелно, да не зависим от други програми, дали са платени, дали не са платени. Не
-> мога да разбера изобщо GLM какво прави в нашите коментари още."*
+> *"I want all the work that GLM does to be done here from now on, or done by the program
+> itself. I do not want us to depend on other programs, whether they are paid or not. And I
+> cannot understand at all what GLM is still doing in our comments."*
 
 He was right, and the sentence above is the whole finding: **four names for one job, and no
 reader could tell which was true.**
@@ -13,7 +14,7 @@ reader could tell which was true.**
 
 | Where | What ran | What the code called it | What the customer was told |
 |---|---|---|---|
-| `kristo-intelligence-6` | OpenRouter + `openai/gpt-4o-mini` | `GLM_API_BASE`, `GLM_MODEL` | **"🧠 AI анализ (GLM)"** |
+| `kristo-intelligence-6` | OpenRouter + `openai/gpt-4o-mini` | `GLM_API_BASE`, `GLM_MODEL` | **"AI analysis (GLM)", in Bulgarian** |
 
 **One function in this repository touched a model**: `services/ai_engine.py`,
 `generate_market_bulletin()`, called from exactly one place — the `/start` and `/help` reply
@@ -33,8 +34,10 @@ the result with a third provider's name.
 - `config.py` — `GLM_API_BASE`, `GLM_API_KEY`, `GLM_MODEL` deleted. *What they were and why
   they are gone is written in their place, because the next reader deserves the reason
   rather than a silence.*
-- The customer-facing label **"🧠 AI анализ (GLM)" → "🧠 Пазарен бюлетин"**.
-- The paid-plan bullet **"AI помощ за анализ" → "бюлетин, сглобен от живите числа"**.
+- The customer-facing label — the Bulgarian for **"AI analysis (GLM)"** — now reads the
+  Bulgarian for **"Market bulletin"**.
+- The paid-plan bullet — the Bulgarian for **"AI help with analysis"** — now reads the
+  Bulgarian for **"a bulletin assembled from the live numbers"**.
   *A plan page may not sell an AI that is not there.*
 - Docs that named a live variable that no longer exists: `README.bg.md`, `DEPLOYMENT.md`
   (the row is struck through and marked removed), `docs/VERIFIER_RESEARCH.md`,
@@ -54,7 +57,7 @@ measured, *inside a product whose whole pitch is measurement.*
 2. **names a provider endpoint** (`openrouter.ai`, `bigmodel.cn`, `api.openai.com`);
 3. reintroduces `services/ai_engine.py` (**deleted is not the same as gone**);
 4. and it checks the text a customer receives for the retired claims
-   (`GLM`, `AI анализ`, `GPT`, `OpenRouter`).
+   (`GLM`, `GPT`, `OpenRouter`, and the Bulgarian for "AI analysis").
 
 **Its first version was too broad and that is recorded in the file**: it flagged the
 explanatory comment in `config.py` that names the deleted variables. *Deleting the reason to
