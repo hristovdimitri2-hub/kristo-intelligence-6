@@ -21,10 +21,11 @@ stopgap block that carried the work since then has been folded in and deleted, a
 
 * Measured 28.12.2026, live: **21 charged paths** — 14 products and 7 buyer-worded aliases — at
   **$0.005 / $0.01 / $0.05 / $0.25 / $25**.
-* **16 paying strangers, 7 of them returned (44%)**; lifetime external revenue **$0.491** across 53
-  settlements, with the service's own test traffic separated rather than mixed in.
-* Refusal census, 30 days: **35 attempts, 15 settled, 20 refused**. `/validation` **2205/2205**.
-  Suite **2189 passed, 16 skipped** (2205 collected).
+* **17 paying strangers**; lifetime external revenue **$0.501** across 55 settlements, with the
+  service's own test traffic separated rather than mixed in. *The same two endpoints read **16 / 53 /
+  $0.491** at 10:18Z today, so a seventeenth stranger paid inside five hours.*
+* Refusal census, 30 days: **35 attempts, 15 settled, 20 refused**. `/validation` **2219/2219**.
+  Suite **2203 passed, 16 skipped** (2219 collected).
 * **And the finding that matters more than any of them:** four threads sat open in *this*
   repository with no reply from us — a paid-pilot offer 19 days old, a free listing invitation, a
   free audit offer from a correspondent we write to daily, and a green dependency bump. **The
@@ -241,6 +242,7 @@ read in a minute; these are handovers.
 | **wg-domain-discovery #19** — the method gap, with their ingest-side argument unanswered | 25.11 | us (TIER 1.9), then the group |
 | **Glama** — ticket `#175400017`; the ask is one line about whether `mcp_stdio_bridge.py` counts as "runs from source" | 28.12 | Glama's ticket, and the owner's §CK2 paste |
 | **Lumière PayCheck** — our paid-test queue answers `why: "paused"`; a passed test is the difference between their **C** and **A** | 02.12 | their queue |
+| **SealKeeper (Carl)** — asked how Testbench should test paid endpoints: a free test key, real payments, or neither | 28.12 | **answered 28.12: "2", with the cap in cents and three conditions** (`OUTREACH_DRAFTS.md` §CM, 0 bounces) — *and the argument is our own worst number: a free key would have marked all six settled-but-never-delivered calls green* |
 | **Anansi Haven · Agent Economy · Hosannaith · Plainsight · Stabledrop · Token Kiosk** — all answered, none owed | — | nothing |
 
 ## Dated
@@ -261,6 +263,7 @@ read in a minute; these are handovers.
 | **The MCP manifest is free, the Registry's block is capped at 4,096 bytes, and the ninth tool still costs 65 bytes more than the cap allows.** *The trimmable repetition is measured exactly.* | the trim, or an 85-character description for the ninth row — *and a paid MCP call that arrives without its `input_schema` is a settlement followed by a 400, which is why it was not rushed* |
 | **The `request_log` aggregates are full scans over ~1.12M rows, and five of our external settlements carry no route at all** (20% of external revenue unattributable) | a rollup table the dashboard reads instead of the raw table; and the path that settles without writing `payment_guards.endpoint` |
 | **A hanging store makes every `/health` probe pay the full read budget** — a failed read never populates the cache, so ten probes leave ten blocked threads | cache the FAILURE too, with a short TTL |
+| **The bulk/person split is still a heuristic, and the 28.12 fix only marks what it can see.** *Carl's letter was bulk by every header it carried and was rescued by a question mark in its subject; the same founder writing "Following up on Testbench" is still invisible.* | a signal that does not depend on punctuation — **or the honest admission that the bulk list has to be READ rather than skimmed**, which is what `AGENTS.md` already says and what was not done |
 | **The CDP fallback has never been seen carrying live traffic.** *Four incident windows measured, all UNEXERCISED; no incident has cost us a sale* | a paid call **during** an incident — the instrument catches it automatically if one happens |
 | **`docs/INDEX.md`'s "Last change" line has no writer** and was five weeks stale when this file was rebuilt. *The three facts it certifies are checked; the date is not* | a derived date, or delete the line — *a date nobody writes is the defect it warns about* |
 | **Three different tests have each failed in a full local run and passed in isolation — so this is a property of the suite, not of three tests.** *28.12, run 1 of 2: `test_chain_readable_vs_monitor.py::test_a_healthy_monitor_alone_is_still_enough` (**1 failed, 2196 passed** — `monitor_ready` `False` while `ready` `True`); green in run 2, and **25/25** alone. Then, in a run that took **2h02m because the machine suspended mid-suite**: `test_price_sweep.py::test_no_served_text_revives_a_banned_phantom_string` and `test_public_ledger_says_whose::test_every_public_row_carries_its_payer_class` — both **40/40** alone. A clean re-run was **2201 passed**.* **The failures do not reproduce, which means "the suite is green" is today a claim about a run rather than about the code** — and this project has fixed that class at the root before (*production threads do not start under pytest*, 28.09) | the common factor, **named before the next green run is believed**: which of these three touch the network or a live service, and whether the suite should refuse to run those when the machine has just resumed |

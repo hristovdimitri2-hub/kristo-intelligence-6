@@ -202,3 +202,39 @@ def test_a_cap_reports_what_it_left_out_instead_of_dropping_it_silently():
 
     kept, skipped = digest.window(ids[:10], 60)
     assert (len(kept), skipped) == (10, 0)
+
+
+def test_a_founder_asking_a_question_is_marked_even_though_the_headers_say_bulk():
+    """The 28.12.2026 failure, pinned on the headers it was actually measured from.
+
+    Carl's letter — *"Should Testbench test your paid endpoints?"* — is a founder asking a direct
+    question and offering three answers. Every header it carries says newsletter:
+    `From: Carl <hello@mg.sealkeeper.run>`, `Reply-To` the same, `List-Unsubscribe` a platform URL,
+    `List-Id` and `Precedence` both empty. **So the existing rescue correctly did not fire** — a
+    platform unsubscribe is genuine list infrastructure and not the author's address.
+
+    **The classification is left alone on purpose: this is a mark, not a move.** *A heuristic that
+    moves mail between buckets is how a real newsletter ends up in the people list*, and a reader who
+    skims past a marked line has lost nothing, while the reader who skims past an unmarked one has
+    lost the letter.
+    """
+    mail = message(
+        From="Carl <hello@mg.sealkeeper.run>",
+        Reply_To="hello@mg.sealkeeper.run",
+        Subject="Should Testbench test your paid endpoints?",
+        List_Unsubscribe="<https://api.sealkeeper.run/v1/mail/testbench/unsubscribe?t=abc>")
+
+    assert digest.classify(mail["From"], mail["Subject"], mail) == "bulk", (
+        "the headers really do say bulk; the fix is that the line is MARKED, not moved")
+    assert digest.subject_asks(mail["Subject"]) is True
+
+
+def test_a_subject_that_states_rather_than_asks_is_not_marked():
+    """The other direction, because *a flag that is always on is not a flag*."""
+    for subject in ("Black Friday", "New: scheduled sends and a bigger free tier",
+                    "Your invoice for December", "Re: the audit", "", None):
+        assert not digest.subject_asks(subject), subject
+
+    # The accepted cost, stated here rather than discovered later: marketing does ask
+    # questions too, so a marked line is a reason to read and not a finding.
+    assert digest.subject_asks("Chest Pain? Don't Argue With AI") is True

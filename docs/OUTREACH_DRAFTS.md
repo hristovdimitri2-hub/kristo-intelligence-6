@@ -6070,4 +6070,85 @@ the amount of the invoice that was never paid.** The payment that settled is 15.
 corrected in the same commit as this letter: a record that describes an unpaid invoice as a payment
 is how a debt comes to look settled from the inside.*
 
+## CM. SealKeeper (Carl) — how a third party should test a paid endpoint, answered with a price (28.12.2026)
+
+**To:** `hello@mg.sealkeeper.run` — the address on the letter, and the one it sets as `Reply-To`.
+*Read from the headers rather than guessed from the rendered page: `From: Carl
+<hello@mg.sealkeeper.run>`, `Reply-To:` the same, `List-Unsubscribe:` a URL on `api.sealkeeper.run`,
+and `Precedence:` / `List-Id:` both empty.*
+
+**Subject:** `Re: Should Testbench test your paid endpoints? — 2, and the cap is cents`
+
+**Why this letter exists, and it is a question with three permitted answers.** Carl offered: (1) a test
+key that lets Testbench read a response for free, (2) real payments against a budget the seller sets,
+(3) neither — *and asked for one digit back.* **The honest answer is 2 with a number attached**, because
+this project's entire finding is that the failure lives *between* the settlement and the response, and a
+free key never settles.
+
+**And it is the rare question where our own ledger is the evidence rather than an opinion.** We hold six
+settled calls that never returned a usable answer, one of them to a real customer. **Every one of them
+looked like a clean payment, so a test key would have marked all six green** — which is the argument, and
+it is made from our own worst number rather than from a principle.
+
+```
+Carl,
+
+2, and it is not a close call. Then the size, which matters more than the choice.
+
+A test key tests the wrong path. The failures we have measured in our own service
+are not in the handler, they are between the settlement and the response. Our
+published buyer-side record is five settled purchases made from a wallet that was
+not ours, and it found five defects that exist only on the paid path: a challenge
+that answered with the wrong price, a cached route that returned a stale verdict, a
+delivery stamped by the service and never by the chain. A free key cannot see any of
+them, because a free key never settles. That is worse than no test, because it is a
+check that has never been seen to refuse.
+
+Real payments test what a buyer experiences. The honest caveat is the cost, so the
+size matters.
+
+The size I would propose is smaller than you might expect. Our lifetime external
+revenue is $0.501 - 55 settlements from 17 distinct paying addresses, measured today.
+Our cheap routes are $0.005 and $0.01 and the deep one is $25. So a useful Testbench
+budget for a service our size is cents per month, not dollars: three cheap routes
+weekly is about $0.10 a month, and it would tell you more than a daily probe of
+everything, because the interesting events are rare.
+
+Three conditions, and the third is the one I care about most.
+
+1. The paid call goes through the real paywall. No allowlist, no test-mode flag, no
+   bypass. Those are exactly the paths that hide the defect.
+2. Let the seller choose the routes and the cap. We would rather be probed on our
+   $0.005 cached route than on the $25 one.
+3. Record the delivery verdict, not the status code. A 200 with an empty body is the
+   failure. We hold six settled calls that never returned a usable answer, one of
+   them to a real customer, and every one of them looked like a clean settlement. If
+   Testbench records "settled and answered" as one fact, it will reproduce the
+   blindness it is trying to fix.
+
+And publish what the test cannot say. Our refusal census names four things it cannot
+answer, including whether a refusal was a lost sale. A result without its limits is a
+score, and a score is unfalsifiable.
+
+One disclosure, because it is material to your decision: we are a seller, answering a
+question about how sellers should be tested, and we are choosing the option that
+costs us money. That is the only honest signal I can give you that this is not
+self-serving.
+
+Happy to be in the first cohort. Send the cap and I will confirm the routes.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *one digit first, then the reason, then a budget the reader can act on without another
+round trip. The figure asked for is deliberately small — a seller asking to be probed on its cheapest
+route is the opposite of a seller angling for free coverage, and the number is one he can check.*
+
+**What this letter does not do:** it does not ask what Testbench will publish, and it does not offer to
+write their spec. *Both are real questions and both are the second letter.* The first one answers what
+was asked, because a founder who says "reply with 1, 2 or 3" is a founder who will read a long answer
+badly.
+
+
 

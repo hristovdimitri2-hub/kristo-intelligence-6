@@ -344,6 +344,29 @@ def classify(sender, subject, message=None):
     return "person"
 
 
+def subject_asks(subject):
+    """True when a SUBJECT asks a question.
+
+    WHY THIS EXISTS (28.12.2026). Carl's letter — *"Should Testbench test your paid endpoints?"*, a
+    founder asking a direct question and offering three answers — was filed as **bulk**, and by every
+    header it carried it deserved to be: `From: Carl <hello@mg.sealkeeper.run>`, `Reply-To` the same,
+    `List-Unsubscribe` a platform URL, `List-Id` and `Precedence` both empty. The existing rescue
+    (`_unsubscribes_to_the_sender`) did not fire, because a platform unsubscribe is a URL and not the
+    author's own address — and it *should* not fire, because that header genuinely is list
+    infrastructure.
+
+    **So the fix is not a better classifier. It is making the one line that matters impossible to skim
+    past.** A question mark in the subject is the cheapest available signal that a bulk message may be
+    a person; it needs no domain list (*which this file keeps proving it cannot keep*), and it **marks**
+    rather than re-buckets, because *a heuristic that moves mail between buckets is how a real
+    newsletter ends up in the people list*.
+
+    The cost of being wrong here is one extra line to read. The cost of the failure that produced this
+    function was a founder's question sitting in a list of discount codes.
+    """
+    return "?" in (subject or "")
+
+
 def short(sender, width=44):
     name, address = email.utils.parseaddr(sender)
     label = flatten(name or address)
@@ -435,8 +458,14 @@ def main():
 
     print("=" * 78)
     print("BULK MAIL: %d messages — listed, not hidden" % len(buckets["bulk"]))
-    for message_id, date, sender, subject in buckets["bulk"]:
-        print("   %-28s | %s" % (short(sender, 28), subject[:70]))
+    # Questions first. `sorted` is stable, so the newest-first order inside each group survives.
+    bulk_rows = sorted(buckets["bulk"], key=lambda row: not subject_asks(row[3]))
+    for message_id, date, sender, subject in bulk_rows:
+        print("   %s %-28s | %s" % ("?" if subject_asks(subject) else " ",
+                                    short(sender, 28), subject[:70]))
+    if any(subject_asks(row[3]) for row in bulk_rows):
+        print("   ? = the SUBJECT asks a question, so this may be a person rather than a newsletter:")
+        print("       *a founder's letter is bulk by every header it carries.* Read those first.")
     print("   by domain: %s" % ", ".join(
         "%s %d" % (domain, count) for domain, count
         in sorted(noise_by_domain.items(), key=lambda item: -item[1])))
