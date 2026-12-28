@@ -45,6 +45,16 @@ regexTarget = "match"
 regexes = [
     '''2c90228c28c14958f379d6fd487411d3''',      # IndexNow key, served at /<key>.txt
     '''aer-576966fcf59cc23f92f0b67a83ff3822''',  # agenteconomy.report, /.well-known/agenteconomy-verify.txt
+    # ADDED 28.12.2026, AND IT WENT RED ON CI RATHER THAN HERE — the same lesson as
+    # `abcdef123456` below, one month later and in a new file.
+    # Handora's marketplace claim: the listing flow proves we control the host by FETCHING this
+    # value from /.well-known/a2a-marketplace-claim.txt. **A value the server has to hand out is
+    # not a secret** — hiding it would break the claim it exists to make. It is served by
+    # `app/blueprints/discovery.py` and asserted free by
+    # `tests/test_the_listing_claim_is_served_free.py`.
+    # The credential from that same API response is a DIFFERENT string (the `hsk_…` delist key),
+    # it lives in `secrets/`, and nothing allowlists it.
+    '''handora_claim_48b51e4529be9d7fe6260841ea51ca2c''',
 ]
 
 # ── Placeholders and deliberate test fixtures ──────────────────────────────
