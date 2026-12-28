@@ -147,6 +147,16 @@ immediately."* Everything in this tier is an answer owed to a named person, and 
 8. **The directories that read us** — two other projects list us and neither publishes a page
    (`mcptry`, `mcpbeat`, `SentinelOracle`). *No letter is owed; recorded so the next reader does not
    re-derive it.*
+9. **The Handora shelf is LIVE and verified — 28.12, and it took one POST.** *Listing
+   `ol_8cd6b3c26ccd16a0`, $0.05, mode **direct** — buyers pay our own `payTo` and the marketplace takes
+   no fee — and Handora's own probe of our 402 reports `last_probe.passed: true`.* **What makes it
+   worth having is the instrument it brings: `GET /sellers/ol_8cd6b3c26ccd16a0` publishes
+   `shown_to_buyers` for the last 24 hours and 7 days** — *the first place this project can read
+   whether a shelf showed us to a buyer at all, rather than inferring it from a settlement that never
+   came.* **Zero is the baseline, and it is a number rather than an impression.** *To add more
+   endpoints: `python scripts/_handora_list.py --endpoint /api/v1/…`; to delist: the key in
+   `secrets/handora_listing.json`.* **And the invitation that produced it is its own lesson:** every
+   link in it returned 404 for nine days because it needed `www`.
 
 ---
 
