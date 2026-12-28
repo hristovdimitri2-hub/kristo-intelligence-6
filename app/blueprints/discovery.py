@@ -180,10 +180,20 @@ def _prime_dependency_cache():
 # suite had grown past it. On a page whose entire job is to state facts someone
 # can check, a stale count is the worst possible defect.
 #
-# UPDATE BOTH VALUES TOGETHER. tests/test_visibility_seo.py fails if the number
-# falls behind the suite actually collected.
-SUITE_TESTS_PASSED = 2204
-SUITE_LAST_RUN = "2026-11-29"
+# UPDATE BOTH VALUES TOGETHER, AND `scripts/bump_suite_count.py` NOW WRITES BOTH.
+#
+# THE DATE HAD NO WRITER UNTIL 28.12.2026, AND THE NUMBER DID. *Measured live that day:
+# `/validation` served `passed: 2204` next to `last_run: "2026-11-29"` -- four weeks apart,
+# on a page whose entire job is to state facts someone can check.* **The count was guarded
+# by a test that collects the suite; the date was guarded by nothing, so it stayed at the
+# day somebody last remembered to type it.** Both are now sites in the same script, so the
+# date moves whenever the count does, and `digits_stripped` already proves the rewrite
+# changed nothing but the digits.
+#
+# *What this does NOT catch: a count that never moves while the tests keep changing. The
+# count test catches that, which is why the date can safely ride along with it.*
+SUITE_TESTS_PASSED = 2205
+SUITE_LAST_RUN = "2026-12-28"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
 #: counter. It lives here, next to the suite figures and for the same reason: the

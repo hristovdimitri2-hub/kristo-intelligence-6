@@ -39,6 +39,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
@@ -55,6 +56,18 @@ SITES = (
     # comparison existed. **One fact, one writer, three readers.** The INDEX script no
     # longer touches this number.
     ("docs/INDEX.md", r"\| ([ \d]+) tests \|", "the INDEX.md table row"),
+)
+
+#: THE DATE, WHICH HAD NO WRITER UNTIL 28.12.2026.
+#:
+#: *Measured live that day: `/validation` served `passed: 2204` beside `last_run:
+#: "2026-11-29"`.* **One fact, two halves, a writer for one and a hand for the other** --
+#: which is the same shape as `docs/INDEX.md` before this script existed. The date now moves
+#: whenever the count does, and the digits-only guard above already covers it: `2026-11-29`
+#: and `2026-12-28` both strip to `####-##-##`.
+DATE_SITES = (
+    ("app/blueprints/discovery.py", r'SUITE_LAST_RUN = "(\d{4}-\d{2}-\d{2})"',
+     "the date /validation serves"),
 )
 
 
@@ -115,6 +128,44 @@ def check_or_write(dry_run: bool) -> int:
         if b"\r\n" in raw and b"\r\n" not in (REPO / relpath).read_bytes():
             problems.append("%s: refusing to write %s — line endings changed"
                             % (name, relpath))
+            continue
+        path.write_bytes(raw)
+        print("      wrote %s" % relpath)
+
+    # ── THE DATE, ON THE SAME RUN ──────────────────────────────────────────────
+    #
+    # *`--check` does NOT fail on a date older than today.* **A date is only wrong when the
+    # count moved without it, and only this script knows when the count moved** -- so CI
+    # checks the one thing it can prove (a date in the future is not a date) and the write
+    # path keeps the two halves together. A check that failed on every day but today would
+    # be a red CI for a correct file, and a red CI nobody can fix is a red CI nobody reads.
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for relpath, pattern, name in DATE_SITES:
+        path = REPO / relpath
+        text = path.read_text(encoding="utf-8")
+        found = re.findall(pattern, text)
+        if len(found) != 1:
+            problems.append("%s: expected exactly 1 match of %r in %s, found %d"
+                            % (name, pattern, relpath, len(found)))
+            continue
+        current = found[0]
+        print("  %-34s %-48s %s -> %s  %s"
+              % (name, relpath, current, today,
+                 "ok" if current == today else ("FUTURE" if current > today else "older")))
+        if current > today:
+            problems.append("%s is dated %s, which is after today (%s)"
+                            % (name, current, today))
+            continue
+        if dry_run or current == today:
+            continue
+        new_text = re.sub(pattern, lambda m: m.group(0).replace(m.group(1), today), text)
+        if digits_stripped(new_text) != digits_stripped(text):
+            problems.append("%s: refusing to write %s — the rewrite changed more "
+                            "than the date" % (name, relpath))
+            continue
+        raw = new_text.encode("utf-8")
+        if raw[:3] == b"\xef\xbb\xbf":
+            problems.append("%s: refusing to write %s — a BOM appeared" % (name, relpath))
             continue
         path.write_bytes(raw)
         print("      wrote %s" % relpath)

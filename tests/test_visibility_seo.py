@@ -534,6 +534,44 @@ def test_readme_test_count_agrees_with_the_suite_and_with_validation(
             % (stated, collected))
 
 
+def test_the_published_suite_date_has_a_writer_and_is_not_in_the_future(client):
+    """THE DATE HALF OF THE SAME FACT, WHICH HAD NO GUARD AT ALL.
+
+    *Measured live 28.12.2026: `/validation` served `passed: 2204` next to
+    `last_run: "2026-11-29"`.* **The count was guarded by a test that collects the suite;
+    the date was guarded by nothing, so it stayed at the day somebody last remembered to
+    type it — four weeks behind, on a page whose entire job is to state facts a stranger can
+    check.**
+
+    WHAT THIS CAN AND CANNOT PROVE, said rather than implied: it can prove the date is a
+    real date, that it is not in the future, and that `scripts/bump_suite_count.py` carries
+    it as a written site — *so nobody can hand-type it without meeting the writer.* **It
+    cannot prove the date moved when the count moved; only the writer knows that, and the
+    count's own test is what makes the writer run.**
+    """
+    from datetime import datetime, timezone
+
+    import scripts.bump_suite_count as bump
+
+    app_client, _main = client
+    suite = app_client.get("/validation",
+                           headers={"Accept": "application/json"}).get_json()["test_suite"]
+    stated = datetime.strptime(suite["last_run"], "%Y-%m-%d").date()
+    assert stated <= datetime.now(timezone.utc).date(), (
+        "/validation dates the suite run %s, which is in the future" % stated)
+
+    sites = [relpath for relpath, _pattern, _name in bump.DATE_SITES]
+    assert "app/blueprints/discovery.py" in sites, (
+        "scripts/bump_suite_count.py no longer writes SUITE_LAST_RUN, so the date is "
+        "back to being typed by hand — which is how it reached 2026-11-29 beside a "
+        "count from 2026-12-28")
+    # And the writer's pattern must match what is actually in the file.
+    source = (Path(__file__).resolve().parent.parent
+              / "app" / "blueprints" / "discovery.py").read_text(encoding="utf-8")
+    assert len(re.findall(bump.DATE_SITES[0][1], source)) == 1, (
+        "SUITE_LAST_RUN is not in the shape the writer rewrites")
+
+
 def test_launch_page_quotes_the_price_the_checkout_will_charge(client):
     """The landing page and the checkout must quote the same number.
 
