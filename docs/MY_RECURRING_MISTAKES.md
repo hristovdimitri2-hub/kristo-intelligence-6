@@ -56,9 +56,21 @@ matter what it sends from.**
 of delivery" — and I still said "sent" without looking.* **And when I did look, I searched by `TO` and got zero
 while the letter sat in the folder, because Gmail does not index immediately.**
 
-**THE CHECK:** *after every send, run `scripts/check_sent_folder.py`.* **It LISTS the folder rather than
-searching it, which is why it works.** *And a zero result from a `TO` search never means "not sent" — it means
-the search is wrong until proven otherwise.*
+**THE CHECK:** *after every send, run `scripts/check_sent_folder.py --match <word>`.* **It LISTS the folder
+rather than searching it, which is why it works.** *And a zero result from a `TO` search never means "not sent" —
+it means the search is wrong until proven otherwise.*
+
+**AND ON 28.12.2026 THE CHECK ITSELF WAS THE MISTAKE.** *The Glama letter was asked for and the script printed
+"(no output)", which read as proof it had never been sent.* **It had been sent, and it was in the folder: line 65
+of the script read `if "sipiteno" in (to + subj).lower() or "twenty" in subj.lower()`, so the script examined every
+message and printed only the two it had been written for.** *A tool that silently narrows its own output to a
+subset and then says nothing is indistinguishable from a tool that found nothing — the same defect as a guard that
+has never been seen to refuse.*
+
+**THE CHECK, CORRECTED:** *the filter is now `--match` and the script PRINTS it, together with how many messages
+it examined and how many it showed.* **With no `--match` it lists everything, because the honest default for a
+reader is to show what it read.** *The general form, and the one to carry elsewhere: **a reader must report its own
+scope, and the count of what it did not show.***
 
 ---
 

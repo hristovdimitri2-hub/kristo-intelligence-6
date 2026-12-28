@@ -5754,3 +5754,174 @@ Kristo Intelligence
 **Register:** *short, the deliverable first, the question answered in one sentence, and exactly one thing
 asked for — an address. The previous letter's failure was not its content but its order.*
 
+---
+
+## CJ. Glama — Frank's own answer settles it, so the ask narrows to one thing (28.12.2026)
+
+**To:** `support@glama.ai`, `frank@glama.ai`
+
+**Why this letter exists, and why it starts by withdrawing something.** *The owner sent screenshots of
+Glama's Discord `#support` channel on 28.12.2026. In them, on 22.12, Frank answers `strawbodo` — who
+maintains **a hosted OAuth gateway rather than a server with its own stdio tools**, which is our shape —
+with one line:*
+
+> *"We don't have a way to list these, and adding a thin wrapper flip get flagged and auto-removed."*
+
+**That line answers the question §BM posted in `#general` on 18.12 and the request §AB sent on 26.11,
+and it says the request was for something Glama cannot do.** *So the letter below withdraws the ask
+rather than repeating it, states what we measured today, and asks the single question that decides
+whether `awesome-mcp-servers#13219` can ever move.* **A question that has been answered must not be
+asked again; asking again is how a correspondent learns to stop reading.**
+
+**Measured 28.12.2026, before writing:** the connector page names **all eight** tools (the stale-prose
+defect reported in November is gone); `/mcp/servers?query=kristo` returns four *other* people's
+servers and our only appearance on it is the connector section; the servers score badge still renders
+"This MCP server is not listed on Glama"; and `scripts/mcp_stdio_bridge.py` answers `initialize`
+(serverInfo `kristo-intelligence` 6.3.2) and `tools/list` (8 tools, schemas returned) with the
+`PYTHONPATH` the image sets. *The bridge's first probe printed "NO ANSWER" because the probe's own
+text-decoder died on a byte — a measurement that fails in the instrument is not a measurement of the
+subject, and it was re-taken in bytes before any of this was written.*
+
+**Subject:** `Frank's own answer settles our servers-index question, so the ask is now one thing`
+
+```
+Hello — a follow-up to ticket #160212386, and it starts by withdrawing an ask rather than repeating one.
+
+On 22 December, in your Discord #support channel, Frank answered someone whose server has our exact
+shape — a hosted gateway rather than a server with its own stdio tools. His answer was:
+
+    "We don't have a way to list these, and adding a thin wrapper flip get flagged and auto-removed."
+
+If that holds generally, then the question I posted in #general on 18 December ("is a connector meant
+to appear in the servers index?") is answered, and so is the request I sent to support on 25 and 26
+November. I was asking you to create a /mcp/servers/ record for a hosted endpoint, and Frank says that
+is not a thing you can list. I withdraw it. It should have been one ask, not two, and my earlier
+message should have said which one mattered.
+
+What is left is one question, and it decides whether our listing PR can ever move.
+
+Our repository ships a Dockerfile.glama whose entrypoint is scripts/mcp_stdio_bridge.py. It is a stdio
+server over our OWN eight tools, forwarding to our OWN hosted endpoint — not a wrapper around somebody
+else's MCP server. Measured here today, with the same PYTHONPATH the image sets:
+
+    initialize -> serverInfo "kristo-intelligence" 6.3.2, protocol 2024-11-05
+    tools/list -> 8 tools, each with its schema
+
+So: is that "runs from source", or is it the thin wrapper that gets flagged and auto-removed?
+
+  * If it is acceptable, I will submit the repo URL through Add Server myself. Nothing is needed from
+    you, and I am not asking you to do it.
+  * If it is the flagged kind, the only thing left is whether `quality` can be computed for the
+    connector record you already hold for us:
+    https://glama.ai/mcp/connectors/com.onrender.kristo-intelligence-api/kristo-intelligence
+    (8 tools, grade A, ownership verified, healthy). That field is what
+    punkpeye/awesome-mcp-servers#13219 has been waiting on since late August.
+  * If neither is possible, please say that instead. I will close the pull request myself rather than
+    leave it open for something that cannot happen — a plain no is more useful to me than a fourth
+    variation of the same question.
+
+Two things I checked before writing, because they were wrong in my own notes and are right now:
+
+  * the connector page names all eight tools today; it named three for a while, and that stale prose
+    (reported in November) is fixed, so nothing is owed there;
+  * /mcp/servers/hristovdimitri2-hub/kristo-intelligence-6 still renders "This MCP server is not
+    listed on Glama" and there is still no servers-index row for us — which is consistent with
+    Frank's answer rather than a second problem.
+
+Thank you for the channel; the answer was there before I asked.
+
+Dimitri
+Kristo Intelligence
+```
+
+**Register:** *a withdrawal, a measurement and one question with three named answers — including the
+one that costs us the PR. Frank's channel handles requests shaped like "name the record, say what to
+keep, one ask"; this is that shape, and the ask is the smallest one left.*
+
+**What happened after sending, measured rather than assumed (28.12.2026).**
+
+* **It left.** `scripts/check_sent_folder.py --match glama` finds it in `[Gmail]/Enviados`:
+  `Mon, 28 Dec 2026 01:15:00 -0800`, To `support@glama.ai`, Cc `frank@glama.ai`. *The script's green
+  "sent" line is not delivery, so the folder was read back — and reading it back is what exposed the
+  defect below.*
+* **It arrived, and they have a ticket.** Glama answered **automatically** at `09:15:26 +0000`:
+  **ticket `#175400017`**, subject echoed back, body *"Submitted — We'll pick up your ticket soon"*,
+  and it names the earlier ticket `#160212386` in the quoted text. **An auto-acknowledgement is not an
+  answer, but it is proof of arrival, and it is a number to quote if the ticket goes quiet.**
+* **No bounce.** The mailbox's bounce bucket is empty (`BOUNCES … 0` over the last 72 hours).
+
+**AND THE READ-BACK WAS WRONG BEFORE IT WAS RIGHT.** *Asked for the Glama letter, the script printed
+"(no output)", and that read as "never sent".* **The script was filtering its own output to
+`sipiteno`/`twenty` — two hardcoded words from the letters it had originally been written for — so it
+examined every message and printed only those.** *A reader that silently narrows its scope and then
+says nothing is indistinguishable from a reader that found nothing.* The filter is now `--match`, it
+is printed, and the script states how many messages it examined against how many it showed; with no
+`--match` it lists everything. Recorded as §4 of `docs/MY_RECURRING_MISTAKES.md`.
+
+---
+
+## CK. Glama `#support` — two posts for the owner to paste (28.12.2026)
+
+**Where:** `https://discord.gg/C3eCXhYWtJ`, channel `#support`. *The Discord account used from a
+session is not approved to send — that was measured on 26.11.2026 and it is why §AC is still sitting
+here — so these two posts are for the owner, and they are short enough to paste in a minute.*
+
+**Post 1 — the answer to `strawbodo`, who has our problem.** *He asked how an HTTP/OAuth gateway should
+be inspected when the Dockerfile runner expects a stdio server with built-in tools, and said he would
+rather not add a fake stdio tool to satisfy the runner. We have measured his situation for three
+months, so this is information rather than opinion:*
+
+```
+strawbodo — you are not doing anything wrong, and here is the measured version of Frank's answer, from
+someone who has been in that exact hole for three months.
+
+Our MCP server is also hosted (streamable HTTP at /mcp) and also has no local tools of its own. What we
+measured, so you can skip the week we spent:
+
+* For a hosted endpoint, /mcp/servers/<owner>/<repo> has no record behind it. Ours existed, was removed
+  in November at our own written request, and has never come back. The score badge on that path renders
+  "This MCP server is not listed on Glama" even while the connector page for the same server shows a
+  real grade — the two paths are backed by different records.
+* The row that does exist for a hosted server is the CONNECTOR row:
+  glama.ai/mcp/connectors/<host>/<name>. Ours is complete there: 8 tools, grade A, ownership verified.
+* The servers index is repository-backed — I fetched it and every row carries a repository URL, and a
+  search for our own name returns other people's servers.
+
+So the classification answer is: a gateway is a connector, not a server, and the wrapper is the thing
+that gets flagged. That is Frank's line, and the measurements above are why I believe it.
+
+One thing I still do not know, so it is not worth your week either: our repo does carry a
+Dockerfile.glama whose entrypoint is a stdio bridge over our own eight tools, and it answers initialize
+and tools/list today. Whether Glama counts that as "runs from source" or as the wrapper it removes, I
+have just asked in this channel. If they answer me, it is your answer too.
+```
+
+**Post 2 — our one question, immediately after.** *It repeats §CJ's ask in the channel where Frank
+actually answered, and it names all three answers we would accept, including the one that ends in us
+closing our own PR:*
+
+```
+One question, and it is a withdrawal as much as a question.
+
+On 22 December Frank answered strawbodo above: "we don't have a way to list these, and adding a thin
+wrapper flip get flagged and auto-removed." If that holds generally, then the question I posted here on
+18 December — whether a connector is meant to appear in the servers index — is answered, and the record
+request I sent support twice in November should never have been made. Withdrawn.
+
+What is left: our repo ships a Dockerfile.glama whose entrypoint is scripts/mcp_stdio_bridge.py, a stdio
+server over our OWN eight tools and our OWN hosted endpoint. It answers initialize and tools/list today
+(8 tools, schemas returned). Is that "runs from source", or is it the wrapper you flag?
+
+* If it is fine, I submit the repo URL myself through Add Server — nothing needed from you.
+* If it is the flagged kind, can `quality` be computed for our existing connector record
+  (glama.ai/mcp/connectors/com.onrender.kristo-intelligence-api/kristo-intelligence)? That is the only
+  field punkpeye/awesome-mcp-servers#13219 is waiting on.
+* If neither, say so and I will close that PR rather than leave it open for something that cannot
+  happen.
+```
+
+**Register:** *post 1 gives away what we know before asking for anything — a stranger's problem solved
+with our own measurements is the cheapest reputation this project can buy in a channel where our
+listing lives; post 2 is one ask with three named answers, the last of which we would act on ourselves.*
+
+
