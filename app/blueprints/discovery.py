@@ -192,7 +192,7 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2210
+SUITE_TESTS_PASSED = 2213
 SUITE_LAST_RUN = "2026-12-28"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2381,6 +2381,30 @@ def _a2a_rpc_error(req_id, code: int, message: str, data=None):
     if data is not None:
         error["data"] = data
     return jsonify({"jsonrpc": "2.0", "id": req_id, "error": error}), 200
+
+
+#: THE HANDORA MARKETPLACE CLAIM (28.12.2026), SERVED RATHER THAN DESCRIBED.
+#:
+#: Handora lists x402 endpoints for free and takes no fee -- buyers pay the `payTo` in our own 402.
+#: The only proof it asks for is that the host serving the endpoint controls it, and the proof is this
+#: token at the path below. **It is a PUBLIC proof file and not a credential:** it says "whoever serves
+#: this controls the host", which is true of anyone who can deploy here. The delist key that came with
+#: it IS a credential and lives in `secrets/handora_listing.json`, never in the repository.
+#:
+#: WHY IT IS WORTH A ROUTE. This project's whole problem is that the market cannot find it, and a live
+#: marketplace with a search engine that agents actually query is the cheapest distribution offered to
+#: it all year. *The invitation arrived on 19.12.2026 and every link in it returned 404 -- it needed
+#: `www` -- so it sat unactionable for nine days. The reply therefore carried the measurement rather
+#: than a request, and they fixed the invitation within the hour.*
+HANDORA_CLAIM_PATH = "/.well-known/a2a-marketplace-claim.txt"
+HANDORA_CLAIM_TOKEN = "handora_claim_48b51e4529be9d7fe6260841ea51ca2c"
+HANDORA_LISTING_ID = "ol_8cd6b3c26ccd16a0"
+
+
+@discovery_bp.route(HANDORA_CLAIM_PATH)
+def handora_marketplace_claim():
+    """The host-ownership proof Handora's listing flow asks for, in plain text."""
+    return Response(HANDORA_CLAIM_TOKEN + "\n", mimetype="text/plain")
 
 
 @discovery_bp.route("/.well-known/agent-card.json")

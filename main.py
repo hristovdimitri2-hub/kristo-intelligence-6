@@ -713,6 +713,11 @@ X402_FREE_ENDPOINTS = {
     "/api/v1/settlement-routes",
     "/api/connectors", "/api/v1/quickstart", "/favicon.ico", "/favicon.svg",
     "/.well-known/x402-trust.txt",
+    # Handora's marketplace host-ownership claim (28.12.2026). Free for the reason every other
+    # `.well-known` proof file here is free: **a proof that cannot be read without paying is not a
+    # proof.** The token it serves is public by construction; the key that delists the listing is a
+    # credential and lives in `secrets/`.
+    "/.well-known/a2a-marketplace-claim.txt",
     # Lumière PayCheck's payout-wallet declaration. Their monitor watches the
     # payTo of every endpoint it lists, and a change nobody can confirm is
     # "avoid" for 24 hours, then "caution" — this file is what turns a rotation
