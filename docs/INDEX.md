@@ -28,7 +28,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 **How to tell that a copy is stale:**
 - `HANDOVER.md` **is the public POINTER, not the record.** The full chronological record --
   **24,967 lines** -- is in **`kristo-intelligence-data`** (private), moved there on
-  **2026-12-19**. The pointer itself is **86 lines**, and this line is the freshness check:
+  **2026-12-19**. The pointer itself is **95 lines**, and this line is the freshness check:
   *if it names a repository, a record length and a move date, it is current; if any of the three is
   missing, the pointer has gone stale and a reader cannot tell what they are holding.*
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.

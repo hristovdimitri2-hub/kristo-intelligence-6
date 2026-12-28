@@ -60,6 +60,15 @@ and nothing it must guess.*
 * **Read the exit codes before committing, not in the same command.**
 * **Every claim carries a date and a source, and says whether it is a measurement or an inference.**
 * **When a third party reports a defect, the defect is usually different from the one they named.**
+* **A reader must report its own scope.** *On 28.12.2026 the Sent-folder check was asked about a letter,
+  examined every message, and printed only the two hardcoded words it had been written for -- so "no
+  output" read as "never sent" while the letter sat in the folder.* **A reader that silently narrows
+  itself and says nothing is indistinguishable from a reader that found nothing, and the same is true
+  of a guard that has never been seen to refuse.** *State what was examined, and how much was not shown.*
+* **A file that cannot be parsed cannot report on itself.** *On 28.12.2026 a duplicate key in
+  `.github/workflows/weekly.yml` was accepted by every local YAML reader and refused by GitHub, which
+  answered with a run of 0.0 seconds and no jobs -- a failure with nothing in it to read.* **So the
+  workflow files are checked before the push, by a test that is itself proved able to refuse.**
 
 ---
 
@@ -82,4 +91,4 @@ contains other parties' material; and the delta archive, because it is the paid 
 
 ---
 
-*Last updated: 20.12.2026.*
+*Last updated: 28.12.2026.*

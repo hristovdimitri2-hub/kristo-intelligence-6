@@ -124,6 +124,22 @@ def main() -> int:
         text = re.sub(r"(\| `%s` \| )~?[\d\s]+( \|)" % re.escape(name),
                       r"\g<1>~%d\g<2>" % value, text, count=1)
 
+    # 5. THE POINTER'S OWN LENGTH — the fourth place the same fact lived, and the one
+    #    that had a reader and no writer until 28.12.2026.
+    #
+    #    `tests/test_index_is_not_stale.py` asserts this exact clause, and its docstring
+    #    says of this script: *"scripts/bump_index_freshness.py rewrites the numbers; this
+    #    test is what makes running it non-optional."* **For this one number that was
+    #    false: the test read a fact the script never wrote.** *Measured 28.12.2026 — one
+    #    bullet added to `HANDOVER.md`'s habits turned the suite red, `--write` answered
+    #    "INDEX.md already agrees with the tree", and the only way through was to edit the
+    #    number by hand, which is precisely the hand-typed value this project keeps
+    #    deleting.* **A test that promises a writer must have one.** So the clause is
+    #    derived here, from the same `lines` the test derives, because two derivations of
+    #    one number are two chances to disagree.
+    text = re.sub(r"The pointer itself is \*\*[\d,]+ lines\*\*",
+                  "The pointer itself is **%d lines**" % lines, text, count=1)
+
     changed = text != before
     if args.write and changed:
         INDEX.write_text(text, encoding="utf-8")
