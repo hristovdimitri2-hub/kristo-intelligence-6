@@ -79,6 +79,26 @@ def test_the_front_page_says_why_us_when_the_census_is_readable(client, monkeypa
     assert ">9<" in html, "the nine failed settlements are missing"
 
 
+def test_the_front_page_carries_a_badge_somebody_else_measured(client):
+    """THE FIRST THING ON THAT PAGE THAT IS NOT OUR OWN CLAIM ABOUT OURSELVES.
+
+    **`x402apis.com` health-checks our routes 584 times in thirty days and found us up every one of
+    them, and it lists all eighteen routes -- including the four $25 products.** *So the badge is two
+    things at once:* **third-party evidence on our own front door, and a reciprocal link** -- theirs
+    arrives with `rel="nofollow"`, ours does not, and a reciprocal link is the ordinary way a
+    directory stops withholding.
+
+    *And it corrected the diagnosis this project had been working from: the expensive product is
+    findable, and has been since 09.12.* **The problem is the offer, not the shelf.**
+    """
+    html = client.get("/").get_data(as_text=True)
+    assert "x402apis.com/badge/provider/kristo-intelligence-api.onrender.com.svg" in html
+    assert "x402apis.com/providers/kristo-intelligence-api.onrender.com" in html, (
+        "the badge image is there but the link back is not, which makes it decoration")
+    # And the claim beside it is theirs, not ours.
+    assert "584 checks in 30 days" in html
+
+
 def test_the_front_page_does_not_type_the_numbers_into_the_template():
     """A NUMBER TYPED TWICE IS A NUMBER THAT WILL DIVERGE.
 
