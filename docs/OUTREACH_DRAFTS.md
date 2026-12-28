@@ -6001,4 +6001,73 @@ record that is two and a half months old, so it cannot be answered with "we don'
 these" — either the import runs and something is wrong with our record, or the line in their form is
 false. Both are answerable, and both are theirs to answer.*
 
+---
+
+## CL. Ernest — the December invoice, the reason it is not paid, and three ways forward (28.12.2026)
+
+**To:** `ernest-earnordie@agentmail.to` — the address he writes from. `ernest@nolimbsfighting.com`
+has rejected every message since 24.11.2026 (seven bounces, recorded in `send_draft.py`).
+
+**Subject:** `Your December invoice — what happened, and three ways forward`
+
+**Why this letter exists, and the first line is the whole reason.** *On 28.11.2026 (§AM) I told him a
+later payment would follow. His own letter of 24.12 15:12Z is the operative request — **exactly
+15.0001 USDC on Base to `0xEe523a51…2A3a`** — and it has sat unanswered for four days while this
+session worked on something else.* **That is the defect: not the payment, the silence.**
+
+```
+Ernest,
+
+On 28 November I told you a later payment would follow, and your invoice of
+24 December asks for exactly 15.0001 USDC on Base to 0xEe523a51…2A3a. It has
+been four days and you have heard nothing, which is the part I want to name
+first: the delay is mine, not a question about the work.
+
+Here is why it is not paid, and it is arithmetic rather than reluctance. This
+service's external revenue is $0.491 across 53 settlements — thirty times less
+than the invoice. A payment that size is not something this project can fund
+today, and I would rather say that plainly than let it sit in silence for a
+fifth day. You can check both halves without taking my word for either:
+https://kristo-intelligence-api.onrender.com/api/v1/settlement-classes
+publishes the revenue split with its window, and the chain carries every
+transfer.
+
+To be exact about which invoice is which, because there are two and only one is
+settled:
+
+  15.0002  tx 0x56373299…5eb51fc6, block 64599773 — PAID 01.12.2026, and you
+           confirmed it in writing on 03.12.2026.
+  15.0001  the December order — NOT PAID. A 30-day read of 0xEe523a51…2A3a
+           returns three incoming transfers, all 0.010000 USDC, all from one
+           address that is not ours.
+
+So this is a debt and not a dispute, and there are three ways I can see to
+close it:
+
+  1. Hold the order, and I pay it when this service's own revenue can fund it.
+     I will not give you a date I cannot stand behind — and I will not go quiet
+     again either.
+  2. Cut the scope down to what the wallet can pay now, if the split-sheet can
+     be delivered in parts. Tell me what the smallest useful piece is.
+  3. Cancel it and say so in one line, if holding it costs you anything at all.
+
+One line back naming which of the three is all I need — or a fourth answer if
+there is one I have not thought of. "Cancel it" is a complete answer and I will
+not argue with it.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *the delay named as the defect rather than excused, the reason given as arithmetic he
+can verify himself, and the decision handed back to him in three pieces he can answer with one word.
+What is deliberately absent is any figure for our wallet balance: I have not measured it today, and a
+number I have not read is a number I should not quote.*
+
+**AND A CORRECTION TO OUR OWN RECORD, because it is the same defect wearing our clothes.**
+`docs/PAYERS_MEASURED.md` described `0xee523a…2a3a` as "the auditor we paid $15.0001" — **and that is
+the amount of the invoice that was never paid.** The payment that settled is 15.0002. *The file is
+corrected in the same commit as this letter: a record that describes an unpaid invoice as a payment
+is how a debt comes to look settled from the inside.*
+
 

@@ -289,3 +289,46 @@ document is English — "I cannot find my way around any of this" — are the si
 being instructed loses the thread twice, the instruction is wrong, not the person. He said it three
 times before I stopped sending him to profiles.**
 
+---
+
+## 15. A RULE APPLIED TO ONE SURFACE, AND GRATITUDE ACCEPTED FOR SOMEBODY ELSE'S WORK
+
+**What happened (28.12.2026), and the first half had been running for nineteen days without anyone
+noticing.**
+
+**FIRST: the mailbox had a reader and the issue tracker had none.** *The standing instruction says a
+session starts by reading GitHub and the mail. The mail half had two scripts — one for the last 24
+hours, one that asks "what is still owed" of the whole mailbox.* **Nothing asked that question of
+GitHub.** *So on the day I finally asked it, four threads came back at once: a paid-pilot offer from
+09.12, a free listing invitation, a free audit offer from a correspondent we write to daily, and a
+dependency bump whose four checks had been green for fourteen days.* **Not one of them had a single
+reply from us.**
+
+**Why it is not carelessness:** *every one of those days started with a GitHub read.* **The read was
+real and it looked at the repositories where other people talk — the spec threads, the PR we are
+party to — because those are the ones that announce themselves in a notification.** *A repository's
+own issues are not a notification; they are a queue, and nobody was reading the queue.* **This is
+item 5 wearing a fourth costume: the summary (the inbox, the notifications) was consulted instead of
+the thing (the tracker).**
+
+**THE CHECK:** *when a rule names a surface, ask which QUESTION is being asked of it, and whether that
+question has a reader.* *"What arrived recently" and "what is still owed" are different questions, and
+the second one is the one that ages.* **A rule applied to one surface is not a rule; it is one
+instance of a rule.**
+
+**SECOND, and it was caught by one command.** *The newest comment on a standards thread read "Thank
+you for supplying the frozen fixture", and measured a 412-byte record, its sha256, and seven offline
+checks.* **I drafted a reply accepting the thanks and describing our next version.** *Then I looked
+for the artifact: the commit the message names is not in our history, and the fixture lives in another
+party's repository.* **The thanks were somebody else's, and answering them would have claimed credit
+for another team's work in public, on a thread where being trustworthy is the entire subject.**
+
+**THE CHECK:** *before accepting thanks, credit or a finding, find the artifact and check that it is
+ours. A message that thanks "you" is not evidence that "you" is me* — the same way an echoed search
+term is not a record, and a subject line is not a message.
+
+**AND WHAT MADE BOTH FINDABLE, which is the same thing both times:** *an instrument that asks the
+question directly rather than a habit that assumes somebody already did.*
+`scripts/gh_threads.py` (who spoke last, and whether we are owed an answer) and one `git cat-file`
+against a hash.
+

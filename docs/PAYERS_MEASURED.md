@@ -25,9 +25,14 @@ customers, as opposed to our own demo key, our canaries and the market sampler.
     0xce4fbd6ea0d2e73a8d8959b4c8e28ec39bd3c236    CONTRACT      2     18.7870
     0x4db7aafbe797a39cd6cc4e7aa64d970f7f6e02b7    EOA           0      4.4362
 
-One of these is not a customer: `0xee523a…2a3a` is Ernest, the auditor we paid
-$15.0001. He holds $17.4947, which is our payment plus his earlier balance — a
-useful sanity check that the reading is correct.
+One of these is not a customer: `0xee523a…2a3a` is Ernest, the auditor we paid.
+**The amount in that sentence used to read `$15.0001`, and that is the figure of a LATER invoice that
+was never paid** — the payment that actually settled is **15.0002 on 01.12.2026 (tx
+`0x56373299…5eb51fc6`, block 64599773)**, which he confirmed in writing on 03.12.2026. *This file is
+dated 19.11.2026 and was edited afterwards, which is how an unpaid invoice came to be described here
+as a payment*; the correction is recorded in `docs/AUDIT_OUTGOING_CLAIMS_28DEC2026.md` §A4. He holds
+$17.4947, and the balance reading itself is unchanged — a useful sanity check that the reading is
+correct.
 
 So: **eight real external buyers**, ten payments, $0.041 total.
 
