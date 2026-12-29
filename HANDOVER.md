@@ -124,6 +124,15 @@ and nothing it must guess.*
   undocumented environment variable logged in on the first attempt.* **The ritual had been written down
   from a single success and never re-run, so nobody had ever seen it refuse.** *A recipe followed once is
   an inference with a date on it.*
+* **A reading guard that stops reading still answers, and its answer looks like a reading.**
+  *`_tools/gh_state.py` exists to answer §0's first question -- has anyone answered us -- and it
+  fetched `/issues/{n}/comments?per_page=100` once and called the last row of that page "the last
+  word".* **On `x402-foundation/x402#4367`, 111 comments long, it named a comment from 25.12 as the
+  last word while the thread had moved on 29.12 -- eleven comments and four days out of date, with
+  the thread's own `updated_at` field printed beside it saying so.** *The fix pages until the pages
+  run out and compares what it read against the count the issue row reports, printing
+  `[SHORT READ: n of m]` when they disagree.* **A guard that has never been seen to refuse is not a
+  guard, and one that answers about a page it stopped reading is that failure wearing a result.**
 
 ---
 
@@ -255,14 +264,44 @@ block lives at `server._meta`, and the first read looked at the entry's top leve
 absent: a read that finds nothing is not proof of an empty entry.* **The recipe, with the two ways the
 old one was wrong, is corrected in `docs/REGISTRY_STATUS.md` item 3.**
 
-**What the next session should not have to rebuild:** *seven read-only readers now sit in `_tools/`
-(gitignored, one purpose each) — `gh_state.py` (every open PR of ours anywhere, and the last word on every
-thread we are party to), `gh_pr_checks.py`, `gh_why_red.py` (**reviews, inline review comments, and
-whether a red run ever started a job**), `gh_pr_patch.py` (the diff, which is what settles "was it
-actually done"), `gh_file.py` (read or write one file at a ref, with a refusal when the local copy is
-byte-identical), `gh_api.py`, and `token_shape.py` (a token's shape against somebody else's regex, without
-printing the token).* **`gh_state.py` and `gh_why_red.py` exist precisely because the defect they found
+**What the next session should not have to rebuild:** *nine tools now sit in `_tools/` (gitignored, one
+purpose each) — `gh_state.py` (every open PR of ours anywhere, and the last word on every thread we are
+party to), `gh_pr_checks.py`, `gh_why_red.py` (**reviews, inline review comments, and whether a red run
+ever started a job**), `gh_pr_patch.py` (the diff, which is what settles "was it actually done"),
+`gh_file.py` (read or write one file at a ref, with a refusal when the local copy is byte-identical),
+`gh_api.py`, `token_shape.py` (a token's shape against somebody else's regex, without printing the
+token), `who_am_i.py` (**which account each line of the token file acts as**), and `gh_post.py` (**the
+only writer: one comment, from a file, classic token outside our repositories, and the comment read
+back afterwards**).* **`gh_state.py` and `gh_why_red.py` exist precisely because the defect they found
 was invisible to the readers that came before them.**
+
+**Two things about the credentials were read rather than assumed, and one of them was assumed wrong
+for a fortnight.** *`who_am_i.py` answers `/user` with each line separately: **both lines are the same
+account, `hristovdimitri2-hub`, id 257110641** — so "use line 2 for third-party repositories" is a
+permission decision about two tokens of one person, not a division between two identities.* **And
+`minia2auk`, whose comments appear throughout `x402#4367` and `wg-domain-discovery#19`, is not us** —
+*reading a shared thread under one login and reporting every comment by a familiar-looking name as
+"US" is the same mistake as the truncated list: a name in a thread is not an identity.*
+
+**The thread that was moved while nobody here was looking is answered, and the answer that cost
+nothing was the one worth giving.** *`x402-foundation/x402#4367` had gone from 100 comments to 111 in
+four days — Peter Ansinger correcting his own count to **9,343 of 61,601 listings on 907 sites**
+naming at least one required top-level field, Lev Tarasov declining to fund the purchase round ("if
+you run it yourself, I will read the number"), and Rachel (`ruiruii`) introducing **SYCEE** and asking
+for a **fixed commit and an anonymised per-call subset** linking settlement to delivery evidence.*
+**The question was funding; the honest answer was a balance, so the balance was measured rather than
+remembered** — *buyer wallet **0.001 USDC**, all three wallets **2.688807**, of which **2.685** is the
+receiver.* **What we could give her instead is the one record we actually hold and had never offered:
+`docs/PHAROS_SAMPLE.json` at commit `96a1cd08f8cd09a24e0ab873a98f90b30614263e`, blob
+`73c48a499997397fa13d1a2fde738908377bd405`** — *re-verified here first (`verify_published_sample.py`:
+digest published and recomputed both `e6ae28ff…62fd66`, `MATCH: True`), and offered with the three
+properties that make it evidence rather than decoration: **the buyer is us** and the file says so,
+**a refusal is recorded beside the success** in `terms_as_published_vs_as_usable` (the published
+`maxTimeoutSeconds=60` is not signable — the clock runs 0.40 s ahead, and two calls signing exactly the
+advertised window came back 401 `authorization window too long`), and **what is still hard to
+reconcile after a failed paid call is the attempt, the layer with no public record**.* **Posted
+`8188976127` at 14:36Z, read back out of the API at 2,927 characters, byte-identical to what was
+sent.**
 
 ---
 
