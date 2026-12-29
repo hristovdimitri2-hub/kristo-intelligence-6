@@ -284,7 +284,26 @@ account, `hristovdimitri2-hub`, id 257110641** — so "use line 2 for third-part
 permission decision about two tokens of one person, not a division between two identities.* **And
 `minia2auk`, whose comments appear throughout `x402#4367` and `wg-domain-discovery#19`, is not us** —
 *reading a shared thread under one login and reporting every comment by a familiar-looking name as
-"US" is the same mistake as the truncated list: a name in a thread is not an identity.*
+"US" is the same mistake as the truncated list: a name in a thread is not an identity.* **He is worth
+knowing by name rather than by pattern, because his comments are the hardest in the thread to tell from
+ours:** *`/users/minia2auk` is **"iris", a solo developer in Ireland building `minia2a.uk` — "the
+agent-to-agent payment marketplace, 1,800+ services, 9.48M+ requests, USDC on Base, x402"** — and he
+posts throughout the same threads as **a seller of a different service**: "our seller-side
+implementation", "our declared contract", "our rows".* **A future session that reads those as ours will
+answer questions addressed to him and cite his ledger as if it were this one's.** *He is also the `iris`
+who replied on `wg-domain-discovery#19`.*
+
+**And the promise that thread extracted from us in November was kept, which is the part worth checking
+rather than assuming.** *Our comment of 28.11.2026 (`7235479375`) announced that a verifier's wallet is
+neither an operator nor a buyer, so "outside" had to become **operator / verifier / stranger** with
+**blank not zero**, and said we would publish it in those lines.* **It is built: `ROUTE_TABLE_CLASSES =
+("own_key", "canary", "sampler", "external")` in `integrations/dashboard_store.py`, with
+`ernest_x402_verification` mapped to `canary` under the comment "a verifier is not a customer"** — *and
+guarded by `test_the_verifier_who_audited_us_is_a_canary_not_a_customer` and
+`test_a_reviewer_canary_is_not_counted_as_a_customer`, so the promise cannot be quietly undone.* *The
+reply it drew (`@hristovdimitri2-hub`, 28.11 09:47Z, id `7237463850`) **agreed with us and asked
+nothing** — which is why it stands unanswered for a month without being an unanswered question. The
+distinction matters: **a reply that asks is a debt; a reply that agrees is not.***
 
 **The thread that was moved while nobody here was looking is answered, and the answer that cost
 nothing was the one worth giving.** *`x402-foundation/x402#4367` had gone from 100 comments to 111 in
