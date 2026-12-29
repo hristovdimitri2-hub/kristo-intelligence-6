@@ -61,6 +61,11 @@ whole, and the 24 contradictions it found are carried below with an owner each.*
   confirmed the run was 25.11 and the row's date stays, both of our corrections are in his `RESULTS.md`
   verbatim, and every hash he publishes for our files matches. **This file has said otherwise for a day,
   and that is exactly the class of mangled record the sweep exists to catch.**
+  *His date claim was checked against the repository rather than accepted on his word — the whole
+  discipline in that thread was reading bytes instead of messages, and a confirmation from the author of
+  the file is still a claim: **`RESULTS.md` gained the second row in `cc986dd2` at 25.11 15:35Z**, the
+  wording fix landed in **`d48eaa1e` at 18:13Z the same day**, and the later correction about whose
+  decision logic it was in `8199c3cd` on 28.11 at 19:51Z. The date holds.***
 * **PR #4508's six red checks are NOT ours — and the correction to this very paragraph is that the
   answer was in a field this file had never read.** *The six "jobs" are six separate runs, each with
   **zero jobs and no log at all**; none of those workflows reads `docs/`, which is the only thing our
