@@ -455,7 +455,7 @@ deleted, so the record of the fixing is the record of the fix.*
 
 | task | filed | waits on | tag |
 |---|---|---|---|
-| **Argus Lab** — paid pilot declined with the arithmetic; a reciprocal free measurement offered | 09.12 · answered and closed 29.12 | their decision, and a "no" is a complete answer | → #6 |
+| **Argus Lab** — paid pilot declined with the arithmetic; a reciprocal free measurement offered | 09.12 · answered and closed 29.12 | **nothing** — they passed on the unpaid engagement because our data offers *no research objective specific enough for a separate collaboration*, not because of the budget. Door open **only** for due-diligence material if this goes to a funding round, by email to `argus.testlab@gmail.com` | → #6 |
 | **Handora** — registration complete, listing live; three questions asked | 19.12 · answered 28.12 | them | → #7 |
 | **PayAI `docs#122`** — eight rows on the retired address, and the `?payTo=` case bug | 01.12 | PayAI | → #32 |
 | **`x402-foundation/x402` #4508** — a catalogue row is a snapshot of the last settled echo | 18.12 | the working group; **and us, while six jobs are red** | → #35 |

@@ -13,9 +13,11 @@ them.
 
 **Reading rules:**
 
-* **The character count is the check.** `scripts/gh_comment.py --show <id>` prints the text back as
-  the API serves it, with its length. *A green "posted" line means the request was accepted, which is
-  not the same as the text being right on the page* — and on 28.12 a letter went out at **402
+* **The character count is the check.** `scripts/gh_comment.py --repo <owner/name> --show <id>` prints
+  the text back as the API serves it, with its length. *`--repo` is required and this line used to omit
+  it: on 29.12.2026 the command as documented here failed, which is the same defect as a recipe that was
+  written from one success and never run again.* **A green "posted" line means the request was accepted,
+  which is not the same as the text being right on the page** — and on 28.12 a letter went out at **402
   characters** when 1957 was written, because the body had to be one fenced block.
 * **A file here is a quotation, not a policy.** The current product facts are in
   `docs/OPEN_TASKS.md` and in the live documents; nothing in this directory is a source of truth about
@@ -41,3 +43,30 @@ them.
 people who had been written to and answered. *A reply on our own thread is the same obligation as a
 letter* — and the reason they were not missed is that this project now asks the question
 (`scripts/gh_threads.py`) instead of waiting for somebody to open a browser.
+
+## 29.12.2026
+
+| file | thread | comment | posted |
+|---|---|---|---|
+| `reply_mialbu_pr4508.md` | `x402-foundation/x402` **#4508** — the two review items the maintainer asked for on 15.12, and the correction that the first signed attempt was unsigned | `8188031224`, `8188083500` | 29.12 14:02Z, 14:04Z |
+| `reply_x402_4367.md` | `x402-foundation/x402` **#4367** — no to funding a purchase round, with the measured balance; and for SYCEE the pinned per-call record at `96a1cd0` | `8188976127` | 29.12 14:36Z |
+| `reply_argus_29dec.md` | our repo **#13** — *second* reply: a clean "no" accepted, the issue closed, the offer's honest state, and the reciprocal half standing unasked | `8185087759` | 29.12 12:13Z |
+
+**Why the Argus file was written a day late, and it is the defect this directory exists to catch.**
+*The comment was posted at 12:13Z and closed the issue; by 16:30Z it was in **no file here at all**, and
+this index had no 29.12 section — so the last word on a closed thread existed only on GitHub.* **It was
+found by asking the question the routine never asked: is every comment we posted today in the directory
+that is supposed to hold them?** *Two of the three were; the closing one, the only one that ends a
+thread, was not.*
+
+**Two facts from that thread that would otherwise have to be re-derived from GitHub**, *which is the
+whole point of writing them down:*
+
+* **The decline was not about money.** Igor passed on the unpaid engagement because our published data,
+  in his words, offers **no research objective specific enough to justify a separate collaboration** —
+  coverage verification, price binding, duplicate-settlement handling and receipt-versus-delivery are
+  already inside Argus's existing methodology. *He understood and did not dispute the budget arithmetic;
+  the missing thing was a question worth his lab's time.*
+* **The channel and the condition.** He offered `argus.testlab@gmail.com` for asynchronous email, and the
+  door is open **only** for due-diligence material if this ever goes to a funding round. *Nothing is owed
+  to him and nothing should be sent until that condition is real.*

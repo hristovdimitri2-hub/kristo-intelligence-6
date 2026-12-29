@@ -133,6 +133,16 @@ and nothing it must guess.*
   run out and compares what it read against the count the issue row reports, printing
   `[SHORT READ: n of m]` when they disagree.* **A guard that has never been seen to refuse is not a
   guard, and one that answers about a page it stopped reading is that failure wearing a result.**
+* **A comment posted is not a comment recorded, and the record has to be asked.** *`docs/POSTED/` exists
+  to hold what we actually said, verbatim, so no future session has to re-derive it from GitHub. On
+  29.12.2026 three comments were posted and **two were filed**; the third — `8185087759`, the reply that
+  **closed** the Argus thread and carried the final position — was in no file, and the index had no 29.12
+  section at all.* **It was found by asking the routine's own missing question: is every comment we
+  posted today in the directory that is supposed to hold them?** *The same pass found that the reading
+  rule printed in `docs/POSTED/README.md` — `gh_comment.py --show <id>` — **fails as written**, because
+  `--repo` is required and the line omitted it: a documented command that cannot be run is the same
+  defect as a recipe never re-executed.* **The last word on a thread is the one worth filing, and it is
+  the one a routine that files "the reply" will miss.**
 
 ---
 
