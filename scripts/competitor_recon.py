@@ -290,12 +290,12 @@ PAYER_EVIDENCE = {
         # DATE and the COUNTS have to be written back here by hand. A gate whose printed
         # remedy does not clear it teaches the reader to ignore the gate, so the message
         # was fixed in the same change.
-        "measured_on": "2026-12-22",
+        "measured_on": "2026-12-29",
         "window_days": 7,
         "window_effective_days": 7,
         "receivers": 0,
         "transfers": 0,
-        "note": "DORMANT. Re-measured 22.12.2026 over a FULLY READ 7 days "
+        "note": "DORMANT, FIFTH CONSECUTIVE WINDOW. Re-measured 29.12.2026 over a FULLY READ 7 days "
                 "(3,024,001/3,024,001 blocks, complete): zero outgoing USDC "
                 "transfers to zero receivers. In September the same 7-day rule "
                 "— which then covered 0.7 days — found 158 receivers and 48 "
@@ -304,7 +304,7 @@ PAYER_EVIDENCE = {
                 "it pays us again it is still that crawler and not a human "
                 "customer. A fully read window of silence is a measurement, not "
                 "a gap, and the two must not be confused. Previous measurements: "
-                "15.12.2026, 06.12.2026 and 29.11.2026, identical figures.",
+                "22.12.2026, 15.12.2026, 06.12.2026 and 29.11.2026, identical figures.",
     },
     "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986": {
         "label": "market_crawler_6777",
@@ -337,54 +337,68 @@ PAYER_EVIDENCE = {
     "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0": {
         "label": "market_crawler_54e1",
         "basis": "behaviour",
-        "measured_on": "2026-11-29",
+        "measured_on": "2026-12-29",
         "window_days": 30,
-        "receivers": 1218,
-        "transfers": 6908,
-        "usdc": 62.103662,
-        "note": "Re-measured 29.11.2026 over a REAL 30 days (12,960,001/"
-                "12,960,001 blocks, complete), replacing a September reading "
-                "that asked for 30 days and walked three. 1,218 receivers is "
-                "284 a week, still far above the 50/week crawler threshold — but "
-                "6,908 transfers over 30 days is 230 a day against the old "
-                "window's 427, so it now fans out at about half its September "
-                "rate. Ernest separately measured this wallet at 102 receivers "
-                "over its lifetime and 12 in one window — the decay this field "
-                "exists to make visible.",
+        "receivers": 1146,
+        "transfers": 4316,
+        "usdc": 36.706723,
+        "note": "Re-measured 29.12.2026 over a REAL 30 days (12,960,001/"
+                "12,960,001 blocks, complete), replacing the 29.11 reading. "
+                "Still a crawler and still far above the 50/week threshold: "
+                "1,146 receivers is 267 a week, and 6,908 transfers over 30 days "
+                "is 230 a day against 4,316 now, i.e. 144 a day. **Both halves "
+                "shrank together, which is the first time this wallet has done "
+                "that** — receivers 1,218 -> 1,146 and transfers 6,908 -> 4,316, "
+                "so it is fanning out more slowly rather than to fewer places. "
+                "Ernest separately measured this wallet at 102 receivers over its "
+                "lifetime and 12 in one window — the decay this field exists to "
+                "make visible, now visible in our own two readings side by side.",
     },
     "0xa19f621581dbc851a21d6179868111709a52accc": {
         "label": "market_crawler_a19f",
         "basis": "behaviour",
-        "measured_on": "2026-11-29",
+        "measured_on": "2026-12-29",
         "window_days": 30,
-        "receivers": 327,
-        "transfers": 5228,
-        "usdc": 75.56397,
-        "note": "Re-measured 29.11.2026 over a REAL 30 days (12,960,001/"
-                "12,960,001 blocks, complete). The 14.09 chain audit promoted "
-                "this from WATCHLIST to crawler. It is the ONE wallet of the five "
-                "that ACCELERATED: 5,228 transfers over 30 days is 174 a day "
-                "against 42 in September, and 327 receivers is 76 a week. A "
-                "machine that spent eight days one repeat away from being offered "
-                "an operator deal is now among the busiest crawlers we track.",
+        "receivers": 277,
+        "transfers": 1961,
+        "usdc": 28.58486,
+        "note": "Re-measured 29.12.2026 over a REAL 30 days (12,960,001/"
+                "12,960,001 blocks, complete). Still a crawler — 277 receivers is "
+                "65 a week, above our CRAWLER_MIN_RECEIVERS=50 band — but the "
+                "acceleration that made this the wallet to watch has reversed: "
+                "5,228 transfers over 30 days (174 a day) is now 1,961, i.e. 65 a "
+                "day, and the money moved fell from 75.56 to 28.58 USDC. The "
+                "14.09 chain audit promoted it from WATCHLIST on a reading that "
+                "was itself a fraction of the window it named, so the honest "
+                "statement is that **the September acceleration was real and "
+                "November was the top of it**. The label stays a crawler label on "
+                "the receivers band, not on volume.",
     },
     "0xe3badbd4f38214b9eae528a1a5398f6678f63fb3": {
         "label": "market_crawler_e3ba",
         "basis": "behaviour",
-        "measured_on": "2026-11-29",
+        "measured_on": "2026-12-29",
         "window_days": 30,
-        "receivers": 688,
-        "transfers": 1720,
-        "usdc": 15.641574,
-        "note": "Re-measured 29.11.2026 over a REAL 30 days (12,960,001/"
-                "12,960,001 blocks, complete). Still a crawler on receivers — 688 "
-                "is 161 a week, in the same band as 0x6777 (386) and 0x54e1 "
-                "(325) were in September. This is the label whose RAW COUNT "
-                "barely moved, 1,771 transfers then against 1,720 now, and that "
-                "is exactly why the count had to be replaced: the September "
-                "figure covered three days and this one covers thirty, so the "
-                "real change is 590 transfers a day down to 57 — a tenfold "
-                "slowdown that a like-for-like count comparison hides.",
+        "receivers": 3,
+        "transfers": 3,
+        "usdc": 0.022,
+        "note": "**THE MEASUREMENT NO LONGER SUPPORTS THE LABEL.** Re-measured "
+                "29.12.2026 over a REAL 30 days (12,960,001/12,960,001 blocks, "
+                "complete): **3 receivers, 3 transfers, 0.022 USDC** — which our "
+                "own classifier reads as `human`. A month earlier the same wallet "
+                "fanned out to 688 receivers with 1,720 transfers, so this is not "
+                "a threshold being niggled at; the crawler has stopped. **The "
+                "label is kept for RECOGNITION only**, exactly as `c59e` is kept "
+                "while dormant — because the alternative, renaming it, would "
+                "silently move its settlements out of `sampler` and into "
+                "`external`. **That move is a decision with a number attached and "
+                "it is NOT taken here:** if it pays us again inside a window where "
+                "it still reads human, the settlement belongs in `external` and "
+                "the published external figure moves. Recorded as an open question "
+                "in `docs/OPEN_TASKS.md`. History: 29.11.2026 measured 688 "
+                "receivers / 1,720 transfers / 15.64 USDC over the same 30 days; "
+                "the September reading it replaced covered three days while naming "
+                "thirty, which is why the count was replaced then.",
     },
     "0x4c29ec4f680ca88d0019edbfe3a8ff5c80499494": {
         "label": "market_crawler_4c29ec",
