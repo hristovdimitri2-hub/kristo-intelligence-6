@@ -145,8 +145,9 @@ standing state; this block is the plan.
    and both are one page read* → #45, #79.
 9. **The owner's pastes, in one sitting**: Glama §CK2, the AI Lounge launch form (free until 31.12),
    the reply to AurelSon Husson's comment on his own AI Lounge post (drafted 29.12), the feed question
-   with a real number that §CT promised, and the three replies that are already written (Discord,
-   `@xpayllc`, Reddit) → #29, #52, #55, #57, #58, #59, #176.
+   with a real number that §CT promised, **the Circle Agent Marketplace intake form** (three fields plus
+   the receiver address, which is his decision and not mine), and the three replies that are already
+   written (Discord, `@xpayllc`, Reddit) → #29, #52, #55, #57, #58, #59, #175, #176.
 10. **The GitHub sweep of every related repository** — the §0 duty, and the one that has twice found an
     unanswered question a day late → #144.
 
@@ -218,6 +219,23 @@ immediately."* Everything here is an answer owed to a named person or a clock al
     payout onboarding.*** **The first three are ours and the fourth is a payout account with the owner's
     identity and bank behind it, so the listing stays exactly as it is until he decides whether he wants
     fiat payouts at all** → #15, #170.
+14. **Circle's Agent Marketplace: we are absent from the largest USDC directory, and the way in is one
+    form plus one decision that is the owner's.** *Measured 29.12.2026 with `scripts/circle_discovery.py`:
+    **3,829 listings from 57 providers, three of them holding 75% of everything**, only **3.2% carrying an
+    output schema** — and **our service in none of it, looked for three ways** (`payTo`, host name,
+    product name).* **The prerequisites are already met on Base** (402 unpaid, `/openapi.json` with
+    per-call prices, a payout wallet we control); *the route is the intake form at
+    `https://forms.gle/7YFzvdmMcn1JH5tF6`, manually reviewed, and **the payout wallet is
+    sanctions-screened during review.*** **Submitting the receiver address to a third party is exactly
+    what the payTo rule reserves for the owner: everything else is prepared, the question is one line**
+    → #175.
+15. **Arc as a second accepted network — free for the first thousand calls, and it touches the 402
+    envelope.** *Arclight runs an open x402 v2 facilitator on Arc mainnet (`eip155:5042`), USDC and EURC,
+    EIP-3009, no signup, **1,000 free settlements per receiving wallet, once**, then gas × 1.30 billed to
+    the seller at $0.001 a credit.* **The change is additive — a second entry in `accepts[]`, which is
+    what Circle's own seller guide recommends — but the envelope is where every dollar this service has
+    earned is decided, so it is approval-gated and to be staged with tests rather than edited at the end
+    of a day** → #175.
 
 ---
 

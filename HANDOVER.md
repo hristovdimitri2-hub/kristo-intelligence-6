@@ -475,6 +475,27 @@ run and is named on a `not-English-untracked` line; and `tests/test_doc_language
 real tool as a subprocess and creates-and-deletes a probe file, so the guard is **seen to refuse** rather
 than described.* **`c7ab75b` carries the fix and is green; suite 2241 → 2244.**
 
+**And Arc's own explainer, sent by the owner at the end of the day, turned out to be telling the ecosystem
+to publish the number this project already publishes.** *Arc's 18.12 article ends with the test that
+matters — "Test a successful purchase, a rejected authorization, an unavailable facilitator, and **a
+response lost after settlement**… record its authorization, settlement result, and **delivery status**" —
+which is `/api/v1/settlements/export` exactly: pinned rows, `settled` beside `delivered`, a digest a reader
+recomputes, and **220 settled / 211 delivered / 9 never delivered** on the day this was read.* **So the same
+evening was spent reading the directory that article's own company runs, from the outside, with a new tool
+(`scripts/circle_discovery.py`):** *Circle's public Discovery API holds **3,829 listings from 57 providers,
+three of which hold 75% of them**, only **3.2% carry an output schema**, and **this service is in none of
+it, looked for three ways** — `payTo`, host name and product name, all zero.* **Two defects were measured
+in their published metadata while we were there:** *their documented category enum lists six values while the
+API returns eleven and never returns one of the documented ones, and **no field in the whole schema speaks
+to delivery** — the largest USDC directory has a place for the response shape and none for whether the
+response happened.* **The way in is an intake form followed by manual review, and the payout wallet is
+sanctions-screened during it, so the one step that is not ours is the owner's by the same rule that protects
+`payTo` everywhere else.** *The second finding is the other rail: **Arclight's open facilitator settles x402
+on Arc mainnet with 1,000 free settlements per receiving wallet, then gas at cost × 1.30 billed to the
+seller** — additive to `accepts[]` and recommended by Circle's own seller guide, but it touches the 402
+envelope and is therefore staged rather than attempted at the end of a long day.* **Both decisions sit in
+`docs/OPEN_TASKS.md` items 14 and 15 and in `docs/CIRCLE_AGENT_MARKETPLACE_29DEC2026.md`.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
