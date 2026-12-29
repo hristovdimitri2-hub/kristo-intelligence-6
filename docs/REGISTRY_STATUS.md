@@ -197,6 +197,30 @@ implement it today.
    `publish`. This fixes Glama and API Tracker at once, and it is blocked on the
    owner's browser. The binary `_tools\mcp-publisher.exe` is gone and must be
    fetched again (~20 MB).
+   > **DONE AND CORRECTED 29.12.2026 — republished as `6.3.3`, and the recipe above is wrong in two
+   > places.** *(1) It is not blocked on the owner's browser and never needed to be.* **(2) The
+   > documented `--token=PAT` form is the one path that fails.** Measured: `mcp-publisher login github
+   > --token=<either of our two tokens>` answers **"This type of token is not accepted"** — while both
+   > tokens satisfy the registry's own acceptance regex
+   > (`^(ghp|github_pat)_[a-zA-Z0-9_]+$`, from `internal/api/handlers/v0/auth/github_at.go`) and a
+   > direct `POST /v0/auth/github-at` returns **200 for both**. A freshly downloaded **v1.8.53**
+   > Windows binary (built the same day) fails identically, so it is not the client version either.
+   > **What works, first attempt:**
+   >
+   > ```
+   > $env:MCP_GITHUB_TOKEN = (Get-Content secrets\github_token.txt)[1].Trim()   # the classic token
+   > mcp-publisher.exe login github          # "Successfully logged in"
+   > mcp-publisher.exe publish               # IMMEDIATELY -- the JWT expires in minutes
+   > ```
+   >
+   > *`publish` after a wait answers "registry token expired. Run login again immediately before
+   > publishing", so login and publish belong in one command.* **Read back from their API, not from
+   > the tool's own success line:** `6.3.3`, `isLatest: true`, published `2026-12-29T14:26:47Z`,
+   > `min 0.005 / max 0.25`, **8 tools**, both remotes, icon, repository — *the publisher-provided
+   > block lives at `server._meta`, not at the entry's top level, which is where the first read
+   > looked and reported it absent.* **And the live service was read BEFORE publishing** (`/mcp`
+   > `serverInfo.version` = 6.3.3 after the Render deploy), so the registry never read us as newer
+   > than we are.
 4. **Refresh the x402-list submission.** Their copy of us is our October text:
    `endpoint_count 6`, `price_max_usd 0.01`, "$0.003-0.005 per call".
 5. **Buy the $0.05 x402lint rescan** to learn what the 2 fails and 4 warns are —

@@ -233,21 +233,27 @@ four-level price list — a sample of one that reads as a property of the server
 for answered in one line with the figure that makes it a no (`$0.501` of lifetime revenue from anyone who
 is not us, published at `/api/sales`).*
 
-**And the version bump is prepared but NOT published, for a reason worth more than the two points it
-protects.** *6.3.2 → 6.3.3 in the three places that pin it, `server.json` regenerated from
-`X402_PRICE_MAP` and `--check` green, targeted tests 40/40, full local suite **2215 passed / 1 failed /
-16 skipped** — the failure being `test_a_worker_monitor_heartbeat_proves_the_monitor_is_running`, which
-**passes alone and in its own file**, i.e. the known time-and-ordering class and not this diff.*
-**The registry refuses the publish through every documented path we hold:** *`mcp-publisher login github
---token=PAT` answers "This type of token is not accepted" for **both** tokens — and both satisfy the
-registry's own acceptance regex, read out of `internal/api/handlers/v0/auth/github_at.go`
-(`^(ghp|github_pat)_[a-zA-Z0-9_]+$`), and a direct `POST /v0/auth/github-at` returns **200** for both.*
-*A freshly downloaded **1.8.53** Windows binary, built the same day, fails identically; setting
-`MCP_GITHUB_TOKEN` in the environment logs in successfully on the first attempt.* **So the block is the
-flag and not the credential, the finding is recorded here, and the publish waits for one more thing that
-is not a formality: the live service must report 6.3.3 before the registry does, or a directory reads us
-as newer than we are — which is the visibility bug
-`test_every_version_we_report_about_ourselves_is_the_same_one` exists to prevent.**
+**And the version bump is done end to end — 6.3.3 is in the code, in the registry, and on the live
+service, each read back rather than assumed.** *6.3.2 → 6.3.3 in the three places that pin it,
+`server.json` regenerated from `X402_PRICE_MAP` with `--check` green, targeted tests 40/40, full local
+suite **2215 passed / 1 failed / 16 skipped** — the failure being
+`test_a_worker_monitor_heartbeat_proves_the_monitor_is_running`, which **passes alone and in its own
+file**, i.e. the known time-and-ordering class and not this diff; CI on the pushed pair **`success`**.*
+**The documented publish path is the one that fails, and that is the finding worth keeping:**
+*`mcp-publisher login github --token=PAT` answers "This type of token is not accepted" for **both**
+tokens — and both satisfy the registry's own acceptance regex, read out of
+`internal/api/handlers/v0/auth/github_at.go` (`^(ghp|github_pat)_[a-zA-Z0-9_]+$`), and a direct
+`POST /v0/auth/github-at` returns **200** for both.* *A freshly downloaded **1.8.53** Windows binary,
+built the same day, fails identically; **`MCP_GITHUB_TOKEN` in the environment logs in on the first
+attempt**, and `publish` must follow in the same command because the JWT expires in minutes.*
+**The order was kept: the live `/mcp` was read first (6.3.3 after the Render deploy), the registry entry
+second, and the entry read back from their API — `6.3.3`, `isLatest: true`, published
+`2026-12-29T14:26:47Z`, `min 0.005 / max 0.25`, 8 tools, both remotes** — *so a directory never read us
+as newer than we are, which is the visibility bug
+`test_every_version_we_report_about_ourselves_is_the_same_one` exists to prevent. The publisher-provided
+block lives at `server._meta`, and the first read looked at the entry's top level and reported it
+absent: a read that finds nothing is not proof of an empty entry.* **The recipe, with the two ways the
+old one was wrong, is corrected in `docs/REGISTRY_STATUS.md` item 3.**
 
 **What the next session should not have to rebuild:** *seven read-only readers now sit in `_tools/`
 (gitignored, one purpose each) — `gh_state.py` (every open PR of ours anywhere, and the last word on every

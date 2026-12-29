@@ -9,6 +9,14 @@
 > **the six failing checks on this PR are fork/infra noise, not ours** — six runs, each with zero jobs and
 > no log, none of them reading `docs/`, with four unrelated forks in the identical state.
 > *Kept as the record of what was asked and how it was answered, not as a paste.*
+>
+> **Second correction, added 29.12.2026 after the pull request was read properly for the first time:
+> "nothing owed here" was true of THIS draft and false of the pull request.** A maintainer
+> (`mialbu`) had put **`CHANGES_REQUESTED`** on it on **15.12** — a *review*, which lives at
+> `/pulls/{n}/reviews` and which no reader in this project had ever fetched — and its first item had
+> been announced as done in the 18.12 comment and never committed. **Both items are in the branch now
+> (signed `e7312cbbea`), the reviewer is answered in comment `8188031224`**, and the record of that is
+> in `HANDOVER.md` §FD and §FG. **Nothing here is owed; something there was.**
 
 **Where:** https://github.com/x402-foundation/x402/pull/4508#issuecomment-7606555963 — a question asked on
 our own documentation PR, 11.12.2026 01:30 UTC.
