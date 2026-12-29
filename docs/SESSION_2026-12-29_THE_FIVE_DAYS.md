@@ -34,25 +34,34 @@ So the reply is drafted and waiting, and the drafting is the work this session c
 > how much the resolution rule changes the forecast — the same event with two defensible resolution
 > criteria produces two different probabilities, so the rule belongs in the record beside the number.
 
-## 2. Spam: three messages addressed to the owner by name, in Bulgarian
+## 2. Spam: sixteen messages from one company, and a word corrected
 
-*`support@lernejoai.com` sent three messages on 27–29.12, all in Bulgarian and all using the owner's name
-— **"Between us, Dimitar Hristov…"**, **"Re: our conversation"**, and **"Dimitar Hristov, don't miss
-this"** (translated here, because every committed document in this repository is English; the subjects
-are quoted in the original language in the mailbox and not in this file).* **They are addressed to him
-personally, in his language, and one is styled as a reply to a conversation that never happened — which is
-the shape of a phishing attempt rather than a newsletter.** *Nothing was opened, no link was followed, and
-no address in them was contacted. Recorded here because the owner's standing instruction is that spam is
-read, and because "addressed to you by name" is exactly the reason a message there cannot be dismissed by
-its folder.* **And CI caught this file before the local audit did:** *the Cyrillic was in it, the local
-run of `doc_language_audit.py` reported 0 because the file was still untracked and the tool reads
-`git ls-files`, and the committed-tree guard refused it on the push — which is the guard doing its job on
-the one surface a working-tree reader cannot see.* **The warning had been in that tool's docstring since
-21.12 and this was its second firing, so the warning was replaced with a guard: the audit now prints how
-many markdown files it did NOT examine, and an untracked, non-exempt document holding Cyrillic fails the
-local run too, naming the file.** *Proved able to refuse on a probe file created and deleted for the
-purpose, and `tests/test_doc_language_audit_scope.py` runs the real tool as a subprocess so the guard is
-tested rather than described.*
+*The folder holds **19 messages**, of which **16 come from `support@lernejoai.com`** — one Bulgarian
+AI-course vendor writing under five different display names (transliterated here, because every committed
+document in this repository is English: *Ivan ot Lernejo AI*, *Ivan Dimitrov*, *Georgi*, *Ivo*, *Boris*),
+every one addressed to the owner by name, with subjects built on loss and urgency:* "do you
+have a minute?", "you're losing a whole month's income — why?", "will you regret it?", "between us…",
+"you think it's exaggerated?", "here are 3 things you'll lose", "last chance", "is that you?", and one
+styled **"Re: our conversation"** about a conversation that never happened. *Three of the sixteen fall
+inside the five-day window; the rest are older, and the vendor is already named in the reader's own bulk
+hints because **the same campaign was measured on 19.12.2026** — 17 messages, 16 of them this vendor.*
+
+**The word used for this earlier the same evening was "phishing", and that was wrong.** *Two bodies were
+decoded by hand to check — the reader files this sender as bulk, so it lists them by subject and prints no
+body.* **Both are a sales funnel: a story about a colleague being replaced by an intern who uses AI, a
+four-minute survey, a "personal plan", an opt-out link and a signature.** *No credential is asked for, no
+payment is requested, no login link appears — the mail is manipulative marketing that Gmail filed
+correctly, not an attack in progress.* **Nothing was opened, nothing was clicked and nothing was answered
+— and the correction is recorded rather than the first word left standing, because "phishing" and
+"aggressive cold outreach" lead a reader to two different actions.**
+
+**The second thing this cost, and it is a habit rather than a fact about the vendor.** *The first attempt
+to read this folder in depth was a background job whose stderr was suppressed and whose printed exit code
+came from `Get-Content` at the end of the pipeline rather than from Python — so a run that died after its
+header was recorded as "18 lines, exit 0".* **A command that hides stderr and reads the last command's
+exit code cannot tell a failure from an empty result**, which is the same defect as a reader that narrows
+itself: it answered, and its answer looked like a reading. *Re-run with `--all` and no suppression: 19
+messages, 16 bulk, 3 people, every one listed.*
 
 ## 3. GitHub: nothing addressed to this project is unanswered
 
@@ -167,3 +176,27 @@ directory, a buyer or a partner — one is a peer seller and one is a newsletter
   a friend request from `tverdygostsaenko_1991`, an account unknown here, and a DM from
   `coinbasedevelopersupport` — the impersonation shape already flagged in the open list. Nothing clicked,
   nothing answered.*
+* **A service of the owner's is shutting down, and it is in spam:** *Anything (`hello@anything.com`) wrote
+  on 06.12 that it is no longer an app builder — "hosting is turned off and your apps go offline" on
+  **4 January**, and anything not exported is **permanently deleted on 4 March**.* **An account exists, so
+  the notice was required rather than marketing; whether any project of his is on it is his to know, and it
+  is named here because a deletion date in a folder nobody reads is a deletion date nobody reads.**
+
+## 10. The file CI refused, and the warning that became a guard
+
+**The push that carried the first half of this session was red, and the reason is worth more than the
+fix.** *`40e44d3` reached main and CI refused one job — **Document language (English)** — while the same
+audit had printed `markdown files with Cyrillic: 0` locally twenty minutes earlier.* **Both statements
+were true: the new session document held the three Bulgarian spam subjects verbatim, and it was still
+untracked when the local run happened, so `git ls-files` never showed it to the tool.** *The warning that
+this exact thing can happen has been in `doc_language_audit.py`'s own docstring since **21.12.2026**, and
+this was its **second** firing* — *which is the argument that a warning written down twice is not a
+guard.*
+
+**So the warning was replaced rather than repeated:** *the audit now prints **how many markdown files it
+did not examine**, an untracked and non-exempt document holding Cyrillic **fails the local run** and is
+named on a `not-English-untracked` line, and the Cyrillic in this file is translated with the reason
+stated in the file.* **The guard was proved able to refuse on a probe file created and deleted for the
+purpose, and `tests/test_doc_language_audit_scope.py` runs the real tool as a subprocess rather than
+reading its source** — *so the test exercises the refusal instead of describing it.* **`c7ab75b` carries
+the fix and is green, and the red push itself is written into `HANDOVER.md` §FG rather than only fixed.**
