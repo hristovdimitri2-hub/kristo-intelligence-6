@@ -114,6 +114,38 @@ def tracked():
     return [f.strip() for f in r.stdout.splitlines() if f.strip()]
 
 
+def untracked_documents():
+    """Markdown files in the working tree that `git ls-files` cannot see.
+
+    ADDED 29.12.2026, THE SECOND TIME THE SAME TRAP FIRED. The docstring above has warned
+    since 21.12 that a new file must be staged or this audit will not check it — and a
+    warning is not a guard, so on 29.12 a new session document carried three Cyrillic
+    words, the local run printed "markdown files with Cyrillic: 0", and the committed-tree
+    job in CI refused the push. *The audit's exit code was true about the files it read and
+    false about the file it never opened, which is the §FD failure exactly: a reader that
+    silently narrows itself and says nothing.*
+
+    So the scope is reported and the case is refused rather than warned about: an untracked
+    markdown file outside the owner-facing exemptions that holds Cyrillic now fails the
+    local run too, naming the file. Files that are not documents (gitignored scratch, the
+    owner's drafts) are printed as a count so "0" can never be read as "everything".
+    """
+    r = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"],
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    out = []
+    for name in (f.strip() for f in r.stdout.splitlines()):
+        if not name or not name.lower().endswith(".md"):
+            continue
+        full = os.path.join(ROOT, name)
+        if not os.path.isfile(full):
+            continue
+        text = read_text(name)
+        if text is None:
+            continue
+        out.append((name, len(CYRILLIC.findall(text))))
+    return out
+
+
 def read_bytes(path):
     with open(os.path.join(ROOT, path), "rb") as fh:
         return fh.read()
@@ -173,7 +205,23 @@ def language_audit():
     if exempt:
         print("exempt (addressed to the owner, Bulgarian by design): %s"
               % ", ".join(exempt))
-    return 1 if (md_bad or not_utf8) else 0
+
+    # ── THE FILES THIS AUDIT COULD NOT SEE, SAID OUT LOUD ────────────────────────
+    #
+    # A count of zero above is a fact about the tracked tree and nothing else. On
+    # 29.12.2026 an untracked session document held Cyrillic while this audit printed
+    # "0", and CI refused the push — so the scope line is mandatory from now on and an
+    # untracked, non-exempt markdown file with Cyrillic fails here too.
+    invisible = untracked_documents()
+    blind = sorted(p for p, n in invisible if n and not is_owner_facing(p))
+    print("untracked markdown files not examined: %d" % len(invisible))
+    for p, n in sorted(invisible):
+        if n:
+            print("  %7d  %s%s" % (n, p, "" if is_owner_facing(p) else "   <- NOT TRACKED"))
+    for p in blind:
+        print("not-English-untracked: %s" % p)
+
+    return 1 if (md_bad or not_utf8 or blind) else 0
 
 
 def git_show(path):

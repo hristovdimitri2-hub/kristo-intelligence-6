@@ -36,13 +36,23 @@ So the reply is drafted and waiting, and the drafting is the work this session c
 
 ## 2. Spam: three messages addressed to the owner by name, in Bulgarian
 
-*`support@lernejoai.com` sent three messages on 27–29.12 — **"Между нас, Димитър Христов…"**, **"Re:
-нашият разговор"**, **"Димитър Христов, не изпускай това"**.* **They are addressed to him personally, in
-his language, and one is styled as a reply to a conversation that never happened — which is the shape of
-a phishing attempt rather than a newsletter.** *Nothing was opened, no link was followed, and no address
-in them was contacted. Recorded here because the owner's standing instruction is that spam is read, and
-because "addressed to you by name" is exactly the reason a message there cannot be dismissed by its
-folder.*
+*`support@lernejoai.com` sent three messages on 27–29.12, all in Bulgarian and all using the owner's name
+— **"Between us, Dimitar Hristov…"**, **"Re: our conversation"**, and **"Dimitar Hristov, don't miss
+this"** (translated here, because every committed document in this repository is English; the subjects
+are quoted in the original language in the mailbox and not in this file).* **They are addressed to him
+personally, in his language, and one is styled as a reply to a conversation that never happened — which is
+the shape of a phishing attempt rather than a newsletter.** *Nothing was opened, no link was followed, and
+no address in them was contacted. Recorded here because the owner's standing instruction is that spam is
+read, and because "addressed to you by name" is exactly the reason a message there cannot be dismissed by
+its folder.* **And CI caught this file before the local audit did:** *the Cyrillic was in it, the local
+run of `doc_language_audit.py` reported 0 because the file was still untracked and the tool reads
+`git ls-files`, and the committed-tree guard refused it on the push — which is the guard doing its job on
+the one surface a working-tree reader cannot see.* **The warning had been in that tool's docstring since
+21.12 and this was its second firing, so the warning was replaced with a guard: the audit now prints how
+many markdown files it did NOT examine, and an untracked, non-exempt document holding Cyrillic fails the
+local run too, naming the file.** *Proved able to refuse on a probe file created and deleted for the
+purpose, and `tests/test_doc_language_audit_scope.py` runs the real tool as a subprocess so the guard is
+tested rather than described.*
 
 ## 3. GitHub: nothing addressed to this project is unanswered
 
