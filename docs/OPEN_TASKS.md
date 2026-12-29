@@ -112,8 +112,9 @@ standing state; this block is the plan.
    wrong route at twice the price we held, and two documents both called themselves "the licence" — both
    corrected in `PHAROS_PACKAGE.md`. Producing it found the clock-skew and needle defects on the money
    path, fixed the same day* → #10.
-6. **minia2auk — the ingest-side number.** *Probe a sample of GET rows against a synthesized POST default
-   and count what it would have dropped; their argument is checkable and ours was not* → #12.
+6. **minia2auk — DONE 29.12: the ingest-side number measured and posted.** *21 charged paths: 20 dropped
+   by a POST default, 0 false-admitted, 1 neither (`/mcp`). The reply is a number with the per-row
+   record beside it, not agreement* → #12.
 7. **Sipiteno — prepare the 05.01 statement, both ways, with the six settled-never-delivered calls named
    individually.** *Doing it on 30.12 rather than 04.01 is the difference between a statement and an
    excuse* → #3, #4.
@@ -152,8 +153,12 @@ immediately."* Everything here is an answer owed to a named person or a clock al
    called it the sample; the settled sample is now real and sent as §CQ. **The delay was our own
    arithmetic:** the package named a $0.01 route while the buyer and gas wallets held $0.008807, so it
    could not have been produced without an unexplained outflow from the published receiver* → #10.
-5. **minia2auk — a substantive reply owed, 19 days** (`wg-domain-discovery` #19). *Their ingest-side
-   argument is stronger than ours was, and **the reply is a number, not agreement*** → #12.
+5. **minia2auk — DONE 29.12: the measurement was run and the reply is posted.** *`wg-domain-discovery`
+   #19, comment `8187604371`. The run is on our own 21 charged paths: **20 dropped by a POST default
+   (405), 0 false-admitted, 0 admitted-and-matching, 1 neither** (`/mcp` answers POST 400 because it
+   wants a JSON-RPC body), published per-row at `docs/INGEST_METHOD_MEASUREMENT.json` so anyone can
+   re-run it. **The second bucket is empty because we answer 405 rather than a catch-all 402** — a
+   property of our rows, and the reply says so rather than claiming his mechanism failed* → #12.
 6. **The 30-day stop rule was due to be evaluated on 19.12.2026 and no evaluation exists anywhere.**
    *The owner adopted the rule himself: fewer than 3 distinct wallets in 30 days and we stop building new
    endpoints. **Four canonical paid routes were added after the check date** — `/api/v1/verify-seller/cached`

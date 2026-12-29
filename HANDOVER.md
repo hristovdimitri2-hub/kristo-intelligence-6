@@ -157,6 +157,14 @@ rather than incidents.* **What made them findable was being the buyer:** a selle
 never had to sign. *`tests/test_the_published_window_is_usable.py` holds seven tests, and one of them
 deletes the fix to prove the others are measuring it.*
 
+**Both fixes were then verified ON THE LIVE SERVICE, after the deploy and before the sentence claiming
+them was sent.** *`docs/PHAROS_SAMPLE.json` asked for a 60-second window — exactly what the challenge
+publishes — and on 29.12 at 13:47Z the service admitted it: the refusal that came back was about the
+buyer's balance and no longer about the window, and its message led with the balance rather than with a
+facilitator timeout.* **So the two claims are measurements and not intentions** — *and the check was free,
+because a window that is refused is refused before settlement, so a correct fix costs nothing to confirm
+and a wrong one costs nothing either.*
+
 **The dependency that remains, stated rather than implied:** the sample proves the rail moved **our own
 money to our own receiver.** *It proves nothing about demand, and the artifact says so in a field called
 `what_this_does_not_prove` that travels with it.* **The one measure is unchanged: one payment from an

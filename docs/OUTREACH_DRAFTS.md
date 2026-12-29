@@ -6189,6 +6189,13 @@ anything. *A product question answered with a sales line is a question that will
 
 **Subject:** `The sample, produced and settled on Base, with its digest and its transaction`
 
+**SENT 29.12.2026 13:48Z** — *5,755 characters, accepted by the SMTP server, 0 bounces on read-back.*
+**And the two claims in it that are checkable were checked before it went:** *both published URLs fetch,
+and the digest recomputes from the fetched bytes to `e6ae28ff…fd66` (`_tools/verify_published_sample.py`).*
+**The defects it discloses were verified as FIXED ON THE LIVE SERVICE before the sentence claiming it
+was sent** — *a 60-second window, exactly what the challenge publishes, is now admitted, and the refusal
+that comes back is the balance one and not the window one.*
+
 **Why it exists, and the delay is the first thing in it:** *§A8 of our own audit records that §CD sent
 the live 402 challenge and called it the sample.* **The sample this project specified was one real paid
 call with its body, digest and settlement transaction — and it could not be produced, because the route
