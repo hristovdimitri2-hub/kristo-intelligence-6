@@ -165,6 +165,16 @@ and nothing it must guess.*
   form: a count, a rate or a total is not a measurement until the window it covers is part of the sentence
   — the same rule as a digest that must state its scope, and the same failure as a test that passes because
   it stopped measuring.*
+* **A bulk text rewrite is not an edit, and this repository already had the guard that says so.** *On
+  29.12.2026, adding Arc to `app/blueprints/discovery.py`, three call sites were rewritten with a
+  PowerShell `Get-Content | -replace | Set-Content` pipeline instead of the edit tool.* **The file came
+  back 321,726 → 332,464 bytes with a UTF-8 BOM and 6,102 CRLF line endings, and its 353 em-dashes had
+  become mojibake** — *a whole-file round trip through a console encoding, on a file nobody had asked to
+  reformat.* **`tests/test_source_encoding.py` refused it immediately** (*"no tracked text file starts with
+  a byte order mark"*, and the cp1251 round-trip check), the file was restored from git, and the same three
+  changes were made with the edit tool in a fraction of the time.* *The habit is not "be careful with
+  encodings" — it is that a mechanical substitution across a file is a rewrite of the whole file, and the
+  repository already carried a test written by an earlier version of this mistake.*
 
 ---
 
@@ -495,6 +505,50 @@ on Arc mainnet with 1,000 free settlements per receiving wallet, then gas at cos
 seller** — additive to `accepts[]` and recommended by Circle's own seller guide, but it touches the 402
 envelope and is therefore staged rather than attempted at the end of a long day.* **Both decisions sit in
 `docs/OPEN_TASKS.md` items 14 and 15 and in `docs/CIRCLE_AGENT_MARKETPLACE_29DEC2026.md`.**
+
+**The owner approved both the same evening, and Arc is live on the rail — additively, with the Base entry
+proved unchanged.** *`extends accepts[]` now carries a second entry on every paid route: `eip155:5042`,
+Arclight's USDC contract `0x3600…0000`, the SAME `payTo`, and the EIP-712 domain `{"name": "USDC", "version":
+"2"}` — deliberately NOT Base's `USD Coin`, because the facilitator "refuses a crossed pair before it reads
+the chain".* **Five things made that safe rather than brave:**
+
+1. **One source for two readers.** *The network, asset and domain constants live in `config.py`, and
+   `config.arc_enabled()` is read on every call from `X402_ARC_ENABLED`, so the envelope and the settle path
+   cannot disagree about whether the rail is live.* **A rail advertised and not settleable is the worst of
+   both: the catalogue tells a buyer we accept it, the buyer signs, and the refusal is ours.**
+2. **A hardcoded chain in a verifier, found before it fired.** *`precheck_payment_payload` compared the
+   buyer's network against the literal `eip155:8453`. An Arc payment, correctly signed over the Arc domain,
+   would have been refused with `network mismatch` — **a refusal that names the buyer as the thing that is
+   wrong**. The expected value now comes from the requirement, with the old literal kept only as the
+   fallback, so every pre-Arc path behaves as it did.*
+3. **The Base entry is asserted byte-identical to what it was before Arc existed** — *against a literal, so
+   any edit that reaches what a Base buyer sees has to be deliberate.*
+4. **Fail-closed settlement through one POST.** *On Base this project is its own facilitator and pays the
+   gas; on Arc the facilitator fronts it, so the rail is `POST /settle` with **exactly the seven fields
+   Arclight documents** — the 16.11 lesson applied before the defect this time, since a stray key of ours
+   once stopped a facilitator indexing while the settlement succeeded. A transaction hash is returned only
+   on `200` + `success: true` + a `transaction`; `invalid_transaction_state`, an unreadable body and a
+   `success` without a hash are all refusals, and an Arc payload in transaction shape is refused by name.*
+   *The Base nonce search is skipped on Arc — it walks Base logs, so it could only ever burn its deadline —
+   and `base-usdc-receiver` is never touched, because recording Base activity for an Arc settlement is a
+   false record about which chain money arrived on.*
+5. **The ledger and the public pin now name the chain, because a hash alone does not.** *`payment_guards`
+   gains a `network` column by `_ensure_column` (history keeps NULL, reported as
+   `rows_without_a_network` with a dated note that every one of them settled on Base), and the export's own
+   `asset` line — which said "USDC on Base" — now states the unit and moves the chain to the row, since
+   **a document that names one chain while its rows come from two is the defect this project keeps finding
+   in other people's data.***
+
+**And the same defect was caught in the discovery card, where it had already happened once.**
+*`/.well-known/x402` hand-built `endpoints[].accepts` with Base spelled as literals, so after Arc shipped it
+still published one rail — **the identical shape to the 02.12 defect where its hand-built copy was missing
+the EIP-712 `extra` for months and clients signed against the wrong domain.** The card now calls
+`_x402_challenge_core` for every endpoint and every alias, so the two views can disagree only if the builder
+is wrong.* *Twenty new guards cover all of it, and the full envelope is verified live after the deploy.*
+**The intake submission itself could not be made from here and that is measured rather than preferred:** *the
+Circle form answers **HTTP 401 to an anonymous caller** (twice, with a browser user-agent, after following
+the redirect chain), the whole 66KB documentation index contains no contact address at all, and every value
+is therefore prepared in `docs/CIRCLE_INTAKE_SUBMISSION.md` for the owner's browser.*
 
 ---
 

@@ -43,6 +43,7 @@ import math
 from flask import Flask, g, jsonify, redirect, render_template, request, session
 
 # ── Central configuration (bound wallet address, prices, etc.) ─────────────
+import config
 from config import (
     BASE_CHAIN_ID,
     BASE_RPC_URL,
@@ -132,6 +133,48 @@ X402_RECEIVER_ADDRESS = get_base_fee_receiver()
 X402_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 X402_CHAIN = "base"
 X402_CHAIN_ID = 8453
+
+# ── Arc: a SECOND accepted network, added 29.12.2026 with the owner's approval ──
+#
+# WHY IT IS ADDITIVE AND NOT A MIGRATION. The buyer picks an entry out of
+# `accepts[]`, so a second entry widens who can pay without changing anything a
+# Base buyer sees: **the Base entry is built by the same code, from the same
+# constants, and a test asserts it is byte-identical to what it was before Arc
+# existed.** That test is the reason this is safe to do at all — the envelope is
+# where every dollar this service has earned is decided.
+#
+# WHERE THE TERMS COME FROM, READ RATHER THAN GUESSED: Arclight's own facilitator
+# page (`x402.arclight.finance/docs/x402`, read 29.12.2026) publishes the network
+# `eip155:5042`, the USDC contract `0x3600…0000`, and the requirement that the
+# EIP-712 `extra` domain must MATCH the asset — "a crossed pair is refused before
+# it reads the chain". Arc's USDC reports the name `USDC`, NOT Base's `USD Coin`,
+# so the domain below is deliberately a different constant from
+# `X402_TOKEN_DOMAIN_EXTRA` and must never be shared with it.
+#
+# THE PRICE OF THE RAIL: the seller pays settlement, in credits bought with USDC:
+# **1,000 free settlements per receiving wallet, once**, then the gas actually
+# used × 1.30 at $0.001 a credit. The buyer needs no native gas at all — the
+# facilitator fronts it — which is the whole reason a second network is worth
+# more to an agent than a second price.
+X402_ARC_NETWORK = config.ARC_NETWORK
+X402_ARC_USDC_CONTRACT = config.ARC_USDC_CONTRACT
+X402_ARC_CHAIN_ID = config.ARC_CHAIN_ID
+X402_ARC_TOKEN_DOMAIN_EXTRA = dict(config.ARC_TOKEN_DOMAIN_EXTRA)
+X402_ARC_FACILITATOR_URL = config.ARC_FACILITATOR_URL
+
+
+def x402_arc_enabled() -> bool:
+    """Is Arc published in `accepts[]` right now?
+
+    Read from the environment on EVERY call rather than captured at import, so the
+    rail can be withdrawn by changing one variable on the host and restarting —
+    and read in ONE place, so the envelope and the settle path can never disagree
+    about whether the rail is live. *A rail advertised and not settleable is the
+    worst of both: the buyer signs, we refuse, and the catalogue has already told
+    them we accept it.*
+    """
+    return config.arc_enabled()
+
 
 # ── Dynamic Pricing (Volume Discount) ──────────────────────────────────────
 # Prices are defined ONCE in config.py (KRISTO_*_PRICE constants) and wired
@@ -3637,6 +3680,50 @@ def _x402_challenge_description(endpoint: str, description: str = "") -> str:
 X402_TOKEN_DOMAIN_EXTRA = {"name": "USD Coin", "version": "2"}
 
 
+def _x402_requirements_for_this_payload(accepts, payment_header):
+    """The requirement the buyer actually accepted, chosen by its network.
+
+    ADDED 29.12.2026, the moment `accepts[]` gained a second entry. Until then the
+    caller did `requirements = dict(accepts[0])` and was correct by construction —
+    *with one rail there is nothing to choose.* **With two, taking the first entry
+    would verify an Arc payment against Base: the asset, the EIP-712 domain and the
+    `payTo` comparison would all belong to the wrong chain, and a correctly signed
+    payment would be refused with a reason blaming the buyer.**
+
+    The choice is read from the payload's own accepted option — the object the
+    client echoed back — and falls back to `accepts[0]` for any payload that names
+    no network, which is every payload this service received before today. It never
+    raises: an undecodable payload is refused a step later with the reason that
+    names the real problem, and refusing here would replace a precise reason with
+    a stack trace.
+    """
+    try:
+        payload = connectors.decode_payment_payload(payment_header)
+        wanted = None
+        if isinstance(payload, dict):
+            accepted = payload.get("accepted")
+            if isinstance(accepted, dict):
+                wanted = accepted.get("network")
+            elif isinstance(accepted, list) and accepted \
+                    and isinstance(accepted[0], dict):
+                wanted = accepted[0].get("network")
+            if not wanted and isinstance(payload.get("accepts"), list) \
+                    and payload["accepts"] and isinstance(payload["accepts"][0], dict):
+                wanted = payload["accepts"][0].get("network")
+        if wanted:
+            for entry in accepts:
+                if str(entry.get("network")) == str(wanted):
+                    return dict(entry)
+            log.warning("x402 payload names network %r, which this service does "
+                        "not offer — verifying against accepts[0] (%s) so the "
+                        "refusal names the network rather than a wrong asset",
+                        wanted, accepts[0].get("network") if accepts else "?")
+    except Exception as exc:  # noqa: BLE001
+        log.warning("x402 rail selection unreadable (%s) — using accepts[0]",
+                    type(exc).__name__)
+    return dict(accepts[0])
+
+
 def _x402_challenge_core(endpoint: str, amount: float, description: str = ""):
     """
     Canonical x402 v2 challenge pieces: accepts + resource + extensions.
@@ -3670,6 +3757,32 @@ def _x402_challenge_core(endpoint: str, amount: float, description: str = ""):
             "extra": dict(X402_TOKEN_DOMAIN_EXTRA),
         }
     ]
+    # ── THE SECOND RAIL, AND WHY `accepts[0]` IS UNTOUCHED ───────────────────
+    #
+    # ADDED 29.12.2026. The Base entry above is built exactly as it was before Arc
+    # existed — same literal, same constants, same order — and `accepts[0]` is
+    # still Base everywhere in this file, which is what keeps every existing
+    # reader, every existing test and every published document true. **This entry
+    # is strictly additional: a client that cannot pay on Arc never sees a
+    # different first option.**
+    #
+    # `payTo` is the SAME receiver. That is deliberate: it is the address this
+    # project publishes on every card, the address the revenue measure counts, and
+    # — measured, not assumed — the address Arclight's per-wallet free-tier and
+    # staking rules are keyed on. A second address for a second chain would split
+    # both the free tier and the ledger for no gain.
+    if x402_arc_enabled():
+        accepts.append({
+            "scheme": "exact",
+            "network": X402_ARC_NETWORK,
+            "amount": str(int(round(float(amount) * 1_000_000))),
+            "payTo": X402_RECEIVER_ADDRESS,
+            "asset": X402_ARC_USDC_CONTRACT,
+            "maxTimeoutSeconds": 60,
+            # USDC on Arc, NOT `USD Coin`: the facilitator refuses a crossed
+            # pair before it reads the chain, so the name is part of the terms.
+            "extra": dict(X402_ARC_TOKEN_DOMAIN_EXTRA),
+        })
     resource = {
         "url": resource_url,
         "description": desc,
@@ -6588,7 +6701,7 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
                     time.monotonic() - (started if started is not None else _pt))
 
     accepts, resource, _ext = _x402_challenge_core(path, price)
-    requirements = dict(accepts[0])
+    requirements = _x402_requirements_for_this_payload(accepts, payment_header)
     # `resource` travels in TWO forms on purpose, and the reason is measured.
     #
     # The x402 spec's PaymentRequirements declares `resource` a string URI, and
@@ -6706,7 +6819,17 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
     _t = time.monotonic()
     nonce = connectors.extract_authorization_nonce(payment_header)
     _pstep("extract_nonce", _t)
-    if nonce and payer:
+    # NOT ON ARC, AND THE REASON IS THE CHAIN ITSELF. This search walks BASE logs
+    # looking for the authorization nonce. An Arc authorization's nonce exists on
+    # Arc, so the search could only ever burn its deadline and find nothing — and
+    # finding nothing is indistinguishable from "not settled yet", which is the
+    # state it is designed to report. *Skipping it is not an optimisation: it is
+    # the difference between a search that answers and a search that cannot.*
+    _arc_rail = connectors.arc_rail_requested(requirements)
+    if _arc_rail:
+        log.info("x402 rail=arc — Base nonce search skipped (its logs cannot "
+                 "hold an Arc authorization)")
+    if nonce and payer and not _arc_rail:
         # TIMED AND BOUNDED, because this is a CHAIN SEARCH and it was neither.
         #
         # `_find_settlement_by_nonce` calls `_get_verify_web3()` — which imports
@@ -7009,6 +7132,10 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
             tx_hash, endpoint=path, payer=payer or "",
             amount_usdc=settled_amount,
             block_number=block_number, block_hash=block_hash,
+            # WHICH CHAIN, RECORDED WITH THE ROW. On Arc there is no Base block to
+            # anchor and none is invented; the network is what makes the hash
+            # checkable by a reader of the public pin at all.
+            network=(requirements.get("network") or ""),
         )
     except ReplayLockUnavailable as exc:
         # THE LOCK COULD NOT BE READ — which is NOT a replay, and saying it was

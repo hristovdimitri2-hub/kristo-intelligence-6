@@ -219,23 +219,26 @@ immediately."* Everything here is an answer owed to a named person or a clock al
     payout onboarding.*** **The first three are ours and the fourth is a payout account with the owner's
     identity and bank behind it, so the listing stays exactly as it is until he decides whether he wants
     fiat payouts at all** → #15, #170.
-14. **Circle's Agent Marketplace: we are absent from the largest USDC directory, and the way in is one
-    form plus one decision that is the owner's.** *Measured 29.12.2026 with `scripts/circle_discovery.py`:
-    **3,829 listings from 57 providers, three of them holding 75% of everything**, only **3.2% carrying an
-    output schema** — and **our service in none of it, looked for three ways** (`payTo`, host name,
-    product name).* **The prerequisites are already met on Base** (402 unpaid, `/openapi.json` with
-    per-call prices, a payout wallet we control); *the route is the intake form at
-    `https://forms.gle/7YFzvdmMcn1JH5tF6`, manually reviewed, and **the payout wallet is
-    sanctions-screened during review.*** **Submitting the receiver address to a third party is exactly
-    what the payTo rule reserves for the owner: everything else is prepared, the question is one line**
-    → #175.
-15. **Arc as a second accepted network — free for the first thousand calls, and it touches the 402
-    envelope.** *Arclight runs an open x402 v2 facilitator on Arc mainnet (`eip155:5042`), USDC and EURC,
-    EIP-3009, no signup, **1,000 free settlements per receiving wallet, once**, then gas × 1.30 billed to
-    the seller at $0.001 a credit.* **The change is additive — a second entry in `accepts[]`, which is
-    what Circle's own seller guide recommends — but the envelope is where every dollar this service has
-    earned is decided, so it is approval-gated and to be staged with tests rather than edited at the end
-    of a day** → #175.
+14. **Circle's Agent Marketplace: the submission is prepared and the form refuses a script — it needs the
+    owner's browser, and that is measured rather than assumed.** *The intake link redirects to
+    `docs.google.com/forms/d/e/1FAIpQLSe…/viewform`, which answers **HTTP 401 Unauthorized to an anonymous
+    caller** (twice, with a browser user-agent, after following the redirect chain), and the whole 66KB
+    Circle documentation index contains **no `mailto:`, no `support@` and no contact line at all** — so
+    there is no alternative channel.* **Every value is ready in `docs/CIRCLE_INTAKE_SUBMISSION.md`**, with
+    the payout address read from `config` rather than typed. *Verification afterwards is one command:
+    `python scripts/circle_discovery.py --are-we-in-it`, which looked for us by wallet, host and product
+    name and read zero on all three before the submission.* **Context, measured 29.12.2026: their catalogue
+    holds 3,829 listings from 57 providers, three of which hold 75% of them, only 3.2% carry an output
+    schema, and we are in none of it** → #175.
+15. **Arc as a second accepted network — SHIPPED 29.12.2026, additively and with the Base entry proved
+    unchanged.** *A second `accepts[]` entry behind the first (`eip155:5042`, Arclight's USDC, the same
+    `payTo`, the domain `{"name": "USDC", "version": "2"}` which is deliberately not Base's `USD Coin`),
+    settlement through the open facilitator with **exactly its seven documented fields**, and fail-closed on
+    everything except `200` + `success` + a transaction.* **The rail can be withdrawn with one host
+    variable (`X402_ARC_ENABLED`), read per call in one place so the envelope and the settle path cannot
+    disagree.** *The first thousand Arc settlements cost nothing (`/credits?payTo=<receiver>` read
+    `freeCreditsLeft: 1000` before any of this was written).* **What is owed now: a real Arc settlement seen
+    end to end, and the first external payer on either rail** → #175, #177.
 
 ---
 

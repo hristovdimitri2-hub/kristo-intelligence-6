@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 **How to tell that a copy is stale:**
 - `HANDOVER.md` **is the public POINTER, not the record.** The full chronological record --
   **24,967 lines** -- is in **`kristo-intelligence-data`** (private), moved there on
-  **2026-12-19**. The pointer itself is **521 lines**, and this line is the freshness check:
+  **2026-12-19**. The pointer itself is **575 lines**, and this line is the freshness check:
   *if it names a repository, a record length and a move date, it is current; if any of the three is
   missing, the pointer has gone stale and a reader cannot tell what they are holding.*
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
@@ -204,14 +204,14 @@ built.*
 
 | file | lines | what it is |
 |---|---|---|
-| `main.py` | ~13400 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
-| `config.py` | ~300 | Single source for prices, recipient, network. Normalizes EIP-55 |
-| `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
+| `main.py` | ~13500 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
+| `config.py` | ~350 | Single source for prices, recipient, network. Normalizes EIP-55 |
+| `services/connectors.py` | ~1750 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
 | `integrations/dashboard_store.py` | ~5400 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~6100 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 2249 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 2269 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the

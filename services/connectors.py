@@ -29,6 +29,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from config import get_base_fee_receiver
+import config
 from redaction import redact_rpc
 
 log = logging.getLogger(__name__)
@@ -248,8 +249,20 @@ def precheck_payment_payload(payload: dict, requirements: dict):
 
     if accepted.get("scheme") not in (None, "exact"):
         problems.append(f"scheme mismatch: {accepted.get('scheme')!r} != 'exact'")
-    if accepted.get("network") not in (None, "eip155:8453"):
-        problems.append(f"network mismatch: {accepted.get('network')!r} != 'eip155:8453'")
+    # THE NETWORK IS WHATEVER WE CHALLENGED, NOT WHATEVER WE USED TO CHALLENGE.
+    #
+    # This line read `not in (None, "eip155:8453")` — Base spelled as a literal —
+    # until 29.12.2026, when Arc became a second accepted network. **A hardcoded
+    # chain in a verifier is a refusal waiting for a new rail:** an Arc payment,
+    # correctly signed over the Arc domain, would have been rejected here with
+    # `network mismatch` and the reason would have named the BUYER's network as
+    # wrong. The requirement now supplies the expected value, and the literal is
+    # kept only as the fallback for a caller that passes requirements without one,
+    # so every pre-Arc code path behaves exactly as it did.
+    _want_network = requirements.get("network") or "eip155:8453"
+    if accepted.get("network") not in (None, _want_network):
+        problems.append(
+            f"network mismatch: {accepted.get('network')!r} != {_want_network!r}")
     want_amount = str(requirements.get("amount", ""))
     # The SIGNED value is what actually moves money on-chain; the echoed
     # accepted.amount is client-supplied and unsigned. Reading the echo first
@@ -1203,6 +1216,85 @@ def _adopt_already_settled(resp) -> str | None:
     return tx
 
 
+# ── Arc: settlement through an open facilitator, added 29.12.2026 ───────────
+#
+# WHY THE SETTLE SIDE IS SHORT AND THE BASE SIDE IS LONG. On Base this project is
+# its own facilitator: it broadcasts the buyer's EIP-3009 authorization itself and
+# pays the gas (~$0.001), with CDP and PayAI behind it as fallbacks. On Arc there
+# is nothing to broadcast — **the buyer needs no native gas at all, and the
+# facilitator fronts it**, so the whole rail is one POST. Measured on the live
+# facilitator on 29.12.2026: `/pricing` → `freeCreditsPerWallet 1000,
+# creditUsd 0.001, gasMultiplier 1.3`, and `/credits?payTo=<our receiver>` →
+# `freeCreditsLeft 1000`. So the first thousand Arc settlements cost this project
+# nothing, and after that they cost the gas actually used × 1.30 in credits.
+#
+# WHAT IT WILL NOT DO, AND EACH REFUSAL IS ITS OWN SENTENCE:
+#   * It does not adopt a transaction it cannot see. `invalid_transaction_state`
+#     means a duplicate is in flight — a real answer for a retry, and NOT a
+#     settlement, so it refuses with that reason rather than inventing a hash.
+#   * It does not accept a transaction-shape payload. Arc's facilitator documents
+#     the EIP-3009 authorization flow; a `payload.transaction` signed for Arc is a
+#     shape this rail cannot settle, and the honest answer is to say so.
+#   * It does not touch `base-usdc-receiver`. **Recording Base receiver activity
+#     for an Arc settlement would be a false record about which chain money
+#     arrived on**, and the whole point of the delivery ledger is that its rows
+#     can be checked.
+ARC_NETWORK = config.ARC_NETWORK
+ARC_FACILITATOR_URL = config.ARC_FACILITATOR_URL
+
+
+def arc_rail_requested(requirements: dict) -> bool:
+    """Does THIS payment's requirement name the Arc network?
+
+    The switch is the requirement, never a global flag: a payload is settled on the
+    rail it was challenged for, so a Base buyer is untouched by Arc existing.
+    """
+    return str((requirements or {}).get("network") or "").strip() == ARC_NETWORK
+
+
+def arc_requirements(requirements: dict) -> dict:
+    """The requirement as Arclight documents it — the seven fields, nothing else.
+
+    *This is `_requirements_for`'s lesson applied before the defect rather than
+    after it:* two of our helper keys once stopped a facilitator indexing every
+    settlement, silently, while the settlements themselves succeeded. The fix at
+    the time was to strip per facilitator; for a facilitator whose published
+    example is exactly seven keys, the safe direction is to send exactly those
+    seven and let an unknown field be a refusal rather than a silent omission.
+    """
+    keep = ("scheme", "network", "asset", "amount", "payTo",
+            "maxTimeoutSeconds", "extra")
+    return {k: requirements[k] for k in keep if k in requirements}
+
+
+def settle_arc_payment(payload: dict, requirements: dict):
+    """Settle an Arc payment via the open facilitator. Returns (tx, detail, receipt).
+
+    FAIL-CLOSED AND SPECIFIC: a transaction hash is returned only when the
+    facilitator answers 200 with `success: true` AND a `transaction`. Everything
+    else returns None with a detail precise enough to name the cause, because a
+    settle path that reports optimism is a service that gives data away.
+    """
+    body = {
+        "x402Version": 2,
+        "paymentPayload": payload,
+        "paymentRequirements": arc_requirements(requirements or {}),
+    }
+    status, resp, _raw, resp_headers = _facilitator_post(
+        ARC_FACILITATOR_URL, "settle", body)
+    if not isinstance(resp, dict):
+        return None, "arc_settle_unreadable(status=%s)" % status, None
+    if status == 200 and resp.get("success") is True:
+        tx = _tx_hash_or_none(resp.get("transaction"))
+        if tx:
+            touch("x402-eip3009")      # the rail, not the chain
+            return tx, "settled_arc", _extension_receipt_from_headers(resp_headers)
+        return None, "arc_settle_success_without_transaction", None
+    reason = (resp.get("errorReason") or resp.get("errorMessage")
+              or resp.get("error") or "status=%s" % status)
+    return None, "arc:%s" % str(reason)[:160], None
+
+
 def settle_standard_payment(payment_header, requirements: dict):
     """
     Settle a locally-verified standard x402 payment ON-CHAIN.
@@ -1246,6 +1338,25 @@ def settle_standard_payment(payment_header, requirements: dict):
     # and Coinbase has a four-hour maintenance window on 14 November.
     payload = _with_accepted(payload, requirements)
     payment_requirements = _merged_requirements(payload, requirements)
+
+    # ── ARC FIRST, AND BEFORE ANY BASE MACHINERY RUNS ────────────────────────
+    #
+    # Placed ABOVE the transaction-shape branch and above the self-broadcast on
+    # purpose: everything below this point is Base-specific — broadcasting the
+    # buyer's signature from OUR gas wallet, searching Base logs by nonce,
+    # falling back to CDP. An Arc authorization that fell into any of it would
+    # either be broadcast to the wrong chain or reported as a failure of ours.
+    # *The rail is chosen by the requirement, so a Base payment never reaches
+    # this branch and cannot be changed by it.*
+    if arc_rail_requested(requirements):
+        _t = time.monotonic()
+        inner_shape = (payload or {}).get("payload") or {}
+        if isinstance(inner_shape, dict) and "transaction" in inner_shape:
+            _phase("arc-transaction-shape", _t, False, "Arc settles EIP-3009 only")
+            return None, "arc_transaction_shape_unsupported", None
+        tx_hash, detail, receipt = settle_arc_payment(payload or {}, payment_requirements)
+        _phase("arc-facilitator-settle", _t, bool(tx_hash), detail)
+        return tx_hash, detail, receipt
 
     # Shape detection: transaction-shape → broadcast the CLIENT's signed tx
     inner_pl = (payload or {}).get("payload") or {}

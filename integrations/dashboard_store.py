@@ -1318,6 +1318,22 @@ class HistoryStore:
         # attempt in at a time instead of a stampede of duplicates.
         self._ensure_column("payment_guards", "delivered_at", "TEXT")
         self._ensure_column("payment_guards", "retry_claimed_at", "TEXT")
+        # WHICH CHAIN THE MONEY ARRIVED ON. Added 29.12.2026, the day a second
+        # settlement network went live, and added by `_ensure_column` so the live
+        # database gains it without a migration.
+        #
+        # WHY A TX HASH ALONE IS NOT ENOUGH, and this is the whole reason for the
+        # column: **`tx_hash` identifies a transfer only together with a chain.**
+        # The public pin (`/api/v1/settlements/export`) invites a reader to verify
+        # our rows against the chain, and an Arc hash looked up on Base returns
+        # nothing — a row that cannot be checked is worse than a row that is
+        # missing, because it reads as a fabricated one.
+        #
+        # HISTORY KEEPS NULL, AND NULL IS REPORTED RATHER THAN GUESSED AT. Every
+        # row written before this column existed settled on Base — that is a fact
+        # about this project's history, stated once in the export document with
+        # its date, not an inference to be made per row by a reader.
+        self._ensure_column("payment_guards", "network", "TEXT")
         # TASK 1b: the ledger names the product. Added to the EXISTING
         # table by ensure-column, so a live database gains it without a migration
         # and history keeps NULL -- which is reported, not counted as zero.
@@ -3444,7 +3460,8 @@ class HistoryStore:
 
     def claim_payment_tx(self, tx_hash: str, endpoint: str = "",
                          payer: str = "", amount_usdc: float = 0.0,
-                         block_number: int = 0, block_hash: str = "") -> bool:
+                         block_number: int = 0, block_hash: str = "",
+                         network: str = "") -> bool:
         """Atomically CLAIM a settlement tx hash for exactly one paid call.
 
         Returns True only for the FIRST consumer of the hash. A replay — the same
@@ -3483,13 +3500,14 @@ class HistoryStore:
             datetime.now(timezone.utc).isoformat(),
             int(block_number or 0),
             (block_hash or "").lower(),
+            (network or "").strip(),
         )
         try:
             _, rowcount = self._run(
                 """INSERT INTO payment_guards
                        (tx_hash, endpoint, payer, amount_usdc, consumed_at,
-                        block_number, block_hash)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)
+                        block_number, block_hash, network)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT (tx_hash) DO NOTHING""",
                 row,
             )
@@ -3552,6 +3570,12 @@ class HistoryStore:
         already identifies the transfer, and publishing counterparties by
         address is a larger disclosure than the claim needs.
 
+        `network` was added on 29.12.2026 for a reason about the reader rather than
+        about us: *the pin asks a stranger to check our rows against a chain, and
+        a hash alone does not name one.* **Rows written before that date carry
+        NULL, and the document says so with the date rather than leaving a reader
+        to conclude the chain is unknown — every one of them is Base.**
+
         Returns `None` when the ledger cannot be read and a (possibly empty)
         list when it can. The distinction matters: an unreadable ledger and a
         ledger with no rows are different facts, and the endpoint that publishes
@@ -3560,7 +3584,7 @@ class HistoryStore:
         try:
             rows = self._run(
                 "SELECT tx_hash, endpoint, amount_usdc, consumed_at, "
-                "delivered_at FROM payment_guards "
+                "delivered_at, network FROM payment_guards "
                 "ORDER BY consumed_at ASC, tx_hash ASC LIMIT ?",
                 (int(limit),), "all")[0]
         except Exception as exc:
@@ -4534,6 +4558,7 @@ HYBRID since 14.09:
         amount_usdc: float = 0.0,
         block_number: int = 0,
         block_hash: str = "",
+        network: str = "",
     ) -> bool:
         """Claim a settlement tx hash for exactly one paid call.
 
@@ -4550,7 +4575,7 @@ HYBRID since 14.09:
         """
         return self.history.claim_payment_tx(
             tx_hash, endpoint=endpoint, payer=payer, amount_usdc=amount_usdc,
-            block_number=block_number, block_hash=block_hash,
+            block_number=block_number, block_hash=block_hash, network=network,
         )
 
     def payment_guard_row(self, tx_hash: str) -> Optional[dict]:

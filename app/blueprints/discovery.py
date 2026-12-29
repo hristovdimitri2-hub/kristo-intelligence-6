@@ -192,7 +192,7 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2249
+SUITE_TESTS_PASSED = 2269
 SUITE_LAST_RUN = "2026-12-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -4223,7 +4223,7 @@ def well_known_x402_scan():
     """
     from main import (X402_RECEIVER_ADDRESS, X402_FEE_USDC, FREE_TIER_LIMIT,
                       X402_PRICE_MAP, X402_USDC_CONTRACT,
-                      X402_TOKEN_DOMAIN_EXTRA)
+                      X402_TOKEN_DOMAIN_EXTRA, _x402_challenge_core)
 
     base_url = request.host_url.rstrip("/")
     # The price note is DERIVED, never typed: it must describe the same numbers
@@ -4388,26 +4388,24 @@ def well_known_x402_scan():
             "method": "GET",
             "name": _r["name"],
             "description": _r["description"],
-            "accepts": [{
-                "scheme": "exact",
-                "network": "eip155:8453",
-                "amount": str(int(round(float(X402_PRICE_MAP[_path]) * 1_000_000))),
-                "payTo": X402_RECEIVER_ADDRESS,
-                "asset": X402_USDC_CONTRACT,
-                "maxTimeoutSeconds": 60,
-                # THE EIP-712 TOKEN DOMAIN, and its absence here was a defect
-                # measured on 02.12.2026: `name` and `version` are part of the
-                # signed domain, so a client that built its payment from THIS
-                # document signed against the wrong one and failed before paying —
-                # invisibly, because no credential ever arrived to be refused.
-                #
-                # The comment above says this shape is "exactly as the 402
-                # challenge states it". It was not: the challenge carried `extra`
-                # and this did not, on all eight routes. Read from the same
-                # constant the challenge uses, so the claim is now true by
-                # construction rather than by comment.
-                "extra": dict(X402_TOKEN_DOMAIN_EXTRA),
-            }],
+            # ── DERIVED FROM THE CHALLENGE, NOT RE-TYPED BESIDE IT ──────────────
+            #
+            # This block used to be a hand-built copy of `accepts[0]`, and the
+            # comment below already records what that cost once: the `extra`
+            # EIP-712 domain was missing here for months, and a client that built
+            # its payment from THIS document signed against the wrong domain and
+            # failed before paying — invisibly, because no credential ever arrived
+            # to be refused.
+            #
+            # It cost the same defect a second time on 29.12.2026 without being
+            # touched: Arc became a second accepted network in the live 402, and
+            # this document kept publishing one rail, because a hand-built copy
+            # cannot notice that the thing it copies has changed. **The fix is the
+            # one the earlier incident already argued for — call the builder.** It
+            # is a pure function of (path, price) plus `request.host_url`, and the
+            # two views can now disagree only if the builder itself is wrong.
+            "accepts": _x402_challenge_core(
+                _path, float(X402_PRICE_MAP[_path]))[0],
         })
 
     # ── THE SEVEN ALIASES, AND WHY THEY GET THEIR OWN ARRAY ─────────────────────
@@ -4454,15 +4452,9 @@ def well_known_x402_scan():
             "description": ("A second name for %s -- the same handler at the same "
                             "price. Published because a buyer searches by the word "
                             "rather than by the path." % _canonical),
-            "accepts": [{
-                "scheme": "exact",
-                "network": "eip155:8453",
-                "amount": str(int(round(float(_price) * 1_000_000))),
-                "payTo": X402_RECEIVER_ADDRESS,
-                "asset": X402_USDC_CONTRACT,
-                "maxTimeoutSeconds": 60,
-                "extra": dict(X402_TOKEN_DOMAIN_EXTRA),
-            }],
+            # Derived from the same builder as the canonical route, so an alias
+            # cannot offer a different set of rails than the route it names.
+            "accepts": _x402_challenge_core(_canonical, float(_price))[0],
         })
     return jsonify({
         "version": 1,

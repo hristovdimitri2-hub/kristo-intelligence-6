@@ -104,3 +104,25 @@ without the owner awake.*
 * **Waits on nobody:** *the delivery column, which is worth proposing to Circle itself* — *their article
   already tells sellers to record it and their schema has nowhere to put it, which is the shortest possible
   argument for adding one.*
+
+---
+
+## 6. The owner approved both on 29.12.2026, and the second one shipped the same night
+
+* **The submission could not be made from here, and that is a measurement rather than a preference.**
+  *`https://forms.gle/7YFzvdmMcn1JH5tF6` redirects to a `docs.google.com/forms/d/e/1FAIpQLSe…/viewform`, and
+  that URL answers **HTTP 401 Unauthorized to an anonymous caller — measured twice, with a browser
+  user-agent**, after following the redirect chain explicitly.* **The whole Circle developer documentation
+  index (66KB of `llms.txt`) contains no `mailto:`, no `support@` and no `contact` line at all, so there is
+  no alternative channel to use instead of a Google session.** *Every value the form asks for is prepared in
+  **`docs/CIRCLE_INTAKE_SUBMISSION.md`**, with the payout address read from `config` rather than typed, and
+  the verification is one command afterwards: `python scripts/circle_discovery.py --are-we-in-it`, which
+  looked for us by wallet, host and name and read zero on all three before the submission.*
+* **Arc shipped, additively and with the Base entry proved unchanged.** *See `HANDOVER.md` §FG for the
+  engineering record: a second `accepts[]` entry behind the first, settlement through Arclight's open
+  facilitator, the network recorded on every ledger row and in the public pin, and a test that refuses any
+  edit reaching the entry a Base buyer sees.* **The live facilitator was read before it was trusted:**
+  `/supported` returns `scheme: exact, network: eip155:5042, extra {name: USDC, version: 2, asset
+  0x3600…0000}`, `/pricing` returns `freeCreditsPerWallet: 1000, creditUsd: 0.001, gasMultiplier: 1.3`, and
+  `/credits?payTo=<our receiver>` answered `freeCreditsLeft: 1000` — *so the first thousand Arc settlements
+  cost this project nothing, and the buyer needs no native gas at all.*

@@ -67,6 +67,50 @@ BASE_USDC_CONTRACT = os.getenv(
 )
 BASE_FEE_AMOUNT_USDC = float(os.getenv("BASE_FEE_AMOUNT_USDC", "0.005"))
 
+# ── Arc network constants: a SECOND accepted rail, added 29.12.2026 ────────
+#
+# ONE SOURCE FOR TWO READERS, and that is the whole reason these live here rather
+# than in `main.py` beside the Base constants. **The envelope that ADVERTISES Arc
+# (`main.py::_x402_challenge_core`) and the code that SETTLES it
+# (`services/connectors.py::settle_standard_payment`) must agree on the network,
+# the asset and the EIP-712 domain**, and two copies of a payment term is how a
+# service ends up offering a rail it cannot settle — *a buyer signs against one
+# domain while the settle path verifies against another, and the refusal reads as
+# the buyer's fault.*
+#
+# EVERY VALUE WAS READ OFF THE FACILITATOR ON 29.12.2026, not from a blog post:
+# `GET x402.arclight.finance/supported` returns `{"x402Version": 2, "scheme":
+# "exact", "network": "eip155:5042", "extra": {"name": "USDC", "version": "2",
+# "assets": [{"symbol": "USDC", "address": "0x3600…0000", "decimals": 6}]}}`, and
+# `/pricing` returns `{"creditUsd": 0.001, "gasMultiplier": 1.3,
+# "freeCreditsPerWallet": 1000}`, while `/credits?payTo=<our receiver>` answered
+# `{"freeCredits": 1000, "freeCreditsUsed": 0, "freeCreditsLeft": 1000}`.
+#
+# THE DOMAIN IS NOT BASE'S DOMAIN. Base USDC reports the name `USD Coin`; Arc USDC
+# reports `USDC`, and the facilitator "refuses a crossed pair before it reads the
+# chain". So the two `extra` objects must never be shared or refactored together.
+ARC_NETWORK = os.getenv("ARC_NETWORK", "eip155:5042")
+ARC_CHAIN_ID = int(os.getenv("ARC_CHAIN_ID", "5042"))
+ARC_USDC_CONTRACT = os.getenv(
+    "ARC_USDC_CONTRACT", "0x3600000000000000000000000000000000000000"
+)
+ARC_TOKEN_DOMAIN_EXTRA = {"name": "USDC", "version": "2"}
+ARC_FACILITATOR_URL = os.getenv(
+    "X402_ARC_FACILITATOR_URL", "https://x402.arclight.finance"
+).rstrip("/")
+
+
+def arc_enabled() -> bool:
+    """Is the Arc rail live right now? Read per call, so one host variable decides.
+
+    *Advertised and not settleable* is the failure this gates: the catalogue would
+    tell a buyer we accept Arc, the buyer would sign, and the refusal would be
+    ours. It is read in exactly one place for that reason.
+    """
+    return str(os.getenv("X402_ARC_ENABLED", "1")).strip().lower() not in (
+        "0", "false", "no", "off", "")
+
+
 #: Base RPC endpoints to try IN ORDER when the primary does not answer.
 #:
 #: Added 06.11 after the payment monitor sat uninitialised for over FIFTEEN hours

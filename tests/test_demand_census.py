@@ -178,11 +178,18 @@ def test_an_unpaid_call_is_challenged_at_the_configured_price(client):
     response = client.get(ROUTE)
     assert response.status_code == 402
     accepts = response.get_json()["accepts"]
-    assert len(accepts) == 1
+    # THE FIRST ENTRY IS THE ONE THIS TEST IS ABOUT — Base, at the configured
+    # price, to our receiver. A second entry for Arc (29.12.2026) is allowed
+    # behind it and is checked to quote the same amount to the same address, so
+    # a second rail can never become a second price.
+    assert accepts
     assert int(accepts[0]["amount"]) == round(
         float(main.X402_PRICE_MAP[ROUTE]) * 1_000_000)
     assert accepts[0]["payTo"].lower() == main.X402_RECEIVER_ADDRESS.lower()
     assert accepts[0]["network"] == "eip155:8453"
+    for extra in accepts[1:]:
+        assert int(extra["amount"]) == int(accepts[0]["amount"])
+        assert extra["payTo"].lower() == accepts[0]["payTo"].lower()
 
 
 def test_the_challenge_is_published_even_with_no_snapshot_at_all(client,

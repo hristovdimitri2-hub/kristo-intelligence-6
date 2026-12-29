@@ -374,11 +374,25 @@ def test_the_live_402_challenge_matches_the_price_map(client):
         response = _test_client.get(endpoint)
         assert response.status_code == 402, endpoint
         accepts = response.get_json()["accepts"]
-        assert len(accepts) == 1
+        # `accepts[0]` IS STILL THE ONLY ENTRY THAT DECIDES WHAT A BASE BUYER
+        # SEES, and it is what this test has always checked. The second rail
+        # (Arc, added 29.12.2026) may ride along behind it; what must never
+        # happen is a second entry that quotes a DIFFERENT price or pays a
+        # DIFFERENT address, so every extra entry is checked to agree on both.
+        assert accepts, endpoint
+        assert accepts[0]["network"] == "eip155:8453", endpoint
         assert int(accepts[0]["amount"]) == round(price * 1_000_000), \
             "%s: the 402 asks %s but the map says %s" % (
                 endpoint, accepts[0]["amount"], price)
         assert accepts[0]["payTo"].lower() == main.X402_RECEIVER_ADDRESS.lower()
+        for extra in accepts[1:]:
+            assert int(extra["amount"]) == int(accepts[0]["amount"]), (
+                "%s: the %s rail quotes %s while Base quotes %s — one route, "
+                "two prices is a defect however it is spelled"
+                % (endpoint, extra.get("network"), extra["amount"],
+                   accepts[0]["amount"]))
+            assert extra["payTo"].lower() == accepts[0]["payTo"].lower(), endpoint
+            assert extra["network"] != accepts[0]["network"], endpoint
 
 
 def test_the_volume_discount_never_undercuts_a_report(client):

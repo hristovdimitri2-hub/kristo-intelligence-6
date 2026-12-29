@@ -43,8 +43,9 @@ DIGEST_COVERS = "rows"
 
 #: The row keys, in the order they are documented. The digest is taken over the
 #: canonical form (sorted), so this order is for the reader, not the hash.
-ROW_FIELDS = ("tx_hash", "settled_at", "amount_atomic", "route", "settled",
-              "delivered")
+#: `network` was added 29.12.2026 — see `build_row` for why a hash needs a chain.
+ROW_FIELDS = ("tx_hash", "network", "settled_at", "amount_atomic", "route",
+              "settled", "delivered")
 
 #: USDC on Base has six decimals, so an amount in atomic units is the decimal
 #: times a million. Stated rather than assumed, because the field name says
@@ -102,6 +103,14 @@ def build_row(claim: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     is carried through as it stands, including the separate `settled` and
     `delivered` booleans: they are the entire point of the export, and collapsing
     them into one field would destroy the finding.
+
+    `network` JOINED THE ROW ON 29.12.2026, the day a second settlement network
+    went live, and it is there for the reader rather than for us: **the pin invites
+    a stranger to check our rows against a chain, and a transaction hash does not
+    name one.** *An Arc hash looked up on Base returns nothing, and "returns
+    nothing" is what a fabricated row also looks like — so the chain is part of the
+    claim now.* **Rows written before that date carry `None`**, which the document
+    explains once with its date instead of leaving a reader to guess.
     """
     tx = (claim.get("tx_hash") or "").strip()
     if not tx:
@@ -109,6 +118,7 @@ def build_row(claim: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     settled_at = claim.get("consumed_at")
     delivered_at = claim.get("delivered_at")
     amount = claim.get("amount_usdc")
+    network = (claim.get("network") or "").strip() or None
     try:
         amount_atomic = int(round(float(amount) * (10 ** ATOMIC_DECIMALS))) \
             if amount is not None else None
@@ -116,6 +126,7 @@ def build_row(claim: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         amount_atomic = None
     return {
         "tx_hash": tx,
+        "network": network,
         "settled_at": settled_at,
         "amount_atomic": amount_atomic,
         "route": claim.get("endpoint"),
@@ -135,10 +146,28 @@ def build_document(claims: Iterable[Dict[str, Any]], as_of: str,
         if row is not None:
             rows.append(row)
     delivered = sum(1 for row in rows if row["delivered"])
+    networks = sorted({row["network"] for row in rows if row["network"]})
+    unlabelled = sum(1 for row in rows if not row["network"])
     return {
         "as_of": as_of,
-        "asset": "USDC on Base (eip155:8453)",
+        # THE ASSET LINE USED TO SAY "on Base", AND THAT WAS TRUE UNTIL THIS
+        # SERVICE ACCEPTED A SECOND NETWORK. *A document that names one chain
+        # while its rows come from two is the defect this project keeps finding in
+        # other people's data: a true sentence that has stopped being the whole
+        # truth.* The unit is still the same USDC, so the unit is stated and the
+        # chain moved to the row, where it belongs.
+        "asset": "USDC (6 decimals); the settlement network is named per row",
         "amount_unit": f"atomic units, {ATOMIC_DECIMALS} decimals",
+        "networks": networks,
+        "rows_without_a_network": unlabelled,
+        "network_note": (
+            "`network` was added to this export on 29.12.2026, the day a second "
+            "settlement network went live. Rows written before that date carry "
+            "null and every one of them settled on Base (eip155:8453) -- that is "
+            "a fact about this project's history with its date on it, not an "
+            "inference for the reader to make. A row's `tx_hash` is checkable only "
+            "together with its `network`: the same hash looked up on another chain "
+            "returns nothing, which is also what a fabricated row looks like."),
         "count": len(rows),
         "settled_count": len(rows),
         "delivered_count": delivered,
