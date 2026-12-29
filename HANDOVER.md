@@ -69,6 +69,14 @@ and nothing it must guess.*
   `.github/workflows/weekly.yml` was accepted by every local YAML reader and refused by GitHub, which
   answered with a run of 0.0 seconds and no jobs -- a failure with nothing in it to read.* **So the
   workflow files are checked before the push, by a test that is itself proved able to refuse.**
+* **A reply in the Sent folder is invisible to a tracker that records intent.** *On 29.12.2026 three
+  separate items said a person was "owed a reply" while the reply had already gone: **Sipiteno** (posted
+  28.12 11:54Z and 12:06Z), **Redzad** (posted 28.12 11:26Z) and **Ernest** (sent 28.12, read back out of
+  `[Gmail]/Enviados`).* **The tracker records what we meant to do and the mailbox records what we did, and
+  nothing compared them** -- so the list would have had the owner write a letter that was already in his
+  Sent folder. *It is the same defect as a zero reported as a fact: an unread field printed as an answer.
+  The correction is cheap -- read the Sent folder before writing "owed" -- and it is named here because it
+  happened three times in one day, which makes it a class and not an accident.*
 * **A bound that passes because it stopped measuring the thing is worse than no bound.** *On 29.12.2026
   the owner asked for every open task in one place, which made the existing guard "the list is under 60
   table rows" a bound that would have forced exactly the dropping it was written to prevent. It was

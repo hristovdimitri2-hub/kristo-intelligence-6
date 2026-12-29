@@ -70,6 +70,10 @@ whole, and the 24 contradictions it found are carried below with an owner each.*
   and the draft that still asks for the paste is the stale artifact** → #35, #64, C5.
 * **The owner's report for 28.12 was written, and the four expired payer labels were the last alarm it
   raised** → #47.
+* **The list's own top item was half wrong, and the Sent folder said so.** *Ernest was answered on 28.12;
+  the list still asked for the letter, so the owner would have written one that had already gone. That is
+  the third instance of the same thing in one day, so the class is named in `HANDOVER.md` §FD rather than
+  only the instance being fixed* → #1.
 * **Four contradictions were closed by deriving the numbers instead of arguing about them:** the
   charged-path count (**14 canonical + 7 aliases = 21**, enforced by
   `tests/test_the_catalogue_has_one_size.py`), the MCP tool count (**eight**, which is why `README.md`
@@ -90,8 +94,9 @@ whole, and the 24 contradictions it found are carried below with an owner each.*
 **One day, ten things, and the order is the order of who is waiting.** The rest of this file is the
 standing state; this block is the plan.
 
-1. **Ernest — pay the 15.0001 USDC invoice, or write the one honest line that says why not.** *Five days
-   old, and he is the third party who has done the most for this project for the least money* → #1.
+1. **Ernest — the payment decision, because the letter has already gone.** *He was answered on 28.12 with
+   the reason and three ways forward, read back out of the Sent folder; the invoice is five days old, and
+   he is the third party who has done the most for this project for the least money* → #1.
 2. **`x402-foundation/x402` #4508 — read the six failing jobs, fix what is ours, post the reply that is
    already drafted.** *A red PR we are party to is a public fact about us, and the draft has been waiting
    for a paste since 11.12* → #35, #64, C5.
@@ -125,12 +130,15 @@ standing state; this block is the plan.
 **The owner's rule, 25.12.2026:** *"When someone writes to us, I consider it an obligation to answer
 immediately."* Everything here is an answer owed to a named person or a clock already running.
 
-1. **Ernest — an invoice, unpaid and unanswered, 5 days.** *His letter of 24.12 15:12Z: 15.0001 USDC on
-   Base to `0xEe523a51…2A3a`, with an access code. **Measured on chain: no such transfer exists in a
-   30-day window.** The earlier invoice (15.0002, paid 01.12) is a different invoice and is settled.* **We
-   promised him a later payment on 28.11 and then went quiet; the honest answer is either the payment or
-   why not** → #1. *And `docs/PAYERS_MEASURED.md` describes the paid invoice as this one — fix the file
-   even if he never reads it* → #2, C8.
+1. **Ernest — the invoice is unpaid; the silence is over.** *His letter of 24.12 15:12Z asks for 15.0001
+   USDC on Base to `0xEe523a51…2A3a`, with an access code. **Measured on chain: no such transfer exists
+   in a 30-day window.** The earlier invoice (15.0002, paid 01.12) is a different invoice and is settled.*
+   **He was answered on 28.12 — the reason and three ways forward, read back out of `[Gmail]/Enviados` —
+   so what is left is the payment itself, which is the owner's money decision and not a letter** → #1.
+   *And `docs/PAYERS_MEASURED.md` was already corrected in place; the line asking for that fix was the
+   stale half* → #2, C8. **This list said "unpaid and unanswered" until 29.12 and would have had the
+   owner write a letter that had already gone — the third time in one day that the mailbox knew something
+   the tracker did not.**
 2. **Sipiteno — the 05.01.2027 revenue statement, both ways, with the six settled-never-delivered calls
    named individually.** *The one dated deliverable with another party's name on it, and the half we owe
    is the delivery half* → #3, #4.
@@ -468,6 +476,7 @@ deleted, so the record of the fixing is the record of the fix.*
 | **Three different tests have each failed in a full run and passed in isolation — so this is a property of the suite, not of three tests** | the common factor, named before the next green run is believed | → #28 |
 | **`e3ba` reads `human` now: 3 receivers / 3 transfers / 0.022 USDC.** *If it pays us again inside a window where it still reads human, the settlement belongs in `external` and the published external figure moves* | the decision, with the number attached, taken deliberately — not by a rename | → #98 |
 | **The dashboard's `/mcp` row says 89,280 paid calls with zero presented and zero settled, while its own summary says 203 / 2.618 / 10** | find which field is mislabelled | → #23, C22 |
+| **Three items said "owed a reply" while the reply was already in the Sent folder** — Sipiteno, Redzad and Ernest, all sent or posted on 28.12, and the third was found only by reading `[Gmail]/Enviados` | **a check that reads the Sent folder before the list is allowed to say "owed"** — or the honest rule that a send is recorded where the send happens. *The mailbox knows and the tracker guesses, which is the same defect as a zero reported as a fact* | → #1, #3, #11 |
 
 ## The strategic question, which is the owner's
 
