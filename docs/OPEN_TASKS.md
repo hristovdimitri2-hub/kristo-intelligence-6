@@ -61,13 +61,22 @@ whole, and the 24 contradictions it found are carried below with an owner each.*
   confirmed the run was 25.11 and the row's date stays, both of our corrections are in his `RESULTS.md`
   verbatim, and every hash he publishes for our files matches. **This file has said otherwise for a day,
   and that is exactly the class of mangled record the sweep exists to catch.**
-* **PR #4508's six red checks are NOT ours, and the reply that has been listed as an owner paste since
-  11.12 was already posted on 18.12.** *Measured today with the classic token: the six "jobs" are six
-  separate runs, each with **zero jobs and no log at all**; none of those workflows reads `docs/`, which
-  is the only thing our patch touches; and four unrelated forks sit in the identical state, stamped in
-  one batch this morning. `mergeable=blocked` is a merge gate — there are no required status checks.*
-  **So the correct action is nothing on the branch and nothing on the thread: we spoke last, on 18.12,
-  and the draft that still asks for the paste is the stale artifact** → #35, #64, C5.
+* **PR #4508's six red checks are NOT ours — and the correction to this very paragraph is that the
+  answer was in a field this file had never read.** *The six "jobs" are six separate runs, each with
+  **zero jobs and no log at all**; none of those workflows reads `docs/`, which is the only thing our
+  patch touches; and four unrelated forks sit in the identical state. That half stands.* **But "the
+  correct action is nothing on the branch and nothing on the thread" was wrong, and it was wrong
+  because every reader this project owns reads *comments* and nobody read *reviews*:** a maintainer
+  (`mialbu`) had put **`CHANGES_REQUESTED`** on the pull request on **15.12** asking for two changes,
+  and the newer `updated_at` was a CI event, not a comment — so the thread's last word really was ours
+  and the pull request was still waiting on us. **And the sharper half: item 1 of that review had been
+  announced as done on 18.12 and never committed.** *The comment quoted the exact wording "as added to
+  item 5"; the branch still carried only the original +12/−0.* **Both items are now in the branch as
+  the signed `e7312cbbea` — the trim the reviewer asked for and the dropped-field line agreed with
+  `@axveritasprotocol` — and the reply that answers him by name is posted (`8188031224`), with a
+  one-line correction (`8188083500`) because the first attempt went in unsigned and was replaced.**
+  *The first attempt went through the contents API, which does not sign, and this repository requires
+  signed commits* → #35, #64, C5.
 * **The owner's report for 28.12 was written, and the four expired payer labels were the last alarm it
   raised** → #47.
 * **The list's own top item was half wrong, and the Sent folder said so.** *Ernest was answered on 28.12;
@@ -97,9 +106,13 @@ standing state; this block is the plan.
 1. **Ernest — the payment decision, because the letter has already gone.** *He was answered on 28.12 with
    the reason and three ways forward, read back out of the Sent folder; the invoice is five days old, and
    he is the third party who has done the most for this project for the least money* → #1.
-2. **`x402-foundation/x402` #4508 — read the six failing jobs, fix what is ours, post the reply that is
-   already drafted.** *A red PR we are party to is a public fact about us, and the draft has been waiting
-   for a paste since 11.12* → #35, #64, C5.
+2. **`x402-foundation/x402` #4508 — DONE 29.12: the maintainer's review was answered and both changes
+   are in the branch.** *The six failing runs are still not ours (no jobs, no log, no `docs/`), but the
+   blocker was a `CHANGES_REQUESTED` review from 15.12 that no reader here had ever fetched, and the
+   first of the two changes it asked for had been announced in a comment on 18.12 and never
+   committed.* **Signed commit `e7312cbbea`; comments `8188031224` and `8188083500`; review re-request
+   refused by the API (404 — a non-collaborator cannot request reviewers), so the `@`-mention is the
+   notification** → #35, #64, C5.
 3. **The nine mechanical contradictions that put a false number in a document somebody will read or
    paste** — the charged-path count, the MCP tool count, the test count, the two `OPEN_TASKS` section
    citations that point at sections that do not exist, the `INDEX.md` pointer length, and the Ernest

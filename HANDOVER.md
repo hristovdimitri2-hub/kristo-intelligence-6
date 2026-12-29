@@ -104,6 +104,26 @@ and nothing it must guess.*
   commercial use inside the licensee's own product. **Only §CD was ever sent, so the wider grant is the
   one that governs**; the unsent draft was withdrawn rather than left beside it. *A licence is stated
   once; the second copy is the defect.**
+* **A review is not a comment, and a pull request has four surfaces where this project read one.** *On
+  29.12.2026 `x402-foundation/x402#4508` looked answered from every reader we own, because the last
+  **comment** on it was ours and every reader here fetches `/issues/{n}/comments`.* **A maintainer had put
+  `CHANGES_REQUESTED` on it on 15.12 asking for two changes, and a review lives at `/pulls/{n}/reviews`,
+  which nothing here had ever requested.** *The pull request sat blocked for a fortnight while the task
+  list recorded, in writing, that "the correct action is nothing on the branch and nothing on the
+  thread".* **Read the reviews, the inline review comments and the patch itself before calling a thread
+  answered.**
+* **A claim of a change is not the change.** *The same pull request, the same fortnight: our comment of
+  18.12 quoted the new wording "as added to item 5", spelled out underneath it -- and the branch still
+  carried only the original `+12/−0`, because the sentence went into a message instead of into the file.*
+  **A message is a record of intent and the diff is the record of fact; `GET
+  /repos/{owner}/{repo}/pulls/{n}/files` held the answer the whole time.**
+* **A procedure recorded once and never executed again is a hypothesis.** *`docs/NEXT_ACTIONS.md` row 71
+  recorded on 01.12.2026 that publishing to the MCP registry "needs the same ritual" next time. On
+  29.12.2026 the ritual was finally run, and the documented form of it --
+  `mcp-publisher login github --token=PAT` -- refused both tokens this project holds, while an
+  undocumented environment variable logged in on the first attempt.* **The ritual had been written down
+  from a single success and never re-run, so nobody had ever seen it refuse.** *A recipe followed once is
+  an inference with a date on it.*
 
 ---
 
@@ -169,6 +189,74 @@ and a wrong one costs nothing either.*
 money to our own receiver.** *It proves nothing about demand, and the artifact says so in a field called
 `what_this_does_not_prove` that travels with it.* **The one measure is unchanged: one payment from an
 address that is not ours, for something expensive, by 20.01.2027.**
+
+---
+
+## §FG — The review nobody had read, the letter to the service that scores us, and a version the registry would not take (29.12.2026, second session)
+
+**The day's finding was not a task that had been waiting; it was a task that had been closed by mistake,
+and the mistake was a surface nobody here reads.** *`x402-foundation/x402#4508` — our `+12/−0` addition to
+the Bazaar troubleshooting section — was recorded in `docs/OPEN_TASKS.md` as "the correct action is
+nothing on the branch and nothing on the thread", on the evidence that its last **comment** was ours
+(18.12) and that its six red workflows contain no jobs and no log at all.*
+
+**Both of those things were true and the conclusion was still wrong.** *The pull request had carried a
+maintainer review since **15.12**: `mialbu`, **`CHANGES_REQUESTED`**, two changes — "add the line about
+dropped fields that you agreed on", and "trim the second half of the item". Reviews live at
+`/pulls/{n}/reviews`; every reader this project owns fetches `/issues/{n}/comments`; so the object that
+said "we are waiting on you" had never been requested once.* **And the sharper half: item 1 had been
+announced as done on 18.12 and never committed.** *The comment quoted the agreed wording "as added to
+item 5" in full; `GET /pulls/4508/files` showed the branch still carrying only the original 12 lines.*
+
+**What went in, and how it was checked rather than believed:** *both changes — the trim, and the
+dropped-field line naming the client echo, the field's placement in `resource` rather than in the
+`bazaar` extension, and the per-field soft-drop — as a **signed** commit `e7312cbbea` on the unchanged
+`421c5705`.* **The first attempt (`0c0b65d8c6`) went in through the contents API, which does not sign, and
+this repository requires signed commits** — *the API reported `verified: false, reason: unsigned`, so it
+was replaced rather than left standing, and the comment that had named it was corrected in a second
+comment (`8188083500`) rather than edited silently.* **`verified: true, reason: valid` on read-back, and
+the blob hash of the committed file equals the blob hash of the file that was edited** — *so the line
+endings did not quietly change under the diff.* *The reviewer is answered by name at `8188031224`;
+re-requesting his review is refused with **404**, because a non-collaborator cannot request reviewers, so
+the `@`-mention is the notification that exists.*
+
+**The same session answered the service that scores us, and the score did not need answering.**
+*`mcptry.com` reads `io.github.hristovdimitri2-hub/kristo-intelligence` at **100/100** — every band full,
+security **A**, 204 ms from Germany — and their newsletter had invited a reply "if your score looks
+wrong".* **Theirs is right; the wrong number on their page is ours to report and theirs to fix:**
+*"From $0.25 a call" is the price of the single tool their weekly probe called (`get_demand_census`),
+while seven of our eight tools are $0.005–$0.05 and the cheapest call is $0.005.* **Their methodology says
+the badge shows "the lowest price"; what it shows is the lowest price observed, one probe a week over a
+four-level price list — a sample of one that reads as a property of the server.** *§CR went to
+`hello@mcptry.com` (their `Reply-To`; the `From:` is the `outreach.` subdomain that carries mail outward),
+**2,427 characters**, accepted, **0 bounces on read-back**, and the founding sponsorship they are looking
+for answered in one line with the figure that makes it a no (`$0.501` of lifetime revenue from anyone who
+is not us, published at `/api/sales`).*
+
+**And the version bump is prepared but NOT published, for a reason worth more than the two points it
+protects.** *6.3.2 → 6.3.3 in the three places that pin it, `server.json` regenerated from
+`X402_PRICE_MAP` and `--check` green, targeted tests 40/40, full local suite **2215 passed / 1 failed /
+16 skipped** — the failure being `test_a_worker_monitor_heartbeat_proves_the_monitor_is_running`, which
+**passes alone and in its own file**, i.e. the known time-and-ordering class and not this diff.*
+**The registry refuses the publish through every documented path we hold:** *`mcp-publisher login github
+--token=PAT` answers "This type of token is not accepted" for **both** tokens — and both satisfy the
+registry's own acceptance regex, read out of `internal/api/handlers/v0/auth/github_at.go`
+(`^(ghp|github_pat)_[a-zA-Z0-9_]+$`), and a direct `POST /v0/auth/github-at` returns **200** for both.*
+*A freshly downloaded **1.8.53** Windows binary, built the same day, fails identically; setting
+`MCP_GITHUB_TOKEN` in the environment logs in successfully on the first attempt.* **So the block is the
+flag and not the credential, the finding is recorded here, and the publish waits for one more thing that
+is not a formality: the live service must report 6.3.3 before the registry does, or a directory reads us
+as newer than we are — which is the visibility bug
+`test_every_version_we_report_about_ourselves_is_the_same_one` exists to prevent.**
+
+**What the next session should not have to rebuild:** *seven read-only readers now sit in `_tools/`
+(gitignored, one purpose each) — `gh_state.py` (every open PR of ours anywhere, and the last word on every
+thread we are party to), `gh_pr_checks.py`, `gh_why_red.py` (**reviews, inline review comments, and
+whether a red run ever started a job**), `gh_pr_patch.py` (the diff, which is what settles "was it
+actually done"), `gh_file.py` (read or write one file at a ref, with a refusal when the local copy is
+byte-identical), `gh_api.py`, and `token_shape.py` (a token's shape against somebody else's regex, without
+printing the token).* **`gh_state.py` and `gh_why_red.py` exist precisely because the defect they found
+was invisible to the readers that came before them.**
 
 ---
 

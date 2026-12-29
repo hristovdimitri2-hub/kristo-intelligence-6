@@ -88,7 +88,7 @@ a mismatch is visible before anyone believes the list.
 | 32 | Watch PayAI `docs#122` (eight rows on the retired address; `?payTo=` case bug) | `docs/OPEN_TASKS.md:150-151,238` | third party | filed 01.12 | **open** |
 | 33 | Re-check the dead host named in `x402scan` #1340 after the delist | `docs/OPEN_TASKS.md:152-153` | us | — | **open** |
 | 34 | Re-run Optitransfer's conformance over the whole surface, or restate what the badge covers | `docs/OPEN_TASKS.md:154-156`; `docs/AUDIT_OUTGOING_CLAIMS_28DEC2026.md:146-153` | us | attestation 13.12; four routes added after | **open** |
-| 35 | Wait on the x402 working group for #4508 | `docs/OPEN_TASKS.md:240`; `docs/ROLLING_10_DAYS.md:788` | third party | opened 28.11; rebased 29.11 | **open** |
+| 35 | Answer the maintainer's review on #4508, then wait | `docs/OPEN_TASKS.md:64-75`; `docs/ROLLING_10_DAYS.md:788` | third party (after us) | opened 28.11; rebased 29.11; **reviewed `CHANGES_REQUESTED` 15.12 and never read** | **done 29.12 — both requested changes in the signed `e7312cbbea`, the reviewer answered by name in comment `8188031224`; re-request refused (404, non-collaborator)** |
 | 36 | Post the `x402#4127` comment (staleness digest; unit of a settlement count) | `docs/DRAFTS_for_owner/comment_for_x402_4127.md:5-6`; `docs/OPEN_TASKS.md:241` | owner | — | **owner** |
 | 37 | Watch Lumière PayCheck's paused queue | `docs/OPEN_TASKS.md:244` | third party | filed 02.12 | **open** |
 | 38 | Rotate the production Base RPC key that was published on 04.12 | `docs/OPEN_TASKS.md:184-188`; `docs/DRAFTS_for_owner/OWNER_STEPS.md:12-69` | owner | published in `84b44e8`, 04.12.2026 | **deferred by the owner (see `docs/DRAFTS_for_owner/OWNER_STEPS.md:73-80`) — still listed as open in `docs/OPEN_TASKS.md:184`** |
@@ -117,7 +117,7 @@ a mismatch is visible before anyone believes the list.
 | 61 | Post the CipherHouse case-study reply | `docs/DRAFTS_for_owner/reply_to_cipherhouse_case_study.md:4-5`; `docs/TASKS_AFTER_BUYER_AUDIT.md:329` | owner | — | **owner** |
 | 62 | Send the PayAI offer letter | `docs/DRAFTS_for_owner/offer_to_payai.md:6` | owner | prepared 11.12 | **owner** |
 | 63 | Put the three Base office-hours questions to the Base team | `docs/DRAFTS_for_owner/OFFICE_HOURS_BRIEF.md:34-58` | owner | asked at the session booked in row 56 | **open** |
-| 64 | Post the reply to `axveritasprotocol` on PR #4508 | `docs/DRAFTS_for_owner/reply_to_pr4508.md:6-7` | owner | asked 11.12 01:30Z | **owner** |
+| 64 | Post the reply to `axveritasprotocol` on PR #4508 | `docs/DRAFTS_for_owner/reply_to_pr4508.md:6-7` | owner | asked 11.12 01:30Z | **already posted 18.12 — this row was stale; the real owed item was the review, see #35** |
 | 65 | Delete `GLM_API_KEY` / `OPENROUTER_API_KEY` from Render | `docs/SESSION_2026-12-28_NO_MORE_AI_VENDORS.md:95-99` | owner | — | **owner (nothing reads them)** |
 | 66 | Fix the Foresight weekly schedule, which has never fired | `docs/SESSION_2026-12-28_NOBODY_LINKS_TO_US.md:8-26,121-123` | owner | Mondays 21.12 and 28.12 missed | **owner** |
 | 67 | Perform the four repository clicks (invite → private → private → delete) | `docs/TASKS_CONSOLIDATED_20DEC.md:67-85`; `docs/DEMO_CAVEAT_AND_ORDER_20DEC.md:45-64` | owner | order matters for the first two | **owner** |

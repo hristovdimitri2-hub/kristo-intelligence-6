@@ -6323,6 +6323,97 @@ unavoidable — the route named in our own package was the expensive one, and th
 error.*
 
 
+## CR. mcptry — the score checks out and the price badge does not, with the mechanism that makes it wrong for anybody holding a price list (29.12.2026)
+
+**To:** `hello@mcptry.com` — *their newsletter's own `Reply-To`. The `From:` is `hello@outreach.mcptry.com`,
+a subdomain that carries mail outward; the address that answers is the one in `Reply-To`, and this
+project has already paid once for replying to the `From:` of a bulk sender.* **MX checked 29.12:
+`mcptry.com` is on Cloudflare (`route1/2/3.mx.cloudflare.net`), so the reply address accepts mail.**
+
+**Subject:** `Kristo Intelligence — the score checks out, and one number on our page does not`
+
+**SENT 29.12.2026 14:06:22Z** — *read back out of `[Gmail]/Enviados`, not merely reported by the sender.
+**2,427 characters**, accepted by the SMTP server, **0 bounces on read-back**. The first number written
+here was 2,382, from the draft before the section's own fences were counted — corrected against the
+sender's own output.*
+
+**Why it exists, and it is not a score correction:** *their newsletter invites a reply if a score
+looks wrong and says they read every reply. Ours is not wrong — the page reads **100/100**, every band
+full, security A, and it matches what we can check ourselves.* **So the letter is not a request; it is
+the one defect their own rule produces, reported to them with its arithmetic:** *the badge says "From
+$0.25 a call" for a service whose cheapest call is $0.005, because their weekly probe makes one unpaid
+call to one read-only tool and that tool was our dearest.*
+
+**And the finding generalises past us, which is why it is worth their time:** *their methodology says
+the badge shows "the lowest price"; what the renderer shows is the lowest price **observed**, and one
+probe a week is not a minimum over a price list with four price levels.* **A number that reads as a
+property of the server and is a property of the measurement is the exact defect this project measures
+in other people's catalogues** — *and the fix needs nothing from us, because their page already names
+the tool it priced two lines below the headline.*
+
+**The two other things in it are volunteered, not asked for:** *the registry entry they mirror was
+published 1 December, so by their published band the "recently updated" 5 becomes 3 on 31 December —
+we are republishing this week and said so before it happens rather than after;* **and the founding
+sponsorship they are looking for is answered with a figure** (*$0.501 of lifetime revenue from anyone
+who is not us, as of 29.12, published at `/api/sales` on the service itself*) **because a no with a
+number in it is checkable and a no without one is a mood.**
+
+```
+mcptry,
+
+Server: io.github.hristovdimitri2-hub/kristo-intelligence
+
+The score needs no correction from me. Your page reads 100/100 -- works right now 40/40,
+uptime 10/10, tool quality 15/15, complete listing 15/15, verified publisher 5/5, claimed
+5/5, speed 5/5 at 204 ms, recently updated 5/5, and an A on the security check scanned on
+9 December. I have read that breakdown against my own side and it matches.
+
+One number on that page is wrong, and it is the one a stranger reads first.
+
+"From $0.25 a call" is the price of the single tool you called, not the lowest price we
+publish. We have eight tools. Seven of them are $0.005 to $0.05 and exactly one,
+get_demand_census, is $0.25 -- and that is the tool your weekly unpaid call happened to
+hit, as your own page says two lines below under "Priced tool we checked". The cheapest
+call a buyer can make here is $0.005, fifty times below the headline.
+
+Your methodology says the badge shows "the lowest price". What it shows is the lowest
+price you have seen, and one probe a week over a price list four levels deep is not a
+minimum -- it is a sample of one. A buyer reading it takes the number as a property of the
+server rather than of the probe, and the error runs in the direction that loses you the
+seller: the server looks fifty times dearer than it is.
+
+Two ways to fix it, and neither needs anything from me:
+
+  - probe a second tool, so the number is a minimum over two prices instead of one; or
+  - print it as what it is -- the price of the tool named directly beneath it, where the
+    tool is already named.
+
+For completeness, and because it is your rule rather than my complaint: our registry entry
+was published on 1 December, so on 31 December your "recently updated" band goes from 5 to
+3 by the rule as you publish it. A new version goes up this week and you will see it
+before then. The 9 December scan is current only because our tool list has not changed
+since it was taken; the new version brings the next one.
+
+On the founding sponsorship you asked about: no, and the reason is a figure rather than a
+feeling. Our lifetime revenue from anybody who is not us is $0.501 across 55 settlements
+as of 29 December, and it is published at /api/sales on the same service, so you can read
+it instead of believing me. Cents a month is not a budget line, and leaving your question
+unanswered seemed worse than answering it with that.
+
+Dimitri
+Kristo Intelligence
+```
+
+**Register:** *a score confirmed rather than disputed, so the one correction in the letter is the only
+claim in it; the defect given with the mechanism (one probe, one tool, a four-level price list) rather
+than as a complaint about a number we dislike; the fix handed over in two forms, neither of which needs
+a change from us; our own ageing entry disclosed before they could notice it; and a sponsorship answered
+in one line with a figure the recipient can fetch.* **What it does not do:** *it does not say the badge
+is dishonest — it says what the number is a measurement of, which is the difference between a
+disagreement and a finding.*
+
+
+
 
 
 
