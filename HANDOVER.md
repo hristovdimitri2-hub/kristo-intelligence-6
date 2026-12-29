@@ -143,6 +143,17 @@ and nothing it must guess.*
   `--repo` is required and the line omitted it: a documented command that cannot be run is the same
   defect as a recipe never re-executed.* **The last word on a thread is the one worth filing, and it is
   the one a routine that files "the reply" will miss.**
+* **A count without its window is two different numbers wearing one sentence.** *On 29.12.2026 §CU told
+  SealKeeper "we hold **six** settled calls that returned nothing usable". Minutes later the project's own
+  free pinned export was read and says **nine** — `count 220 / delivered 211 /
+  settled_not_delivered_count 9` — and the reconciliation is that the nine rows run **16 September to 27
+  November** with **six of them on or after 9 November**, so the six was a windowed count of a nine-row
+  fact.* **The window was written down nowhere, so the sentence meant one thing to us and would have meant
+  another to him, and he could have falsified it in thirty seconds because the source is public and ours.**
+  *The correction (§CV) went out **two minutes and forty-four seconds** later, and the habit is the general
+  form: a count, a rate or a total is not a measurement until the window it covers is part of the sentence
+  — the same rule as a digest that must state its scope, and the same failure as a test that passes because
+  it stopped measuring.*
 
 ---
 
@@ -373,6 +384,40 @@ what we publish to every directory at once, and `unpaid_probe_all.py` calls all 
 this one only the cheapest five routes, both sentences true, neither one a price list* -- *and it is §CM's
 argument for real payments stated better than §CM stated it. §CS went to `hello@sealkeeper.run` (**not**
 the `mg.` subdomain the original arrived from), **0 bounces**, read back out of `[Gmail]/Enviados`.*
+
+**And the letter that asked a question was answered in twenty-four minutes, which turned the exchange into
+two more letters and one finding about ourselves.** *Carl's answer, read in full: the five was a **cap** —
+"we read your whole file, but keep only the first five endpoints in the order it lists them", set early,
+never revisited, **"price played no part in it"** — and the page will be changed to **list what we publish
+and say separately what was tested**, "so that a sample never reads as the whole service"; the expensive
+routes join the unpaid checks, *because reading a payment request costs the same at $25 as at $0.005*; and
+for Testbench a spend limit will mean an expensive route is tested **less often**, not that it quietly
+drops out.* **Three of four points granted, and the fourth — the p95 — kept on purpose, "a cold start is
+what a first customer sees".** *§CU (15:39:11Z, 3,022 characters, 0 bounces) answered it with the one
+thing he cannot get elsewhere: **our own price ladder with the count we would be held to** — six routes at
+$0.005, two at $0.01, one at $0.05, two at $0.25 and two at $25, **thirteen distinct paid behaviours and
+not the twenty-one the aliases would make** — measured for the letter with `discovery_card.py` rather than
+recalled.* **And with a warning about our own ledger rather than his:** *his option 2 has the seller set the
+budget aside, so a Testbench settlement is **our money arriving through their wallet** — not a customer, and
+not to be counted as one by either side, since this project's one live measure is a payment from an address
+that is not ours.* *The reply says Testbench will be classified as a **canary**, the same decision already
+made for `ernest_x402_verification` ("a verifier is not a customer"), and asks him to say **whose money it
+was** if a result of his ever reports that a seller took a real payment.*
+
+**Then the correction, sent two minutes and forty-four seconds later, because the record was read before
+the sentence was trusted.** *§CU had told him "we hold **six** settled calls that returned nothing usable".
+The live pinned export — free, public and ours — says **nine**: `count 220`, `delivered_count 211`,
+**`settled_not_delivered_count 9`**, `as_of 2026-12-29T15:40Z`.* **Both numbers are true of something and
+only one of them is true of the ledger:** *the nine rows run from **16 September to 27 November**, and
+**six of them fall on or after 9 November** — so "six" was a **windowed** count of a nine-row fact, with
+the window written down nowhere, quoted as the whole record.* **A count without its window is the same
+defect as a digest without its scope, and it arrived in our own outgoing mail this time.** *§CV
+(15:41:55Z, 1,603 characters, 0 bounces) names the wrong number, gives the mechanism, hands him the endpoint
+and states the honest form of the sentence: **"nine since September, six since 9 November".*** **What makes
+the export quotable was measured before it was quoted:** *`hashlib.sha256(settlement_export.canonical_bytes
+(rows))` over the bytes the endpoint actually served **matches** `digest.rows_sha256` (`6502cc9d82502acf…`)
+and `document_sha256` matches on the same read* — *so the claim handed to a directory that checks services
+for a living is one that directory can falsify in thirty seconds, which is the point.*
 
 ---
 

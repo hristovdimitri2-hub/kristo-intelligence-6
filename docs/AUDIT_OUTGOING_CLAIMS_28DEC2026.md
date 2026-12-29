@@ -110,7 +110,15 @@ neither figure is quoted again.*
   whether it settled, and the hashes. In return I'd value your number on whether each one returned a
   usable answer."* Our reply accepted it. `OPEN_TASKS.md` item 8: *"The number we owe them is the
   delivery half, and we already know it: 6 settled calls never delivered, one of them a real customer."*
-- **Action:** nothing to decide — prepare the delivered/not-delivered column before 5 January.
+- **Superseded 29.12.2026, and by our own public endpoint rather than by a memory:** the free pinned
+  `/api/v1/settlements/export` reads `count 220 / delivered 211 / settled_not_delivered_count 9` at
+  15:40Z. **The nine rows run 16.09→27.11 and six of them are on or after 09.11** — so "6" was a
+  windowed count of a nine-row fact, and the sentence owed to Sipiteno is *"nine since 16 September,
+  six since 9 November"*. *The "one of them a real customer" half cannot be read from the export at all,
+  because it carries no payer address: that claim has to be re-derived from the local ledger before it
+  goes in the statement, or dropped.*
+- **Action:** nothing to decide — prepare the delivered/not-delivered column before 5 January, **reading
+  the count from the export on the day.**
 
 ### A7. The funding trace we promised CipherHouse, never finished, never sent
 - **Letter:** §CG (20.12). **Quote:** *"You asked how many of the seven unmeasured payers land in

@@ -6557,6 +6557,196 @@ verbatim), **0 bounces** on the read-back.* **The seat is now promised for 7 Jan
 feed post is promised "this week" — both are commitments this project has to keep, and both are the
 owner's to execute: the mastermind needs him on the call and the post needs his browser.**
 
+## CU. SealKeeper (Carl Meyer) — the five was a cap, and the number that must not count as a customer (29.12.2026)
+
+**To:** `hello@sealkeeper.run` — *where both of his last two letters came from. The signature on this
+one is fuller than on the first two: `Carl Meyer, Founder, SealKeeper | Agentic Systems Consultant,
+sickstrat`, with `linkedin.com/in/carelmeyer` and `sickstrat.com` — so "Carl" now has a surname and a
+second company attached, which is the kind of thing worth recording rather than re-deriving.*
+
+**Subject:** `Re: Should Testbench test your paid endpoints? — your page says 5, and our card declares 13`
+
+**Why this letter exists.** *The §CS letter was answered in **24 minutes** and the answer is complete
+rather than defensive: the five is a **cap** — "we read your whole file, but keep only the first five
+endpoints in the order it lists them" — set early, never revisited, **"price played no part in it"**;
+the page will be changed to **list what we publish and say separately what was tested**, "so that a
+sample never reads as the whole service"; the expensive routes go into the unpaid checks, *because
+reading a payment request costs the same at $25 as at $0.005*; and for Testbench a spend limit will mean
+an expensive route is tested **less often**, not that it quietly drops out, with untested routes saying
+so.* **Three of our four points were granted and the fourth, the p95, was kept on purpose — "a cold start
+is what a first customer sees".** *A letter that changed a directory's page and its Testbench design is
+worth one more, and the reason is not politeness.*
+
+**The finding this reply carries, and it is about our own ledger rather than his.** *Under his option 2
+the budget Testbench spends is **set aside by the seller** — "Testbench pays as a customer would, from
+money you set aside" — so a settlement from Testbench would be **our money arriving through their
+wallet**.* **That is not a customer, and it must not be counted as one by either side:** *this project's
+one live measure is a payment from an address that is not ours for something expensive, and a
+seller-funded probe would satisfy the letter of it while destroying the meaning.* *We already treat one
+such payer this way — `ernest_x402_verification` is a **canary**, not a customer, because a verifier is
+not a customer — and the reply says Testbench will be classified the same way.* **It also asks him to say
+whose money it was if a result of his ever reports that a seller "took a real payment", because that is
+the most flattering number a service can buy.**
+
+**And the price ladder is given with the count we would be held to.** *Measured for this letter with
+`discovery_card.py`, not from memory: **13 declared entries** in `/.well-known/x402` and **13 paths
+carrying `x-payment-info`** in `/openapi.json` — six at $0.005 (`stats`, `sales`, `bot-status`,
+`arb/opportunities`, `since`, `verify-seller/cached`), two at $0.010 (`signal`, `whaleflow`), one at
+$0.050 (`verify-seller`), two at $0.250 (`demand-census`, `endpoint-demand`) and two at $25
+(`census-delta`, `receiver-check`).* **The seven aliases are the same handlers under a second path, so
+twenty-one is the union and thirteen is the honest count of distinct paid behaviours — and the letter
+says so, because a directory raising a cap is exactly where an inflated count would be welcomed and
+would then be wrong in public.**
+
+```
+Carl,
+
+That is a complete answer, and the fix you describe is the right one. "Lists what the
+service publishes, and separately what we tested" turns a sample into a measurement --
+what made "5 endpoints" worth writing about was not that the number was small, it was
+that a reader could not tell a sample from a property. "5 of 13 tested" would have been a
+fact about you instead of a fact about us.
+
+Here is the top of the range as we publish it, for whenever the cap moves:
+
+  $0.005 x 6   stats, sales, bot-status, arb/opportunities, since, verify-seller/cached
+  $0.010 x 2   signal, whaleflow
+  $0.050 x 1   verify-seller
+  $0.250 x 2   demand-census, endpoint-demand
+  $25.000 x 2  census-delta, receiver-check
+
+Thirteen distinct paid routes, and seven aliases on top of them. The aliases are the same
+handlers under a second path, so twenty-one is the union and thirteen is the honest count
+of different paid behaviours -- if your cap grows past thirteen, hold us to thirteen and
+not to twenty-one. The five you show today are five of the six $0.005 routes plus signal
+at $0.01.
+
+Two things for Testbench, both cheap.
+
+Make "not tested with a real payment" a field on the route rather than a sentence on the
+page. Your listing already carries a machine-readable price and wallet; a client can act
+on a field and cannot act on a paragraph. It is the same shape as a defect in a
+neighbouring thread of ours: a response schema that is absent and one that is a bare
+{"type":"object"} read identically in prose and differently in a schema.
+
+And the one I would not have arrived at before your letter: a limit on spend should not
+remove the top of the range, which is what you have decided. A cheap route tested daily
+will not find what a $25 route tested monthly finds.
+
+Now the part that matters most to us, and it is a warning about our own numbers rather
+than yours.
+
+Under your option 2 the budget is set aside by the seller, so a Testbench settlement is
+our money arriving through your wallet. That is not a customer, and it must not be counted
+as one -- by you or by us. We already carry a verifier who audited us as a canary rather
+than a customer, for the same reason, and we will classify Testbench the same way. So if a
+result of yours ever says that a seller "took a real payment", please say whose money it
+was. A directory that reported a seller-funded probe as demand would be publishing the
+most flattering number a service can buy, and it would be the first number we would have
+to argue away.
+
+Last, one thing we will do on our side. We will publish the delivery verdict of our
+settled calls as counts -- settled, and answered with a usable body -- not just the
+settlement. We hold six settled calls that returned nothing usable, one of them a real
+customer's, and from outside every one of them looked like a clean payment. We cannot
+publish a buyer's address, so it will be counts and not rows.
+
+Send the cap when you have it and I will confirm the routes.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *the result accepted in one line with the reason it was worth raising, and then the one
+thing the recipient cannot get from anywhere else: our own price ladder with the count we would be held
+to, including the number that is larger and wrong.* **What it does not do:** *it does not re-litigate the
+cap now that it is being fixed, and it does not thank him twice — the second letter's job is the canary
+warning and the field, and both are about his product rather than our listing.*
+
+**SENT 29.12.2026 15:39:11Z** — *read back out of `[Gmail]/Enviados` (To `hello@sealkeeper.run`,
+subject verbatim), **0 bounces** on the read-back. **3,022 characters.** **This is the reply to a letter
+that arrived at 15:09:48Z, so the turnaround was twenty-nine minutes**, and the letter it answers had
+granted three of four points and kept the fourth (the p95) on purpose.*
+
+## CV. SealKeeper (Carl Meyer) — the correction: our own pinned export says nine, not six (29.12.2026)
+
+**To:** `hello@sealkeeper.run`
+
+**Subject:** `Re: Should Testbench test your paid endpoints? — a correction, and the export says nine`
+
+**Why this letter exists, and it is a finding about us rather than about him.** *§CU told him "we hold
+**six** settled calls that returned nothing usable". Minutes later the live pinned export was read for
+this project's own record and it says **nine**: `count 220`, `settled_count 220`, `delivered_count 211`,
+**`settled_not_delivered_count 9`**, `as_of 2026-12-29T15:40Z`.* **Both numbers are true of something and
+only one of them is true of the ledger:** *the nine rows run from **16 September to 27 November**, and
+**six of them fall on or after 9 November** — so "six" was a **windowed** count of a nine-row fact, a
+window nobody wrote down, quoted as though it were the whole record.* **This is the project's own defect
+class arriving in its own outgoing mail, and the reader could have falsified it in thirty seconds because
+the source is public, free, and ours** — *which is the reason the correction goes out the same hour rather
+than being fixed quietly in the next letter.*
+
+**What makes the export quotable, measured before it was quoted.** *Both digests were recomputed from the
+bytes the endpoint served, not read from the document:* `hashlib.sha256(settlement_export.canonical_bytes(
+rows))` **matches `digest.rows_sha256`** (`6502cc9d82502acf…`) and `document_sha256` **matches** on the
+same read. *The response also carries `X-Rows-SHA256` and `X-Digest-Covers` as headers, and the document
+states its own scope ("the digest covers `rows` and nothing else") — the §157 lesson applied.* **`payer_
+addresses` is present as a field whose value is the reason it is absent**, so a reader is told why the
+column they might expect is missing rather than left to notice it.
+
+**And the sentence in §CU that turns out to be already true, which is why it is corrected here too.** *§CU
+promised "we will publish the delivery verdict of our settled calls as counts" in the future tense.* **The
+endpoint is live and free at `/api/v1/settlements/export` and publishes more than counts — one row per
+consumed claim, pinned by digest, produced by the process that holds the ledger rather than by a script
+assembling a file.** *So the reply understated what exists, and the register above records it rather than
+leaving a promise standing where a fact belongs.*
+
+```
+Carl,
+
+One correction to what I sent you an hour ago, and it is the same shape as the cap: a
+count without its window.
+
+I wrote "six settled calls that returned nothing usable". Our own pinned export says
+nine, and it is public, so you would have found the difference before I did:
+
+  GET https://kristo-intelligence-api.onrender.com/api/v1/settlements/export
+
+  settled 220, delivered 211, settled_not_delivered_count 9, as of 15:40Z today. One
+  row per consumed claim -- tx_hash, settled_at, amount_atomic, route, settled,
+  delivered -- with digest.rows_sha256 over the canonical rows, and no payer address
+  anywhere in it, by choice rather than by omission.
+
+I recomputed both digests from the bytes the endpoint served before quoting it here:
+rows_sha256 and document_sha256 both match, and the document says which bytes the
+digest covers.
+
+Where the six came from: the nine rows run from 16 September to 27 November, and six
+of them fall on or after 9 November. So "six" was a windowed count of a nine-row fact
+-- true of a window and not true of the ledger. Nine is the number to hold us to.
+
+The export is probably the thing Testbench wants from a seller. The process that holds
+the ledger produces it rather than a script assembling it, it is free because a pin
+nobody can fetch is not a pin, and a reader can recompute it from the response alone.
+What it cannot show you is the end I still cannot see: a settlement with no delivery
+is the row above, and a delivery with nothing usable in the body looks exactly like a
+clean payment from outside.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *a correction sent unprompted, in the same hour, naming the number that was wrong and the
+mechanism that produced it (a window that was never written down) — because the alternative is a
+correspondent finding it in our own public data, and a directory that checks services for a living is
+exactly who would.* **What it does not do:** *it does not blame the older number on anyone else, and it
+does not pretend the export answers the delivery question — the letter says in the same breath what the
+export cannot show.*
+
+**SENT 29.12.2026 15:41:55Z** — *read back out of `[Gmail]/Enviados` (To `hello@sealkeeper.run`,
+subject verbatim: "a correction, and the export says nine"), **0 bounces** on the read-back. **The
+previous letter in the same thread, §CU, went at 15:39:11Z** — so the correction followed it by **two
+minutes and forty-four seconds**, and both are in the Sent folder beside §CS's 14:45:19Z.*
+
 
 
 

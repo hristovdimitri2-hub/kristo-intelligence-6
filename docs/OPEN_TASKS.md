@@ -133,9 +133,13 @@ standing state; this block is the plan.
 6. **minia2auk — DONE 29.12: the ingest-side number measured and posted.** *21 charged paths: 20 dropped
    by a POST default, 0 false-admitted, 1 neither (`/mcp`). The reply is a number with the per-row
    record beside it, not agreement* → #12.
-7. **Sipiteno — prepare the 05.01 statement, both ways, with the six settled-never-delivered calls named
-   individually.** *Doing it on 30.12 rather than 04.01 is the difference between a statement and an
-   excuse* → #3, #4.
+7. **Sipiteno — prepare the 05.01 statement, both ways, with the settled-never-delivered calls named
+   individually, and the count read from the pinned export on the day rather than from any document.**
+   *Doing it on 30.12 rather than 04.01 is the difference between a statement and an excuse.* **29.12:
+   the number this list carried — "six" — is a WINDOWED count of a nine-row fact.** *`/api/v1/settlements/
+   export` (free, pinned) reads `count 220 / delivered 211 / settled_not_delivered_count 9` at 15:40Z, and
+   the nine rows run 16.09→27.11 with six of them on or after 09.11.* **So the statement says "nine since
+   16 September, six since 9 November" and never "six" alone** → #3, #4.
 8. **The two external verifications that change decisions**: whether `402reviews` pays us or we pay them
    (C2), and whether the `x402apis` listing is claimed (C14). *Both flip a decision from cost to channel,
    and both are one page read* → #45, #79.
@@ -161,9 +165,11 @@ immediately."* Everything here is an answer owed to a named person or a clock al
    stale half* → #2, C8. **This list said "unpaid and unanswered" until 29.12 and would have had the
    owner write a letter that had already gone — the third time in one day that the mailbox knew something
    the tracker did not.**
-2. **Sipiteno — the 05.01.2027 revenue statement, both ways, with the six settled-never-delivered calls
-   named individually.** *The one dated deliverable with another party's name on it, and the half we owe
-   is the delivery half* → #3, #4.
+2. **Sipiteno — the 05.01.2027 revenue statement, both ways, with the settled-never-delivered calls
+   named individually and the count taken from the pinned export that day.** *The one dated deliverable
+   with another party's name on it, and the half we owe is the delivery half.* **29.12: "six" was
+   superseded in our own mail — the pinned export says nine, six of them since 9 November** →
+   #3, #4.
 3. **Tickspan — the free receiver report §CI promised, 10 days.** *They supplied the case unprompted (one
    receiver across six domains, 554 transfers, five domains at the same $0.05); the report was promised
    and never sent* → #9.
