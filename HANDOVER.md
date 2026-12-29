@@ -353,7 +353,9 @@ demo wallet is classified as ours by construction** — *and the receiver's bala
 number anyway; revenue is counted from transfers **into** it.* **This is the first outbound transfer in
 the receiver's history, and it is written down with both hashes for one reason: an unlabelled transfer out
 of our own `payTo` would join the twenty we already carry with no row — the debt this project keeps
-finding in other people's data.**
+finding in other people's data.** **CI on the commit that carries this section is `success` (`2304013`,
+read from the runs endpoint after the push rather than assumed at the time of writing — a push whose
+result is never read is the same defect as a guard that is never seen to refuse).**
 
 **And the question that was not asked -- how a stranger's directory sees us -- was answered by reading
 one, which found a number that is true and a picture that is not.** *`sealkeeper.run` lists the x402
