@@ -335,6 +335,26 @@ reconcile after a failed paid call is the attempt, the layer with no public reco
 `8188976127` at 14:36Z, read back out of the API at 2,927 characters, byte-identical to what was
 sent.**
 
+**And the first money ever to leave the payTo receiver left it, on purpose, for cents.** *The owner
+asked whether to move a little of the receiver's 2.685 USDC into the buyer wallet so more buyer-side
+probes could be paid for, or to send funds in from outside.* **The answer was measured rather than
+asserted: the buyer wallet held 0.001 USDC and the cheap routes are $0.005, so it could not pay for a
+single call — and "a few dollars" was the wrong size, because a set of ten cheap probes plus a $0.05 route
+costs about $0.12 and the only routes above that are $0.25 and $25.** *The receiver, however, held
+**0.000000 ETH**, and a USDC transfer is paid for in ETH, so **it could not move anything on its own**;
+the transfer is therefore two steps — gas wallet → receiver (`0.00005` ETH), then receiver → demo (`0.50`
+USDC) — signed and verified in `_tools/fund_from_receiver.py`.* **Executed 29.12.2026:
+`a8f782c3a0ff3943578d2f47a40ed0e82114bcb34d189b15df407ce687c92587` (block 76838391) and
+`f4d57220550b7fea28a6b86e4f6523bcd4672d904a9bd59920ad7831bfbeabd2` (block 76838394), both status 1** —
+*read back with the independent reader: receiver **2.185000**, demo **0.501000**, and **the total across
+the three wallets unchanged at 2.688807**, which is what an internal move must leave.* **It cannot touch
+the published revenue figure: all three wallets are `own_key` in `KNOWN_PAYERS`, so a payment made by the
+demo wallet is classified as ours by construction** — *and the receiver's balance is not the revenue
+number anyway; revenue is counted from transfers **into** it.* **This is the first outbound transfer in
+the receiver's history, and it is written down with both hashes for one reason: an unlabelled transfer out
+of our own `payTo` would join the twenty we already carry with no row — the debt this project keeps
+finding in other people's data.**
+
 **And the question that was not asked -- how a stranger's directory sees us -- was answered by reading
 one, which found a number that is true and a picture that is not.** *`sealkeeper.run` lists the x402
 service twice: **Silver SEAL, owner verified** (GitHub `hristovdimitri2-hub` claimed 26 Nov, plus a file

@@ -6485,6 +6485,78 @@ way the fix is theirs.*
 verbatim), **0 bounces** on the 24-hour read-back. The bounce bucket was checked separately, because an
 address on a domain can send and not receive.*
 
+## CT. AI Lounge (Ryan Allis) — the call and the ad, answered five days late, with the revenue number (29.12.2026)
+
+**To:** `ryan@lounge.ai` — *where this letter came from. His reply to the other thread came from
+`ryan@saasrise.com`, so he writes from more than one domain; a reply goes back to the address the letter
+arrived on.*
+
+**Subject:** `Re: Kristo Intelligence and Thursday's call`
+
+**Why this letter exists, and what was actually unanswered.** *Two letters from him were checked against
+the Sent folder rather than against memory.* **`One question` (28.12, "you have been on AI Lounge a week.
+One question: what is the one thing that would make AI Lounge more useful to you? Reply with a sentence, I
+read every one") was answered the next morning in one sentence, exactly as asked, and he acknowledged it
+with a thank-you and a concrete suggestion.** ***`Kristo Intelligence and Thursday's call` (24.12) was
+never answered at all — and it is the one carrying two asks:*** *a seat at the AI Founder and CEO Mastermind
+on **Thursday 7 January, 11 AM–12 PM Central = 6 PM Sofia**, and advertising at **$299 for a week through
+31 December** to 22,700 members and 923,198 page views.* **The unanswered letter was the one with the
+money in it, and the description "a week on the platform, they want our opinion" belonged to the other
+one — which is why the Sent folder was read instead of trusting the summary.**
+
+**The decision on the seat is yes and the decision on the ad is no, and both are stated with the number
+that decides them.** *$299 is roughly **six hundred times** lifetime external revenue ($0.501 across 55
+settlements from 17 addresses, measured 29.12), and the reply says so rather than pleading poverty.* **The
+alternative offered is the one he himself suggested: post the question in the feed with a real number of
+ours in it first** — *an advertisement we can afford, and one that can be checked against `/api/sales`
+instead of believed.*
+
+```
+Ryan,
+
+Two things sat unanswered from the 24th -- the call and the ad -- and one from the 28th that
+I answered in a sentence and can answer better now that you have read it.
+
+THE CALL. Yes, I will be there on Thursday 7 January at 6 PM my time. I will bring one
+number, because it is the only thing I have that a room of founders may not: this service
+has taken 55 settlements from 17 addresses that are not mine, and they add up to $0.501,
+measured yesterday and published at /api/sales on the same service. That is what a
+pay-per-call API earns in its first two months when nobody is watching, and it taught me
+more about the delivery side of x402 than traffic would have.
+
+THE AD. No, and the same number is the reason rather than a preference: a week at $299 is
+roughly six hundred times everything the market has ever paid this service. The audience is
+the right one and I am not disputing your figures. I am declining because an ad I cannot
+measure is a bet, and I would rather spend the same attention on being measured.
+
+THE ONE THING, one turn further on. What would make AI Lounge more useful to me is a room
+where members say what they actually paid, with the number. Sellers publish their prices;
+buyers almost never publish what they paid. Every directory that scores a service can tell
+a buyer what a call costs, and not one of them can tell a buyer what calls are worth,
+because that second number is the one nobody writes down. Your suggestion -- post the
+question with a real number of my own first -- is the right shape, and it goes up from my
+own account this week with $0.501 in it, so it can be checked against /api/sales rather
+than believed.
+
+If one member answers it with a number, that is worth more to both of us than a week of
+impressions.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *the seat accepted in one line, the ad refused with the figure that refuses it, and the
+substance of the answer to the question he actually asked — which was already sent, so this letter carries
+it further rather than repeating it. The offer to be measured instead of advertised is his own suggestion
+returned to him, and the number in it is one he can fetch.* **What this letter does not do:** *it does not
+argue that his audience is wrong, and it does not ask for a discount — the number is the argument, and a
+negotiated $299 would still be six hundred times the revenue.*
+
+**SENT 29.12.2026 15:28:11Z** — *read back out of `[Gmail]/Enviados` (To `ryan@lounge.ai`, subject
+verbatim), **0 bounces** on the read-back.* **The seat is now promised for 7 January 6 PM Sofia and the
+feed post is promised "this week" — both are commitments this project has to keep, and both are the
+owner's to execute: the mastermind needs him on the call and the post needs his browser.**
+
 
 
 
