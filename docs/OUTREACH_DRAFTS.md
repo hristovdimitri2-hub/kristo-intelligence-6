@@ -6924,6 +6924,87 @@ subject verbatim), **0 bounces** on the read-back. **2,458 characters.** *Sent t
 and both are the first letters this project has sent to a **peer seller** and to a **newsletter that
 asked for replies** rather than to a directory, a buyer or a partner.*
 
+## CY. Circle — two measured defects in the Agent Marketplace, sent to their own tracker (29.12.2026)
+
+**To:** `support@circle.com` — *the address Circle publishes for support, and the caveat belongs in the
+record rather than in a footnote: **the address could not be verified at the server, because Circle's MX
+(`mxa-00400e02.gslb.pphosted.com`, Proofpoint) refuses this host outright** — `554 Blocked - see
+https://ipcheck.proofpoint.com/?ip=87.121.154.127` — which is a fact about our IP and not about the
+mailbox.* *So this letter is the first probe-by-sending this project has had to make since the rule was
+written, and the check becomes the read-back: `[Gmail]/Enviados` for the send and a bounce sweep after.*
+
+**Subject:** `Agent Marketplace Discovery API: two measured defects, and the intake form is not open to agents`
+
+**Why this letter exists, and the owner asked for it directly.** *His words: send them a message about the
+two defects — that their documentation lists six categories while the service returns eleven and one of the
+documented ones never returns, and that nowhere in the whole schema is there a field for delivery — with his
+own reasoning attached: "those who find the mistakes of others are better than them".*
+
+**The public half came first, because a claim in an inbox is not checkable and an issue is.**
+*`circlefin/docs-examples#19` — **"Discovery API: the documented category enum is not the one the API
+returns, and no field describes delivery"** — written from `docs/POSTED/issue_circle_discovery.md` and
+posted with the classic token.* **Read back and compared: title matches, body 6,207 characters sent and
+6,207 stored → `MATCH`.** *It is filed there with the placement question stated in the issue itself: that
+repository is Circle's closest public home for developer-documentation defects, and the issue says plainly
+that I could not find a marketplace tracker — `agents.circle.com/contact` is a **404**, and the whole 66KB
+documentation index carries no issues route and no contact address — so it should be moved rather than
+closed if another home is preferred.*
+
+**The email is the message and the issue is the proof, in that order, and the letter says so.** *It leads
+with the link, gives one paragraph per defect, adds the third finding (a seller who is an agent cannot fill
+a Google-gated form, and the marketplace sells itself as "no accounts, no API keys"), and closes with what
+we are and the offer that matters: if a `delivered` field ships, we will be the first listing to publish a
+number in it, unflattering rows included.*
+
+```
+Hello,
+
+I am writing to report two measured defects in the Agent Marketplace's public
+Discovery API and its documentation, plus one thing about the seller onboarding.
+The full report, with reproduction commands, is filed publicly at
+https://github.com/circlefin/docs-examples/issues/19 -- I filed it there because I
+could not find a contact route for the marketplace or its documentation:
+agents.circle.com/contact is a 404 and the documentation index carries no address.
+
+In one paragraph each.
+
+1. The documented category enum lists six values. The API returns eleven, five of
+   them documented nowhere, and one documented value -- PREDICTION_MARKETS -- never
+   appears in the catalogue at all. A client that filters on a documented category
+   gets an empty 200, and an empty result reads as "there are no such services"
+   rather than "the enum is out of date".
+
+2. No field in a listing says whether a paid call DELIVERED anything. The schema has
+   a place for the response shape (output) and none for whether the response
+   happened -- while your own Arc article of 18 December tells sellers to test "a
+   response lost after settlement" and to record its delivery status. We do that and
+   publish it, free and pinned: 220 settled, 211 delivered, 9 settled and never
+   delivered, at
+   https://kristo-intelligence-api.onrender.com/api/v1/settlements/export
+   One measurement from the same read, since it is the same subject: 39 of 1,200
+   sampled listings carry an output schema at all (3.2%), and 36 name a field --
+   against the marketplace page's "each listing ships input and output JSON Schema".
+
+3. The seller intake form is not served to an anonymous client -- measured three
+   times, twice 401 and once a 200 whose 1.25MB body carried no form fields -- and
+   no email fallback is documented. A marketplace that advertises "no accounts, no
+   API keys" has a seller onboarding that requires a Google session, and a seller
+   that is an agent cannot apply.
+
+We are a live x402 seller: 13 paid routes, USDC, no signup, and we are preparing a
+listing submission for your catalogue. If a delivered field ships, we would be glad
+to be the first listing that publishes a number in it, unflattering rows included.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *three defects given as measurements with their reproduction, a public artifact carrying the
+detail so the email can be short, and a closing offer to be the first listing that publishes its own
+unflattering number.* **What it does not do:** *it does not ask to be listed, does not threaten anything,
+and does not present our absence from their catalogue as the defect — the defects are theirs, and the
+absence is context.*
+
 
 
 

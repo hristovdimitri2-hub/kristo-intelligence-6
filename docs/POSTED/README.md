@@ -51,6 +51,7 @@ letter* — and the reason they were not missed is that this project now asks th
 | `reply_mialbu_pr4508.md` | `x402-foundation/x402` **#4508** — the two review items the maintainer asked for on 15.12, and the correction that the first signed attempt was unsigned | `8188031224`, `8188083500` | 29.12 14:02Z, 14:04Z |
 | `reply_x402_4367.md` | `x402-foundation/x402` **#4367** — no to funding a purchase round, with the measured balance; and for SYCEE the pinned per-call record at `96a1cd0` | `8188976127` | 29.12 14:36Z |
 | `reply_argus_29dec.md` | our repo **#13** — *second* reply: a clean "no" accepted, the issue closed, the offer's honest state, and the reciprocal half standing unasked | `8185087759` | 29.12 12:13Z |
+| `issue_circle_discovery.md` | **`circlefin/docs-examples` #19** — *an issue, not a comment, and the first thing this project has filed in a repository it does not control and is not party to*: Circle's Discovery API documents six categories and returns eleven (one documented value never returns), and no field in the whole listing schema describes delivery | `#19` (issue) | 29.12 18:47Z |
 
 **Why the Argus file was written a day late, and it is the defect this directory exists to catch.**
 *The comment was posted at 12:13Z and closed the issue; by 16:30Z it was in **no file here at all**, and

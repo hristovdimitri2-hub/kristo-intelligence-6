@@ -574,6 +574,35 @@ a paid call delivers — and on Arc that end has still never been exercised, bec
 has not happened yet.* **That is the honest state of the rail: offered, settleable, priced at zero for the
 first thousand calls, and unproven until somebody pays on it.**
 
+**Then the owner asked for the two defects to be sent to Circle, with his own reason attached — "those who
+find the mistakes of others are better than them" — and the interesting part was finding a channel that
+exists.** *The defects, both measured the same evening: their Discovery API documents **six** categories and
+returns **eleven** (five undocumented, and `PREDICTION_MARKETS` documented but never returned), and **no
+field in the whole listing schema describes delivery** — with a supporting number, **39 of 1,200 sampled
+listings carrying an output schema at all (3.2%)**, against their own page claiming "each listing ships
+input and output JSON Schema".*
+
+**Every route a seller could use turned out to be closed to a machine, and each closure is a measurement:**
+*`agents.circle.com/contact` is a **404**; the 66KB documentation index contains **no `mailto:`, no
+`support@`, no `contact` line**; the seller intake form is served to **no anonymous client** (twice **401**,
+once a **200 whose 1.25MB body carried no form fields at all**); and **their own MX refuses this host's IP
+outright** — `554 Blocked - see https://ipcheck.proofpoint.com/?ip=87.121.154.127` — so the address could
+not be verified at RCPT either.* **So the report went to the two channels that do exist:**
+`circlefin/docs-examples#19`, *read back and compared (title matches, 6,207 characters sent and 6,207
+stored → **MATCH**), filed in their documentation repository with the placement question stated in the issue
+itself*; and a letter to `support@circle.com` whose **delivery is unproven and said to be unproven** — *a
+bounce sweep found none, and the queue holds a **delay** notice for a different letter entirely
+(`contact@pharoscortex.com`, `421 4.4.2`, retrying for 67 hours).*
+
+**Two tools came out of it, and both are tracked rather than left in `_tools/`, because the rule written
+earlier the same evening says a re-run instruction must not point at a gitignored directory.**
+*`scripts/rcpt_probe.py` asks a mail server whether an address exists — `MAIL FROM`, `RCPT TO`, and **`DATA`
+is never issued**, so nothing is sent — and it probes a nonsense address on the same domain first, because a
+catch-all server accepts everything and would otherwise make every positive result meaningless.*
+*`scripts/gh_issue.py` opens one issue and reads it back, defaulting to a dry run so the destructive step has
+to be asked for; it exists because `_tools/gh_post.py` can write a comment and cannot open an issue, and the
+choice was a snippet typed once or a small tool with the same discipline.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

@@ -404,6 +404,20 @@ findings; they have been open for eight weeks and are carried here so they stop 
     report, the production-readiness checklist, and QUICK_START's v5 checklist. **Either they are work or
     they are deleted; a checklist nobody can finish is a checklist that teaches people to ignore
     checklists*** → #171, #172, #173.
+17. **The Circle defect report is filed, sent, and deliberately closed on our side** — *`circlefin/docs-examples#19`
+    (18:47Z) carries the two measurements: their Discovery API documents six categories and returns eleven,
+    one documented value never returns, and no field in the listing schema describes delivery; the email to
+    `support@circle.com` (18:49Z) is the message and the issue is the proof.* **Its delivery is unproven and
+    that is stated rather than assumed:** *Circle's MX (Proofpoint) refuses this host's IP outright — `554
+    Blocked - see https://ipcheck.proofpoint.com/?ip=87.121.154.127` — so `scripts/rcpt_probe.py` could not
+    verify the address and the check is the read-back plus a bounce sweep.* **Nothing is owed to us and
+    nothing is asked of the owner; if a `delivered` field ships, the offer to be the first listing that
+    publishes its own unflattering number stands** → #178.
+18. **A letter of ours is in Gmail's retry queue, and a delay is not a delivery** — *`contact@pharoscortex.com`
+    answered `421 4.4.2 Delivery to contact@pharoscortex.com failed temporarily` and Gmail is retrying for 67
+    more hours (delay notice 29.12 18:19Z). It is the §CQ sample delivery.* **No action until it lands or
+    fails permanently; recorded so that a future session reading `[Gmail]/Enviados` does not conclude it
+    arrived** → #10.
 
 ---
 
