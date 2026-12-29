@@ -1,0 +1,253 @@
+{
+  "measured_at": "2026-12-29T13:35:16Z",
+  "base": "https://kristo-intelligence-api.onrender.com",
+  "what_this_is": "The unpaid GET and the synthesized POST default, per charged path, classified into minia2auk's three buckets plus an honest fourth for what fits none.",
+  "what_this_is_not": "Not a measurement of the listing, and not a measurement of any other seller. It is one catalogue, measured the same way anyone can re-run it.",
+  "requirement_fields": [
+    "scheme",
+    "network",
+    "amount",
+    "payTo",
+    "asset",
+    "maxTimeoutSeconds",
+    "extra"
+  ],
+  "counts": {
+    "dropped": 20,
+    "other_400": 1
+  },
+  "total": 21,
+  "rows": [
+    {
+      "route": "/api/arb/opportunities",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/bot-status",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/sales",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/stats",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/arbitrage-opportunities",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/arbitrage-radar",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/census-delta",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "75eaffcdb25fedc9",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/demand-census",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "1dd5a29d88d4f85b",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/endpoint-demand",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "1dd5a29d88d4f85b",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/onchain-sales",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/receiver-check",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "75eaffcdb25fedc9",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/seller-check",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "ad41718f61ecdee3",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/signal",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "9375e9be5cea6f16",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/since",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/trading-signals",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "9375e9be5cea6f16",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/verify-seller",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "ad41718f61ecdee3",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/verify-seller/cached",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/whale-alerts",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "9375e9be5cea6f16",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/whale-flow",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "9375e9be5cea6f16",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/api/v1/whaleflow",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "9375e9be5cea6f16",
+      "post_status": 405,
+      "post_requirement_digest": null,
+      "verdict": "dropped",
+      "get_error": null,
+      "post_error": null
+    },
+    {
+      "route": "/mcp",
+      "get_status": 402,
+      "get_is_a_402_challenge": true,
+      "get_requirement_digest": "bbc2de064ec1e48d",
+      "post_status": 400,
+      "post_requirement_digest": null,
+      "verdict": "other_400",
+      "get_error": null,
+      "post_error": null
+    }
+  ]
+}
