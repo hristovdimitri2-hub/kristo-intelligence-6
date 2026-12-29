@@ -216,7 +216,7 @@ UPTIME_MEASURED_TO = "2026-10-19"
 #:
 #: The x402 protocol version lives beside it in the manifest and is a different
 #: thing; it is not this.
-SERVICE_VERSION = "6.3.2"
+SERVICE_VERSION = "6.3.3"
 
 
 def _sample_disclaimer(endpoint: str) -> str:
