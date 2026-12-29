@@ -264,16 +264,19 @@ block lives at `server._meta`, and the first read looked at the entry's top leve
 absent: a read that finds nothing is not proof of an empty entry.* **The recipe, with the two ways the
 old one was wrong, is corrected in `docs/REGISTRY_STATUS.md` item 3.**
 
-**What the next session should not have to rebuild:** *nine tools now sit in `_tools/` (gitignored, one
+**What the next session should not have to rebuild:** *eleven tools now sit in `_tools/` (gitignored, one
 purpose each) — `gh_state.py` (every open PR of ours anywhere, and the last word on every thread we are
 party to), `gh_pr_checks.py`, `gh_why_red.py` (**reviews, inline review comments, and whether a red run
 ever started a job**), `gh_pr_patch.py` (the diff, which is what settles "was it actually done"),
 `gh_file.py` (read or write one file at a ref, with a refusal when the local copy is byte-identical),
 `gh_api.py`, `token_shape.py` (a token's shape against somebody else's regex, without printing the
-token), `who_am_i.py` (**which account each line of the token file acts as**), and `gh_post.py` (**the
-only writer: one comment, from a file, classic token outside our repositories, and the comment read
-back afterwards**).* **`gh_state.py` and `gh_why_red.py` exist precisely because the defect they found
-was invisible to the readers that came before them.**
+token), `who_am_i.py` (**which account each line of the token file acts as**), `gh_post.py` (**the only
+writer: one comment, from a file, classic token outside our repositories, and the comment read back
+afterwards**), `discovery_card.py` (**what our `/.well-known/x402` and `/openapi.json` actually publish,
+counted, so a directory's smaller number can be tested against ours**), and `unpaid_probe_all.py` (**
+every declared resource called with no payment, to check each answers a challenge at the published
+price**).* **`gh_state.py` and `gh_why_red.py` exist precisely because the defect they found was
+invisible to the readers that came before them.**
 
 **Two things about the credentials were read rather than assumed, and one of them was assumed wrong
 for a fortnight.** *`who_am_i.py` answers `/user` with each line separately: **both lines are the same
@@ -302,6 +305,23 @@ advertised window came back 401 `authorization window too long`), and **what is 
 reconcile after a failed paid call is the attempt, the layer with no public record**.* **Posted
 `8188976127` at 14:36Z, read back out of the API at 2,927 characters, byte-identical to what was
 sent.**
+
+**And the question that was not asked -- how a stranger's directory sees us -- was answered by reading
+one, which found a number that is true and a picture that is not.** *`sealkeeper.run` lists the x402
+service twice: **Silver SEAL, owner verified** (GitHub `hristovdimitri2-hub` claimed 26 Nov, plus a file
+proof on our own domain), **uptime 100%**, 28 unpaid tests in 7 days, latency **216 ms median and
+2,213 ms p95**, wallet **proven**, "no price or wallet change in 30 days" -- and **"5 endpoints"**.* **Our
+own `/.well-known/x402` declares 13 resources and 7 aliases, and its `endpoints[]` array carries all
+thirteen with `url`, `method`, `name`, `description` and `accepts`; the five on their page are five of our
+six $0.005 routes plus our $0.01 route.** *So the page a buyer reads shows a service whose dearest call is
+one cent, while the same buyer reading our card sees two $0.25 routes and two $25 routes.* **The two
+readings that settle it are both new and both are reads rather than arguments: `discovery_card.py` counts
+what we publish to every directory at once, and `unpaid_probe_all.py` calls all thirteen with no payment
+-- because the possibility that had to die first was ours, that the other eight answer nothing at all.**
+*They answer.* **This is §CR's defect in the opposite direction** -- *mcptry shows only the dearest tool,
+this one only the cheapest five routes, both sentences true, neither one a price list* -- *and it is §CM's
+argument for real payments stated better than §CM stated it. §CS went to `hello@sealkeeper.run` (**not**
+the `mg.` subdomain the original arrived from), **0 bounces**, read back out of `[Gmail]/Enviados`.*
 
 ---
 

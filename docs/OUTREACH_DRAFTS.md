@@ -6412,6 +6412,79 @@ in one line with a figure the recipient can fetch.* **What it does not do:** *it
 is dishonest — it says what the number is a measurement of, which is the difference between a
 disagreement and a finding.*
 
+## CS. SealKeeper (Carl) — their own page says 5 endpoints for a service whose card declares 13 (29.12.2026)
+
+**To:** `hello@sealkeeper.run` — *his reply came from there. The original letter came from
+`hello@mg.sealkeeper.run`; the `mg.` host is the sending subdomain, and a reply aimed back at it is aimed
+at the campaign rather than at him.*
+
+**Subject:** `Re: Should Testbench test your paid endpoints? — your page says 5, and our card declares 13`
+
+**Why this letter exists.** *On 29.12.2026 their public listing for our x402 service was read from the
+outside for the first time: **Silver SEAL, owner verified** (GitHub `hristovdimitri2-hub`, claimed 26 Nov,
+plus a file proof on our own domain), uptime **100%**, 28 unpaid tests in 7 days, wallet **proven**, "no
+price or wallet change in 30 days" — **and "5 endpoints".** Our `/.well-known/x402` declares **13
+resources and 7 aliases**, and its `endpoints[]` array carries all thirteen with `url`, `method`, `name`,
+`description` and `accepts`.* **The five on their page are the cheap tier: five of our six $0.005 routes
+plus our $0.01 route.** *Nothing above $0.01 appears, so a buyer reading that page sees a service whose
+dearest call is one cent, while the card beside it declares two $0.25 routes and two $25 routes.*
+
+**This is §CM's argument stated better than §CM stated it, and §CM is what asked for the standing to make
+it.** *It is also the same defect class as the mcptry badge (§CR), in the opposite direction: a
+directory's summary is a sample of the price list, and the sample reads as a property of the service. One
+directory shows only our dearest tool; the other shows only our cheapest five routes; both sentences are
+true, and neither is our price list.*
+
+```
+Carl,
+
+One measurement from your own page, because it is the kind of thing Testbench is being
+built to catch, and this time it is about us.
+
+Your listing for kristo-intelligence-api.onrender.com says "5 endpoints". Our
+/.well-known/x402 declares 13 resources and 7 aliases, and the endpoints[] array in that
+same file carries all thirteen with url, method, name, description and accepts. The five
+your page shows are five of our six $0.005 routes plus our $0.01 route.
+
+So a buyer reading your page sees a service whose most expensive call is one cent. The
+two $0.25 routes and the two $25 routes are not there, and those are the ones where a
+wrong answer costs a buyer something. I cannot tell from outside whether five is a cap
+you chose or a truncation. If it is a cap I would like to understand the reason, because
+the effect is that a directory's summary becomes a sample, and the sample reads as a
+property of the service.
+
+It is the same shape as a badge on another directory that says "From $0.25 a call"
+because their weekly probe happened to call our dearest tool. Both sentences are true and
+neither is our price list.
+
+For Testbench the practical consequence: if unpaid testing is capped, cap it on cost but
+not on the top of the range. The failures we can measure live on the paid path, and the
+expensive path is where they are worth the most to find. A cheap route tested daily will
+not find what a $25 route tested monthly will.
+
+One more thing, since you publish it: your record against us is 216 ms median and
+2,213 ms p95 over 28 unpaid calls. The p95 is real and it is ours -- a cold start is a
+paid customer's first impression. Most directories publish the median only. Thank you for
+the percentile.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *one measurement taken from their own published page, one question about the mechanism, and
+one consequence for the design decision they asked us about — which is the whole outstanding debt of
+§CM's "happy to be in the first cohort". The word about the p95 is not flattery and is load-bearing: it is
+the one figure on their page that costs us something, and naming it is what makes the rest of the letter a
+reading rather than a pitch.*
+
+**What this letter does not do:** *it does not accuse them of hiding our prices and it does not ask to be
+moved up their list. It asks whether the five is a cap — a question answerable in one line — and either
+way the fix is theirs.*
+
+**SENT 29.12.2026 14:45:19Z** — *read back out of `[Gmail]/Enviados` (To `hello@sealkeeper.run`, subject
+verbatim), **0 bounces** on the 24-hour read-back. The bounce bucket was checked separately, because an
+address on a domain can send and not receive.*
+
 
 
 
