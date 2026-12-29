@@ -413,11 +413,24 @@ findings; they have been open for eight weeks and are carried here so they stop 
     verify the address and the check is the read-back plus a bounce sweep.* **Nothing is owed to us and
     nothing is asked of the owner; if a `delivered` field ships, the offer to be the first listing that
     publishes its own unflattering number stands** → #178.
-18. **A letter of ours is in Gmail's retry queue, and a delay is not a delivery** — *`contact@pharoscortex.com`
-    answered `421 4.4.2 Delivery to contact@pharoscortex.com failed temporarily` and Gmail is retrying for 67
-    more hours (delay notice 29.12 18:19Z). It is the §CQ sample delivery.* **No action until it lands or
-    fails permanently; recorded so that a future session reading `[Gmail]/Enviados` does not conclude it
-    arrived** → #10.
+18. **A letter of ours is deferred in Gmail's queue, and the diagnosis says wait rather than resend.**
+    *The §CQ sample delivery to `contact@pharoscortex.com` (sent 15:47Z) drew a delay notice at 18:19Z:
+    `421 4.4.2 Delivery to contact@pharoscortex.com failed temporarily`, with Gmail retrying for up to **67
+    hours** more.* **Measured the same evening, and each fact changes what to do about it:**
+    * their MX is **`mx1.forwardemail.net`** (secondary `1984.is`) — a **forwarding** service, so a `4xx`
+      plausibly means the forwarding *destination* was unavailable rather than that we are unwelcome;
+    * **our IP is accepted at RCPT** (`2.1.5 Accepted`) — *and so is a nonsense address, because the domain
+      is **catch-all**, so a positive result proves the server takes mail for the domain and not that the
+      mailbox exists* (the probe tool's catch-all check said exactly that on its first real use);
+    * **their web host does not answer** — `pharoscortex.com`, `www.` and `api.` all resolve to
+      `89.126.252.27` and time out on 443 from here, which is consistent with a hosting-side problem rather
+      than with anything about us;
+    * **we hold exactly one address for them**, `contact@pharoscortex.com`, and it is the same address their
+      19.12 letter came from — so there is no second route, which is better known now than when the notice
+      turns permanent.
+    **Action: none.** *Gmail keeps retrying, and a resend through the same path would add a duplicate when
+    the deferral clears — a second send is not a delivery check. If it fails permanently, the fallback is
+    their x402 endpoint once it answers again, or the original thread* → #10, #179.
 
 ---
 
