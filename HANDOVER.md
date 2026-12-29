@@ -550,6 +550,25 @@ Circle form answers **HTTP 401 to an anonymous caller** (twice, with a browser u
 the redirect chain), the whole 66KB documentation index contains no contact address at all, and every value
 is therefore prepared in `docs/CIRCLE_INTAKE_SUBMISSION.md` for the owner's browser.*
 
+**And the deploy was verified rather than announced, which is the only part of a payment-rail change that
+counts.** *`scripts/verify_live_rails.py` polls the deployed service and refuses to accept a cache or a
+guess: three attempts after the push, the third answered with **`['eip155:8453', 'eip155:5042']`**.*
+
+* **The Base entry on the live service is byte-identical to the pre-Arc literal — `True`**, compared
+  against the same constant the test suite refuses edits to.
+* **The authoritative `PAYMENT-REQUIRED` header carries both rails and agrees with the body** — *so a client
+  that reads only the header, which is the documented path, sees the second rail too.*
+* **The discovery card carries both rails on all 13 endpoints and all 7 aliases.**
+* **All 13 declared routes still answer 402 unpaid, with 13 of 13 amounts read out of the header and 0
+  mismatches** (`scripts/unpaid_probe_host.py` against our own host) — *the paid path's offer is intact,
+  and the tool that measures it reads the header first because the day it did not, it reported 54 of 54
+  routes unpriced about a host that publishes every price in one.*
+
+*Bounded by what it cannot show, as always: a matching 402 proves a route is declared and enforced, not that
+a paid call delivers — and on Arc that end has still never been exercised, because the first Arc settlement
+has not happened yet.* **That is the honest state of the rail: offered, settleable, priced at zero for the
+first thousand calls, and unproven until somebody pays on it.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
