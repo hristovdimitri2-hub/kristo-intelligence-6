@@ -111,13 +111,17 @@ without the owner awake.*
 
 * **The submission could not be made from here, and that is a measurement rather than a preference.**
   *`https://forms.gle/7YFzvdmMcn1JH5tF6` redirects to a `docs.google.com/forms/d/e/1FAIpQLSe…/viewform`, and
-  that URL answers **HTTP 401 Unauthorized to an anonymous caller — measured twice, with a browser
-  user-agent**, after following the redirect chain explicitly.* **The whole Circle developer documentation
-  index (66KB of `llms.txt`) contains no `mailto:`, no `support@` and no `contact` line at all, so there is
-  no alternative channel to use instead of a Google session.** *Every value the form asks for is prepared in
-  **`docs/CIRCLE_INTAKE_SUBMISSION.md`**, with the payout address read from `config` rather than typed, and
-  the verification is one command afterwards: `python scripts/circle_discovery.py --are-we-in-it`, which
-  looked for us by wallet, host and name and read zero on all three before the submission.*
+  **that form is never served to an anonymous client — measured three times:** a bare request answered
+  **HTTP 401**, a later attempt answered **401** again, and one browser-like request answered **HTTP 200
+  with 1.25MB of HTML that contained no `entry.` field ids and no form renderer at all**, which is a sign-in
+  wall and not the form.* **No field could be read, so no submission could be built.** *An earlier wording
+  said "401 to an anonymous caller" — the first measurement, not the whole one.* **The whole Circle developer
+  documentation index (66KB of `llms.txt`) contains no `mailto:`, no `support@` and no `contact` line at
+  all, so there is no alternative channel to use instead of a Google session.** *Every value the form asks
+  for is prepared in **`docs/CIRCLE_INTAKE_SUBMISSION.md`**, with the payout address read from `config`
+  rather than typed, and the verification is one command afterwards:
+  `python scripts/circle_discovery.py --are-we-in-it`, which looked for us by wallet, host and name and read
+  zero on all three before the submission.*
 * **Arc shipped, additively and with the Base entry proved unchanged.** *See `HANDOVER.md` §FG for the
   engineering record: a second `accepts[]` entry behind the first, settlement through Arclight's open
   facilitator, the network recorded on every ledger row and in the public pin, and a test that refuses any

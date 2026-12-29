@@ -219,17 +219,18 @@ immediately."* Everything here is an answer owed to a named person or a clock al
     payout onboarding.*** **The first three are ours and the fourth is a payout account with the owner's
     identity and bank behind it, so the listing stays exactly as it is until he decides whether he wants
     fiat payouts at all** → #15, #170.
-14. **Circle's Agent Marketplace: the submission is prepared and the form refuses a script — it needs the
-    owner's browser, and that is measured rather than assumed.** *The intake link redirects to
-    `docs.google.com/forms/d/e/1FAIpQLSe…/viewform`, which answers **HTTP 401 Unauthorized to an anonymous
-    caller** (twice, with a browser user-agent, after following the redirect chain), and the whole 66KB
-    Circle documentation index contains **no `mailto:`, no `support@` and no contact line at all** — so
-    there is no alternative channel.* **Every value is ready in `docs/CIRCLE_INTAKE_SUBMISSION.md`**, with
-    the payout address read from `config` rather than typed. *Verification afterwards is one command:
-    `python scripts/circle_discovery.py --are-we-in-it`, which looked for us by wallet, host and product
-    name and read zero on all three before the submission.* **Context, measured 29.12.2026: their catalogue
-    holds 3,829 listings from 57 providers, three of which hold 75% of them, only 3.2% carry an output
-    schema, and we are in none of it** → #175.
+14. **Circle's Agent Marketplace: the submission is prepared and the form is never served to an anonymous
+    client — it needs the owner's browser, and that is measured rather than assumed.** *The intake link
+    redirects to `docs.google.com/forms/d/e/1FAIpQLSe…/viewform`, measured three times: **HTTP 401** to a
+    bare request, **401** again later, and once **HTTP 200 with 1.25MB of HTML carrying no `entry.` field
+    ids and no form renderer** — a sign-in wall, not the form, so no field could be read and no submission
+    could be built.* **The whole 66KB Circle documentation index contains no `mailto:`, no `support@` and no
+    contact line at all** — there is no alternative channel. **Every value is ready in
+    `docs/CIRCLE_INTAKE_SUBMISSION.md`**, with the payout address read from `config` rather than typed.
+    *Verification afterwards is one command: `python scripts/circle_discovery.py --are-we-in-it`, which
+    looked for us by wallet, host and product name and read zero on all three before the submission.*
+    **Context, measured 29.12.2026: their catalogue holds 3,829 listings from 57 providers, three of which
+    hold 75% of them, only 3.2% carry an output schema, and we are in none of it** → #175.
 15. **Arc as a second accepted network — SHIPPED 29.12.2026, additively and with the Base entry proved
     unchanged.** *A second `accepts[]` entry behind the first (`eip155:5042`, Arclight's USDC, the same
     `payTo`, the domain `{"name": "USDC", "version": "2"}` which is deliberately not Base's `USD Coin`),

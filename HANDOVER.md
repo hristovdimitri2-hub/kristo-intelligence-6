@@ -546,9 +546,14 @@ the EIP-712 `extra` for months and clients signed against the wrong domain.** Th
 `_x402_challenge_core` for every endpoint and every alias, so the two views can disagree only if the builder
 is wrong.* *Twenty new guards cover all of it, and the full envelope is verified live after the deploy.*
 **The intake submission itself could not be made from here and that is measured rather than preferred:** *the
-Circle form answers **HTTP 401 to an anonymous caller** (twice, with a browser user-agent, after following
-the redirect chain), the whole 66KB documentation index contains no contact address at all, and every value
-is therefore prepared in `docs/CIRCLE_INTAKE_SUBMISSION.md` for the owner's browser.*
+Circle form is never served to an anonymous client — **measured three times**: a bare request answered
+**HTTP 401**, a later attempt **401** again, and one browser-like request answered **200 with 1.25MB of HTML
+that carried no `entry.` field ids and no form renderer at all**, which is a sign-in wall and not the form.*
+**No field could be read and no submission could be built, and the whole 66KB documentation index contains
+no contact address to use instead** — *so every value is prepared in `docs/CIRCLE_INTAKE_SUBMISSION.md` for
+the owner's browser. The first wording of that paragraph said "401 to an anonymous caller", which was the
+first measurement and not the whole one; the correction is in the file rather than only in this summary,
+because a claim narrowed to the attempt that happened to work is the defect this project keeps finding.*
 
 **And the deploy was verified rather than announced, which is the only part of a payment-rail change that
 counts.** *`scripts/verify_live_rails.py` polls the deployed service and refuses to accept a cache or a

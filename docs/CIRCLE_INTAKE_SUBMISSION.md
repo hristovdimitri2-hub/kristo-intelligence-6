@@ -3,9 +3,13 @@
 **Why this file is a block and not a sent form.** *The owner approved the submission on 29.12.2026. The
 route is the intake form their own "Get listed" page names — `https://forms.gle/7YFzvdmMcn1JH5tF6`,
 redirecting to a `docs.google.com/forms/d/e/1FAIpQLSeVGlFm-rglBEd8nPqWTdbg2XIe8jY7dd43iFC-FhP2WANQvQ/viewform`
-— and that form answers **HTTP 401 Unauthorized to an anonymous caller, measured twice with a browser
-user-agent.** *It wants a Google session, so it is not a scripted submission from here; it is a person
-with a browser, and the person is the owner.* **No alternative channel exists:** the whole Circle developer
+— and **that form is never served to an anonymous client.** *Measured three times:* **HTTP 401 to a bare
+request**, **HTTP 401 again on a later attempt**, and **once HTTP 200 to a browser-like request whose 1.25MB
+body contained no `entry.` field ids and no form renderer at all** — *a sign-in wall rather than the form.*
+**No field could therefore be read, and a submission could not be built, let alone sent: it is a person with
+a browser, and the person is the owner.** *The first wording of this paragraph said "answers 401 to an
+anonymous caller", which was the first measurement and not the whole one; the three attempts above are what
+the record keeps.* **No alternative channel exists:** the whole Circle developer
 documentation index (66KB of `llms.txt`) contains **no `mailto:`, no `support@`, no `contact` line at all**,
 and the seller page names only the form.
 
