@@ -65,6 +65,17 @@ and nothing it must guess.*
   output" read as "never sent" while the letter sat in the folder.* **A reader that silently narrows
   itself and says nothing is indistinguishable from a reader that found nothing, and the same is true
   of a guard that has never been seen to refuse.** *State what was examined, and how much was not shown.*
+  **Its fifth instance, 29.12.2026, is the one where the narrowing cost a red commit:** *`doc_language_
+  audit.py` read `git ls-files`, a new session document was still untracked, the local run printed
+  **"markdown files with Cyrillic: 0"** and the committed-tree job in CI refused the push for the same
+  file twenty minutes later.* **Both statements were true and only one of them was about the repository.**
+  *The tool had carried a docstring warning about exactly this since 21.12 — and that was its **second**
+  firing, which is the argument that a warning written down twice is not a guard: the audit now prints how
+  many markdown files it did **not** examine, and an untracked, non-exempt document holding Cyrillic fails
+  the local run and is named on a `not-English-untracked` line.* **The same defect arrived twice in one
+  session from two tools written by the same hand** — *`scripts/unpaid_probe_host.py` announced "54 of 54
+  routes with no amount parsed" about a host that publishes every amount in a header it was not reading* —
+  *which is why the habit is a habit and not an incident.*
 * **A file that cannot be parsed cannot report on itself.** *On 28.12.2026 a duplicate key in
   `.github/workflows/weekly.yml` was accepted by every local YAML reader and refused by GitHub, which
   answered with a run of 0.0 seconds and no jobs -- a failure with nothing in it to read.* **So the
@@ -452,6 +463,17 @@ entry.* **And the tool's second defect was caught before the commit rather than 
 `scripts/` where the measurably reproducible tools live, and `tests/test_unpaid_probe_host.py` now fails if
 it moves back.* **A re-run instruction that points at a gitignored directory is the same defect as a
 documented command that cannot be run.**
+
+**And the push that carried all of it was red, which is recorded here rather than only fixed.** *`40e44d3`
+went to main and CI refused one job — **Document language (English)** — while the same audit had printed
+"markdown files with Cyrillic: 0" locally, because the new session document was still untracked when the
+local run happened and `doc_language_audit.py` reads `git ls-files`.* **The two statements were both true
+and only one of them was about the repository, so the fix went into the tool rather than into the file
+alone:** *the Cyrillic is translated with the reason stated in the file; the audit now prints how many
+markdown files it did **not** examine; an untracked, non-exempt document holding Cyrillic fails the local
+run and is named on a `not-English-untracked` line; and `tests/test_doc_language_audit_scope.py` runs the
+real tool as a subprocess and creates-and-deletes a probe file, so the guard is **seen to refuse** rather
+than described.* **`c7ab75b` carries the fix and is green; suite 2241 → 2244.**
 
 ---
 
