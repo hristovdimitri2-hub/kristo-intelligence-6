@@ -6183,6 +6183,139 @@ Dimitri
 **What this letter does not do:** it does not mention our endpoints by name and it does not ask him for
 anything. *A product question answered with a sales line is a question that will not be asked again.*
 
+## CQ. Pharos — the sample, produced and settled, ten days late and with the reason (29.12.2026)
+
+**To:** `contact@pharoscortex.com` — *the settled sample §CD promised and did not carry.*
+
+**Subject:** `The sample, produced and settled on Base, with its digest and its transaction`
+
+**Why it exists, and the delay is the first thing in it:** *§A8 of our own audit records that §CD sent
+the live 402 challenge and called it the sample.* **The sample this project specified was one real paid
+call with its body, digest and settlement transaction — and it could not be produced, because the route
+the package named costs $0.01 and the buyer wallet plus the gas wallet together held $0.008807.**
+*So the honest sample sat unproduced for ten days, and the only way to have produced it would have been
+an unexplained outflow from the published `payTo` receiver, which is a worse thing to do to a number we
+ask strangers to check.*
+
+**What the delay taught, and it is in the letter because the recipient needs it:** *being the buyer is
+what found the defect.* **Our own challenge publishes `maxTimeoutSeconds: 60`, and a client that signs
+exactly that was refused twice out of two — 401, "authorization window too long" — because the clock here
+runs 0.40 seconds ahead of the service's and a buyer signs against its own clock.** *The refusal then
+told the buyer "the facilitator did not settle this in time, retry the same signed authorization",
+which was both the wrong cause and advice that keeps failing.* **A sample that nobody can buy is not a
+sample, and we only learned it by trying to buy one.**
+
+**And the licence contradiction is resolved the same day, in `PHAROS_PACKAGE.md`:** *two documents each
+called themselves "the licence note" and granted different rights; the one that was sent is the one that
+governs, and the unsent draft is withdrawn rather than left beside it.*
+
+```
+Pharos,
+
+On 19 December I sent you the challenge and said the sample with a digest and a settlement would
+follow. It took ten days, and the reason is worth one sentence: producing a real sample costs the
+price of the route, and the route I had named in my own notes was more than the buyer wallet held.
+So this is the real thing, produced today, and it is the route I told you to point an agent at.
+
+WHAT WAS BOUGHT
+
+  GET https://kristo-intelligence-api.onrender.com/api/v1/since   $0.005
+  paid from our own buyer wallet to our own receiver, on Base.
+
+THE SETTLEMENT -- all of this is on Base and you can read every line of it yourself:
+
+  transaction   0xf7dedbd9e0e9a7715f8b797535a1e76c7fcddc6947d5b3e3c50bd87cd7a188f1
+  block         76798784   status 1
+  event         AuthorizationUsed(authorizer, nonce) -- the EIP-3009 field that identifies a
+                PAYMENT rather than merely a transfer of USDC
+    authorizer  0xe50c5212e8211639c49276dA190E248B83935763     (our buyer wallet)
+    nonce       0xfdd9f1cb57472c47f2070f3be09979c88c440849afa6eaf96339092fc3f474f0
+  transfer      5000 atomic = 0.005000 USDC, buyer -> 0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844
+  explorer      https://basescan.org/tx/0xf7dedbd9e0e9a7715f8b797535a1e76c7fcddc6947d5b3e3c50bd87cd7a188f1
+
+THE CHALLENGE IT WAS PAID AGAINST, verbatim:
+
+  {"x402Version": 2, "error": "payment_required", "accepts": [{
+     "scheme": "exact", "network": "eip155:8453", "amount": "5000",
+     "payTo": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "maxTimeoutSeconds": 60, "extra": {"name": "USD Coin", "version": "2"}}]}
+
+  Fetch /api/v1/since yourself and compare it line for line. If it does not match, that is a
+  defect and I want to hear it -- it is not a difference of opinion.
+
+THE BODY AND ITS DIGEST, and the whole artifact is public so you can check it without me:
+
+  https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main/docs/PHAROS_SAMPLE.json
+
+  sha256   e6ae28ff7434e334ac7ef8dc1a4a58d3f44a0878c911e7660aa6ae22b362fd66
+  bytes    2762
+  sent    2026-12-29T13:15:31Z    the service's own record  2026-12-29T13:15:33.381594+00:00
+
+  {"first_call":false,"new_events":{"onchain_sales":1,"whale_flows":0},
+   "next_call":"Calling again returns the delta from the settlement this answer belongs to, so
+   each call is scoped to the gap before it.","ok":true,
+   "payer":"0xE50c5212e8211639c49276dA190E248B83935763","read":"delta","routes_bought":9,
+   "satisfies":"the second call: this answer is about the routes YOU have already bought, not
+   about the market in general","served_by":"/api/v1/since","settlements_by_you":50,
+   "since":"2026-12-29T13:15:33.381594+00:00", ...}
+
+  That is abridged for reading only. The file above carries the body exactly as served, in a
+  field called body_exactly_as_served, and the digest is over THAT string and not over the file
+  -- JSON escapes it, so hashing the file will not reproduce the number. To check it:
+
+    python -c "import json,hashlib;d=json.load(open('PHAROS_SAMPLE.json'));b=d['response']['body_exactly_as_served'];print(hashlib.sha256(b.encode()).hexdigest(), d['response']['sha256'])"
+
+  Two identical hashes means the bytes I have published are the bytes the service sent.
+
+AND THE ONE THING THIS DOES NOT PROVE, because it is the half people skip: this is our own money
+paid to our own receiver. It proves the rail moved and the service answered. It proves nothing
+about whether the signal is good, nothing about demand, and nothing about anyone else's
+willingness to pay -- and the artifact says so in its own words, in a field named
+"what_this_does_not_prove", which travels with the sample rather than in a footnote.
+
+THE PRICE AND THE ARITHMETIC, unchanged: /api/v1/since is $0.005 a call. Polling it every five
+minutes is about $43 a month against a $1,000 principal, which is 4.3% and too much for a data
+line; hourly is about $3.60; and an on-change poll is what the route is built for. So $3-14 a
+month is the honest band.
+
+AND A DEFECT I FOUND BY BEING THE BUYER, because you would have hit it in an afternoon. That
+challenge above publishes "maxTimeoutSeconds": 60, and the client I wrote signed exactly that --
+validBefore = now + 60. Our own service refused it. HTTP 401, "authorization window too long:
+validBefore=... > now+60s", twice out of two, because the clock on this machine runs 0.40
+seconds ahead of the service's and a buyer signs against its own clock. So the limit we publish
+was not usable as published, by exactly the skew a buyer cannot see. Two things were wrong and
+both are fixed today: the checker now accepts the published window plus a named clock-skew
+allowance, and the refusal no longer reports a window problem as a facilitator timeout and tells
+the buyer to retry the same signature -- which cannot work, because the same signature keeps the
+same window. The general advice still stands for any seller, including us: sign a margin below
+whatever window is published.
+
+THE LICENCE, exactly as in my last letter and unchanged: read the responses, store them, act on
+them, pass them to your systems and clients, commercially and inside a product of your own, with
+no attribution and no per-seat limit. What you may not do is resell the raw responses as a market
+data feed to third parties, or present them as your own generated signals. Everything else is
+permitted. There is nothing to sign and nothing to revoke.
+
+Nothing in this letter asks you for anything. If you do point an agent at /api/v1/since, you
+would be the first caller that polls us rather than reads us once -- and the second call is where
+that route starts being worth what it costs.
+
+Dimitri
+Kristo Intelligence
+```
+
+**Register:** *the sample delivered as a measurement rather than a description, and the ten-day delay
+given as our own arithmetic rather than as an excuse; the whole artifact published at a raw URL with the
+exact one-line check, and the digest's own limit stated (it is over the body as served, not over the
+file); the settlement given with the EIP-3009 `AuthorizationUsed` nonce rather than a bare transfer, so
+the reader can tell a payment from a movement of USDC; what the sample does not prove said in the letter
+as well as in the artifact; and the defect we found by being the buyer disclosed with its measurement,
+its two wrong halves and the fix.* **What it does not do:** *it does not claim the ten days were
+unavoidable — the route named in our own package was the expensive one, and that was our own drafting
+error.*
+
+
 
 
 

@@ -63,7 +63,7 @@ a mismatch is visible before anyone believes the list.
 | 7 | Wait on Handora's answer to the three questions | `docs/OPEN_TASKS.md:56-58,235` | third party | 9 days old 28.12 | **open** |
 | 8 | Add more endpoints to the Handora shelf, or delist | `docs/OPEN_TASKS.md:170-173` | us | listing live 28.12 | **open** |
 | 9 | Send Tickspan the free receiver report promised in §CI | `docs/OPEN_TASKS.md:65-67`; `docs/AUDIT_OUTGOING_CLAIMS_28DEC2026.md:129-136`; `docs/TASKS_CONSOLIDATED_20DEC.md:98` | us | their case arrived 19.12 05:18 | **open** |
-| 10 | Send Pharos the sample and the licence note | `docs/OPEN_TASKS.md:68-70`; `docs/PHAROS_PACKAGE.md:3`; `docs/AUDIT_OUTGOING_CLAIMS_28DEC2026.md:121-127` | us | promise was "the same day" | **open** |
+| 10 | Send Pharos the sample and the licence note | `docs/OPEN_TASKS.md:68-70`; `docs/PHAROS_PACKAGE.md:3`; `docs/AUDIT_OUTGOING_CLAIMS_28DEC2026.md:121-127` | us | promise was "the same day" | **done 29.12** (`docs/PHAROS_SAMPLE.json`, sent as §CQ; ten days late and the reason was our own wallet arithmetic) |
 | 11 | Reply to Redzad's 30-day-late probe request | `docs/OPEN_TASKS.md:71-73,239`; `docs/POSTED/reply_redzad.md:1-44` | third party (their word) | asked 28.11, answered 28.12 11:26Z | **done (stale in `docs/OPEN_TASKS.md:71`)** |
 | 12 | Run the ingest-side GET/POST measurement promised to minia2auk | `docs/OPEN_TASKS.md:74-77,242`; `docs/POSTED/reply_minia2auk.md:9` | us | 18 days old 28.12 | **open** |
 | 13 | Decide whether to keep or drop the Obols trial | `docs/OPEN_TASKS.md:78-79`; `docs/AUDIT_OUTGOING_CLAIMS_28DEC2026.md:202` | us | their note 18.12 | **open** |

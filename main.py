@@ -30,6 +30,7 @@ import time
 import json
 import secrets
 import hmac
+import re
 import hashlib
 import base64
 import binascii
@@ -7975,6 +7976,11 @@ _PAYMENT_REJECTIONS = (
     ("receiver",
      "The signed `to` address does not match this route's `payTo`. Sign the "
      "`payTo` from the challenge you fetched."),
+    ("window too long",
+     "The signed authorization is valid for longer than the challenge allows. Sign a "
+     "shorter window -- `validBefore` within `maxTimeoutSeconds` of YOUR clock, which "
+     "this service tolerates plus a few seconds of clock skew -- and retry. Retrying "
+     "the SAME signature keeps failing until its window shrinks."),
     ("timeout",
      "The facilitator did not settle this in time. Retry the same signed "
      "authorization; it is idempotent."),
@@ -7993,9 +7999,19 @@ def _payment_rejection_message(reason: str) -> str:
     The fallback is the OLD wording, deliberately: if the reason carries none of the
     substrings above then we genuinely do not know which it is, and listing them is
     the honest answer. A test asserts that the balance case leads with the balance.
+
+    The needles are matched on WORD BOUNDARIES, and that is a fix rather than a
+    refinement. Plain `needle in reason` matched `timeout` inside `maxTimeoutSeconds` --
+    a word that appears in the reason for a window that is too long. So a buyer who
+    signed exactly the window we publish was told "the facilitator did not settle this
+    in time, retry the same signed authorization", which is both the wrong cause and
+    advice that keeps failing: the same signature keeps the same window. Measured on the
+    live service 29.12.2026, twice. A cause is now matched as a word, so one cause's
+    text can no longer be found inside another's.
     """
     lead = next((text for needle, text in _PAYMENT_REJECTIONS
-                 if needle in (reason or "").lower()), None)
+                 if re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(needle),
+                              (reason or "").lower())), None)
     if lead:
         return (lead + " Our 'reason' field carries the exact string we were "
                 "given: " + str(reason) + ".")

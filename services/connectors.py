@@ -197,6 +197,26 @@ def decode_payment_payload(header_value):
 # от договореното. Валидира се спрямо ВРЕМЕТО НА СЪРВЪРА.
 _MAX_AUTH_WINDOW_SECONDS = 60
 
+# Clock skew, and why the buyer cannot pay without it (measured 29.12.2026).
+#
+# The client signs `validBefore = ITS clock + maxTimeoutSeconds`. We check against OUR
+# clock. So a client whose clock runs ahead of ours by more than its own round trip is
+# refused -- for signing exactly what we publish. Measured on the live service: our test
+# host's clock is 0.40s AHEAD of the service's, and a signature built on the published
+# 60s was refused 2 times out of 2, while the identical code with 55s was served. The
+# refusal is not a bad signature: the published limit is simply unusable as published.
+#
+# Ten seconds is deliberately more than any sane clock skew and small enough to be
+# meaningless as a replay bound: an authorization is single-use on chain by its nonce,
+# so the seconds of skew close nothing that the nonce does not already close. Read the
+# allowance as part of the published tolerance, not as a relaxation of it.
+_AUTH_WINDOW_CLOCK_SKEW_SECONDS = 10
+
+#: The upper bound actually enforced, and the ONLY place it is formed.
+_AUTH_WINDOW_ENFORCED_SECONDS = (
+    _MAX_AUTH_WINDOW_SECONDS + _AUTH_WINDOW_CLOCK_SKEW_SECONDS
+)
+
 
 def precheck_payment_payload(payload: dict, requirements: dict):
     """
@@ -277,11 +297,14 @@ def precheck_payment_payload(payload: dict, requirements: dict):
             problems.append(
                 f"authorization not yet valid: validAfter={valid_after} > now={now}"
             )
-        # б2: горна граница на прозореца (maxTimeoutSeconds=60)
-        if valid_before > now + _MAX_AUTH_WINDOW_SECONDS:
+        # б2: горна граница на прозореца. The published maxTimeoutSeconds PLUS the clock-skew
+        # allowance, because the buyer signs against its own clock and cannot read ours.
+        if valid_before > now + _AUTH_WINDOW_ENFORCED_SECONDS:
             problems.append(
                 f"authorization window too long: validBefore={valid_before} > "
-                f"now+{_MAX_AUTH_WINDOW_SECONDS}s (maxTimeoutSeconds)"
+                f"now+{_AUTH_WINDOW_ENFORCED_SECONDS}s (maxTimeoutSeconds="
+                f"{_MAX_AUTH_WINDOW_SECONDS}s + {_AUTH_WINDOW_CLOCK_SKEW_SECONDS}s "
+                f"clock-skew allowance). Sign a shorter window."
             )
     except (ValueError, TypeError):
         problems.append("validAfter/validBefore are not integers")

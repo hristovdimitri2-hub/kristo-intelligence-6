@@ -107,8 +107,11 @@ standing state; this block is the plan.
    a `file:line`* → C3, C4, C8, C12, C18, C20, #2, #27, #99.
 4. **Tickspan — the free receiver report, written from data we already hold.** *Promised in §CI on 21.12
    and not sent; the case was theirs, unprompted* → #9.
-5. **Pharos — the sample and the licence note, which `PHAROS_PACKAGE.md` says are "PREPARED, NOT SENT"
-   against a promise of "the same day"** → #10.
+5. **Pharos — DONE 29.12: the sample is produced and sent.** *`docs/PHAROS_SAMPLE.json` holds one real
+   settled call on Base with its body, digest, tx and EIP-3009 nonce, sent as §CQ. The package named the
+   wrong route at twice the price we held, and two documents both called themselves "the licence" — both
+   corrected in `PHAROS_PACKAGE.md`. Producing it found the clock-skew and needle defects on the money
+   path, fixed the same day* → #10.
 6. **minia2auk — the ingest-side number.** *Probe a sample of GET rows against a synthesized POST default
    and count what it would have dropped; their argument is checkable and ours was not* → #12.
 7. **Sipiteno — prepare the 05.01 statement, both ways, with the six settled-never-delivered calls named
@@ -145,7 +148,10 @@ immediately."* Everything here is an answer owed to a named person or a clock al
 3. **Tickspan — the free receiver report §CI promised, 10 days.** *They supplied the case unprompted (one
    receiver across six domains, 554 transfers, five domains at the same $0.05); the report was promised
    and never sent* → #9.
-4. **Pharos — the sample and the licence note, written and NOT SENT.** *§CD promised "the same day"* → #10.
+4. **Pharos — DONE 29.12, ten days after the promise and with the reason.** *§CD sent the challenge and
+   called it the sample; the settled sample is now real and sent as §CQ. **The delay was our own
+   arithmetic:** the package named a $0.01 route while the buyer and gas wallets held $0.008807, so it
+   could not have been produced without an unexplained outflow from the published receiver* → #10.
 5. **minia2auk — a substantive reply owed, 19 days** (`wg-domain-discovery` #19). *Their ingest-side
    argument is stronger than ours was, and **the reply is a number, not agreement*** → #12.
 6. **The 30-day stop rule was due to be evaluated on 19.12.2026 and no evaluation exists anywhere.**

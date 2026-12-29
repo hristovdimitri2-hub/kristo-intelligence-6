@@ -127,6 +127,15 @@ neither figure is quoted again.*
   was verbatim: 'they go out the same day you tell me where to send them.'"* What §CD actually sent was the
   live 402 challenge, which is not the sample the package specifies (one real paid call, body digest, tx hash).
 - **Action:** the sample costs us $0.01 to produce — send it, or record that the promise was narrowed.
+- **RESOLVED 29.12.2026, ten days late.** *`docs/PHAROS_SAMPLE.json` is a real settled call —
+  `/api/v1/since` at $0.005, tx `0xf7dedbd9…88f1`, block 76798784, EIP-3009 `AuthorizationUsed` nonce
+  `0xfdd9f1cb…74f0`, `sha256 e6ae28ff…fd66` re-derived from the stored body before the file was written —
+  and it went out as **§CQ**.* **The $0.01 in that action line was itself the reason for the delay:** the
+  buyer and gas wallets held **$0.008807** between them, and the package's named route was the expensive
+  one. *The route was changed to the one the package's own arithmetic is about, and the second defect this
+  audit class exists to catch was found by doing it: two documents each called themselves "the licence
+  note" and granted different rights — one internal use, one commercial use inside the licensee's own
+  product. Only §CD was ever sent, so the wider grant governs; the unsent draft is withdrawn.*
 
 ### A9. Tickspan — the free receiver report we offered and never ran
 - **Letters:** §CF (19.12) *"if you want to see the shape first, say so and I will send one real report

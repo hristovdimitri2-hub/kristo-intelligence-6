@@ -83,6 +83,27 @@ and nothing it must guess.*
   replaced rather than satisfied: the day's plan stays a minute's read, and completeness moved to a
   checker that refuses. To have shortened the tables instead would have kept the test green and made its
   claim false.*
+* **A needle matched inside the very word that names another cause.** *On 29.12.2026 a buyer signing
+  exactly the window we publish was refused with "authorization window too long … (maxTimeoutSeconds)",
+  and the message we returned led with "the facilitator did not settle this in time. Retry the same
+  signed authorization; it is idempotent." The needle `timeout` was matched inside `maxTimeoutSeconds`,
+  so the window cause was reported as the facilitator cause -- **and the advice was not merely wrong but
+  unfollowable, because the same signature keeps the same window.** Causes are matched on word
+  boundaries now, and a test asserts both directions: the window refusal must not claim a timeout, and a
+  real timeout must still find its message.*
+* **A limit the publisher cannot honour is not a limit; it is a coin flip with a number on it.** *The
+  same day, the same route: the 402 publishes `maxTimeoutSeconds: 60`, and a client signing
+  `validBefore = its clock + 60` is checked against OUR clock. Our test host's clock runs 0.40 seconds
+  ahead of the service's, so the published window was refused twice out of two and the same code signing
+  55 seconds was served. **The published term was unusable as published, and nothing anywhere said by
+  how much.** The checker now accepts the published window plus a named clock-skew allowance, and a test
+  removes the allowance to prove the allowance is what admits the buyer.*
+* **Two documents can both be "the licence", and then a party does not know what it holds.** *On
+  29.12.2026, preparing the Pharos package, `PHAROS_PACKAGE.md` §1 and outreach section §CD each carried a
+  one-paragraph licence and they granted different rights -- one internal use and its agents, the other
+  commercial use inside the licensee's own product. **Only §CD was ever sent, so the wider grant is the
+  one that governs**; the unsent draft was withdrawn rather than left beside it. *A licence is stated
+  once; the second copy is the defect.**
 
 ---
 
@@ -108,6 +129,38 @@ the **external ledger** differently (17/$0.501, 16/$0.491, 15, 0.326 USDC, 12/$3
 the **refusal census** differently, because a rolling window was being quoted as a property. *Neither is
 a lie; both are a figure without its window, which is the same thing to a reader.* Every one is now a
 numbered row with a single canonical figure to point at.
+
+---
+
+## §FF — The sample that was promised, and the two defects that producing it found
+
+**On 29.12.2026 the Pharos sample stopped being a description and became a measurement.**
+`docs/PHAROS_SAMPLE.json` holds **one real paid call**: `/api/v1/since` at $0.005, paid from our own
+buyer wallet to our own receiver, on Base --
+
+* **the body, byte for byte**, with `sha256 e6ae28ff…fd66` recomputed from the stored string before the
+  artifact was written, so the digest in the file is a check rather than a claim;
+* **the settlement**: tx `0xf7dedbd9…88f1`, block 76798784, status 1, and the EIP-3009
+  `AuthorizationUsed` nonce `0xfdd9f1cb…74f0` -- *the field that distinguishes a payment from a transfer,
+  which is why it travels beside the hash*;
+* **the challenge it was paid against**, including the price, the `payTo` and `maxTimeoutSeconds`.
+
+**The ten days it was late were our own arithmetic, not bad luck.** `PHAROS_PACKAGE.md` named
+`/api/v1/signal` at **$0.01**; the buyer and gas wallets together held **$0.008807**, so the route the
+package specified could not have been sampled at all without moving money out of the published `payTo`
+receiver. *The route was changed to the one the package's own arithmetic is about, at half the price, and
+the package now says why.*
+
+**And producing it found two defects, both on the money path, both fixed the same day.** *The first is
+the clock skew and the second is the needle collision; both are named in §FD, because both are classes
+rather than incidents.* **What made them findable was being the buyer:** a seller cannot see a window it
+never had to sign. *`tests/test_the_published_window_is_usable.py` holds seven tests, and one of them
+deletes the fix to prove the others are measuring it.*
+
+**The dependency that remains, stated rather than implied:** the sample proves the rail moved **our own
+money to our own receiver.** *It proves nothing about demand, and the artifact says so in a field called
+`what_this_does_not_prove` that travels with it.* **The one measure is unchanged: one payment from an
+address that is not ours, for something expensive, by 20.01.2027.**
 
 ---
 

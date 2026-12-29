@@ -1,0 +1,59 @@
+{
+  "route": "/api/v1/since",
+  "buyer_wallet": "0xE50c5212e8211639C49276dA190E248B83935763",
+  "challenge": {
+    "resource_url": "https://kristo-intelligence-api.onrender.com/api/v1/since",
+    "amount_atomic": 5000,
+    "amount_usdc": 0.005,
+    "pay_to": "0xB4FcF8ef52b5DC275924AeD2baE94FE6cb7fC844",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "max_timeout_seconds": 60,
+    "window_we_signed": 55
+  },
+  "response": {
+    "http_status": 200,
+    "bytes": 2762,
+    "sha256": "e6ae28ff7434e334ac7ef8dc1a4a58d3f44a0878c911e7660aa6ae22b362fd66",
+    "body_exactly_as_served": "{\"first_call\":false,\"new_events\":{\"onchain_sales\":1,\"whale_flows\":0},\"next_call\":\"Calling again returns the delta from the settlement this answer belongs to, so each call is scoped to the gap before it.\",\"ok\":true,\"payer\":\"0xE50c5212e8211639C49276dA190E248B83935763\",\"read\":\"delta\",\"routes_bought\":9,\"satisfies\":\"the second call: this answer is about the routes YOU have already bought, not about the market in general\",\"served_by\":\"/api/v1/since\",\"settlements_by_you\":50,\"since\":\"2026-12-29T13:15:33.381594+00:00\",\"what_this_is\":\"The change since YOUR last settlement: how many whale transfers and how many on-chain sales have been recorded since then, plus the routes you have bought and when.\",\"what_this_is_not\":\"Not a market summary and not a live feed. It reports only the two event streams named in `new_events`, over the window since your own last call; it does not re-read the chain, and it does not include anything that changed before your first payment to us.\",\"your_routes\":[{\"endpoint\":\"/api/v1/since\",\"paid_at\":\"2026-12-29T13:15:33.381594+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/v1/signal\",\"paid_at\":\"2026-12-29T13:12:43.013180+00:00\",\"usdc\":0.01},{\"endpoint\":\"/api/stats\",\"paid_at\":\"2026-12-17T07:24:36.008033+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/stats\",\"paid_at\":\"2026-12-17T07:24:30.525790+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/stats\",\"paid_at\":\"2026-12-17T07:24:25.771149+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/v1/whale-alerts\",\"paid_at\":\"2026-12-17T07:24:07.142156+00:00\",\"usdc\":0.01},{\"endpoint\":\"/api/stats\",\"paid_at\":\"2026-12-17T07:23:47.559361+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/v1/verify-seller\",\"paid_at\":\"2026-11-27T18:54:31.872922+00:00\",\"usdc\":0.05},{\"endpoint\":\"/api/v1/verify-seller\",\"paid_at\":\"2026-11-27T18:13:14.934144+00:00\",\"usdc\":0.05},{\"endpoint\":\"/api/v1/verify-seller\",\"paid_at\":\"2026-11-27T18:10:50.483917+00:00\",\"usdc\":0.05},{\"endpoint\":\"/api/v1/signal\",\"paid_at\":\"2026-11-25T08:00:55.752545+00:00\",\"usdc\":0.01},{\"endpoint\":\"/api/bot-status\",\"paid_at\":\"2026-11-25T07:59:52.051711+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/v1/signal\",\"paid_at\":\"2026-11-25T07:37:48.005696+00:00\",\"usdc\":0.01},{\"endpoint\":\"/api/v1/signal\",\"paid_at\":\"2026-11-25T07:24:03.794523+00:00\",\"usdc\":0.01},{\"endpoint\":\"/api/v1/signal\",\"paid_at\":\"2026-11-25T07:23:37.898826+00:00\",\"usdc\":0.01},{\"endpoint\":\"/api/sales\",\"paid_at\":\"2026-11-24T12:56:53.433224+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/v1/signal\",\"paid_at\":\"2026-11-24T07:51:08.554496+00:00\",\"usdc\":0.01},{\"endpoint\":\"/api/arb/opportunities\",\"paid_at\":\"2026-11-24T07:51:01.530584+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/bot-status\",\"paid_at\":\"2026-11-24T07:02:41.508429+00:00\",\"usdc\":0.005},{\"endpoint\":\"/api/v1/verify-seller\",\"paid_at\":\"2026-11-24T06:52:02.268981+00:00\",\"usdc\":0.05}]}\n"
+  },
+  "settlement": {
+    "tx_hash": "0xf7dedbd9e0e9a7715f8b797535a1e76c7fcddc6947d5b3e3c50bd87cd7a188f1",
+    "explorer": "https://basescan.org/tx/0xf7dedbd9e0e9a7715f8b797535a1e76c7fcddc6947d5b3e3c50bd87cd7a188f1",
+    "block": 76798784,
+    "block_timestamp": 1798550132,
+    "status": 1,
+    "relayer": "0x97AcCe27D5069544480BDe0F04D9F47d7422a016",
+    "authorizer": "0xe50c5212e8211639c49276da190e248b83935763",
+    "authorization_nonce": "fdd9f1cb57472c47f2070f3be09979c88c440849afa6eaf96339092fc3f474f0",
+    "transferred_atomic": 5000,
+    "transferred_usdc": 0.005,
+    "lookup_error": null,
+    "read_error": null
+  },
+  "what_this_proves": [
+    "that one real payment settled on Base and the seller served a body in return",
+    "that the bytes served can be re-hashed and compared with sha256 above",
+    "that the price and payTo in the challenge are the ones published"
+  ],
+  "what_this_does_not_prove": [
+    "that the signal is good, or that the engine is correct",
+    "that the seller's own record agrees with the chain in general: this is one call"
+  ],
+  "terms_as_published_vs_as_usable": {
+    "published": "maxTimeoutSeconds=60 in the 402 above",
+    "what_we_signed": "validBefore = now + 55s",
+    "why_not_equal": "On 29.12.2026 two calls that signed exactly the published 60s were refused with HTTP 401 and the reason 'authorization window too long: validBefore=... > now+60s (maxTimeoutSeconds)'. The seller's clock is 0.40s AHEAD of the service's own, so a buyer signing the advertised window is refused whenever its request lands inside that skew. The published limit is therefore not usable as published; a real buyer must sign a margin below it. This sample signs a 55s window for that reason, and the refusal is recorded rather than hidden."
+  },
+  "request_sent_at": "2026-12-29T13:15:31Z",
+  "request_sent_at_note": "read immediately before the paid request, so it precedes the server's own record of the settlement by the round trip",
+  "server_recorded": {
+    "settled_at": "2026-12-29T13:15:33.381594+00:00",
+    "read": "delta",
+    "settlements_by_you": 50,
+    "routes_bought": 9,
+    "this_route_paid_at": [
+      "2026-12-29T13:15:33.381594+00:00"
+    ]
+  }
+}
