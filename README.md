@@ -170,6 +170,13 @@ LangChain and any MCP-compatible client:
 | `get_onchain_sales` | Real on-chain sales history (USDC transfers) | 0.005 |
 | `get_bot_status` | Telegram bot integration status | 0.005 |
 | `get_arbitrage_opportunities` | Cross-DEX arbitrage spreads on Base | 0.005 |
+| `get_demand_census` | The demand side of this service's own ledger: who reached a 402, every attempt by outcome, payers by class | 0.25 |
+
+*Eight tools, and the list is derived from `X402_PRICE_MAP` — it said seven until 29.12.2026, missing the
+census, which is the dearest tool and the one a buyer-side reader most wants.* `/api/v1/endpoint-demand`,
+`/api/v1/verify-seller/cached`, `/api/v1/since`, `/api/v1/receiver-check` and `/api/v1/census-delta` are
+paid **routes but not MCP tools**: the registry's publisher block has a hard 4,096-byte cap and the
+`tools` array is full, so they are published in `/mcp.json`'s `http_endpoints_extra` instead.
 
 Each tool advertises its x402 price inline, so an agent can decide and pay
 without reading docs.
@@ -264,7 +271,7 @@ blockchain/wallet.py     # Base wallet, USDC transfers, on-chain verification
 scripts/                 # On-chain recon tools, demo agent, E2E helpers
 examples/demo_agent/     # Public reference x402 client
 docs/                    # Audit reports, recon findings, outreach docs
-tests/                   # Test suite (2219 tests)
+tests/                   # Test suite (2225 tests)
 ```
 
 ## Verification
@@ -278,7 +285,7 @@ tests/                   # Test suite (2219 tests)
   canonical v2 challenges (CAIP-2 `eip155:8453`, atomic units, bazaar schema)
 - **23/23 adversarial audit** (mystery-agent simulation, 2026-08-29 — a dated
   snapshot; see the banner in `docs/MYSTERY_AGENT_REPORT.md`)
-- **2219 automated tests** in this repository
+- **2225 automated tests** in this repository
 
 ## Docs
 

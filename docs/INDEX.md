@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 **How to tell that a copy is stale:**
 - `HANDOVER.md` **is the public POINTER, not the record.** The full chronological record --
   **24,967 lines** -- is in **`kristo-intelligence-data`** (private), moved there on
-  **2026-12-19**. The pointer itself is **95 lines**, and this line is the freshness check:
+  **2026-12-19**. The pointer itself is **126 lines**, and this line is the freshness check:
   *if it names a repository, a record length and a move date, it is current; if any of the three is
   missing, the pointer has gone stale and a reader cannot tell what they are holding.*
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
@@ -89,7 +89,7 @@ built.*
 | if you want | read |
 |---|---|
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
-| **the whole history and decisions** | **`HANDOVER.md`** — the public POINTER at the private record, 86 lines |
+| **the whole history and decisions** | **`HANDOVER.md`** — the public POINTER at the private record (its length is stated once, in §0 above) |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
@@ -204,14 +204,14 @@ built.*
 
 | file | lines | what it is |
 |---|---|---|
-| `main.py` | ~13300 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
+| `main.py` | ~13350 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
 | `config.py` | ~300 | Single source for prices, recipient, network. Normalizes EIP-55 |
 | `services/connectors.py` | ~1650 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
-| `integrations/dashboard_store.py` | ~5350 | Postgres: ledger, gate events, sales |
-| `app/blueprints/discovery.py` | ~6050 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
+| `integrations/dashboard_store.py` | ~5400 | Postgres: ledger, gate events, sales |
+| `app/blueprints/discovery.py` | ~6100 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 2219 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 2225 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the

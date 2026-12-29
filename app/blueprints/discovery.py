@@ -192,8 +192,8 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2219
-SUITE_LAST_RUN = "2026-12-28"
+SUITE_TESTS_PASSED = 2225
+SUITE_LAST_RUN = "2026-12-29"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
 #: counter. It lives here, next to the suite figures and for the same reason: the
@@ -2832,9 +2832,11 @@ def _retype_bazaar_for_mcp(extensions, tool, name: str,
     WHY IT IS NEEDED AT ALL. `_x402_challenge_core` is shared with the HTTP path
     deliberately, so it emits `info.input = {type: "http", method: "GET",
     queryParams: {}}`. Measured live: the CDP catalog carries 515 resources with
-    `type: "mcp"`, and our seven MCP tools were none of them — an MCP tool that
+    `type: "mcp"`, and our eight MCP tools were none of them — an MCP tool that
     advertises `type: "http"` is not an MCP resource, so it cannot be found by an
-    agent searching the MCP half of the catalog.
+    agent searching the MCP half of the catalog. (It said "seven" until 29.12.2026,
+    when the number was derived rather than remembered: `_mcp_tools` has served
+    eight since the census was promoted, and README.md said seven for as long.)
 
     The `example` is the part Coinbase singles out: it is passed as the tool's
     `arguments`, and "if the example is missing or the tool returns success

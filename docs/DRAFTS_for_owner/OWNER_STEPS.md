@@ -185,7 +185,7 @@ Coinbase акаунт).
 **„What it does"** (таб Profile) и натисни **Save profile**:
 
 ```
-Paid x402 API on Base: trading signals, whale flow, arbitrage, on-chain sales, pre-payment seller verification and a demand census. Nine routes, $0.005 to $0.25, USDC, no signup. Route figures say what they are: the arbitrage profit is an upper bound (gas deducted, swap fees and price impact not), and a signal's reasoning names the measured 24-hour move and the baseline it rests on.
+Paid x402 API on Base: trading signals, whale flow, arbitrage, on-chain sales, pre-payment seller verification and a demand census. 21 charged paths — 14 products and 7 buyer-worded aliases — $0.005 to $25, USDC, no signup. Route figures say what they are: the arbitrage profit is an upper bound (gas deducted, swap fees and price impact not), and a signal's reasoning names the measured 24-hour move and the baseline it rests on.
 ```
 
 **Странична бележка, която им прави чест:** страницата казва *„Claiming never changes a rating or hides

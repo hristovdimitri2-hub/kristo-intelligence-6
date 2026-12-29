@@ -1,5 +1,15 @@
 # The reply to `axveritasprotocol` on PR #4508 — ready to paste
 
+> **SUPERSEDED 29.12.2026 — DO NOT PASTE THIS. There is nothing owed here.**
+> This draft answers the question they asked on **11.12**, and that answer was **already posted on
+> 18.12** (comment `7848671560`): it adopted their 37-characters-to-29 finding into item 5 of the
+> document, quoted the wording, and named their case as the evidence. **They replied to that on 13.12 and
+> we spoke last.** Two things in the status line below are also wrong as of 29.12:
+> **the classic token CAN post to `x402-foundation/x402`** (measured 11.12, comment `7628767482`), and
+> **the six failing checks on this PR are fork/infra noise, not ours** — six runs, each with zero jobs and
+> no log, none of them reading `docs/`, with four unrelated forks in the identical state.
+> *Kept as the record of what was asked and how it was answered, not as a paste.*
+
 **Where:** https://github.com/x402-foundation/x402/pull/4508#issuecomment-7606555963 — a question asked on
 our own documentation PR, 11.12.2026 01:30 UTC.
 **Status:** ready. **Not posted:** the fine-grained token this project holds can act only inside

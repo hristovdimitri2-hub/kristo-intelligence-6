@@ -161,9 +161,19 @@ anyone remembers them. It was committed as `8eca9a1` and pushed as "only docs". 
 | what pins a document | the test |
 |---|---|
 | the dated rows in `docs/OPEN_TASKS.md` | `tests/test_open_tasks_file.py` |
+| every open task still being *in* `docs/OPEN_TASKS.md` | `scripts/check_task_coverage.py`, exercised by `tests/test_the_consolidated_list_cannot_drop_a_task.py` |
 | the derived numbers in `docs/INDEX.md` | `tests/test_index_is_not_stale.py` |
 | the suite size in `README.md` and `/validation` | `tests/test_visibility_seo.py` |
 | English, in every committed document | `scripts/doc_language_audit.py` |
+
+**And the 29.12.2026 rebuild is the second time this lesson was applied on purpose.** The list was
+rebuilt from a cited inventory of **179 rows** (`docs/TASK_INVENTORY_29DEC2026.md`), every row is cited
+back in the list as `→ #N`, and the checker refuses when one is missing — *rather than trusting that a
+careful rewrite kept them all, which is what `8eca9a1` was.* **The other half of that rebuild: the
+"short enough to read in a minute" bound moved from the whole file to the day's plan**, because a file
+holding every task cannot also be short, and shortening it to satisfy the old bound would have done the
+dropping the owner forbade. *A bound that passes because it stopped measuring the thing is worse than no
+bound.*
 
 **So the rule is: push only after the gates are green ON THE COMMIT YOU ARE PUSHING.** The gates are
 **every job in `.github/workflows/ci.yml`**, and the local form of all five is:

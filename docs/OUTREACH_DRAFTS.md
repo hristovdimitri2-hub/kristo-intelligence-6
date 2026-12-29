@@ -6150,5 +6150,39 @@ write their spec. *Both are real questions and both are the second letter.* The 
 was asked, because a founder who says "reply with 1, 2 or 3" is a founder who will read a long answer
 badly.
 
+## CN. AI Lounge (Ryan Allis) — the founder asked one question, and he reads every answer (29.12.2026)
+
+**To:** `ryan@lounge.ai`. **Subject:** `Re: One question`
+
+**Why this is answered rather than filed.** The mail is bulk by every header it carries — a Substack-style
+lifecycle send with a one-click unsubscribe — and it was surfaced only because its subject contains a
+question mark. *That marker was built on 28.12 precisely so that a founder's question stops being dropped
+as marketing, and Carl's letter was the case that produced it.* **The letter asks one question and says "I
+read every one", so the cost of answering is a sentence and the cost of not answering is a founder who
+asked us something and got silence.** *The owner's own rule of 25.12 is that a question put to us is
+answered immediately.*
+
+**The answer is the same gap this project measures all day, said from the buyer's side.** We sell
+pay-per-call endpoints; the market's only published figures are seller-side. *So the honest answer to
+"what would make this more useful" is the thing we ourselves cannot find, and it is not a favour to him
+to say so.*
+
+```
+Ryan,
+
+The one thing: members saying what they actually paid an AI service for, with the number.
+
+I sell pay-per-call endpoints to software agents, and every figure in that market comes
+from the seller's side. A room where the people buying this stuff say what they paid, in
+numbers, would be the first place I could read demand instead of supply.
+
+Dimitri
+```
+
+**Register:** *no link, no pitch, no attachment — he asked for a sentence and a sentence is what he gets.*
+**What this letter does not do:** it does not mention our endpoints by name and it does not ask him for
+anything. *A product question answered with a sales line is a question that will not be asked again.*
+
+
 
 

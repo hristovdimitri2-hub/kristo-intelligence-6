@@ -125,10 +125,45 @@ def test_the_record_points_at_the_list():
         "HANDOVER.md should point a reader at docs/OPEN_TASKS.md")
 
 
-def test_the_list_is_short_enough_to_read():
-    """If it stops fitting in a minute it has stopped doing its job."""
+def test_the_plan_at_the_top_is_short_enough_to_read():
+    """If the day's order stops fitting in a minute it has stopped doing its job.
+
+    THIS GUARD WAS REBUILT ON 29.12.2026, and the reason is the owner's own instruction of that
+    day: *"обединяваш абсолютно всички задачи, без да изтърваш нищо"* — consolidate absolutely
+    every task without dropping anything, because *"тия изтървания на нас ни костват всичко"*.
+    **A file that holds all 179 found items cannot also be short, and the old version of this
+    test bounded the whole file's table rows (<= 60) — which would now force exactly the
+    dropping he forbade.** So the proxy changed and the contract did not: *the PLAN stays a
+    minute's read, and completeness is guarded instead by a checker that refuses*
+    (`scripts/check_task_coverage.py`, exercised by
+    `tests/test_the_consolidated_list_cannot_drop_a_task.py`).
+
+    *A bound that passes because it stopped measuring the thing is worse than no bound; this
+    one still fails on a plan that grows into a document.*
+    """
     text = read(OPEN_TASKS)
-    rows = [line for line in text.splitlines() if line.startswith("|")]
-    assert len(rows) <= 60, (
-        "docs/OPEN_TASKS.md has %d table rows; it is meant to be short enough to read "
-        "in a minute — prune it rather than grow it" % len(rows))
+    assert "## TOMORROW" in text, "the list must carry a TOMORROW block: the day's order"
+    plan = text.split("## TOMORROW", 1)[1].split("\n## ", 1)[0]
+    steps = [line for line in plan.splitlines() if re.match(r"^\s*\d+\.\s", line)]
+    assert 3 <= len(steps) <= 12, (
+        "the TOMORROW plan has %d numbered steps; it is the part meant to be read in a "
+        "minute, so it stays between 3 and 12" % len(steps))
+
+
+def test_completeness_is_guarded_by_a_checker_that_can_refuse():
+    """The full list is long by the owner's instruction, so 'nothing was dropped' needs a guard.
+
+    *A promise of completeness is worth nothing; a checker that has been seen to refuse is
+    worth something.* This asserts the checker and its evidence file exist and are named here,
+    so neither can be deleted while the claim stays.
+    """
+    text = read(OPEN_TASKS)
+    checker = os.path.join(ROOT, "scripts", "check_task_coverage.py")
+    inventory = os.path.join(ROOT, "docs", "TASK_INVENTORY_29DEC2026.md")
+    assert os.path.isfile(checker), (
+        "scripts/check_task_coverage.py is what makes 'nothing was dropped' checkable")
+    assert os.path.isfile(inventory), (
+        "docs/TASK_INVENTORY_29DEC2026.md is the cited evidence the coverage checker reads")
+    assert "check_task_coverage.py" in text and "TASK_INVENTORY_29DEC2026.md" in text, (
+        "docs/OPEN_TASKS.md must name both the checker and the inventory it is checked against, "
+        "or a reader cannot tell that completeness was verified rather than asserted")

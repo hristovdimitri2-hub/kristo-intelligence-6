@@ -6,8 +6,9 @@
 `config.py` prices, the live 402 headers, and the Gmail mailbox (INBOX + all folders, read-only)
 crossed against `docs/OUTREACH_DRAFTS.md` (5927 lines, read in full).
 
-**Live catalogue today:** 14 canonical paid paths + 5 worded aliases = **19 charged paths**
-(`main.py:145-255`, `283-289`); `/api/v1/pulse.json` publishes **13 products and 5 aliases**
+**Live catalogue today:** 14 canonical paid paths + 5 worded aliases = **19 charged paths** —
+**corrected to 21 in the addendum below, which is the number to use** (`main.py:145-255`, `283-289`);
+`/api/v1/pulse.json` publishes **13 products and 5 aliases**
 from `/.well-known/x402`. Prices: `$0.005` (stats, sales, bot-status, arb, verify-seller/cached, since, /mcp),
 `$0.01` (signal, whaleflow), `$0.05` (verify-seller), `$0.25` (demand-census, endpoint-demand),
 `$25` (receiver-check, census-delta). Range **$0.005–$25**.
@@ -66,8 +67,9 @@ neither figure is quoted again.*
 - **True now / measured:** `/api/v1/settlement-classes` at 2026-12-28T10:18Z — `external` **16 distinct
   payers / 53 settlements / $0.491**; `clean_number` **250 settlements / $3.743**; third-party total
   **25 payers / 99 settlements / $0.703**. The 1,246,641 and 457 figures were a 30-day request-log window
-  that `request_log` retention has since rolled past; they cannot be re-derived (`OPEN_TASKS.md` P0.0
-  records the same class of loss: the published window's rows are gone).
+  that `request_log` retention has since rolled past; they cannot be re-derived (`OPEN_TASKS.md`, section
+  **P1 — the record and the numbers**, row **C9**, records the same class of loss: the published window's
+  rows are gone).
 - **Action:** do not re-quote 457/1,246,641/135 in any follow-up; quote the live `clean_number` with its date,
   and send the one-line correction to the recipients still in play.
 
@@ -227,8 +229,9 @@ Abdellah (closed 25.11), AI Agents Archive (bounced, no working channel), mcptry
    settle it.
 6. **The MCP manifest is itself inconsistent with the price map:** it omits `/api/v1/endpoint-demand`,
    `/api/v1/census-delta` and `/api/v1/refusal-census` (all of which are live, and two of which charge
-   $0.25/$25). I could not determine whether that is deliberate (MCP-surface-only) or drift; `OPEN_TASKS.md`
-   P0.3 asserts the manifest "has named nine routes since 26.11", which the live bytes do not show.
+   $0.25/$25). I could not determine whether that is deliberate (MCP-surface-only) or drift; the claim
+   that the manifest "has named nine routes since 26.11" is carried in **`OPEN_TASKS.md`, section P2
+   item 1** as an open question, and the live bytes do not show it.
 7. **x402apis' claim of "46 paid calls in 30 days"** (§BB) is unverifiable from our side by their own
    admission, and their figure is above what our ledger can produce — recorded, not resolved.
 8. **The "paying strangers: 16" figure** (`SESSION_2026-12-25`) versus the live `external 16` — close

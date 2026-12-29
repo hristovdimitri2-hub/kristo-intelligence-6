@@ -19,9 +19,11 @@ as a bounce, in a different mailbox, from a different sender — so a green "sen
 …" line is not evidence of delivery. That gap cost five messages on 25.11.2026:
 every reply to `ernest@nolimbsfighting.com` was accepted here and rejected there
 ("554 5.7.1 : Recipient address rejected: user … does not exist"), and the
-conversation carried on without them. `_tools/check_mail_delivery.py` reads the
-mailbox back over IMAP to see what actually arrived; run it after any batch of
-outreach, and add anything that bounced to `BOUNCED` below.
+conversation carried on without them. **`python scripts/inbox_digest.py --hours 24` reads the
+mailbox back over IMAP and prints a `BOUNCES` line** — run it after any batch of outreach, and
+add anything that bounced to `BOUNCED` below. *The remedy printed by this script used to name
+`_tools/check_mail_delivery.py`, which does not exist anywhere in this repository; a printed
+remedy that cannot be followed is worse than no remedy, so it now names the command that runs.*
 """
 import argparse
 import os
@@ -192,7 +194,8 @@ def main():
     print("sent to %s as %s" % (", ".join([args.to] + args.cc), user))
     print("NOTE: the server accepted it; that is not proof of delivery. A rejection "
           "at the far end arrives later as a bounce — read the mailbox back with "
-          "_tools/check_mail_delivery.py before trusting this line.")
+          "`python scripts/inbox_digest.py --hours 24` (its BOUNCES line) before "
+          "trusting this one.")
     return 0
 
 

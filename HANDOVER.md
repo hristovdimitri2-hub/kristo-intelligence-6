@@ -69,6 +69,37 @@ and nothing it must guess.*
   `.github/workflows/weekly.yml` was accepted by every local YAML reader and refused by GitHub, which
   answered with a run of 0.0 seconds and no jobs -- a failure with nothing in it to read.* **So the
   workflow files are checked before the push, by a test that is itself proved able to refuse.**
+* **A bound that passes because it stopped measuring the thing is worse than no bound.** *On 29.12.2026
+  the owner asked for every open task in one place, which made the existing guard "the list is under 60
+  table rows" a bound that would have forced exactly the dropping it was written to prevent. It was
+  replaced rather than satisfied: the day's plan stays a minute's read, and completeness moved to a
+  checker that refuses. To have shortened the tables instead would have kept the test green and made its
+  claim false.*
+
+---
+
+## §FE — The complete list, and the guard that says it is complete
+
+**On 29.12.2026 the owner asked for every open task consolidated in one place, *"without dropping
+anything"* -- and gave the reason this project keeps re-learning: *the droppings cost us everything.*
+So the consolidation was driven from a cited inventory rather than from memory:**
+
+* **`docs/TASK_INVENTORY_29DEC2026.md` -- 179 numbered rows**, each citing the `file:line` it was found
+  at, plus the **24 contradictions** and **27 dated promises** the sweep surfaced.
+* **`docs/OPEN_TASKS.md` -- the priority order over those rows**, citing every one of them.
+* **`scripts/check_task_coverage.py` -- the guard**, which refuses when a row has no home in the list.
+  *It refused twice while the list was being built -- 176 rows, then 26 -- which is the only reason its
+  "OK" is worth anything.*
+
+**And the honest limit, recorded where it will be read:** the sweep read the list-bearing documents in
+full but **searched `docs/OUTREACH_DRAFTS.md`** (6,154 lines) instead of reading it end to end. *So the
+179 rows are proof of what those documents say, not proof that nothing else exists.*
+
+**What the same sweep found about our own numbers, and it is the useful part:** five documents stating
+the **external ledger** differently (17/$0.501, 16/$0.491, 15, 0.326 USDC, 12/$3.52) and four stating
+the **refusal census** differently, because a rolling window was being quoted as a property. *Neither is
+a lie; both are a figure without its window, which is the same thing to a reader.* Every one is now a
+numbered row with a single canonical figure to point at.
 
 ---
 
@@ -91,4 +122,4 @@ contains other parties' material; and the delta archive, because it is the paid 
 
 ---
 
-*Last updated: 28.12.2026.*
+*Last updated: 29.12.2026.*

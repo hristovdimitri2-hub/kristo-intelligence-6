@@ -1,286 +1,487 @@
-# Open tasks
+# Open tasks — the consolidated list
 
-**The single list, in the order they are done.** Everything still open, who owns it, and what it
-waits on. `HANDOVER.md` is the record of what happened; `NEXT_ACTIONS.md` is the full work list.
-**This file is what is still owed** — a closed item is removed rather than struck through, and its
-history lives in `HANDOVER.md`. It is meant to be read in a minute, so it is rebuilt from the
-current state rather than appended to.
+**The single list, in the order they are done.** Everything still open, who owns it, and what it waits
+on. `HANDOVER.md` is the record of what happened; `docs/NEXT_ACTIONS.md` is the full history of the work.
 
-**This file is the STATE; `HANDOVER.md` is the HISTORY. Where they disagree, this file is right** —
-so it is the first thing touched when a task closes, and `HANDOVER.md` afterwards.
+**This file is the STATE; `HANDOVER.md` is the HISTORY. Where they disagree, this file is right** — so it
+is the first thing touched when a task closes, and `HANDOVER.md` afterwards.
 
-**There is one project and one list.** A finding that is not in this file or in `HANDOVER.md` is not
-a finding this project can act on.
+**There is one project and one list.** A finding that is not in this file or in `HANDOVER.md` is not a
+finding this project can act on.
 
-Last rebuilt: **2026-12-28** — *rebuilt, not amended: the previous rebuild was 17.12 and the
-stopgap block that carried the work since then has been folded in and deleted, as that block asked.*
+**How "nothing was dropped" is guaranteed rather than promised.** The owner's instruction of 29.12.2026,
+translated from the Bulgarian he said it in: *"when you finish all the tasks, you consolidate absolutely
+all of them without dropping anything — these droppings cost us everything; check everything backwards
+for what it was."* So this rebuild was driven from an exhaustive, cited inventory —
+**`docs/TASK_INVENTORY_29DEC2026.md`, 179 numbered rows, each with a `file:line`** — and **every row
+number appears in this file as `→ #N`**. `scripts/check_task_coverage.py` reads both files and refuses if
+a row has no home here, printing the two counts side by side. *A list that claims completeness and a
+guard that has never refused are both worth nothing; the guard was run red before it was believed.*
+
+Last rebuilt: **2026-12-29** — *a consolidation, not an amendment: the 179-row inventory was folded in
+whole, and the 24 contradictions it found are carried below with an owner each.*
 
 ---
 
 ## WHERE THIS STOOD WHEN IT WAS REBUILT, so the numbers below have a date
 
-* Measured 28.12.2026, live: **21 charged paths** — 14 products and 7 buyer-worded aliases — at
-  **$0.005 / $0.01 / $0.05 / $0.25 / $25**.
-* **17 paying strangers**; lifetime external revenue **$0.501** across 55 settlements, with the
-  service's own test traffic separated rather than mixed in. *The same two endpoints read **16 / 53 /
-  $0.491** at 10:18Z today, so a seventeenth stranger paid inside five hours.*
-* Refusal census, 30 days: **35 attempts, 15 settled, 20 refused**. `/validation` **2219/2219**.
-  Suite **2203 passed, 16 skipped** (2219 collected).
-* **And the finding that matters more than any of them:** four threads sat open in *this*
-  repository with no reply from us — a paid-pilot offer 19 days old, a free listing invitation, a
-  free audit offer from a correspondent we write to daily, and a green dependency bump. **The
-  mailbox had a reader and this tracker had none.** There is one now (`scripts/gh_threads.py`).
-  *A letter we answer in an hour and an issue we never open are the same letter from the other side.*
+* Measured 29.12.2026, live: **21 charged paths** — 14 products and 7 buyer-worded aliases — at
+  **$0.005 / $0.01 / $0.05 / $0.25 / $25**. `/validation` **2225/2225**. Suite **2209 passed, 16 skipped**
+  (2225 collected) — *six tests were added today: five for this file's coverage guard and one for the
+  plan bound, which is why the published number moved from 2219.*
+* **External revenue, lifetime: 17 payers / 55 settlements / $0.501.** The paywall's own `clean_number`
+  is **252 settlements / $3.753**; the third-party figure is **26 payers / 101 settlements / $0.713**.
+  *Three figures for three different questions, and the external one is the market.* **The five documents
+  that state this differently are reconciled below, because a number that lives in five places is a
+  number that is wrong in four of them** → C9.
+* Refusal census, 30 days: **35 attempts / 15 settled / 20 refused**.
+* **The four expired payer labels were re-measured today** and written back into
+  `scripts/competitor_recon.py`: `c59e` dormant for a fifth window; `54e1` fell on both halves at once
+  for the first time; `a19f`'s acceleration was real and November was its top; **`e3ba` now measures
+  3 receivers / 3 transfers / 0.022 USDC, which our own classifier reads as `human`** — its label is
+  kept for recognition, and the consequence is an open question below, not a decision taken quietly.
+* **And the standing finding:** the mailbox has had a reader since 28.11 and the *tracker* did not. There
+  is one now, and this file is it. *A letter we answer in an hour and an issue we never open are the same
+  letter from the other side.*
 
 ---
 
-## TIER 1 — THE PEOPLE WHO WROTE TO US. Nothing else outranks this.
+## FINISHED TODAY — 29.12.2026, so tomorrow does not start with them
+
+* **The four expired payer labels, re-measured and committed** (`00eb0f6`, suite read green first:
+  2203 passed / 16 skipped) → #47.
+* **The bulk-mail question mark**: a message that is bulk by every header but whose subject asks a
+  question is now marked rather than hidden — the fix that would have caught Carl's letter a day earlier,
+  with two tests, one of which pins the accepted cost → #25.
+* **Argus Lab closed** at issue #13 with the arithmetic, and the issue **closed** → #6.
+* **Redzad / Workflow Alpha answered** (`x402scan` #1340, comment `8185086183`) and their reply read in
+  full: the dead dispatcher route is confirmed gone, and **their 402 carries a real
+  `extensions.bazaar` output schema** — the first seller we have measured who does → #11, #33.
+* **Abdellah's thread is CLOSED on both sides** (`holistis/agent-receipt-verify#127`, completed): he
+  confirmed the run was 25.11 and the row's date stays, both of our corrections are in his `RESULTS.md`
+  verbatim, and every hash he publishes for our files matches. **This file has said otherwise for a day,
+  and that is exactly the class of mangled record the sweep exists to catch.**
+* **PR #4508's six red checks are NOT ours, and the reply that has been listed as an owner paste since
+  11.12 was already posted on 18.12.** *Measured today with the classic token: the six "jobs" are six
+  separate runs, each with **zero jobs and no log at all**; none of those workflows reads `docs/`, which
+  is the only thing our patch touches; and four unrelated forks sit in the identical state, stamped in
+  one batch this morning. `mergeable=blocked` is a merge gate — there are no required status checks.*
+  **So the correct action is nothing on the branch and nothing on the thread: we spoke last, on 18.12,
+  and the draft that still asks for the paste is the stale artifact** → #35, #64, C5.
+* **The owner's report for 28.12 was written, and the four expired payer labels were the last alarm it
+  raised** → #47.
+* **Four contradictions were closed by deriving the numbers instead of arguing about them:** the
+  charged-path count (**14 canonical + 7 aliases = 21**, enforced by
+  `tests/test_the_catalogue_has_one_size.py`), the MCP tool count (**eight**, which is why `README.md`
+  now lists the census tool it had been omitting), the published test count (**2225**, derived by
+  `scripts/bump_suite_count.py`), and the pointer length in `docs/INDEX.md`, which is now stated once
+  instead of twice with two different values. *And the sweep's own row 2 turned out to be the stale
+  half: `docs/PAYERS_MEASURED.md` had already been corrected, and the task list was still asking for
+  the fix — which is the same defect one layer up* → C3, C4, C12, C20, #2.
+* **`scripts/competitor_recon.py`'s label alarm is clean**: `remeasure_labels.py --check` passes on all
+  five labels for the first time since 22.12.
+* **The 179-row inventory itself** (`docs/TASK_INVENTORY_29DEC2026.md`) and the coverage guard — *the
+  first time this project can say "every task" and point at the evidence.*
+
+---
+
+## TOMORROW — 30.12.2026, in the order they are done
+
+**One day, ten things, and the order is the order of who is waiting.** The rest of this file is the
+standing state; this block is the plan.
+
+1. **Ernest — pay the 15.0001 USDC invoice, or write the one honest line that says why not.** *Five days
+   old, and he is the third party who has done the most for this project for the least money* → #1.
+2. **`x402-foundation/x402` #4508 — read the six failing jobs, fix what is ours, post the reply that is
+   already drafted.** *A red PR we are party to is a public fact about us, and the draft has been waiting
+   for a paste since 11.12* → #35, #64, C5.
+3. **The nine mechanical contradictions that put a false number in a document somebody will read or
+   paste** — the charged-path count, the MCP tool count, the test count, the two `OPEN_TASKS` section
+   citations that point at sections that do not exist, the `INDEX.md` pointer length, and the Ernest
+   invoice identity in `PAYERS_MEASURED.md`. *Each is a five-minute fix and each is currently a lie with
+   a `file:line`* → C3, C4, C8, C12, C18, C20, #2, #27, #99.
+4. **Tickspan — the free receiver report, written from data we already hold.** *Promised in §CI on 21.12
+   and not sent; the case was theirs, unprompted* → #9.
+5. **Pharos — the sample and the licence note, which `PHAROS_PACKAGE.md` says are "PREPARED, NOT SENT"
+   against a promise of "the same day"** → #10.
+6. **minia2auk — the ingest-side number.** *Probe a sample of GET rows against a synthesized POST default
+   and count what it would have dropped; their argument is checkable and ours was not* → #12.
+7. **Sipiteno — prepare the 05.01 statement, both ways, with the six settled-never-delivered calls named
+   individually.** *Doing it on 30.12 rather than 04.01 is the difference between a statement and an
+   excuse* → #3, #4.
+8. **The two external verifications that change decisions**: whether `402reviews` pays us or we pay them
+   (C2), and whether the `x402apis` listing is claimed (C14). *Both flip a decision from cost to channel,
+   and both are one page read* → #45, #79.
+9. **The owner's five pastes, in one sitting**: Glama §CK2, the AI Lounge launch form (free until 31.12),
+   and the three replies that are already written (Discord, `@xpayllc`, Reddit) → #29, #52, #55, #57,
+   #58, #59.
+10. **The GitHub sweep of every related repository** — the §0 duty, and the one that has twice found an
+    unanswered question a day late → #144.
+
+---
+
+## P0 — THE PEOPLE WHO WROTE TO US, AND THE THINGS WITH A DATE ON THEM
 
 **The owner's rule, 25.12.2026:** *"When someone writes to us, I consider it an obligation to answer
-immediately."* Everything in this tier is an answer owed to a named person, and the age is in days.
+immediately."* Everything here is an answer owed to a named person or a clock already running.
 
-1. **Ernest — an invoice, unpaid and unanswered, 4 days.** *His own letter of 24.12 15:12Z: 15.0001
-   USDC on Base to `0xEe523a51…2A3a`, with an access code.* **Measured on chain: no such transfer
-   exists in a 30-day window**, so the December order is not paid. The earlier invoice (15.0002, paid
-   01.12) is a **different** invoice and is settled. *We promised him a later payment on 28.11 and
-   then went quiet; the honest answer is either the payment or why not, today.*
-   **`docs/PAYERS_MEASURED.md` also describes that earlier payment as if it were this one — fix the
-   file even if he never reads it.**
-2. **Sipiteno — a reply owed, 2 days** (their letter 26.12 12:42Z), *plus* the **5 January statement
-   both ways**, which is now four days away and is the one dated deliverable with another party's
-   name on it. *We owe the delivery half: 6 settled calls never delivered, one of them a real
-   customer.* **Their free audit of us on 20.12 was acted on the same week — see TIER 2.**
-3. **Argus Lab — a paid-pilot offer, 19 days** (issue #13). *Answered 28.12: declined with the
-   arithmetic, and the reciprocal offer is the sealed record they can build from our free,
-   digest-bearing surfaces without our cooperation.* **Waiting on them.**
-4. **Handora — a free listing invitation, 9 days** (issue #15). *Answered 28.12 with a measurement
-   rather than a request: **every actionable link in their own invitation returns 404** — `/llms.txt`,
-   `/sell/x402` and `/.well-known/x402` — while the root answers 200 JSON.* **Waiting on them.**
-5. **Sipiteno's audit offer — 8 days** (issue #16). *Answered 28.12: the audit was already run on
-   20.12 and its findings are fixed and verified; the $99 Launch Sprint is declined with the
-   arithmetic — **$99 against $0.491 of external revenue is ~200×, and even against the $3.743 the
-   paywall has processed including its own test traffic it is ~27×**.* **The denominator is the
-   whole answer here: the same $99 is 27× or 200× depending on which figure is called "what the
-   market paid us", and only the external one is the market.**
-6. **Tickspan — the free receiver report §CI promised, 9 days.** *They supplied the case unprompted
-   (one receiver across six domains, 554 transfers, five domains at the same $0.05); the report was
-   promised and never sent.*
-7. **Pharos — the sample and the licence note, written and NOT SENT.** `docs/PHAROS_PACKAGE.md` says
-   **"Status: PREPARED, NOT SENT"** against §CD's *"they go out the same day"*. *The free 402
-   challenge was sent instead of the paid-call sample the package specifies.*
-8. **Redzad / Workflow Alpha — a direct ask, 30 days** (x402scan #1340). *They asked for one unpaid
-   probe of their route after fixing a settlement bug that reverted every payment, and said a
-   one-line measurement would help. Nobody replied.*
-9. **minia2auk — a substantive reply owed, 18 days** (wg-domain-discovery #19). *Their ingest-side
-   argument is stronger than ours was, and it is checkable: a synthesized POST default drops exactly
-   the GET services whose method nobody wrote down. **The reply is a number, not agreement** — probe
-   a sample of GET rows with the default and count what it would have dropped.*
-10. **Obols — a trial-end note of 18.12 with no letter in the record.** *Nothing owed if the trial
-    simply ended; the record should say which.*
+1. **Ernest — an invoice, unpaid and unanswered, 5 days.** *His letter of 24.12 15:12Z: 15.0001 USDC on
+   Base to `0xEe523a51…2A3a`, with an access code. **Measured on chain: no such transfer exists in a
+   30-day window.** The earlier invoice (15.0002, paid 01.12) is a different invoice and is settled.* **We
+   promised him a later payment on 28.11 and then went quiet; the honest answer is either the payment or
+   why not** → #1. *And `docs/PAYERS_MEASURED.md` describes the paid invoice as this one — fix the file
+   even if he never reads it* → #2, C8.
+2. **Sipiteno — the 05.01.2027 revenue statement, both ways, with the six settled-never-delivered calls
+   named individually.** *The one dated deliverable with another party's name on it, and the half we owe
+   is the delivery half* → #3, #4.
+3. **Tickspan — the free receiver report §CI promised, 10 days.** *They supplied the case unprompted (one
+   receiver across six domains, 554 transfers, five domains at the same $0.05); the report was promised
+   and never sent* → #9.
+4. **Pharos — the sample and the licence note, written and NOT SENT.** *§CD promised "the same day"* → #10.
+5. **minia2auk — a substantive reply owed, 19 days** (`wg-domain-discovery` #19). *Their ingest-side
+   argument is stronger than ours was, and **the reply is a number, not agreement*** → #12.
+6. **The 30-day stop rule was due to be evaluated on 19.12.2026 and no evaluation exists anywhere.**
+   *The owner adopted the rule himself: fewer than 3 distinct wallets in 30 days and we stop building new
+   endpoints. **Four canonical paid routes were added after the check date** — `/api/v1/verify-seller/cached`
+   (15.12), `/api/v1/since` (19.12), `/api/v1/receiver-check` (19.12), `/api/v1/census-delta` (20.12) — so
+   the rule was either met or broken and we did not look* → #169, C19.
+7. **`x402-foundation/x402` #4508 is `mergeable=blocked`, and six failing jobs are named against commit
+   `421c570`.** *Whether they are ours or fork-permission noise is not yet known, and "the PR is fine"
+   is not a claim this project makes without reading the log* → #35, #64, C5.
+8. **The 29.12 label expiry — met today** → #47.
+9. **The monthly census snapshot — an operator duty with no scheduled runner.** *The alarm that checks it
+   runs in no job, because no runner holds the private archive. A known recorded weakness rather than an
+   accident* → #19, #50.
+10. **The stale-claim correction to the ~20 recipients who still hold "seven paid routes, $0.005 to
+    $0.05"** — *false on both halves: 21 paths and a $25 ceiling. **Decision already recorded: no
+    broadcast**, because both stale figures understated us, so no recipient was misled about risk; the
+    correction goes out attached to the next letter to each. **The rule that does not bend: neither figure
+    is quoted again, and every future letter carries the live number with its window and its date*** →
+    #14, #15, #16.
+11. **tjxoals — the free receiver-check sample, owed before any payment.** *The one person who asked for
+    the newest product by name, and the sample costs us nothing but has to be sent before the invoice* →
+    #96.
 
 ---
 
-## TIER 2 — THE CATALOGUE, and it is the only number nobody else has published
+## P1 — THE RECORD AND THE NUMBERS: 24 contradictions and what closes each
 
-1. **The stale-claim corrections, and there are still ~20 recipients.** *Measured 28.12 by an audit
-   of our own outgoing claims (`docs/AUDIT_OUTGOING_CLAIMS_28DEC2026.md`):*
-   * **"seven paid routes, $0.005 to $0.05"** went to nine trust vendors, HIVE402, three funds and
-     the discovery working group. **False on both halves** — the surface is 21 paths and the ceiling
-     is $25. *Only PayAPI was ever corrected.*
-   * **"457 agents, twelve payments, 5.5 cents, 135 attempts"** — our own draft file admits it was
-     stale the day after it was sent, and no correction ever went out.
-   * **The refusal census figures** sent to PayAI (134 settled / 63 refused) read 15 / 20 live.
-   * **DONE WHERE IT WAS BEING READ — 28.12.** Every public thread this project is party to was
-     searched for the phrase itself rather than for the section it came from: **`x402scan` #1340**
-     carried it, in our comment of 24.11 (*"the new host and the seven routes"*), and **is corrected
-     in place** (comment `8149711821`, with the 24.11 → 28.12 table and the manifest as the
-     authority). The working-group thread **#19** (0 of 8 comments) and **`x402#4127`** (0 of 95)
-     never carried it — *the phrase was in our draft file far more often than on the page.*
-   * **DECISION — no broadcast, and the reason is recorded rather than assumed.** The ten emailed
-     recipients are cold (none has replied since 29.11), and **both** stale figures *understated* us:
-     seven routes instead of 21, five and a half cents instead of the live `clean_number`. So no
-     recipient was misled about what we are or about risk, and a correction that is an outreach
-     upside rather than a truth repair **goes out attached to the next letter to each rather than as
-     a broadcast to ten non-responders** — ten near-identical corrections buy nothing and spend the
-     attention the one live thread needs.
-   * **The rule that does not bend:** neither figure is quoted again, and every future letter carries
-     the live number **with its window and its date**.
-2. **A whole live thread is missing from the letter record.** *The Sipiteno / PaidByBots
-   "Payment-conformance scorecard" exchange of 25–26.12 — six inbound replies, a **15% revshare on
-   verified external calls we originate**, a live listing of 7 of our routes on PaidByBots, our 88/100
-   score, and the 5 January statement.* **Only a session file records it**, so any reader of
-   `OUTREACH_DRAFTS.md` alone does not know it happened. *Fix the record before it is relied on.*
-3. **The two defects an outside audit found most expensive are CLOSED AND VERIFIED — 28.12.**
-   * `/api/v1/whale-flow` and `/api/v1/arbitrage-radar` answered **404** while the routes behind them
-     answered 402. **Now 402 at the right price**, and published on both well-known documents.
-   * `/api/mcp/manifest` named **12 of the 21** charged paths — it had lost `/mcp` and
-     `/api/v1/endpoint-demand`. **Now 21 of 21**, with the aliases published from the same builder.
-   *Both have a guard that was proved against poisoned copies rather than assumed.*
-4. **The AI-vendor dependency is gone and the monthly job is ours.** *The OpenRouter key was deleted
-   28.12 and the deploy that followed is live; the report is built from our own numbers.* **Nothing
-   outstanding — listed here only because the next reader will look for it.**
-5. **The 20.12 census snapshot exists** (`demand_census_2026-12-20.json`, private archive, two months
-   held), **so the December-vs-November delta is sellable.** *The alarm that checks this
-   (`scripts/check_census_snapshot.py`) is strict and **runs in no scheduled job** — no runner has
-   the private archive — so it is an operator duty with a date on it. That is a known, recorded
-   weakness rather than an accident.*
-6. **The foresight product's real gap is the embedder.** *A hashing embedder cannot merge on meaning:
-   measured 28.12, the corpus holds 6,402 items, 2,806 of 2,808 clusters are single papers and the
-   largest cluster is **2** — and those two are the same paper's title with "Do" in it. The weekly
-   queue now drains to zero, so what remains is the model, and changing it re-clusters the corpus and
-   expires most answers on file.* **A session, not an edit.**
+**Every line here is two statements in this repository that cannot both be true about the same fact.**
+*This section exists because the most expensive defects this project has found were not code errors —
+they were numbers that had drifted apart in documents nobody cross-read.* Each carries what closes it.
+
+| # | the two statements | what closes it | tag |
+|---|---|---|---|
+| C1 | **The published Base RPC key: rotate it (`OPEN_TASKS.md:184`) vs the owner deferred it on 09.12 and called the severity exaggerated (`OWNER_STEPS.md:73-80`)** | one decision, recorded once; the key is *published* in a public repo's history and only rotation unpublishes it | → #38 |
+| C2 | **402reviews: we pay them ≈$4.16 (`OPEN_TASKS.md:207`) vs they pay us up to ~$8.00 (`OWNER_STEPS.md:97`)** | read their page once; the direction of the money decides whether this is a cost or a channel | → #45 |
+| C3 | **Charged paths: 21 vs 19 (`AUDIT…:9`) vs 15 vs "Nine routes, $0.005 to $0.25" (`OWNER_STEPS.md:188`)** | **fixed 29.12 by deriving it instead of remembering it: 14 canonical (`X402_PRICE_MAP`) + 7 buyer-worded aliases (`X402_PATH_ALIASES`) = 21 (`X402_PAID_ENDPOINTS`), enforced by `tests/test_the_catalogue_has_one_size.py` against `docs/INDEX.md`'s published set.** *The stale prose — an owner paste line claiming nine routes and a $0.25 ceiling — is corrected; the audit's 19 now carries an inline note pointing at its own addendum* | → #21 |
+| C4 | **MCP tools: 7 (`README.md:164`) vs 8 (`OWNER_STEPS.md:266`) vs "exactly 3" (`ACTION_BOARD.md:41`)** | **fixed 29.12 by deriving it: `app/blueprints/discovery.py::_mcp_tools` returns EIGHT tools, and `README.md` now lists all eight — the missing one was the census, the dearest tool and the one a buyer-side reader most wants.** The "3" is a 03.11-era sentence; `test_mcp_sse_transport.py` derives the expected set from `REAL_X402_ROUTES` (13) minus four named exclusions, so it can no longer be remembered rather than read | → #22 |
+| C5 | **Can this project post to GitHub? "no credential" (`comment_for_x402_4127.md:5`) vs "the classic token posted a comment" (`AGENTS.md:273-283`)** | it can; the two draft files are stale and make the owner do work that is not needed | → #36, #64 |
+| C6 | **Sipiteno's reply: "owed, 2 days" (`OPEN_TASKS.md:49`) vs posted 28.12 11:54Z and 12:06Z (`POSTED/README.md:34`)** | resolved — the file was stale for a day | → #3 |
+| C7 | **Redzad: "Nobody replied" (`OPEN_TASKS.md:71`) vs the reply posted 28.12 11:26Z (`POSTED/README.md:36`)** | resolved — the file was stale for a day | → #11 |
+| C8 | **Ernest's invoice identity: `PAYERS_MEASURED.md:28` calls the paid 15.0002 "15.0001"** | fix the file; the unpaid one is the December invoice | → #2 |
+| C9 | **The external ledger in five documents: 17/$0.501 vs 16/$0.491 vs 15 vs 0.326 USDC vs 12 payers/$3.52** | **one canonical figure with its window and its date, and the other four point at it.** The differences are windows and classes, not lies — which is exactly why they have to be labelled | → #23, #70, #99 |
+| C10 | **The refusal census: 35/15/20 vs 134/63 vs 28/14/14 vs 28/14/14** | state the window on every use; the census is rolling and the documents quote it as a property | → #16, #99 |
+| C11 | **Conversion: 0.0051% (`AGENTS.md:51`) vs 0.0058% (`reply_to_plainsight.md:37`)** | one denominator, stated | → #99 |
+| C12 | **Test count: 2219 published (`README.md` twice, `docs/INDEX.md`, `/validation`) vs 2217 in yesterday's report to the owner** | **fixed 29.12.** The published number is the **collected** count — **2225** after today's six new tests (2209 pass, 16 skip) — and `scripts/bump_suite_count.py` derives it from pytest rather than letting anyone type it. *The report carried a number one rebuild old; it now carries the live one with its parts named* | → #27 |
+| C13 | **Handora's 404s: "because it needed `www`" vs "the 404s are gone at the root, not only at the `www`"** | the second is the measurement; the first is the apology | → #7 |
+| C14 | **`x402apis`: "Claimed by its provider" (`INSTRUCTIONS_FOR_NEXT_SESSION.md:17`) vs "the claim is still unfinished" (`TASKS_AFTER_BUYER_AUDIT.md:320`)** | look at the page | → #79 |
+| C15 | **Foresight: "not run since 19.12" vs "completed twice" vs "the pipeline works and the trigger does not"** | the third is the finding; the first two are its history | → #66, #91 |
+| C16 | **GLM: "the balance is not empty, nothing to top up" vs "deleted, there is no key to buy"** | resolved — the dependency was removed on 28.12; `ROLLING_10_DAYS.md:914` still asks the owner to top up a key that no longer exists | → #65 |
+| C17 | **Explee: "one paste" vs "NOT one paste: `/signup` and `/login` are 404 and the free credits need a card"** | the second is the measurement | → #46 |
+| C18 | **`AUDIT_OUTGOING_CLAIMS_28DEC2026.md:69,230` cites `OPEN_TASKS.md` "P0.0" and "P0.3" — sections that do not exist in any rebuild** | repoint the citation at the section that does | → #104 |
+| C19 | **The 19.12 stop-rule check vs the four routes added after it** | evaluate it, late, and record the answer | → #169 |
+| C20 | **`INDEX.md` stated the pointer's length twice, as 95 (`:34`) and 86 (`:92`), while its own §2 says a second copy "would go stale"** | **fixed 29.12: the second copy is deleted** — the remaining one is checked by `tests/test_index_is_not_stale.py`. *And the trap, recorded so nobody "fixes" it wrongly: Python counts the 94-newline file as **95** lines (`text.count("\n") + 1`) while an editor and PowerShell show **94**. The test uses the Python convention, so 95 is right and 94 is a different ruler — not a second error* | → #27 |
+| C21 | **Handora's claim file: "needs a domain we own" vs "a seller with no domain can complete the claim"** | the second is the measurement; the domain is still worth buying for three other reasons | → #42 |
+| C22 | **The dashboard's `/mcp` row reads 89,280 paid calls with ZERO presented and ZERO settled, while its own summary block says 203 calls / 2.618 USDC / 10 payers** | one page, two incompatible statements; find out which field is mislabelled | → #23, #120 |
+| C23 | **Rows we hold in the indexes: 11 vs 18 (+5 delisted) vs 26 (`domain_verified = 0` for every one) vs 29 (all verified)** | per-index counts with a date, or the numbers are just noise | → #159, #168 |
+| C24 | **x402 Trust's grade: "B" (`README.md:151`) vs "A and B on the paid routes" vs "grade A 80.7, contradicted already"** | one badge, one date | → #159 |
 
 ---
 
-## TIER 3 — DISTRIBUTION: what is waiting on somebody else, and what is ours to do
+## P2 — THE CATALOGUE MADE COUNTABLE, and it is the only number nobody else has published
 
-1. **Glama — narrowed to a human answer, ticket #175400017, 0 days.** *The connector page is live and
-   complete (8 tools, grade A); the score badge still reads "not listed on Glama".* **The owner's move
-   is one paste** — `docs/OUTREACH_DRAFTS.md` §CK2 replaces §CK post 2, because opening their
-   Add-Server form showed the hosted tab produces a connector we already have and the source tab is
-   for servers users run themselves. *It is one paste and it is the last thing standing between us and
-   a clean answer.*
-2. **PR #13219 (`awesome-mcp-servers`) — 122 days open, ours spoke last 28.12.** *The correction is
-   posted and read back: the "three-minute step" that was never taken is struck through and the
-   registry measurement is beside it.* **Decision already recorded: if Glama returns a clean no, we
-   close this ourselves rather than leave it open for something that cannot happen.**
-3. **`awesome-x402` PR #1308 — 126 days, zero reply.** *Open since 24.08 with CI green; our 28.09
-   check-in is the only comment on it.* **A second nudge is warranted now, and it should ask for a
-   decision rather than repeat the offer.**
-4. **PayAI `docs#122` — no reply since 01.12.** *Eight rows paying the retired address, and the
-   `?payTo=` case bug.* **Waiting on them; nothing to do but watch.**
-5. **`x402scan` #1340 — waiting on us** (see TIER 1 item 8), *and the dead host in it is worth
-   re-checking afterwards: the listing pointed at a 404 host and we asked for a delist.*
-6. **Optitransfer's conformance attestation covers nine routes** and four paid routes were added
-   after that run. *A badge claiming coverage of a surface that has since doubled is a claim that does
-   not match what it is over.* **Re-run it, or say what it covers in its own words.**
-7. **The x402 working group — two threads, one ours to answer.** *#4508 (ours spoke last 18.12,
-   waiting on them), #4127 (the fixture they asked for was supplied by **DSHCorrectover**, not us, and
-   nobody has replied to our refusal-census offer of 10.12).* **Our census endpoint is still the
-   worked example we offered; the honest position is that the ask was satisfied by somebody else.**
-8. **The directories that read us** — two other projects list us and neither publishes a page
-   (`mcptry`, `mcpbeat`, `SentinelOracle`). *No letter is owed; recorded so the next reader does not
-   re-derive it.*
-9. **The Handora shelf is LIVE and verified — 28.12, and it took one POST.** *Listing
-   `ol_8cd6b3c26ccd16a0`, $0.05, mode **direct** — buyers pay our own `payTo` and the marketplace takes
-   no fee — and Handora's own probe of our 402 reports `last_probe.passed: true`.* **What makes it
-   worth having is the instrument it brings: `GET /sellers/ol_8cd6b3c26ccd16a0` publishes
-   `shown_to_buyers` for the last 24 hours and 7 days** — *the first place this project can read
-   whether a shelf showed us to a buyer at all, rather than inferring it from a settlement that never
-   came.* **Zero is the baseline, and it is a number rather than an impression.** *To add more
-   endpoints: `python scripts/_handora_list.py --endpoint /api/v1/…`; to delist: the key in
-   `secrets/handora_listing.json`.* **And the invitation that produced it is its own lesson:** every
-   link in it returned 404 for nine days because it needed `www`.
+1. **Sweep every published machine surface against `X402_PAID_ENDPOINTS`.** *The manifest named 12 of 21
+   charged paths and nothing noticed for a month; the same shape as the 17.12 finding that 0 of 6
+   surfaces published the aliases. **What else publishes a catalogue count that no test derives?*** →
+   #21, C3, C4.
+2. **Trim 65 bytes for the ninth MCP tool, or write an 85-character description.** *The Registry's block
+   is capped at 4,096 bytes and the trimmable repetition is measured exactly — and a paid MCP call that
+   arrives without its `input_schema` is a settlement followed by a 400* → #22.
+3. **A rollup table for `request_log`, and a path for the five settlements that carry no route.**
+   *20% of external revenue is currently unattributable, and the aggregates are full scans over ~1.12M
+   rows* → #23, #126.
+4. **Cache the FAILURE in the `/health` dependency read.** *A failed read never populates the cache, so
+   ten probes leave ten blocked threads* → #24, #118.
+5. **Explain the twenty on-chain transfers with no `payment_guards` row** — *measured 18.12, promised to
+   Sipiteno on 19.12 as "the cause"* → #71, #83.
+6. **Store the measurement window inside `KNOWN_PAYERS` labels** — *promised publicly on #4367, because
+   two different definitions of "returning wallet" give two different answers on the same window* → #70.
+7. **Measure the share of payers with a second settlement within seven days** → #82.
+8. **Date and split every total read from `payment_attempts` before quoting it** → #99, C9.
+9. **Run the pulse a second time so a real delta exists** → #72. **And put the market number
+   (median seller $0.04) into it** → #100.
+10. **Take a paid canary on `/api/v1/receiver-check` echoing the bazaar extension** → #93. **Pay a canary
+    through the alias paths (~$0.05) so they enter the Bazaar** → #74. **Test whether a standard client
+    can pay our own 402** → #105. **Run `x402conf resource` against `/api/v1/receiver-check`** → #95.
+11. **Re-run the funding trace on the seven unmeasured payers** — *the RPC budget limited the first run,
+    and the trace was promised to CipherHouse "to you first"* → #98.
+12. **Continue the buyer-reputation record: 0 of 10 external payers organic** → #77.
+13. **Check Xona's answer quality — step 2 was passed without reading the answer** → #155.
+14. **Add the x402station recommendation block to the pulse, or confirm it exists** → #166.
+15. **Write the sentence that justifies the `verify-seller` price** → #103, #132.
+16. **The Sipiteno / PaidByBots thread (25–26.12) is missing from the letter record** — *six inbound
+    replies, a 15% revshare on verified external calls, a live listing of 7 of our routes, our 88/100
+    score. **Only a session file records it, so any reader of `OUTREACH_DRAFTS.md` alone does not know it
+    happened*** → #17. **And the revshare is a live commercial agreement that appears in no task list** →
+    #18.
+17. **Fix `docs/PAYERS_MEASURED.md:28-29`** — *it describes the paid 15.0002 invoice as the unpaid
+    15.0001 one* → #2, C8.
+18. **Give `docs/INDEX.md`'s "Last change" line a writer, or delete it** — *was five weeks stale when this
+    file was rebuilt, and its own length is stated three different ways* → #27, C20.
+19. **Repoint the two citations that name `OPEN_TASKS.md` sections which no longer exist** → #104, C18.
+20. **Implement the `RELAYER` flag** — *a wallet with 1,000+ outgoing transfers to distinct addresses is
+    a relayer, not a payer, and the classifier has to say so out loud rather than subtracting it with the
+    samplers. Agreed with Sipiteno on 19.12 and still unimplemented* → #81.
+
+---
+
+## P3 — DISTRIBUTION: what is ours to do, and what is somebody else's
+
+1. **Glama — narrowed to a human answer, ticket #175400017.** *The connector page is live and complete;
+   the score badge still reads "not listed on Glama".* **The owner's move is one paste** (§CK2) → #29,
+   #52. *And the three older tickets are still open* → #151.
+2. **`awesome-x402` PR #1308 — 128 days, zero reply.** *Our 28.09 check-in is the only comment. **A
+   second nudge is warranted now, and it should ask for a decision rather than repeat the offer*** → #31.
+3. **PR #13219 (`awesome-mcp-servers`) — 123 days open, ours spoke last 28.12.** *Decision already
+   recorded: if Glama returns a clean no, we close this ourselves rather than leave it open for something
+   that cannot happen* → #30, #160.
+4. **Optitransfer's conformance attestation covers nine routes and four paid routes were added after that
+   run.** *A badge claiming coverage of a surface that has since doubled is a claim that does not match
+   what it is over* → #34.
+5. **The directories that read us** — *two projects list us and neither publishes a page. No letter is
+   owed; recorded so the next reader does not re-derive it* → #102, #136, #141, #146, #156, #157, #159,
+   #174.
+6. **The Handora shelf is LIVE and verified**: listing `ol_8cd6b3c26ccd16a0`, $0.05, mode **direct**,
+   `last_probe.passed: true`, and **`shown_to_buyers` 0/0** — *the first place this project can read
+   whether a shelf showed us to a buyer at all* → #8.
+7. **`nohumans.directory` is the one channel with real external traffic, and its `sample_query` was never
+   PATCHed** → #168.
+8. **Ask x402warehouse whether they list without forcing their proxy** → #102. **Ask Agent Economy Report
+   for their list** → #78. **Tell them the outcome of the reconciliation** → #165.
+9. **The CDP search baseline of 11 of 20 buyer-intent words** → #73. **A BlockRun integration agreement**
+   → #136. **The cheap Pathmint listing detector, once it accepts payment** → #110.
+10. **The 1-personalised-message-a-day outreach campaign** — *the only channel shape that has ever produced
+    a reply from a stranger* → #138. **And the GitHub sweep of every related repository** → #144.
+11. **The Blockchain IQ contest: entries closed 25.12, winners by 31.12, and no result is recorded in any
+    document read** → #158.
+
+---
+
+## P4 — THE PRODUCT AND THE ENGINEERING BACKLOG
+
+**Ordered by what it costs us if it is wrong, not by effort.** The `F-nn` rows are the 03.11 audit's
+findings; they have been open for eight weeks and are carried here so they stop being invisible.
+
+1. **F-03 — paid content delivered on an unreadable receipt** (P0, open since 03.11) → #113.
+2. **F-05 — a reorg never reverses a credited payment** → #114.
+3. **F-01 — three of six SKUs replaceable at $0** → #115.
+4. **F-16 — `X-Payment-Proof` is a reusable bearer token over public data** → #127.
+5. **F-17 — double delivery under concurrency** → #128.
+6. **F-08 — one RPC provider, no fallback, no 429 cooldown** → #116. **F-09 — one shared DB connection
+   under a global lock** → #117. **F-10 — `/health` depends on the DB** → #118. **F-11 — free `/mcp/sse`
+   holds a thread ≥15 s** → #119.
+7. **F-22 — the stats aggregate does 12 queries / 5 scans (~41 s live)** → #120. **F-23 — blocking budgets
+   exceed `--timeout 120`** → #121. **F-24 — Stripe 80 s × 3 attempts** → #122. **F-25 —
+   `_stripe_payment_snapshot_loop` has no `try/except`** → #123. **F-31 — missing indexes on
+   `request_log`** → #126.
+8. **F-37 — the `min(0.01, base)` discount never triggers** → #130. **F-29 — the admin token falls back to
+   `SESSION_SECRET`** → #125.
+9. **`X402_PAID_ENDPOINTS` and every published surface, derived rather than typed** → #21. **The receiver
+   address readable from one source everywhere** — *mistyped three times in a week* → #84.
+10. **The two-process deploy overlap and `autoDeploy`** → #68, #69. **The 401 used for a funds failure**
+    → #75. **Catch the next Render job failure rather than predict it** → #76. **Confirm the Render
+    env-guard fix on the next deploy** → #152.
+11. **Rewrite the four line-count tests to check the pointer, not the length** → #97. **Prove the two new
+    guards red without their fix** → #85. **Fix or bound the 90-day full-history chain read** → #86.
+12. **The flaky tests: three different tests have each failed in a full local run and passed in
+    isolation.** *The failures do not reproduce, which means "the suite is green" is today a claim about
+    a run rather than about the code.* **What closes it: the common factor, named before the next green
+    run is believed** → #28.
+13. **Foresight — the real gap is the embedder.** *A hashing embedder cannot merge on meaning: 6,402
+    items, 2,806 of 2,808 clusters are single papers, and the largest cluster is the same paper twice. A
+    session, not an edit* → #20. **Check whether it still runs** → #91, C15. **Read the next run's
+    summary** → #88. **Record the initial forecast probability and score it** → #87. **A 30-to-90-day
+    cohort** → #89. **Publish a baseline beside the Brier score** → #90. **Decide what it produces that
+    can be sold, and to whom** → #92.
+14. **The two guards that have never been seen to refuse** — *the CDP fallback has never carried live
+    traffic in four incident windows, and the census snapshot alarm runs in no scheduled job* → #26, #19.
+15. **TASK.md's known debt: the memory leak, the frozen heartbeat, the connection leak, the SVG icon** →
+    #140. **Marx/Engels stages 2–3** → #106. **The Robinhood Chain Permit2 path** → #109. **Solana
+    coverage** → #142. **The `P0.0b` Phase 2 $29 plan, only when a quota is enforced** → #143. **An Agent
+    Skill / Claude Code plugin** → #146. **Read `vAPI-Network`'s EIP-3009 payload construction** → #145.
+    **`render.yaml` has never been in git** → #124.
+16. **Three documents that are probably stale templates rather than work** — *the Replit-era deployment
+    report, the production-readiness checklist, and QUICK_START's v5 checklist. **Either they are work or
+    they are deleted; a checklist nobody can finish is a checklist that teaches people to ignore
+    checklists*** → #171, #172, #173.
+
+---
+
+## DEFERRED BY DECISION — recorded so nobody restarts them by accident
+
+* **The buyer-agent work** — written, deliberately not started, owner said wait → #163.
+* **Foresight revival** — written, deliberately not started, patents deferred until a free EPO key → #164.
+* **The ACP marketplace worker** — the decision is *do not build*; three questions stay open → #149.
+* **402reviews seeding** — deferred, and the arithmetic decides it once the direction of payment is read
+  → #45, C2.
+* **The Olas Mech** — deferred with numbers on 25.11 → #107.
+* **Obols** — the trial note of 18.12 needs one line: kept or dropped → #13.
 
 ---
 
 ## THE OWNER'S LIST — every task that needs his hands, and nowhere else
 
-**These are bullets rather than table rows on purpose.** The tables below are for work that can be
-read in a minute; these are handovers.
+**These are handovers, not table rows.**
 
 ### 1. Credentials he has to rotate or mint
 
-* **The production Base RPC key — it was published.** *Committed to this **public** repository on
-  04.12.2026 in `84b44e8`, in three places. Gone from the working tree; **removal does not un-publish
-  it and only rotation fixes it.*** → Coinbase Developer Platform → API keys, then `BASE_RPC_URL` on
-  Render. *Worst case is somebody reading Base through our quota: it cannot sign, move funds, reach
-  Render or touch `payTo`.*
-* **A GitLab `read_api` token** so the second pipeline can be read instead of believed
-  (`secrets/gitlab_feed_token.txt` is a feed token and the API answers 401 for it).
-* **`DATABASE_URL` as a GitHub repository secret**, or the daily incidents job cannot check anything
-  and says so with an exit code nobody can read.
-* **The four retired secrets on the private `foresight-oracle`** — delete them; they are the ones a
-  rotation superseded.
-* **A domain, about $10.** *It now blocks three things: the `_x402-payto` DNS discussion we were
-  invited into, a corporate address Microsoft recommends, and a name that is ours rather than a
-  subdomain of Render's.* **And it decides item 4 of TIER 1: Handora's claim file may need a domain
-  we own.**
+* **The production Base RPC key — published in this public repository on 04.12 in `84b44e8`.**
+  *Removal does not un-publish it and only rotation fixes it.* → #38, C1. **The contradiction is that
+  `OWNER_STEPS.md` records him deferring this on 09.12 and calling the severity exaggerated; both files
+  are right about different days, and one of them has to be overwritten.** *Worst case is somebody reading
+  Base through our quota: it cannot sign, move funds, reach Render or touch `payTo`.*
+* **A GitLab `read_api` token** so the second pipeline can be read instead of believed → #39, #175.
+* **`DATABASE_URL` as a GitHub repository secret**, or the daily incidents job cannot check anything →
+  #40.
+* **The four retired secrets on the private `foresight-oracle`** → #41.
+* **A domain, about $10.** *It blocks three things: the `_x402-payto` DNS discussion, a corporate address,
+  and a name that is ours rather than a subdomain of Render's* → #42, C21.
+* **Delete `GLM_API_KEY` / `OPENROUTER_API_KEY` from Render** — *nothing reads them since 28.12, and
+  `ROLLING_10_DAYS.md:914` still asks him to top one up* → #65, C16.
+* **A CoinGecko demo key** → #134. **The Explee key** — *and it is NOT one paste: `/signup` and `/login`
+  are 404 and the free credits need a card* → #46, C17. **The owner's model key for OpenBot/AgentCore**
+  → #162.
 
-### 2. Money and distribution — both need his browser session, and neither is a decision
+### 2. Money and distribution — his browser session, not a decision
 
-* **Glama §CK2 — one paste** (TIER 3 item 1). *The text is written and measured.*
+* **Glama §CK2 — one paste**, and the description edit from three tools to the live count → #29, #52.
+* **The AI Lounge launch form — free until 31.12.2026** → #55. **And the member product, stars and
+  biography** → #54.
 * **Four X posts** — `@aiagentsarchive`, an `@x402` reply, the Base post, the Stripe post. *Written,
-  unposted, and the account used from a session cannot send.*
-* **The credit applications** — Microsoft reached the form and stopped at "no subscription"; AWS and
-  Google are open. *The application text is written in the 25.12 session record.*
-* **402reviews seeding — still deferred, and the arithmetic has not changed.** *Their own page says
-  **we pay them**: 0.50 per endpoint plus 0.12 for up to three calls, ≈$4.16 for nine — roughly ten
-  times everything the market has ever paid this service. It is an audit fee, not revenue.*
-* **Explee** — the key is issued at `explee.com/app-auto-gtm/api-keys` and the signup is **a new
-  credential in his name**, which is where "do not ask, just do it" stops.
+  unposted, and the figures perish daily* → #43. **The `@xpayllc` reply** → #58. **The Reddit replies**
+  → #59. **The `@notorious_d_e_v` reply** → #60.
+* **Three Discord messages** (Glama support, PayAI `#general`, Coinbase `#help`) → #57.
+* **The `x402#4127` comment** — *and the file that says this session cannot post is stale; the classic
+  token can* → #36, C5.
+* **The reply to `axveritasprotocol` on PR #4508** → #64.
+* **The CipherHouse reply, with three corrections and one promise** → #61, #101.
+* **The PayAI offer letter** → #62. **The four repository clicks** (invite → private → private → delete;
+  order matters for the first two) → #67. **The Serverdex claim** → #147.
+* **Book Base office hours, and put the three questions to them** → #56, #63.
+* **The credit applications** — Microsoft stopped at "no subscription"; AWS and Google are open → #44.
+  **And the grant applications** → #161.
+* **The GitLab weekly pipeline schedule (`0 6 * * 1`)** → #53. **The Foresight weekly schedule, which has
+  never fired** → #66, C15.
+* **Decide the paid channels: mcpmarket $69, CDP Bazaar $0.25** → #133. **The x402-trust badge on
+  `/validation`** → #132. **`KRISTO_FREE_TIER_LIMIT` = 0 or 1 in production** — *it affects every public
+  claim* → #129. **The second worktree `.kilo/worktrees/believed-dancer`** → #131. **TASK.md's two owner
+  decisions** → #139. **Base Batches** → #108.
 
 ### 3. Dated, so a note becomes an alarm
 
-* **29.12.2026 — the three 30-day payer labels expire.** *The alarm is
-  `python scripts/remeasure_labels.py --check`, read daily by `.github/workflows/label-windows.yml`.*
-* **05.01.2027 — the revenue statement, both ways, with Sipiteno** (TIER 1 item 2).
-* **07.01.2027 — the AI Lounge Pro trial decision.** *Two reminders are set.*
-* **08.01.2027 — x402's North America 2027 early registration closes** ($299, the event 8–9 February,
-  San Francisco). *A decision rather than a task: $299 is ~85× everything this service has ever
-  earned, and the only thing that makes it worth it is one paying stranger in the room.*
-* **20.01.2027 — two things on one day.** *The January census snapshot is due (operator duty; the
-  December one was taken on 20.12),* **and it is the date of the one measure: one payment from an
-  address that is not ours, for something expensive.**
-* **20th of each month — take the census snapshot.** *`python scripts/build_demand_census.py` from a
-  Render one-off job, archived as `demand_census_YYYY-MM-DD.json` in the private data repository.*
+* **05.01.2027 — the revenue statement, both ways, with Sipiteno** → #3, #4.
+* **07.01.2027 — the AI Lounge Pro trial decision** → #48.
+* **08.01.2027 — x402's North America 2027 early registration closes** ($299; the event 8–9 February, San
+  Francisco). *$299 is ~85× everything this service has ever earned, and the only thing that makes it
+  worth it is one paying stranger in the room* → #49.
+* **20.01.2027 — two things on one day.** *The January census snapshot is due* → #50, **and it is the date
+  of the one measure** → #51.
+* **20th of each month — take the census snapshot** → #19.
 
 ---
 
+## CLOSED ELSEWHERE — the citing document is the only work left
+
+**These were finished and the documents that still carry them were not updated. The item is therefore
+not the work — the item is the stale copy, because a reader who follows it re-does something that is
+already done, and this project has already paid for that mistake once.** *Kept as rows rather than
+deleted, so the record of the fixing is the record of the fix.*
+
+* **The `$25` census-delta route was built** — `README.md:108` prices it live → #94.
+* **PayAPI's listing price was fixed** (24–26.11) → #135.
+* **The MCP Registry submission was completed** (6.3.2 published) → #137.
+* **The x402-list.com description teaching `X-Payment` was corrected and verified** → #176.
+* **The npm client 1.0.1 was published** — the live version is 1.1.2 → #177.
+* **`/launch` reads its prices from `PLAN_PRICES`** → #178.
+* **The IndexNow key is live** — 11 resources submitted, 0 errors → #179.
+* **The x402-list channel's validity was renewed** on 03.11 rather than lost → #167.
+* **`docs/OPEN_TASKS.md` itself was rebuilt** on 28.12 → #104.
+* **Redzad was answered** on 28.12 → #11. **The payer labels were re-measured** on 29.12 → #47.
+
 ## Waiting on a third party (nothing to do but watch)
 
-| task | filed | waits on |
-|---|---|---|
-| **Argus Lab** — paid pilot declined with the arithmetic; the reciprocal free measurement offered | 09.12 · answered 28.12 | their decision, and a "no" is a complete answer |
-| **Handora** — every link in their invitation returns 404; the working registration address asked for | 19.12 · answered 28.12 | them |
-| **PR #13219** (`awesome-mcp-servers`) — correction posted, registry measurement beside it | 01.12 · last word 28.12 | the maintainer; *we close it ourselves on a clean no from Glama* |
-| **`awesome-x402` #1308** — open since 24.08, our check-in the only comment | 24.08 | the maintainer; **a decision is now the ask** |
-| **PayAI `docs#122`** — eight rows on the retired address, and the `?payTo=` case bug | 01.12 | PayAI |
-| **`x402scan` #1340** — the delist request; **their question to us is the owed half** | 26.11 | their delist, and our reply (TIER 1.8) |
-| **x402 #4508** — a catalogue row is a snapshot of the last settled echo, not a live view | 18.12 | the working group |
-| **x402 #4127** — the measurement profile; our refusal census is the worked example we offered | 10.12 | the working group; *the fixture they asked for came from DSHCorrectover* |
-| **wg-domain-discovery #19** — the method gap, with their ingest-side argument unanswered | 25.11 | us (TIER 1.9), then the group |
-| **Glama** — ticket `#175400017`; the ask is one line about whether `mcp_stdio_bridge.py` counts as "runs from source" | 28.12 | Glama's ticket, and the owner's §CK2 paste |
-| **Lumière PayCheck** — our paid-test queue answers `why: "paused"`; a passed test is the difference between their **C** and **A** | 02.12 | their queue |
-| **SealKeeper (Carl)** — asked how Testbench should test paid endpoints: a free test key, real payments, or neither | 28.12 | **answered 28.12: "2", with the cap in cents and three conditions** (`OUTREACH_DRAFTS.md` §CM, 0 bounces) — *and the argument is our own worst number: a free key would have marked all six settled-but-never-delivered calls green* |
-| **Anansi Haven · Agent Economy · Hosannaith · Plainsight · Stabledrop · Token Kiosk** — all answered, none owed | — | nothing |
+| task | filed | waits on | tag |
+|---|---|---|---|
+| **Argus Lab** — paid pilot declined with the arithmetic; a reciprocal free measurement offered | 09.12 · answered and closed 29.12 | their decision, and a "no" is a complete answer | → #6 |
+| **Handora** — registration complete, listing live; three questions asked | 19.12 · answered 28.12 | them | → #7 |
+| **PayAI `docs#122`** — eight rows on the retired address, and the `?payTo=` case bug | 01.12 | PayAI | → #32 |
+| **`x402-foundation/x402` #4508** — a catalogue row is a snapshot of the last settled echo | 18.12 | the working group; **and us, while six jobs are red** | → #35 |
+| **`x402 #4127`** — our refusal census was offered as the worked example; the fixture came from somebody else | 10.12 | the working group | → #36 |
+| **`wg-domain-discovery` #19** — the method gap, with their ingest-side argument unanswered | 25.11 | **us** | → #12 |
+| **Lumière PayCheck** — our paid-test queue answers `why: "paused"`; a passed test is the difference between their C and an A | 02.12 | their queue | → #37 |
+| **Xona** — whether x402 services on Base are planned | — | Xona | → #80 |
+| **Agent Economy Report** — 25 rows reconciled, a payment we lost found | 01.12 | them | → #111 |
+| **CDP `coinbase/cdp-sdk#881`** — Bazaar delisting | 01.12 | Coinbase | → #112 |
+| **x402 Micro-Grant #3719** ($3,000) | 07.10 | them | → #150 |
+| **PulseFeed/x402 #3** | 31.07 | them | → #153 |
+| **x402scan listing #1270** | 08.10 | them | → #154 |
+| **OMA3** — one question to re-ask without the jargon | 01.12 | them | → #157 |
+| **MOI / Sarva Labs** — the SDK and requirement format for one route | 18.11 | them | → #170 |
+| **BlockRun** — an integration agreement | — | them | → #136 |
+| **The Chinese outreach (`hezuo@mail.wang.market`)** | — | them | → #148 |
+| **Anansi Haven · Agent Economy · Hosannaith · Plainsight · Stabledrop · Token Kiosk** | — | nothing | — |
+| **Sipiteno / Matthew Brace — the joint note, with their v3 column pending** | 19.12 | their numbers; the draft is written and waiting | → #5 |
 
 ## Dated
 
-| when | what |
-|---|---|
-| **29.12** | the three 30-day payer labels expire — `scripts/remeasure_labels.py --check`, read daily |
-| **05.01** | the Sipiteno revenue statement, both ways: their attributed calls against whether each returned a usable answer |
-| **07.01** | the AI Lounge Pro trial decision |
-| **08.01** | x402 North America 2027 early registration closes ($299; the event is 8–9 February) |
-| **20.01** | **the January census snapshot is due**, and it is the date of the one measure |
+| when | what | tag |
+|---|---|---|
+| **29.12** 2026 | the payer labels expire — **met today** | → #47 |
+| **31.12** 2026 | AI Lounge launch is free until this date, then part of Pro; **and the Blockchain IQ winners are announced** | → #55, #158 |
+| **05.01** 2027 | the Sipiteno revenue statement, both ways | → #3, #4 |
+| **07.01** 2027 | the AI Lounge Pro trial decision | → #48 |
+| **08.01** 2027 | x402 North America 2027 early registration closes | → #49 |
+| **20.01** 2027 | the January census snapshot, and the one measure | → #50, #51 |
+| **20.01**, every month | take the census snapshot | → #19 |
 
 ## Open questions with no owner yet
 
-| question | what would close it |
-|---|---|
-| **The manifest named 12 of 21 charged paths and nothing noticed for a month** — the same shape as the 17.12 finding that 0 of 6 surfaces published the aliases. *What else publishes a catalogue count that no test derives?* | a sweep that compares every published machine surface against `X402_PAID_ENDPOINTS`; `scripts/manifest_vs_catalogue.py` does it for one document, and the answer is whether the sweep should be a test |
-| **The MCP manifest is free, the Registry's block is capped at 4,096 bytes, and the ninth tool still costs 65 bytes more than the cap allows.** *The trimmable repetition is measured exactly.* | the trim, or an 85-character description for the ninth row — *and a paid MCP call that arrives without its `input_schema` is a settlement followed by a 400, which is why it was not rushed* |
-| **The `request_log` aggregates are full scans over ~1.12M rows, and five of our external settlements carry no route at all** (20% of external revenue unattributable) | a rollup table the dashboard reads instead of the raw table; and the path that settles without writing `payment_guards.endpoint` |
-| **A hanging store makes every `/health` probe pay the full read budget** — a failed read never populates the cache, so ten probes leave ten blocked threads | cache the FAILURE too, with a short TTL |
-| **The bulk/person split is still a heuristic, and the 28.12 fix only marks what it can see.** *Carl's letter was bulk by every header it carried and was rescued by a question mark in its subject; the same founder writing "Following up on Testbench" is still invisible.* | a signal that does not depend on punctuation — **or the honest admission that the bulk list has to be READ rather than skimmed**, which is what `AGENTS.md` already says and what was not done |
-| **The CDP fallback has never been seen carrying live traffic.** *Four incident windows measured, all UNEXERCISED; no incident has cost us a sale* | a paid call **during** an incident — the instrument catches it automatically if one happens |
-| **`docs/INDEX.md`'s "Last change" line has no writer** and was five weeks stale when this file was rebuilt. *The three facts it certifies are checked; the date is not* | a derived date, or delete the line — *a date nobody writes is the defect it warns about* |
-| **Three different tests have each failed in a full local run and passed in isolation — so this is a property of the suite, not of three tests.** *28.12, run 1 of 2: `test_chain_readable_vs_monitor.py::test_a_healthy_monitor_alone_is_still_enough` (**1 failed, 2196 passed** — `monitor_ready` `False` while `ready` `True`); green in run 2, and **25/25** alone. Then, in a run that took **2h02m because the machine suspended mid-suite**: `test_price_sweep.py::test_no_served_text_revives_a_banned_phantom_string` and `test_public_ledger_says_whose::test_every_public_row_carries_its_payer_class` — both **40/40** alone. A clean re-run was **2201 passed**.* **The failures do not reproduce, which means "the suite is green" is today a claim about a run rather than about the code** — and this project has fixed that class at the root before (*production threads do not start under pytest*, 28.09) | the common factor, **named before the next green run is believed**: which of these three touch the network or a live service, and whether the suite should refuse to run those when the machine has just resumed |
+| question | what would close it | tag |
+|---|---|---|
+| **The manifest named 12 of 21 charged paths and nothing noticed for a month.** *What else publishes a catalogue count that no test derives?* | a sweep that compares every published machine surface against `X402_PAID_ENDPOINTS`; the answer is whether the sweep should be a test | → #21 |
+| **The MCP manifest is free, the Registry's block is capped at 4,096 bytes, and the `tools` array is full at eight tools.** *Two measurements are on file and they disagree by date, not by fact: **4,709 bytes, 613 over, on 18.12** (`test_mcp_sse_transport.py`) and **65 bytes over on 28.12** (`OPEN_TASKS`, after the prose was trimmed). The current value is whatever `tests/test_server_json_registry_limits.py` measures — quote it rather than either memory* | the trim that fits a ninth row, or the decision that eight is the surface and the other five paid routes stay in `/mcp.json`'s `http_endpoints_extra` — *and a paid MCP call that arrives without its `input_schema` is a settlement followed by a 400, which is why it was not rushed* | → #22 |
+| **`request_log` aggregates are full scans over ~1.12M rows, and five external settlements carry no route (20% of external revenue unattributable)** | a rollup table; and the path that settles without writing `payment_guards.endpoint` | → #23 |
+| **A hanging store makes every `/health` probe pay the full read budget** | cache the FAILURE too, with a short TTL | → #24 |
+| **The bulk/person split is still a heuristic, and the 29.12 fix only marks what it can see.** *Carl's letter was rescued by a question mark; the same founder writing "Following up on Testbench" is still invisible* | a signal that does not depend on punctuation — **or the honest admission that the bulk list has to be READ rather than skimmed** | → #25 |
+| **The CDP fallback has never been seen carrying live traffic.** *Four incident windows, all UNEXERCISED* | a paid call during an incident | → #26 |
+| **Three different tests have each failed in a full run and passed in isolation — so this is a property of the suite, not of three tests** | the common factor, named before the next green run is believed | → #28 |
+| **`e3ba` reads `human` now: 3 receivers / 3 transfers / 0.022 USDC.** *If it pays us again inside a window where it still reads human, the settlement belongs in `external` and the published external figure moves* | the decision, with the number attached, taken deliberately — not by a rename | → #98 |
+| **The dashboard's `/mcp` row says 89,280 paid calls with zero presented and zero settled, while its own summary says 203 / 2.618 / 10** | find which field is mislabelled | → #23, C22 |
 
 ## The strategic question, which is the owner's
 
-**Measured 28.12.2026, 15:05Z: 17 paying strangers, 55 settlements, $0.501 of external revenue
-lifetime — and it moved inside the day.** *The same two endpoints read **16 / 53 / $0.491** at 10:18Z,
-so a seventeenth stranger paid us within those five hours and the total crossed fifty cents.* **The
-market's median sale is twenty-one cents.** **That is not a defect in execution — it is the ceiling of
-the inbound channel**, and no amount of seller-side polish moves it.
+**Measured 29.12.2026: 17 paying strangers, 55 settlements, $0.501 of external revenue lifetime — and it
+moved twice inside two days.** *The same two endpoints read 16 / 53 / $0.491 at 10:18Z on 28.12.* **The
+market's median sale is twenty-one cents.** **That is not a defect in execution — it is the ceiling of the
+inbound channel**, and no amount of seller-side polish moves it.
 
 **The one measure, and it has a date: one payment from an address that is not ours, for something
-expensive, by 20.01.2027.** *Everything in this file is either owed to a person, or it is the
-catalogue being made countable, or it is a handover. None of it is a plan to be discovered later.*
+expensive, by 20.01.2027.** *Everything in this file is either owed to a person, or it is the catalogue
+being made countable, or it is a handover. None of it is a plan to be discovered later.*
 
 **And the field is still filling up on one side only.** Three teams build the money side (Stabledrop,
-x402r, zauth); Plainsight sells demand data from the buyer side. **Nobody is building the delivery
-side** — whether a call that settled actually returned anything, published as a comparable fact.
-*That is the lane, and it is the one thing here nobody else is standing in.*
+x402r, zauth); Plainsight sells demand data from the buyer side; `x402apis` now publishes a "real payers,
+bots removed" figure weekly. **Nobody is building the delivery side** — whether a call that settled
+actually returned anything, published as a comparable fact. *That is the lane, and it is the one thing
+here nobody else is standing in.*
