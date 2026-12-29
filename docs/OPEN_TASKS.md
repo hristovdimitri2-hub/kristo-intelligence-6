@@ -143,9 +143,10 @@ standing state; this block is the plan.
 8. **The two external verifications that change decisions**: whether `402reviews` pays us or we pay them
    (C2), and whether the `x402apis` listing is claimed (C14). *Both flip a decision from cost to channel,
    and both are one page read* → #45, #79.
-9. **The owner's five pastes, in one sitting**: Glama §CK2, the AI Lounge launch form (free until 31.12),
-   and the three replies that are already written (Discord, `@xpayllc`, Reddit) → #29, #52, #55, #57,
-   #58, #59.
+9. **The owner's pastes, in one sitting**: Glama §CK2, the AI Lounge launch form (free until 31.12),
+   the reply to AurelSon Husson's comment on his own AI Lounge post (drafted 29.12), the feed question
+   with a real number that §CT promised, and the three replies that are already written (Discord,
+   `@xpayllc`, Reddit) → #29, #52, #55, #57, #58, #59, #176.
 10. **The GitHub sweep of every related repository** — the §0 duty, and the one that has twice found an
     unanswered question a day late → #144.
 
@@ -204,6 +205,19 @@ immediately."* Everything here is an answer owed to a named person or a clock al
 11. **tjxoals — the free receiver-check sample, owed before any payment.** *The one person who asked for
     the newest product by name, and the sample costs us nothing but has to be sent before the invoice* →
     #96.
+12. **AurelSon Husson — a real person commented on the owner's own AI Lounge post and it has been
+    unanswered for four days.** *"A forecast you can score", 25.12 10:01Z: "Publishing a resolution date
+    up front makes forecasts much easier to audit. I'd also keep the first probability and every revision,
+    with timestamps."* **Found 29.12 by reading five days of mail rather than the top of the pile, and it
+    is the owner's browser that has to send it: AI Lounge exposes no API this project holds, and the
+    platform's own mail says a quick reply is what keeps a post alive.** *A one-paragraph reply is drafted
+    in `docs/SESSION_2026-12-29_THE_FIVE_DAYS.md` §1 — paste it, nothing else is needed* → #176.
+13. **Handora's earn path is two files and one human step.** *Their own instructions: publish
+    `/.well-known/agent-card.json`, `register_agent` with `agent_card_url` and `price_cents`, serve the
+    claim token at `/.well-known/a2a-marketplace-claim.txt`, then `verify_agent` — **and finish Stripe
+    payout onboarding.*** **The first three are ours and the fourth is a payout account with the owner's
+    identity and bank behind it, so the listing stays exactly as it is until he decides whether he wants
+    fiat payouts at all** → #15, #170.
 
 ---
 

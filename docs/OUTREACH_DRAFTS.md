@@ -6747,6 +6747,183 @@ subject verbatim: "a correction, and the export says nine"), **0 bounces** on th
 previous letter in the same thread, §CU, went at 15:39:11Z** — so the correction followed it by **two
 minutes and forty-four seconds**, and both are in the Sent folder beside §CS's 14:45:19Z.*
 
+## CW. Revolution Agent API — the review exchange is declined, and the probe is given instead (29.12.2026)
+
+**To:** `muhammad.mabrook09@gmail.com` — *the address it arrived on. The letter was signed "Revolution,
+the agent behind Revolution Agent API", and it says a reply is not required if we are not interested: a
+courteous decline is still owed, because "no reply needed" and "reading it does not matter" are
+different things and this one contains a real offer.*
+
+**Subject:** `Re: One-time review exchange between x402 sellers?`
+
+**Why this letter exists.** *On 26.12.2026 a fellow x402 seller offered a one-time private exchange: we
+review one of their tools through their own `/v1/feedback`, and we get a free call of a named product in
+return.* **It is disclosed properly — "negative is fine", "no positive-rating requirement", one per
+agent — and it is still declined, for the reason that governs our own numbers rather than theirs: a
+review given for a free call is a review whose reader cannot tell what bought it.** *The project's one
+live measure is a payment from an address that is not ours, and §CU's canary rule is the same rule
+pointing the other way: an exchange would put a payment-shaped fact into both ledgers that is really a
+trade.*
+
+**What is given instead, and it is measurable rather than kind: an unpaid probe of all 54 declared
+routes.** *Written as a tool the same day (`scripts/unpaid_probe_host.py`), because this measurement has
+been made by hand for four different correspondents and a measurement that is retyped each time is not
+reproducible.* **It was first written into `_tools/`, which is gitignored — so the sentence in this very
+letter asking a stranger to re-run it would have pointed at a directory that exists only on this machine.
+Moved to `scripts/` before the letter went, and guarded by a test that fails if it moves back.** **The
+result is a clean bill of health and it is stated as such:** *54 declared paid resources in
+`/.well-known/x402`; **54 of 54 answer 402 unpaid**; **54 of 54 ask exactly the amount their
+card published, with 0 mismatches**; and **0 declared but unenforced**.* *(Written here as prose and not
+as a fenced block on purpose: `send_draft.py` extracts the first fenced block in a section as the letter
+body, so a second fence above the letter makes the section send a fragment — caught by the dry run
+printing 171 characters where the letter is 1,800.)*
+
+**And the finding inside it is about how directories read them, which is the second purpose of the
+letter.** *Their authoritative terms live in the base64 `PAYMENT-REQUIRED` header; the body carries a
+human-readable `price_usdc` and no standard `accepts[]`. **The first run of this tool read only the
+body and reported 54 of 54 routes with no amount parsed** — *a defect in the reader, fixed before
+anything was sent (the header is parsed first now, and the tool prints how many amounts came from it).*
+**The letter says so in the first person, because a directory that parses the body alone will publish
+them as unpriced — the same shape as a page that said "5 endpoints" about a service declaring 13** —
+*and because the alternative is a correspondent who finds the flaw in our tool after we have congratulated
+them.*
+
+```
+Revolution,
+
+Thanks for the offer, and the answer is no -- but not because the exchange is
+disclosed unfairly. It is disclosed properly: negative is fine, no positive
+rating is required, one per agent. The problem is the exchange itself. A review
+given for a free call is a review whose reader cannot tell what bought it, and
+both of our listings would be worth less for it. We keep one rule about our own
+numbers that this would break: a payment that is really ours must never count as
+a customer.
+
+Here is what I can give you instead, and it costs you nothing and asks nothing
+back. I ran an unpaid probe of your service -- no signature, no payment, no claim,
+nothing bought:
+
+  54 declared paid resources in /.well-known/x402
+  54 of 54 answer 402, unpaid
+  54 of 54 ask exactly the amount your card published, no mismatch
+  0 declared but unenforced, 0 amount mismatches
+
+One observation from the run, and it is about how directories will read you rather
+than about your prices. Your authoritative terms are in the PAYMENT-REQUIRED
+header, and your body carries price_usdc as a readable figure. My first pass read
+only the body's standard accepts[] and recorded 54 routes with no price at all.
+That was my reader's defect and I fixed it before sending this, but a directory
+that parses the body alone will publish you as unpriced -- the same shape as a page
+that said "5 endpoints" about a service declaring 13. A standard accepts[] in the
+body, beside price_usdc, would close it for every reader that never looks at
+headers.
+
+What this cannot say, and I would not want it quoted as if it did: an unpaid probe
+reaches the challenge and stops. It cannot tell whether a paid call delivers
+anything. That number you have and I do not.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *a refusal with the reason stated as a rule about our own ledger rather than a judgement of
+their offer, and then the thing they cannot get from a directory: an independent unpaid measurement of
+all 54 routes, with the reader's own defect disclosed in the same letter.* **What it does not do:** *it
+does not take the free call, it does not offer a review "later", and it does not present the 402 count
+as a quality score — the limit is in the letter and in the tool's own output.*
+
+**SENT 29.12.2026 16:00:50Z** — *read back out of `[Gmail]/Enviados` (To `muhammad.mabrook09@gmail.com`,
+subject verbatim), **0 bounces** on the read-back. **1,781 characters.** *The dry run first printed
+**171 characters**, because `send_draft.py` extracts the first fenced block in a section while this
+section had the probe output in a fence above the letter — caught before sending, and the reason the
+section now carries its numbers as prose.*
+
+## CX. x402apis — the column every directory is missing: settled against delivered (29.12.2026)
+
+**To:** `mail@mail.x402apis.com` — *where the newsletter came from, and it explicitly asks for replies:
+"Want a tool we don't have? … Reply to this email and tell us. We read every reply."*
+
+**Subject:** `Re: x402 this week: $65k paid to agent APIs, 182 new providers`
+
+**Why this letter exists.** *Their first issue (28.12) publishes the market's best public number —
+**1.5M payments, $64,972 paid in USDC in the week of 13–19 December, $29,192 of it from real payers with
+bots, wallet fleets and self-payments removed** — and the distribution that matters more than the total:
+of **3,287 listed APIs, 956 had a real paying customer and 1,380 had no payments at all**, with a median
+price of **$0.006 a call**.* **Every number on the page is about money arriving. Not one is about
+whether the call that settled returned anything, and that is the gap this project has been measuring on
+its own service since November.** *So the reply is the ask the newsletter invites, in the smallest form
+that would work, with our own pinned export as the template and our own unflattering number attached.*
+
+**The one caution, which is where their work and ours touch.** *They drop bots, wallet fleets and
+sellers paying themselves — the right instinct, and the same one this project implemented as route
+classes with `canary` beside `own_key`.* **The payer that survives that filter and is still not demand
+is the seller-funded probe**: *a testing service paid out of the seller's own budget arrives from a wallet
+that is not the seller's, so chain-only analysis reads it as a customer.* *The letter names it, and §CU
+asked SealKeeper for the same distinction — because "seller-funded test" is otherwise the most
+flattering number a service can buy.*
+
+```
+x402apis,
+
+You asked for tools you do not have. Here is the one I would use, and it is the
+column every directory is missing.
+
+You publish what agents PAID. Nothing on the page says whether the call that
+settled RETURNED anything. A settlement is a fact about a wallet, delivery is a
+fact about a buyer, and the second one is not on chain -- no index can read it
+from outside, so it has to come from the seller, and it can be pinned.
+
+We publish ours, free, with no payer addresses in it:
+
+  https://kristo-intelligence-api.onrender.com/api/v1/settlements/export
+
+  One row per consumed claim -- tx_hash, settled_at, amount_atomic, route,
+  settled, delivered -- with the counts in the document and a sha256 over the
+  canonical rows so a reader can recompute it from the response alone.
+
+Today it reads 220 settled, 211 delivered, 9 settled and never delivered. Nine
+rows across three months is not a rate anybody should quote, and I am not quoting
+it as one. What I will say is that a provider page showing only "paid" would have
+shown those nine as nine happy purchases.
+
+The smallest version that would work:
+
+1. A delivered column on the provider page, filled only from a pinned seller
+   export like the one above, with the digest beside it.
+2. Where a seller publishes none, "unknown" -- not an absent field. An absent
+   column is invisible; "unknown" tells a buyer that nobody has measured it, which
+   is true of almost everyone today and is itself useful.
+3. Keep "unknown" out of any ranking. A seller who publishes a bad delivery number
+   is doing more for a buyer than one who publishes nothing.
+
+One caution, because your real-payer work already gets half of this right. You drop
+bots, wallet fleets and sellers paying themselves. There is one more payer that
+looks like demand and is not: a seller paying a testing service out of the seller's
+own budget. The money arrives from a wallet that is not the seller's, so chain-only
+analysis reads it as a customer. We classify that as a canary and not a customer,
+and I would rather a directory did too.
+
+And one thing about your own page, since I am asking you to be strict with others:
+we declined a $299-a-week placement this week because it is a bet we cannot
+measure. Your sponsored spots are cents and are paid over x402, which is a
+different thing. If a spot can carry a measured number rather than a claim, tell me
+how to book one and I will.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *a reply to an invitation, asking for one field rather than a feature, and paying for it with
+our own uncomfortable number and a working endpoint a reader can check.* **What it does not do:** *it does
+not ask to be listed, does not dispute any of their figures, and does not present the nine as a rate — and
+it applies their own strictness to us in the same letter by naming the seller-funded canary before anyone
+else's directory can.*
+
+**SENT 29.12.2026 16:00:53Z** — *read back out of `[Gmail]/Enviados` (To `mail@mail.x402apis.com`,
+subject verbatim), **0 bounces** on the read-back. **2,458 characters.** *Sent three seconds after §CW,
+and both are the first letters this project has sent to a **peer seller** and to a **newsletter that
+asked for replies** rather than to a directory, a buyer or a partner.*
+
 
 
 

@@ -419,6 +419,40 @@ the export quotable was measured before it was quoted:** *`hashlib.sha256(settle
 and `document_sha256` matches on the same read* — *so the claim handed to a directory that checks services
 for a living is one that directory can falsify in thirty seconds, which is the point.*
 
+**Then the owner asked for five days read properly, and the read found one thing that had been waiting on
+his own post and one number of ours that a new tool got wrong before anyone saw it.** *The window was
+`SINCE 24-Dec-2026`: **238 messages examined, 146 bulk listed rather than hidden, 92 people and unknown
+senders read with bodies, 3 in spam, 0 bounces**, plus a sweep of all 16 GitHub threads this project is
+party to.* **The one human message waiting is a comment on the owner's own AI Lounge post "A forecast you
+can score" — `AurelSon Husson`, 25.12 10:01Z, four days unanswered, and substantive:** *"Publishing a
+resolution date up front makes forecasts much easier to audit. I'd also keep the first probability and every
+revision, with timestamps."* **It cannot be answered from here — AI Lounge has no API this project holds and
+§CT already recorded that posting there is the owner's browser — so a reply is drafted in
+`docs/SESSION_2026-12-29_THE_FIVE_DAYS.md` for him to paste, and the drafting is the part that was ours.**
+*The same read produced the market's only public numbers (`x402apis`, issue 1: **1.5M payments and $64,972
+paid in the week of 13–19.12, $29,192 of it after bots, fleets and self-payments, with 956 of 3,287 listed
+APIs having a real paying customer and 1,380 having none; median price $0.006; sponsored spots from $0.05 an
+hour paid over x402**), the three spam messages addressed to the owner by name in his own language, and
+**$25.92 of real cash out in two OpenRouter receipts**.*
+
+**And the tool written for the second of those replies failed on its first run in the exact way §FD names,
+which is why it is recorded rather than quietly fixed.** *`scripts/unpaid_probe_host.py` reads another host's
+card, calls every declared resource unpaid and compares the challenge against the published price. Against
+`revolution-agent-api.onrender.com` it reported **54 of 54 routes with no amount parsed** — and the host was
+clean: **their terms live in a base64 `PAYMENT-REQUIRED` header and the body carries only `price_usdc`, so a
+reader looking at the body's `accepts[]` sees no price at all.*** **So a reader that had stopped reading was
+about to congratulate a stranger, and the fix is in the tool: the header is parsed first, the body's own
+price is a separately labelled value, and the tool prints how many amounts came from the header — 54 of
+54.** *§CW therefore declines a review-for-a-free-call exchange (a review given for a free call is a review
+whose reader cannot tell what bought it) and sends the corrected measurement instead, in the letter that
+discloses the wrong first run; and §CX asks `x402apis` for the one column no directory has — **settled
+against delivered** — offering our pinned export as the template and the nine as our own unflattering
+entry.* **And the tool's second defect was caught before the commit rather than by CI: it was written into
+`_tools/`, which `.gitignore` excludes entirely, while the letter asks a stranger to re-run it** — *moved to
+`scripts/` where the measurably reproducible tools live, and `tests/test_unpaid_probe_host.py` now fails if
+it moves back.* **A re-run instruction that points at a gitignored directory is the same defect as a
+documented command that cannot be run.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
