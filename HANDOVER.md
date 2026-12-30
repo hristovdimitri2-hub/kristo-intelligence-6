@@ -883,6 +883,32 @@ guard refused the first draft — two floats — which is how they became atomic
 the new section before a reader could.*** *`docs/LEDGER_COMPLETENESS.json` gained a dated addendum with the
 four, because extending a record and editing it are different acts.*
 
+**AND GLAMA, where the owner's instruction was to close the page — and the mailbox showed that the six months
+are not what this project's own records said they were.** *His words, in translation: "Glama is a terribly
+important server for us, and for six months we have not been able to get included in it."* **Read from Gmail in dated messages:** *05.09 the first
+`servers` submission was **not approved** with the reason named — "The README does not describe an MCP
+server"; 17.09 the connector was submitted, **approved**, and a claim link sent; 21.09 the server was
+submitted, **approved**, and then **failed to build four times**; 22.09 **Frank Fiegel wrote personally** ("I
+saw you ran into an error… I will try to fix it"); **09.10 "You now manage Kristo Intelligence on Glama" and
+"You now manage kristo-intelligence" — ownership granted on both**; 01–03.11 we asked three times to either
+unstick the stale record **or remove it**; **17.11 we withdrew the removal in writing** — "I will not resubmit
+or remove anything. Please review and activate the existing listing so I can claim it"; **25.11 Frank:
+"Regarding the removed server, it looks like someone in your team has requested the server to be removed";
+01.12 Glama again: "matches an existing listing that is currently unavailable… Please reply to this email so we
+can review the existing listing. Do not resubmit or remove anything."*** **So the record was deleted on a
+request withdrawn six days earlier, and their own instruction — sent twice — is to reply rather than
+resubmit.** *Three replies have gone and the page has not moved.* **§DE was sent 30.12 17:29:24Z to
+`support@glama.ai`, cc `frank@glama.ai`, read back from Enviados with no new bounce** — *one ask in one
+sentence, the withdrawal quoted from our own sent mail with dates, and an explicit statement that the removal
+request was ours and legitimate when made.* **What it adds is a measurement that turns a build into a review:
+the badge URL resolved against a real record ("rated B" in early November) and answers "This MCP server is not
+listed on Glama" today — a record whose VISIBILITY changed, not one that never existed.** *It also lists what
+is already in place (`glama.json`, `Dockerfile.glama`, the approved and Healthy connector, the registry entry
+with its `remotes`) and names where a refusal goes: punkpeye/awesome-mcp-servers#13219, open since 30 August on
+exactly this question.* **What remains is their review and nothing of ours to press** — *except one open
+question: whether the four failed builds mean the record needs a working `Dockerfile.glama` first, and the
+build logs are behind their admin page, which the owner's signed-in browser can open in one click.*
+
 **And the same party had arrived in that thread a few hours earlier with the exact mirror of what this project
 publishes.** *`0xelligator`, who maintains **WITNESS**, checked @twzrd-sol's 24 November list against the chain — "in the
 571 Base blocks around those payments, that account made 32 USDC payments, and they are your 32. **Nothing is

@@ -7350,6 +7350,81 @@ which is a statement about the mechanism and not a compliment to the recipient.*
 present error — every number quoted from it is true today and undercounts only once such a rail is used at
 volume.*
 
+## DE. Glama — the one thing left, and it is a review they have asked for twice (30.12.2026)
+
+**To:** `support@glama.ai`, replying in the thread they started, with `frank@glama.ai` copied because he is
+the human who engaged. *(The subject must stay on one line — the sender rejects a wrapped header.)*
+**Subject:** `Re: Your MCP server "kristo-intelligence" has an existing listing that needs review`
+
+**Why this letter and why now, after six months.** *The mailbox holds the whole history, and it is not what
+this project's records said it was.* **We manage both listings since 09.10.2026** — Glama sent "You now manage
+Kristo Intelligence on Glama" and "You now manage kristo-intelligence on Glama". **The servers record was
+approved on 21.09.2026 and then failed to build four times** (21.09 23:30 and three times on 22.09, each with
+a log URL we cannot open without a session). *And then the reason it is missing today, in Frank's own words of
+25.11.2026:* ***"Regarding the removed server, it looks like someone in your team has requested the server to be
+removed."*** **That is true, and our own sent mail shows the request was withdrawn in writing on 17.11** —
+*so the removal was carried out on a superseded request.* **And Glama's instruction, sent twice (17.11 and
+01.12), is exactly one action: "Please reply to this email so we can review the existing listing. Do not
+resubmit or remove anything."** *That reply was sent on 17.11 and again on 28.12; the page has not moved.*
+**What was added today is the measurement that makes the ask small: the badge still resolves against a real
+record** — *it rendered "rated B" in early November and renders "This MCP server is not listed on Glama"
+today, and a URL that answers with a score and later answers "not listed" is a record whose visibility
+changed, not one that never existed.* **And the files their builder needs are already in the repository root:
+`glama.json` and `Dockerfile.glama`.**
+
+```
+Hello,
+
+You asked us to reply to this email rather than resubmit, so this is that reply. One ask, and
+everything in it is dated and checkable.
+
+THE ASK. Please review and activate the existing /mcp/servers/ record for
+https://github.com/hristovdimitri2-hub/kristo-intelligence-6 so it can be claimed. We are not
+resubmitting and we are not removing anything.
+
+THE REMOVAL REQUEST IT DEPENDS ON WAS WITHDRAWN IN WRITING. On 25.11.2026 Frank Fiegel wrote that
+someone on our side had requested the server's removal. That is true. From our own sent mail:
+
+  01.11 15:49 to support@glama.ai -- "Could you please either publish/unstuck the existing record,
+            or remove the stale duplicate so we can resubmit?"
+  03.11 09:16 and 11:36 to Frank  -- the same question, twice.
+  17.11 08:32 to support@glama.ai -- "Thanks for catching that - I will not resubmit or remove
+            anything. Please review and activate the existing listing so I can claim it."
+
+So removal was the second of two options we put on the table, and it came off the table on 17
+November. If the record was deleted after that date, it was deleted on a superseded request. That is
+ours to have put there and we are not disputing it now; we only need the outcome.
+
+A RECORD STILL ANSWERS IN YOUR BACKEND, AND ITS VISIBILITY CHANGED. In early November
+https://glama.ai/mcp/servers/hristovdimitri2-hub/kristo-intelligence-6/badges/score.svg rendered
+"kristo-intelligence - MCP server rated B on Glama"; today it renders "This MCP server is not listed
+on Glama". A badge URL that resolves against a score and later says "not listed" is a record whose
+visibility changed, not one that was never created.
+
+WHAT IS ALREADY IN PLACE, so this is a review rather than a build:
+  * the repository root carries glama.json (maintainers: hristovdimitri2-hub) and Dockerfile.glama;
+  * the connector com.onrender.kristo-intelligence-api/kristo-intelligence is approved, ownership
+    verified, Healthy, Streamable HTTP, TDQS A 4.4/5.0 over 7 tools;
+  * the official registry entry io.github.hristovdimitri2-hub/kristo-intelligence carries
+    remotes [{"type":"streamable-http","url":"https://kristo-intelligence-api.onrender.com/mcp"}]
+    plus title, description and repository.
+
+The connector and the servers record are one service, so linking them is the outcome that makes both
+pages true. And if a hosted connector simply cannot have a /mcp/servers/ record, please say so
+plainly: we will take that answer to the maintainer of punkpeye/awesome-mcp-servers#13219, open since
+30 August and waiting on exactly this question.
+
+Thank you,
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *the ask is one sentence repeated from their own instruction, the timeline is quoted from our
+own sent mail rather than asserted, and the one new piece of evidence is a URL they can fetch in five
+seconds.* **What it does not do:** *it does not argue about who asked for the removal — the letter says
+plainly that the request was ours and that the removal was legitimate at the time — and it does not threaten,
+complain or re-pitch the service. It closes by accepting a "no" and naming where that answer goes.*
+
 
 
 

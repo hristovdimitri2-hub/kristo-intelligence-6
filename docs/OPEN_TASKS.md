@@ -631,6 +631,41 @@ findings; they have been open for eight weeks and are carried here so they stop 
     *(two floats, `0.128` and `0.04`), which is how they became atomic integers: the schema rule caught the new
     section before a reader could.* *`docs/LEDGER_COMPLETENESS.json` gained a dated addendum with the four —
     an extension, never a rewrite of the 18.12 measurement.* → #190.
+32. **GLAMA, AND THE SIX MONTHS ARE NOT WHAT OUR OWN RECORD SAID THEY WERE.** *The owner's words, in
+    translation: "Glama is a terribly important server for us, and for six months we have not been able to get
+    included in it." The mailbox holds the whole
+    history in dated messages, and it changes the question from "Glama will not list us" to **"Glama is waiting
+    for one reply".*** **Measured 30.12.2026 from Gmail:** *05.09 the first `servers` submission was **not
+    approved** with the reason named ("The README does not describe an MCP server"); 17.09 the connector was
+    submitted, **approved**, and a claim link sent; 21.09 the server was submitted and **approved**, then
+    **failed to build four times** (21.09 23:30 and three times on 22.09, each failure carrying a log URL that
+    needs a session to open); 22.09 **Frank Fiegel wrote personally** ("I saw you ran into an error… I will try
+    to fix it"); **09.10 "You now manage Kristo Intelligence on Glama" and "You now manage kristo-intelligence"
+    — ownership granted on both**; 01–03.11 we asked three times to either unstick the stale record **or remove
+    it**; **17.11 08:32 we withdrew the removal in writing** ("I will not resubmit or remove anything. Please
+    review and activate the existing listing so I can claim it"); **25.11 Frank: "Regarding the removed server,
+    it looks like someone in your team has requested the server to be removed"; 01.12 Glama again: "matches an
+    existing listing that is currently unavailable… Please reply to this email so we can review the existing
+    listing. Do not resubmit or remove anything."***
+    **SO THE RECORD WAS DELETED ON A REQUEST WE HAD ALREADY WITHDRAWN SIX DAYS EARLIER, and their own
+    instruction — sent twice — is to reply rather than resubmit.** *Three replies have gone (17.11, 26.11 with
+    ticket `#160212386`, 28.12 with ticket `#175400017`) and the page has not moved.*
+    **§DE was sent 30.12 17:29:24Z to `support@glama.ai`, cc `frank@glama.ai`, read back from `[Gmail]/Enviados`
+    with no new bounce** — *the one ask in one sentence, the withdrawal quoted from our own sent mail with
+    dates, an explicit statement that the removal request was ours and legitimate when made, and **the
+    measurement that makes this a review rather than a build**: the badge URL resolved against a real record
+    ("rated B" in early November) and answers "This MCP server is not listed on Glama" today, so a record's
+    VISIBILITY changed rather than a record having never existed.* **Also in the letter: what is already in
+    place** (`glama.json` and `Dockerfile.glama` in the repository root, the connector approved with ownership
+    verified, Healthy, TDQS A 4.4/5.0 over 7 tools, and the registry entry carrying
+    `remotes: [{"type":"streamable-http", …}]`) **and where a "no" goes** — *punkpeye/awesome-mcp-servers#13219,
+    open since 30 August and waiting on exactly this question.*
+    **WHAT REMAINS, AND NONE OF IT IS OURS TO PRESS:** *their review of the existing servers record. If it
+    lands, the badge stops saying "not listed" and the awesome-mcp-servers PR can merge; if it is refused, §DE
+    has already made the refusal an answer to carry rather than a dead end.* **Open question worth closing
+    separately: whether the four failed builds mean the record needs a working `Dockerfile.glama` first** —
+    *the build logs are behind their admin page and can be read from the owner's signed-in browser in one
+    click.* → #191.
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000
