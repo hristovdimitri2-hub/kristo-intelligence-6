@@ -614,6 +614,28 @@ findings; they have been open for eight weeks and are carried here so they stop 
     *every path tried — `/contact`, `/about`, `/api`, `/robots.txt`, `/.well-known/security.txt` — answers
     **200 with the same 1,147-byte app shell**, so there is no contact address and no `robots.txt` either;
     that is why the reply is drafted as **§DC** for the owner's X account rather than emailed* → #187.
+29. **Our own dashboard has been showing 53 lost sales, 38 of them on one route, and nobody had looked.**
+    *The owner sent a screenshot of `/dashboard`, and the red number in its funnel is `settle_failed`: by the
+    dashboard's own definition, **"a valid signature that we did not book — a LOST SALE, our fault."** Read
+    from the live dashboard data (30.12.2026):* **`/api/stats` — `challenges_total 19379`,
+    `presented_total 66`, `rejected_total 9`, `settle_failed_total 38`, `settled_total 19`, `paid_total 10`**,
+    *and the arithmetic reconciles exactly: 9 + 38 + 19 = 66, so every presented credential is accounted for
+    somewhere.* **That is 58% of the times somebody showed us a valid payment on our cheapest route, and we
+    failed to settle it.** *Across all thirteen routes the red total is ~53 (`/api/v1/whaleflow` 4,
+    `/api/sales` 2, `/api/onchain-sales` 2, and singles elsewhere).*
+    **WHAT IT DOES NOT MEAN, and this matters before anyone panics: a failed settlement moves no money.**
+    *Our rail verifies, then settles, then serves — so a buyer whose settle failed was refused and kept their
+    USDC. They lost nothing; **we lost the sale**, which is exactly how the dashboard words it.*
+    **AND IT IS HISTORICAL, NOT CURRENT: `settle_failed_today` is 0 on every route**, so the present rail is
+    clean and these are the November–December incidents (the 01.12 replay fault, the cold-start refusals, the
+    facilitator fallbacks).
+    **The two other things the same screen shows, both recorded rather than fixed:** *the crawler flood is
+    enormous — **135,640 challenges on `/mcp`**, 19,379 on `/api/stats`, 27,325 on `/api/v1/whaleflow` — with
+    `abandoned_total` equal to `challenges_total` on most routes, i.e. **the overwhelming majority never
+    present a payment at all**; and every one of those gets our full challenge, whose header is up to 8,580
+    characters on the dearest routes (item 24).* **What we pay for that is bandwidth, and Render's 5 GB
+    Hobby limit was already reached once, on 24.12.** *First task after item 24: decide whether a crawler
+    gets a cheaper challenge — the amount, asset, network and payTo, without the Bazaar extension.* → #188.
 
 ---
 

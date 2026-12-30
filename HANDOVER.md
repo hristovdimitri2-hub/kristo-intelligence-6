@@ -792,6 +792,24 @@ us.** *A defect of their own host is recorded too: every path tried — `/contac
 no contact address and no `robots.txt`; that is why the reply is drafted as **§DC for the owner's X account**
 instead of emailed.*
 
+**And the owner's own dashboard was sent back to us with a question in it: the red number nobody had read.**
+*`/dashboard`'s funnel labels red as `settle_failed`, and the template's own comment defines it: **"a valid
+signature that we did not book — a LOST SALE, our fault."** Read from the live dashboard data:* **`/api/stats`
+— `challenges_total 19379`, `presented_total 66`, `rejected_total 9`, `settle_failed_total 38`,
+`settled_total 19`, `paid_total 10` — and the arithmetic reconciles exactly: 9 + 38 + 19 = 66.** *So 58% of
+the times somebody presented a valid payment on our cheapest route, we failed to settle it, and across all
+thirteen routes the red total is ~53.* **What it does not mean, and it is the first thing to say: a failed
+settlement moves no money.** *The rail verifies, then settles, then serves, so a buyer whose settle failed
+was refused and kept their USDC — they lost nothing and we lost the sale, which is how the dashboard words
+it.* **And it is historical rather than current: `settle_failed_today` is 0 on every route**, *which puts the
+53 in the November–December incidents — the 01.12 replay fault, the cold-start refusals, the facilitator
+fallbacks — and makes the task "keep it at zero" rather than "fix it".* **The same screen carries the other
+half of the picture and it is a cost: the crawler flood.** *`/mcp` took **135,640 challenges**, `/api/stats`
+19,379, `/api/v1/whaleflow` 27,325, and on most routes `abandoned_total` equals `challenges_total` — **the
+overwhelming majority never present a payment at all** — while every one of them receives the full challenge,
+whose header reaches 8,580 characters on the dearest routes.* *Bandwidth is what that costs, and Render's 5 GB
+Hobby limit was already reached once, on 24.12.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
