@@ -692,6 +692,16 @@ findings; they have been open for eight weeks and are carried here so they stop 
     *What is still owed is unchanged and now costs a second outage: **the log line that names the holder**
     (`shared Postgres link busy for %.0fs; holder=… held=…`) is written and unreadable from here, because the
     Render logs endpoint answers 404 to this key* → item 30, #191.
+    **AND A HYPOTHESIS WITH TWO OBSERVATIONS BEHIND IT, stated as a hypothesis because two is two.**
+    *Both stalls sit within a minute of a retention run that deletes hundreds of rows: `/health` read
+    `retention.last_run_at 18:57:22, removed 684` while the ledger was refusing from 18:57, and after the
+    `7d5fe5f` deploy it read `19:29:45, removed 522` while a single export request hung past the client's
+    180-second timeout and then answered in 0.5–1.8s.* **The mechanism would be dull and consistent with the
+    code: retention and the monitor both run at boot on the ONE shared Postgres link, so a boot-time
+    retention pass past `PG_LOCK_WAIT_SECONDS` refuses every ledger surface while `/api/dashboard/data`
+    keeps reading.** *What would settle it is the log line that names the holder — the same line this item
+    already owes — or timing the retention statement itself. Do not report a third stall as a mystery
+    without reading `/health`'s `retention` block first: it carries the timestamp and the row count.*
 33. **GLAMA, AND THE SIX MONTHS ARE NOT WHAT OUR OWN RECORD SAID THEY WERE.** *The owner's words, in
     translation: "Glama is a terribly important server for us, and for six months we have not been able to get
     included in it." The mailbox holds the whole

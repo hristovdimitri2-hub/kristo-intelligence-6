@@ -1027,6 +1027,16 @@ owed is unchanged, and it has now cost two outages: the log line that names the 
 unreadable from here** — *`shared Postgres link busy for %.0fs; holder=… held=…` goes to Render's logs, and
 Render's logs endpoint answers 404 to the only key this project holds.*
 
+**And one observation from the deploy that followed, recorded while it is still cheap to record.** *After
+`7d5fe5f` went live, one request to the export hung past a client timeout of 180 seconds and the export then
+answered in 0.5–1.8s three times out of three — 225 rows, the same digest, nothing changed.* **Both of this
+evening's stalls sit within a minute of a retention run that deletes hundreds of rows, and `/health` publishes
+the timestamp and the count: `18:57:22, removed 684` at the first, `19:29:45, removed 522` at the second.**
+*Retention and the monitor both run at boot on the ONE shared Postgres link, so the dull explanation — a
+boot-time retention pass holding the link past `PG_LOCK_WAIT_SECONDS` while `/api/dashboard/data` keeps
+reading — fits both, and two observations are not a mechanism.* **The check that would settle it is the log
+line that names the holder, which is the same thing this evening's outage already owes.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
