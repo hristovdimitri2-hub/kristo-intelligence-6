@@ -770,6 +770,28 @@ would have settled it.** *The 503 itself was correct behaviour — "an unreadabl
 export" is this project's own rule and it held — but it was undiagnosable, and the follow-up is small: put
 the exception CLASS NAME and nothing else into the 503 payload on all three routes.*
 
+**And an article from a different rail carried the measurement risk that nobody in this ecosystem is
+watching, because it will arrive quietly rather than as a break.** *Toll (`gettoll.fun`, Solana) prices a web
+address with the same 402 and a different settlement model: **one Solana transaction buys up to 100,000
+calls, "the chain settles once, and every call after that only moves a counter".*** *Its live offer was read
+unpaid to keep this concrete — `GET /x/clean-board` answers `{"usd":0.005,"calls":1,"pay":{"to":"6Er4…",
+"SOL":{"seller":"81249","fee":"1659"},"USDC":{"seller":"4900","fee":"100"},"memo":"toll:clean-board:
+<sha256 of secret>:1"}}`, and **the memo carries the call count**.* **So every chain-based census in this
+ecosystem counts transfers: a seller settling through a batched rail could take a hundred thousand calls and
+appear in x402apis's 1.5M payments, Autonomo's 6.6M calls and 402index's endpoint rows as ONE payment.**
+*The totals would not look broken — they would be lower than the truth, and nobody would know which rails to
+exclude.* **The correction is data their own memo already holds.** *Two smaller findings travel with it: their
+give-back rule covers a seller that is "down, too slow, or answers with an error", which is **not** delivery —
+an empty 200 keeps the call, and we publish that end as 224 settled / 215 delivered / 9 never delivered; and
+**their discovered hole is the same rule three independent builders reached for inside one week** — creator
+fees pushed to a seller inside a transaction carrying a Toll memo, so the balance rises with the seller's own
+money, is the canary distinction that x402apis called a seller-funded probe and AgenticRouter measured as
+`payers30d`.* **Which makes it look like a property of the mechanism rather than a preference of any one of
+us.** *A defect of their own host is recorded too: every path tried — `/contact`, `/about`, `/api`,
+`/robots.txt`, `/.well-known/security.txt` — answers **200 with the same 1,147-byte app shell**, so there is
+no contact address and no `robots.txt`; that is why the reply is drafted as **§DC for the owner's X account**
+instead of emailed.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

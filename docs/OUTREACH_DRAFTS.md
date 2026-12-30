@@ -7288,6 +7288,68 @@ ledger as the proposed shape.* **What it does not do:** *it does not ask to be l
 not dispute the 0.5, and does not assume the failure was a refusal — it asks, because a letter that asserts
 the cause of somebody else's instrument is the defect this project keeps finding in other people's data.*
 
+## DC. Toll (@gettollfun) — a batched rail makes every chain-based census undercount, and three of us found the same rule (30.12.2026)
+
+**To:** the owner's X account, as a reply to **"How to sell a single web request"** (`@gettollfun`, 30.12.2026).
+*Drafted for X rather than emailed **because Toll publishes no address at all**: `gettoll.fun` is a
+client-rendered app, and every path tried — `/contact`, `/about`, `/api`, `/robots.txt`,
+`/.well-known/security.txt` — answers **200 with the same 1,147-byte app shell**, so there is no mailto and
+no contact page to write to. That is a finding in itself and is the last item in the reply.*
+
+**Why it is worth answering an article nobody asked us about.** *Toll is not a competitor and not
+compatible with what this service does — it is Solana-only, the buyer settles first and then shows the
+receipt, and its own article says plainly that the two are "not compatible today".* **But two properties of
+its design change how every public number in this ecosystem should be read, and one of them will happen
+quietly.** *Their live offer was read unpaid to keep this concrete:* **`GET https://gettoll.fun/x/clean-board`
+answers 402 with `{"usd":0.005,"calls":1,"pay":{"to":"6Er4…","feeTo":"6Er4…","SOL":{"seller":"81249","fee":"1659"},
+"USDC":{"seller":"4900","fee":"100"},"memo":"toll:clean-board:<sha256 of your secret>:1"}}`** — *and the memo
+carries the call count, which is the whole design.*
+
+```
+1. One transaction, up to 100,000 calls — so every public census undercounts calls.
+
+You separate paying from calling: one Solana transaction settles, and each call after that only
+moves a counter. Every directory that publishes "paid calls" counts TRANSFERS. x402apis
+published 1.5M payments and $64,972 last week; Autonomo published 6.6M calls in 30 days. A
+seller settling through Toll could take a hundred thousand calls and appear in both numbers as
+one payment. The totals would not look broken — they would just be lower than the truth, and
+nobody would know which rails to exclude. Your memo carries the call count, so Toll knows the
+real figure; publishing it (or exposing it in the receipt) would let a census correct for
+itself.
+
+2. "The call is given back if the seller answers with an error" is not the same as delivered.
+
+You say it yourself: a link is checked before it goes up, "but not that the answer is any
+good". An HTTP 200 with an empty or unusable body is not an error, so it keeps the call. We
+measure that end on our own service and publish it: 224 settled calls, 215 delivered, 9 settled
+and never delivered, one of them a real customer's — and the CQ sample we hand out records a
+refusal beside the success rather than hiding it. A counter is the cheapest possible place to
+record the delivery verdict, because you already know whether the answer was usable.
+
+3. Your pump.fun hole is the same rule two other people found this week.
+
+An attacker pushing creator fees to a seller inside a transaction carrying a Toll memo, so the
+balance rises with the seller's own money — that is exactly the distinction we published as a
+canary: a payment that is really the seller's must never count as demand. x402apis said the same
+thing about sellers paying a testing service from their own budget, and AgenticRouter said it
+about a seller-funded probe. Three independent builders reached for the same rule inside a week,
+which is worth saying out loud: it looks like a property of the mechanism rather than a
+preference of any one of us.
+
+Smaller thing, from your own host rather than your gate: GET /robots.txt and GET
+/.well-known/security.txt both answer 200 with the 1,147-byte app shell instead of the file or a
+404. Every URL answers 200, which is the same shape as a directory answering with nothing. Your
+gate's SSRF care is careful enough that you probably want the host to be too.
+```
+
+**Register:** *the batched-calls point is the one nobody else will tell them, it is stated with the number it
+affects, and the fix suggested is the data they already hold; the second is their own stated limit returned
+to them with our measured shape; the third says explicitly that three independent parties found one rule,
+which is a statement about the mechanism and not a compliment to the recipient.* **What it does not do:**
+*it does not pitch, does not claim our rail is better, and does not overstate the census problem as a
+present error — every number quoted from it is true today and undercounts only once such a rail is used at
+volume.*
+
 
 
 

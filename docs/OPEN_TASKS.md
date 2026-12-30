@@ -592,6 +592,28 @@ findings; they have been open for eight weeks and are carried here so they stop 
     it is small: put the exception CLASS NAME (nothing sensitive, no message) into the 503 payload on all
     three routes, and consider a log surface we can read from here. This is the same defect class as a
     refusal that carries its reason in a field while the sentence above says the cause is unknown.* → #186.
+28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
+    *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
+    way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000
+    calls, "the chain settles once, and every call after that only moves a counter".** Their live offer was
+    read unpaid — `GET /x/clean-board` → `{"usd":0.005,"calls":1,"pay":{"to":"6Er4…","SOL":{"seller":"81249",
+    "fee":"1659"},"USDC":{"seller":"4900","fee":"100"},"memo":"toll:clean-board:<sha256 of secret>:1"}}` —
+    and the memo carries the call count.* **So a seller settling through a batched rail could take a hundred
+    thousand calls and appear in every chain-based census as ONE payment:** *x402apis's 1.5M payments and
+    $64,972 last week, Autonomo's 6.6M calls in 30 days, 402index's endpoint counts — all transfer counts,
+    none of them able to see the counter.* **The totals would not look broken; they would be lower than the
+    truth and nobody would know which rails to exclude.** *The fix they already hold: the memo names the call
+    count, so a receipt could publish the real figure and let a census correct itself.* **Two more findings,
+    both recorded and one of them theirs already:** *their give-back rule covers "the seller is down, too
+    slow, or answers with an error", which is NOT delivery — an empty 200 keeps the call, and we publish that
+    end (224 settled / 215 delivered / 9 never delivered) as the shape a counter could record in one field;
+    and their discovered pump.fun hole — creator fees pushed to a seller inside a transaction carrying a Toll
+    memo, so the balance rises with the seller's own money — is **the same rule three independent builders
+    reached for inside one week** (their hole, x402apis's seller-funded probe, AgenticRouter's
+    `payers30d`), which makes it look like a property of the mechanism.* **And a defect of their own host:**
+    *every path tried — `/contact`, `/about`, `/api`, `/robots.txt`, `/.well-known/security.txt` — answers
+    **200 with the same 1,147-byte app shell**, so there is no contact address and no `robots.txt` either;
+    that is why the reply is drafted as **§DC** for the owner's X account rather than emailed* → #187.
 
 ---
 
