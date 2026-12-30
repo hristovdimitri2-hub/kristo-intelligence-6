@@ -622,6 +622,41 @@ anything the sponsor writes" — so the decision on the sponsored spot is **hold
 book it when the delivered figure exists, because that is the moment a spot carries a number no other
 seller's card can.*
 
+**And the working group's payout-proof proposal turned out to name this project as its hard case, so the
+answer was published instead of argued.** *The owner sent a screenshot of the `#wg-domain-discovery` Slack;
+the proposal behind it (`x402#4740`) exists because **a 402 names a `payTo` and a client has no independent
+way to know it belongs to the seller** — and its own open question is **"how tenants of shared hosts could
+declare"**, while its draft says verifiers **MUST NOT** accept a DNS record on a shared-hosting parent and
+names **`onrender.com`** as the example.* **Measured first: `onrender.com` is in the private section of the
+live Public Suffix List** (with `app.render.com`; `vercel.app`, `workers.dev`, `herokuapp.com`,
+`netlify.app` and `fly.dev` too) — *so section 3.1 is closed to us twice over, and section 3.2's well-known
+file is not a fallback but the only route this service will ever have.*
+
+**Published, with the key kept off the host — which is the draft's own security requirement.**
+*`/.well-known/x402-payto.json` serves one entry: the receiver, `issued 2026-12-30`, and an **EIP-191
+signature over the draft's fixed section-4 text**, made once, offline, by `scripts/sign_payto_proof.py`
+reading `secrets/receiver_key.txt` — **a script that refuses to sign if that key does not control the
+configured receiver**, and that re-verifies its own output with no key at all.* **Four things about it are
+load-bearing:** *the path is in the **free list**, because a verifier that receives 402 reads "no proof
+published", the one outcome that makes a rewritten `payTo` look honest; `domain` is built from
+`request.host`, since the draft makes a file naming another host `malformed`; the signed text is reproduced
+verbatim beside the constants, because a signature whose text is not written down cannot be re-derived; and
+**another host gets `"payTo": []` with a note rather than this signature** — *a signature made over one
+domain verifies for no other, and serving one signed file everywhere would hand a verifier an `invalid`
+signature that is indistinguishable from a wrong-wallet mistake.*
+
+**The guard that matters is cryptographic, and the verification is from outside.** *The test fetches the
+route, rebuilds the section-4 message from what was served, and recovers the signer — so a re-typed message
+or a moved field fails rather than ships. Then `scripts/verify_payto_proof.py` did the same over the network
+against the deployed service: **200, 462 bytes, `domain` equals the host, signature recovers to
+`0xB4Fc…C844` → `MATCH`.*** **Comment `8215116688` on `x402#4740`** carries it with five implementation
+notes for the next seller — *the sharpest being the host-binding above, which a naive deployment gets wrong*
+— **and one structural finding from the tenant's side: `site_signed` is a ceiling, not a stage.** *Only the
+platform operator can create the `_x402-payto.<tenant>` label, so for a PaaS-hosted seller the file is the
+deciding authority forever and the entire defence against a compromised web server is the verifier's history
+rule in the draft's section 7.* **Which gives the pending domain purchase its first functional reason rather
+than a cosmetic one: a domain of our own is the only way this service can ever reach `dns_signed`.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

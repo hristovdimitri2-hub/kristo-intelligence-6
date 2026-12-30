@@ -53,6 +53,28 @@ letter* — and the reason they were not missed is that this project now asks th
 | `reply_argus_29dec.md` | our repo **#13** — *second* reply: a clean "no" accepted, the issue closed, the offer's honest state, and the reciprocal half standing unasked | `8185087759` | 29.12 12:13Z |
 | `issue_circle_discovery.md` | **`circlefin/docs-examples` #19** — *an issue, not a comment, and the first thing this project has filed in a repository it does not control and is not party to*: Circle's Discovery API documents six categories and returns eleven (one documented value never returns), and no field in the whole listing schema describes delivery | `#19` (issue) | 29.12 18:47Z |
 
+## 30.12.2026
+
+| file | thread | comment | posted |
+|---|---|---|---|
+| `reply_payto_proof_4740.md` | `x402-foundation/x402` **#4740** — *the `_x402-payto` DNS proposal, whose own open question is "how tenants of shared hosts could declare"*: answered by being one, with the proof published, verified from the served bytes, and five implementation notes for the next seller | `8215116688` | 30.12 08:33Z |
+
+**What that comment is, and why it is the first of its kind here.** *The proposal exists because a 402
+names a `payTo` address and a client has no independent way to know it is the seller's; the draft's own
+text says verifiers **MUST NOT** accept a DNS record on a shared-hosting parent and names `onrender.com` as
+the example.* **So this project is the hard case the draft describes, and the answer is not an argument:**
+*the suffix was checked against the live Public Suffix List (private section, with `app.render.com`), the
+file `/.well-known/x402-payto.json` was published with a signature from the receiving wallet, and the
+signature was recovered from the bytes the deployed endpoint serves —
+`scripts/verify_payto_proof.py`, 200, `domain` equals the host, `MATCH`.* *Five implementation notes travel
+with it, and the sharpest is the one a naive deployment gets wrong: **a signature is bound to one host, so
+serving the same signed file everywhere hands a verifier an `invalid` signature** — this service answers
+`"payTo": []` with a note on any host other than the one the signature was made over.* **And the structural
+point is stated from the tenant's side:** *`site_signed` is a ceiling rather than a stage for anyone on a
+PaaS subdomain, because only the platform operator can create the `_x402-payto.<tenant>` label — so the
+file is the deciding authority forever, and the whole defence against a compromised web server is the
+verifier's history rule in the draft's section 7.*
+
 **Why the Argus file was written a day late, and it is the defect this directory exists to catch.**
 *The comment was posted at 12:13Z and closed the issue; by 16:30Z it was in **no file here at all**, and
 this index had no 29.12 section — so the last word on a closed thread existed only on GitHub.* **It was

@@ -465,6 +465,26 @@ findings; they have been open for eight weeks and are carried here so they stop 
     this one can be, so the reason to wait is different — **once the delivered figure exists it will appear
     on sponsored cards the same way, and that is the moment a spot carries something no other seller's card
     can** — a measured delivery number. Book it then, not now* → #178, #180.
+22. **The payout proof is published, and this project is the hard case the draft describes.** *The
+    `_x402-payto` proposal (x402#4740) exists because a 402 names a `payTo` and a client cannot know it is
+    the seller's; its own open question is **"how tenants of shared hosts could declare", and the draft's
+    own text names `onrender.com` as the example platform whose records verifiers MUST NOT accept.***
+    **So the answer was published rather than argued:** *`onrender.com` confirmed in the **private section**
+    of the live Public Suffix List (with `app.render.com`); `/.well-known/x402-payto.json` served **free**
+    (a proof behind a paywall reads as "no proof published" — the one outcome that makes a rewritten
+    `payTo` look honest); one entry for the receiver with `issued` and an **EIP-191 signature from the
+    receiving wallet, made offline** by `scripts/sign_payto_proof.py`, which refuses to sign unless the key
+    controls the configured receiver; and the whole thing **verified from the deployed bytes** by
+    `scripts/verify_payto_proof.py` (200, `domain` equals the host, signature recovers to the receiver —
+    `MATCH`).* **Comment `8215116688` on #4740** carries it with five implementation notes, the sharpest
+    being that **a signature is bound to one host**, so serving one signed file everywhere hands a verifier
+    an `invalid` signature — on any other host this service answers `"payTo": []` with a note instead.
+    **The structural finding, from the tenant's side: `site_signed` is a ceiling, not a stage** — only the
+    platform operator can create the `_x402-payto.<tenant>` label — **so the file is the deciding authority
+    forever and every defence against a compromised web server is the verifier's history rule.** *Owed by
+    nobody: the WG's verifiers may read it; a **custom domain is now a functional need rather than a
+    cosmetic one**, because it is the only way this service can ever reach the `dns_signed` level* →
+    #175, #181.
 
 ---
 
