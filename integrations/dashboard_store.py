@@ -3588,9 +3588,18 @@ class HistoryStore:
                 "ORDER BY consumed_at ASC, tx_hash ASC LIMIT ?",
                 (int(limit),), "all")[0]
         except Exception as exc:
+            # THE REASON IS KEPT, NOT ONLY LOGGED. Added 30.12.2026 after a fifteen-minute outage in
+            # which the three ledger routes answered 503 and the cause was unknowable from outside:
+            # this function logs the exception and returns None, and Render's public API exposes no
+            # logs for this service — **so a reader, and the owner, could see that the ledger was
+            # unreadable and not why.** An exception TYPE leaks nothing, and it separates two
+            # opposite diagnoses: `OperationalError` is the connection, `ProgrammingError` is our
+            # own SQL.
+            self._last_ledger_error = type(exc).__name__
             log.warning("payment_guard_export_rows unavailable (%s): %s",
                         self.backend, exc)
             return None
+        self._last_ledger_error = ""
         return [dict(r) for r in rows]
 
     def mark_payment_delivered(self, tx_hash: str) -> bool:
@@ -4582,10 +4591,20 @@ HYBRID since 14.09:
         """Claim row incl. delivery state — see HistoryStore.payment_guard_row."""
         return self.history.payment_guard_row(tx_hash)
 
+    def last_ledger_error(self) -> str:
+        """The exception CLASS NAME from the last failed ledger read, or "".
+
+        *Added 30.12.2026 with `HistoryStore.payment_guard_export_rows`: that function logs the
+        exception and returns None, so the route above it could say only that the ledger was
+        unreadable — never why.* The class name is not a message and carries no data, which is the
+        point: it is enough to tell a connection fault from our own SQL, and it costs nothing to
+        publish.
+        """
+        return getattr(self.history, "_last_ledger_error", "") or ""
+
     def payment_guard_export_rows(self, limit: int = 20000):
         """Every consumed claim for the public pin — see
         HistoryStore.payment_guard_export_rows.
-
         DELEGATED, and this method exists because forgetting to delegate is a
         live-only failure. `main` holds a `DashboardStore`, but the ledger lives
         in `HistoryStore`, and every guard read here is a one-line pass-through.

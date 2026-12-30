@@ -175,6 +175,13 @@ and nothing it must guess.*
   changes were made with the edit tool in a fraction of the time.* *The habit is not "be careful with
   encodings" — it is that a mechanical substitution across a file is a rewrite of the whole file, and the
   repository already carried a test written by an earlier version of this mistake.*
+* **An edit that parses is not an edit that works, and the difference is a whole function.** *The same day,
+  adding a small helper to `main.py`, a replacement aimed at the wrong anchor consumed the body of
+  `_x402_payment_required_response`: **the file still parsed, the suite still collected, and the function
+  that builds every 402 on this service would have returned `None`.** *It was caught by reading the
+  surrounding structure rather than the diff, and repaired with `git checkout -- main.py` and a surgical
+  redo, because the committed state was known-good.* **A syntax check is a reader that reports on one thing;
+  the test for the function being edited is the one that would have refused.**
 
 ---
 
@@ -809,6 +816,48 @@ half of the picture and it is a cost: the crawler flood.** *`/mcp` took **135,64
 overwhelming majority never present a payment at all** — while every one of them receives the full challenge,
 whose header reaches 8,580 characters on the dearest routes.* *Bandwidth is what that costs, and Render's 5 GB
 Hobby limit was already reached once, on 24.12.*
+
+**And the three tasks the owner named for the evening are done, each measured before and after.**
+*First, **the challenge header now fits a header.** The measurement came in-process through the app's own
+test client, so no network noise could enter it: `extensions` was **77% of the payload** on
+`/api/v1/census-delta` and most of that was one worked example of a response body
+(`extensions.bazaar.info.output.example`, 3,286 of 4,320 bytes), which is how the live header reached
+**8,580 characters — above the 8 KB per-header default of a common web server**.* **The header keeps the
+payment terms, the discovery schema and `info.input`; the example moved to the body; and both documents
+carry a one-sentence `header_note` so the difference is stated rather than discovered.** *Before → after,
+in-process:* **census-delta 7,844 → 3,444, receiver-check 6,552 → 4,560, /api/stats 3,152 → 3,064** *(the
+live figures run ~700 characters higher, because the local host is `localhost`).* **And the change caught
+itself out once: the first version of that note was a three-sentence paragraph costing about 500 base64
+characters, which made `/api/stats` 224 characters LARGER than before** — *a change meant to shrink the
+header grew it on the route with the smallest example; the note is now one sentence and the reasoning lives
+in the code comment, where it costs no bytes.* **`test_the_challenge_fits_a_header.py` holds six properties,
+among them that the header's `accepts` still equal the body's, that the schema and `info.input` stayed, that
+the example is still in the body — and one that proves the measuring function REFUSES an oversized document,
+because a bound never seen to refuse is not a bound.** *And the bazaar declaration test had to be
+corrected rather than left green by accident: it asserted the two documents were **identical**, which was
+precisely why the header carried the example; it now asserts identity **except one named key** and that both
+documents say so.* **THE DECISION ABOUT A CHEAPER ENVELOPE FOR ROBOTS IS NO SEPARATE DOCUMENT** — *two
+documents for one route is the drift defect this project has already paid for, "is this a crawler" is not
+reliably knowable, and with the header down 30–56% the bandwidth argument for a second envelope mostly
+disappears: the day's 135,640 `/mcp` challenges now cost a third of what they did.*
+
+**Second, a 503 now names its cause.** *The two summary routes publish the class of the exception they
+caught; the export route, which cannot see it because its store swallows the exception and returns `None`,
+publishes what the store kept — `HistoryStore.payment_guard_export_rows` records `type(exc).__name__` before
+returning, clears it on a good read (a stale cause on a working ledger is a lie about the present), and
+`DashboardStore.last_ledger_error()` carries it across the delegation — with `unknown` rather than a guess
+when nothing was kept.* **Five guards, and one of them forced the test to be honest about the two different
+failure shapes, `swallow` and `raise`, which is exactly why one of the three routes was undiagnosable during
+the outage.** *Still owed from that finding: a log surface we can read from here, since Render's public API
+answers 404 on the logs endpoint.*
+
+**And one near-miss of my own, worth the line: an edit can parse and still break a function.** *While adding
+the trimming helper I aimed at the wrong function name, and the replacement consumed the body of
+`_x402_payment_required_response` — the whole document still parsed, and the function would have returned
+`None` instead of a 402.* **What caught it was reading the surrounding structure rather than the diff, and
+what fixed it was `git checkout -- main.py` and a surgical redo, because the file's committed state was
+known-good.** *A syntax check is not a behaviour check, and the test for the thing being edited is the only
+instrument that would have failed loudly.*
 
 **And a third party arrived in the settlement thread with the exact mirror of what this project publishes.**
 *`0xelligator`, who maintains **WITNESS**, checked @twzrd-sol's 24 November list against the chain — "in the

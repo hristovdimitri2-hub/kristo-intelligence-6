@@ -194,7 +194,38 @@ def test_the_402_header_and_body_agree_on_the_declaration(client):
         assert header, f"{path}: no PAYMENT-REQUIRED header"
         decoded = json.loads(base64.b64decode(header))
         body = r.get_json()
-        assert decoded["extensions"] == body["extensions"], (
-            f"{path}: header and body disagree on extensions")
+
+        # THE ONE DOCUMENTED DIFFERENCE, 30.12.2026. This asserted the two documents were identical in
+        # `extensions`, and they were — which is why the header carried `info.output.example`, a worked
+        # example of a response body: 3,286 of the 4,320 extension bytes on `/api/v1/census-delta`, and
+        # 8,580 characters live, above the 8 KB per-header default of a common web server. **The example
+        # now travels in the body only, and BOTH documents carry `header_note` naming it** — so the
+        # assertion is "identical except that one named key", and a second undocumented difference
+        # still fails right here.
+        def without_the_example(extensions):
+            """The extensions block, deep-copied, minus the worked example.
+
+            Takes the EXTENSIONS and not the whole document: the header is a compact challenge and the
+            body carries the v1-era mirrors (`accepts[]`, `x402_*`), which were never equal and are not
+            what this test is about.
+            """
+            copy = json.loads(json.dumps(extensions or {}))
+            for extension in copy.values():
+                if not isinstance(extension, dict):
+                    continue
+                output = ((extension.get("info") or {}).get("output"))
+                if isinstance(output, dict):
+                    output.pop("example", None)
+            return copy
+
+        assert without_the_example(decoded.get("extensions")) == \
+            without_the_example(body.get("extensions")), (
+            f"{path}: header and body disagree on extensions beyond the documented example")
+        assert decoded.get("header_note") == body.get("header_note"), (
+            f"{path}: the header and the body differ without saying so")
+        if (body["extensions"]["bazaar"]["info"].get("output") or {}).get("example"):
+            assert "example" not in decoded["extensions"]["bazaar"]["info"]["output"], (
+                f"{path}: the worked example is back in the header")
+
         assert _catalog_output_of(decoded["extensions"]["bazaar"]["schema"]) == \
             _catalog_output_of(body["extensions"]["bazaar"]["schema"])

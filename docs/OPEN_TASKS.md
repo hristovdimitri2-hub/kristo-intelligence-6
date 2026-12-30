@@ -503,27 +503,29 @@ findings; they have been open for eight weeks and are carried here so they stop 
     `402`, and a unilateral status change costs every client contract.* **A reply is drafted as §CZ for the
     owner to paste — this project holds no Reddit credential and an unauthenticated fetch of the thread is
     answered `403 Blocked`** → #182.
-24. **Our challenge header is over a common 8 KB limit on the two dearest routes, and the fix is named.**
-    *A public post asked who had tested an endpoint serving two entries in `accepts[]` unpaid, and named
-    "header size" in its checklist. Measured with `scripts/measure_two_rail_envelope.py`: **13 of 13 routes
-    serve two entries, the base64 `PAYMENT-REQUIRED` header's `accepts` is identical to the body's on all
-    thirteen, and the header runs from 3,888 characters (`/api/stats`, $0.005) to 8,580
-    (`/api/v1/census-delta`, $25) — 6,433 bytes of JSON.*** **8,580 is above the 8 KB per-header default of
-    a common web server (nginx `large_client_header_buffers`), so a client or proxy enforcing that would
-    fail on exactly the two routes where a broken listing costs the most and succeed on the cheap ones** —
-    *the worst shape of failure, because it looks like a bad payload rather than a sizing problem.*
-    **THE FIX, IN ORDER, AND IT IS THE FIRST TASK OF THE NEXT SESSION BECAUSE IT TOUCHES THE ENVELOPE:**
-    *the header carries the whole document including the Bazaar discovery extension while a buyer pays from
-    `accepts` plus `resource.url`, so the extension belongs in the body — **trim it from the header, then add
-    a test that refuses a challenge header over 8,192 characters**, so the next rail cannot quietly cross the
-    line. The guard must come with the trim rather than before it, or the suite goes red for a bound we
-    already exceed.* **Two readings that disagreed about this header are recorded as the reader's fault, not
-    the service's:** *two single fetches found an empty `PAYMENT-REQUIRED` and a third script decoded the same
-    route five times in a row; twelve further reads found **eleven 402s with the full 8,580-character header
-    and one transport timeout, and zero 402s without a header** — so the challenge is always present when a
-    response arrives, and the empty string was my error handling turning a timeout into a decode failure.*
-    *That is the third time in one day that my own reader created a false finding, which is why it is written
-    down here beside the number that is real* → #182, #183.
+24. **DONE 30.12 — the challenge header now fits a header, and the choice about robots is the same fix.**
+    *Three quarters of `PAYMENT-REQUIRED` was one worked example of a response body
+    (`extensions.bazaar.info.output.example`: 3,286 bytes of the 4,320-byte `extensions` block on
+    `/api/v1/census-delta`), and the live header measured **8,580 characters — above the 8 KB per-header
+    default of a common web server**.* **Fixed by keeping the payment terms, the discovery schema and
+    `info.input` in the header and moving the example to the body, with a one-line `header_note` in BOTH
+    documents naming what differs.** *Measured in-process, before → after:* **census-delta 7,844 → 3,444,
+    receiver-check 6,552 → 4,560, /api/stats 3,152 → 3,064** *(the live figures run ~700 characters
+    higher, because the local host is `localhost`).* **The first version of the note was a paragraph that
+    cost about 500 base64 characters and made `/api/stats` 224 characters LARGER than before — a change
+    meant to shrink the header grew it on the route with the smallest example**; *the note is now one
+    sentence and the reasoning lives in the code comment.* **`tests/test_the_challenge_fits_a_header.py`
+    holds it: every route under 8,192 characters, the header's `accepts` still identical to the body's, the
+    schema and `info.input` still in the header, the example still in the body, the note in both — and one
+    test that proves the measuring function REFUSES an oversized document, because a bound never seen to
+    refuse is not a bound.**
+    **THE DECISION ABOUT A CHEAPER ENVELOPE FOR ROBOTS: no separate document.** *One envelope for
+    everybody, lean header and full body, for two reasons.* **First, two documents for one route is the
+    drift defect this project has already paid for** — *a card and a challenge that disagree is how a
+    directory ended up reporting our dearest call as $0.005.* **Second, "is this a crawler" is not
+    reliably knowable, and a directory that indexes us is supposed to read the challenge.** *With the
+    header down 30–56%, the bandwidth argument for a second document mostly disappears: the crawler flood
+    (135,640 challenges on `/mcp` in a day) now costs a third of what it did.* → #183, #188.
 25. **We are already in a live x402 router, it checks us free 70–86 times a month, and its paid purchases
     agree with our ledger to the second.** *`agenticrouter.io` indexes public x402 discovery catalogs itself
     — "no form to fill in and nothing to pay" — and its Guaranteed mode **buys a call with the router's own
@@ -592,6 +594,17 @@ findings; they have been open for eight weeks and are carried here so they stop 
     it is small: put the exception CLASS NAME (nothing sensitive, no message) into the 503 payload on all
     three routes, and consider a log surface we can read from here. This is the same defect class as a
     refusal that carries its reason in a field while the sentence above says the cause is unknown.* → #186.
+27b. **DONE 30.12 — the 503 now names its cause.** *All three ledger routes carry `cause`: the two summary
+    routes name the class of the exception they caught, and the export route — which cannot see it, because
+    `payment_guard_export_rows` swallows the exception and returns `None` — publishes what the store kept,
+    with `unknown` rather than a guess when the store kept nothing.* **`HistoryStore.payment_guard_export_rows`
+    records `type(exc).__name__` before returning `None` and clears it on a good read** — *a stale cause on a
+    working ledger is a lie about the present* — **and `DashboardStore.last_ledger_error()` reads it across
+    the delegation.** *Five guards, one of which forced the test to be honest about the two different failure
+    SHAPES — the export route swallows and the summary routes raise — which is exactly why one of the three
+    was undiagnosable during the outage.* **Still owed from the same finding: a log surface we can read from
+    here** *(Render's public API answers 404 on the logs endpoint)*, *which is why the class name is worth
+    publishing at all.*
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

@@ -4083,6 +4083,67 @@ def _mpp_payment_challenge(endpoint: str, amount: float,
     return challenge
 
 
+def _extensions_for_header(extensions):
+    """`extensions` with the worked response example removed — for the HEADER only.
+
+    THE MEASUREMENT THAT FORCED THIS, taken in-process on 30.12.2026 with the app's own test client
+    so that no network noise could enter it:
+
+        /api/v1/census-delta    header 7,844 chars   extensions 4,320 bytes (76.8%)
+                                of which  info.output.example  3,286 bytes
+        /api/v1/receiver-check  header 6,552 chars   extensions 3,424 bytes (73.3%)
+                                of which  info.output.example  1,535 bytes
+        /api/stats              header 3,152 chars   extensions 1,109 bytes (50.0%)
+
+    **Three quarters of the challenge header was one worked example of a response body, and the live
+    service measured 8,580 characters on `/api/v1/census-delta` — above the 8 KB per-header default of
+    a common web server (`large_client_header_buffers` in nginx).** *A client or a proxy enforcing that
+    limit would fail on exactly the two $25 routes and succeed on the cheap ones: the worst shape of
+    failure available, because it reads as a bad payload rather than as a sizing problem.*
+
+    WHAT IS KEPT, so this is not a loss of discovery. The **schema** stays — the x402 Bazaar convention
+    keys on `extensions.bazaar.schema.properties.output…`, and a rule that has moved out of the header
+    is a rule a header-only reader cannot see — and `info.input` (type, method, queryParams) stays, so a
+    route is still invocable from the header alone. **What moves to the body is the example: a sample
+    response, documentation rather than a payment term.**
+
+    AND THE DIFFERENCE IS STATED ON BOTH SIDES: the body carries `header_note` naming what the header
+    omits. *A difference that is documented is a difference; a difference nobody mentions is drift.*
+    """
+    if not isinstance(extensions, dict):
+        return extensions
+    out = {}
+    for name, value in extensions.items():
+        if not isinstance(value, dict):
+            out[name] = value
+            continue
+        trimmed = dict(value)
+        info = trimmed.get("info")
+        if isinstance(info, dict):
+            info = dict(info)
+            output = info.get("output")
+            if isinstance(output, dict) and "example" in output:
+                output = dict(output)
+                output.pop("example", None)
+                info["output"] = output
+            trimmed["info"] = info
+        out[name] = trimmed
+    return out
+
+
+#: Said in BOTH documents — header and body — so a reader comparing them is told what differs and why,
+#: instead of being left to conclude that one of the two is stale.
+#:
+#: KEPT SHORT ON PURPOSE, and the measurement is the reason: the first version of this note was a
+#: three-sentence paragraph that cost about 500 base64 characters, which on `/api/stats` was MORE than
+#: the example it was describing — *the change meant to shrink the header grew it by 224 characters on
+#: the route with the smallest example.* A note about size has to be smaller than what it saves; the
+#: full reasoning lives in the comment above `_extensions_for_header`, where it costs no bytes.
+X402_HEADER_NOTE = (
+    "The PAYMENT-REQUIRED header omits extensions[].info.output.example for size; this body carries it."
+)
+
+
 def _x402_payment_required_response(endpoint: str, price_usdc: Optional[float] = None):
     """
     Build a standard HTTP 402 Payment Required response for the x402 protocol.
@@ -4112,6 +4173,9 @@ def _x402_payment_required_response(endpoint: str, price_usdc: Optional[float] =
         "x402_accepts": accepts,
         "resource": resource,
         "extensions": extensions,
+        # Stated here as well as in the header, so the one difference between the two documents is
+        # named in both instead of being read as one of them being stale. See `X402_HEADER_NOTE`.
+        "header_note": X402_HEADER_NOTE,
         "x402_version": "2.0",
         # Canonical x402_* top-level fields — self-contained for LLM agents:
         # a model that receives ONLY this JSON can construct the payment
@@ -4253,12 +4317,18 @@ def _x402_payment_required_response(endpoint: str, price_usdc: Optional[float] =
     # that into a hard SDK break BEFORE payment). b64encode == their
     # safeBase64Encode (btoa / Buffer.toString("base64"), padding kept).
     # Spec clients read this header (the body is a v1-only fallback).
+    #
+    # THE HEADER IS TRIMMED AND THE BODY IS NOT (30.12.2026) — see `_extensions_for_header` for the
+    # measurement: three quarters of this header was one worked example of a response body, and the
+    # dearest route reached 8,580 characters, over a common 8 KB per-header limit. The payment terms
+    # and the discovery schema stay; the example stays in the body, which carries it in full.
     payment_required_payload = json.dumps({
         "x402Version": 2,
         "error": "payment_required",
         "accepts": accepts,
         "resource": resource,
-        "extensions": extensions,
+        "extensions": _extensions_for_header(extensions),
+        "header_note": X402_HEADER_NOTE,
     })
     resp.headers["PAYMENT-REQUIRED"] = base64.b64encode(
         payment_required_payload.encode()
@@ -5390,9 +5460,18 @@ def api_settlements_export():
 
     claims = dashboard_db.payment_guard_export_rows()
     if claims is None:
+        # THE CAUSE, IF THE STORE KEPT ONE — see `HistoryStore.payment_guard_export_rows`. This route
+        # was the least diagnosable of the three during the 30.12 outage: the store logged the
+        # exception and returned None, so the response could name only the symptom.
+        _cause = ""
+        try:
+            _cause = dashboard_db.last_ledger_error()
+        except Exception:                                        # noqa: BLE001
+            _cause = ""
         response = jsonify({
             "ok": False,
             "error": "ledger_unreadable",
+            "cause": _cause or "unknown",
             "message": (
                 "The delivery ledger could not be read. This is NOT an empty "
                 "export: no claim is made here about how many calls settled, "
@@ -5495,6 +5574,14 @@ def api_settlement_classes():
         return _safe_jsonify({
             "ok": False,
             "error": "classifier_unavailable",
+            # THE CLASS NAME, AND NOTHING ELSE. Added 30.12.2026 after a fifteen-minute outage in
+            # which all three ledger routes answered 503 and **the cause was unknowable from
+            # outside**: the exception was logged (and Render's public API exposes no logs for this
+            # service), while the message named no cause at all — so twenty minutes went into
+            # guessing at a failure whose class name would have settled it. An exception TYPE leaks
+            # nothing, and "OperationalError" and "ProgrammingError" are opposite diagnoses: one is
+            # the connection, the other is our own SQL.
+            "cause": type(exc).__name__,
             "message": ("The settlement ledger could not be read just now. This "
                         "is a reporting route, so nothing was charged and "
                         "nothing was settled — retry shortly."),
@@ -5584,6 +5671,7 @@ def api_settlement_routes():
         return _safe_jsonify({
             "ok": False,
             "error": "ledger_unreadable",
+            "cause": type(exc).__name__,        # see `api_settlement_classes` for why
             "message": (
                 "The settlement ledger could not be read just now. This is NOT "
                 "an empty table: no claim is made here about how many calls "
