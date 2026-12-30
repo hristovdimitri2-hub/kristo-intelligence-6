@@ -63,6 +63,7 @@ letter* — and the reason they were not missed is that this project now asks th
 | `reply_ansinger_sample_4367.md` | `x402-foundation/x402` **#4367** — *to the party who asked for one response published exactly as served, with its digest and its limits*: a bought `verify-seller` whose bytes are pinned unformatted, the sha256 of those bytes, the settlement that paid for it, and the two limits named before they are asked for | `8230285894` | 30.12 18:16Z |
 | `reply_witness_second_reading_4367.md` | `x402-foundation/x402` **#4367** — *the same reviewer's second reading of the pinned export, one hour later*: the third number that makes 223 − 204 = 19 and the block's 20 agree, the row count that now travels with the digest (and that our own $0.05 sample purchase is what moved it), and the sentence that claimed more than our own completeness file does | `8231819949` | 30.12 19:13Z |
 | `reply_ansinger_pass_4367.md` | `x402-foundation/x402` **#4367** — *the result of the comparator run the sample was published for*: `pass` with `follows_rules`, the digests equal, and the rule fingerprint unchanged before and after the call — plus our own answer to the same question, run against our own listings: 13 paid routes, 13 pass, 0 fail | `8232791461` | 30.12 19:52Z |
+| `reply_witness_the_other_nine_4367.md` | `x402-foundation/x402` **#4367** — *to the buyer-side mirror, after they measured 9 of 60 runs where the buyer paid and had nothing*: the seller-side record of that shape (225 rows / 216 delivered / 9 settled and never delivered, settled and delivered as separate fields), and why **the two nines must not be added** — a race count and a ledger count are different facts, and the sum is a number nobody measured | `8233648880` | 30.12 20:26Z |
 
 **What that comment is, and why it is the first of its kind here.** *The proposal exists because a 402
 names a `payTo` address and a client has no independent way to know it is the seller's; the draft's own
@@ -145,3 +146,16 @@ and the rule is the `example` inside it, as Ansinger said in this thread on 28 D
 fails everything is a checker to doubt before a service to accuse**, *which is why the convention and a
 deliberately failing case are both pinned in
 `tests/test_the_seller_sample_obeys_the_rule_it_publishes.py`.*
+
+**And the last comment of the day exists because two nines appeared in one thread and neither is the other.**
+*`0xelligator` measured, on a local chain with Circle's USDC code and simulated sellers, that a nonce derived
+from the purchase stops the double payment entirely — 0 double out of 60 against 60 out of 60 for the x402
+Python defaults — and reported the half that stays open: **in 9 of those 60 runs the first payment had won, the
+seller did not recognise the nonce, and the buyer had paid and had nothing.*** **This project publishes a
+seller-side record with the same number in it** — 225 rows, 216 delivered, **9 settled and never delivered** —
+*and the reply says plainly that they must not be added: theirs is a race outcome measured in a controlled run,
+ours is a ledger statement that no delivery was recorded, and **the sum of a race count and a ledger count is a
+number nobody measured.*** **It also uses the correction he asked for an hour earlier as the reason to read our
+own nine more weakly than it looks:** *a row can be missing because a write failed silently, so `delivered:
+false` is a lower bound on unanswered purchases and not a count of buyers who were harmed — which is what
+`why_a_row_can_be_missing` now says inside the document.*

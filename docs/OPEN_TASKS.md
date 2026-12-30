@@ -277,6 +277,18 @@ immediately."* Everything here is an answer owed to a named person or a clock al
     `example` inside it, as `Ansinger` said in the thread on 28.12.* **A checker that fails everything is a
     checker to doubt before a service to accuse**, *which is why the convention and a deliberately failing
     case are pinned in `tests/test_the_seller_sample_obeys_the_rule_it_publishes.py`.*
+    **AND THE TWO NINES THAT MUST NEVER BE ADDED, which is why the last comment of 30.12 exists at all.**
+    *`0xelligator` measured on a local chain, with Circle's USDC code and simulated sellers, that a nonce
+    derived from the purchase removes the double payment entirely — **0 of 60 against 60 of 60 for the x402
+    Python defaults** — and named the half that stays open: **in 9 of 60 runs the first payment had won, the
+    seller did not recognise the nonce, and the buyer had paid and had nothing.*** **We publish a seller-side
+    record carrying the same number** — *225 rows / 216 delivered / **9 settled and never delivered*** — **and
+    the reply refuses the addition: theirs is a race outcome in a controlled run, ours is a ledger statement
+    that no delivery was recorded, and the sum of a race count and a ledger count is a number nobody
+    measured.** *The honest reading of ours is a lower bound on unanswered purchases rather than a count of
+    harmed buyers, for the reason `0xelligator` himself had us correct an hour earlier — a row can be missing
+    because a write failed silently, which is exactly what `why_a_row_can_be_missing` now says in the
+    document.* **Posted as comment `8233648880` at 20:26:14Z, read back MATCH at 1,571 characters.**
 
 ---
 

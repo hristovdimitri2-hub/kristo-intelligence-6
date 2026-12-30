@@ -1074,6 +1074,20 @@ can never again read as an unclear result.* **`ab9a4d9` stays in history as the 
 the class is named rather than the instance:** *the earlier two were pushed without reading CI at all; this one
 was pushed with CI green on the preceding commit and a local suite that could not see the difference.*
 
+**AND THE DAY ENDED ON THE ONE THING THIS PROJECT DOES BETTER THAN ANYBODY IN THAT THREAD: refusing to add two
+numbers that look alike.** *`0xelligator` reported a measurement — a nonce derived from the purchase stops the
+double payment completely, **0 of 60 against 60 of 60 for the x402 Python defaults** — and the half that stays
+open: **in 9 of their 60 runs the buyer paid and had nothing.*** **This project publishes a seller-side record
+with the same nine in it** — 225 rows, 216 delivered, 9 settled and never delivered, `settled` and `delivered`
+as separate fields per row — *and the reply's whole purpose is to stop the two from being read as one fact:
+theirs is a race outcome measured in a controlled run, ours is a ledger statement that no delivery was
+recorded, **and the sum of a race count and a ledger count is a number nobody measured.*** **The sharpest part
+is that it uses our own correction against our own number:** *a row can be missing because a write failed
+silently, so `delivered: false` is a lower bound on unanswered purchases and not a count of buyers who were
+harmed — which is what the same reviewer had us write into the document an hour earlier.* **A record that can
+only be read in the direction that flatters us is not a record, and this one now says the weaker reading out
+loud in the document a stranger reads.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
