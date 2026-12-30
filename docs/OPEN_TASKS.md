@@ -636,6 +636,23 @@ findings; they have been open for eight weeks and are carried here so they stop 
     characters on the dearest routes (item 24).* **What we pay for that is bandwidth, and Render's 5 GB
     Hobby limit was already reached once, on 24.12.** *First task after item 24: decide whether a crawler
     gets a cheaper challenge — the amount, asset, network and payTo, without the Bazaar extension.* → #188.
+30. **An unsolicited "career opportunity" arrived in spam, and the owner moved it to the inbox — measured,
+    and the risk is in the SECOND message rather than the first.** *`info@yugabound.com`, subject
+    "Invitation to Join YugaBound", 30.12 09:18Z, a Web3/NFT/metaverse recruiting pitch.* **What was measured
+    rather than assumed:** *SPF **pass** and DKIM **pass** (`header.s=hostingermail-a`, Hostinger IP
+    23.83.217.22), `Return-Path` the same as `From:`, no `Reply-To` trick — **so it is authenticated to a real
+    domain and is not a spoofed message**; `www.yugabound.com` answers 200 with a real 20 KB template agency
+    site ("Blockchain Engineering"); and `career.yugabound.com` answers 200 with a **533-byte React shell**
+    titled "**YugaBounds** | Hiring Portal" — the plural the domain and the letter do not use — whose HTML
+    carries nothing but the app bundle.* **And the letter asks for nothing: no documents, no money, no
+    interview link beyond that empty portal.** *Which is the whole point: this is the opening move of the
+    unsolicited-recruiter family, and the request — documents, an advance fee for equipment or training, or a
+    "task" job that needs a deposit — arrives in the second or third message.* **Recorded because the owner
+    moved it out of `[Gmail]/Spam` into the inbox, and the honest position is: not proven fraudulent, and
+    nothing to reply to; do not register, and treat any later request for identity documents, money, or a
+    wallet action as the moment the family identifies itself.** *Its targeting is explained by our own public
+    footprint — the address appears in commits, registry entries and a dozen directories, and the work itself
+    looks like a Web3 engineer's.* → #189.
 
 ---
 
