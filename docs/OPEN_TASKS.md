@@ -553,6 +553,45 @@ findings; they have been open for eight weeks and are carried here so they stop 
     *read back out of `[Gmail]/Enviados`, no new bounce* — *raising the stale grade against their own card's
     evidence, asking the refusal question instead of asserting the cause, offering the pinned export as the
     shape, and noting both smaller points* → #184.
+26. **Autonomo also lists us, with its own demand number about this service — and reading it found a defect
+    of ours that the reading exposed.** *`autonomo.fun` ranks by **"the APIs that most wallets paid come
+    first — test calls and fees don't count"**, which is this project's canary rule arrived at
+    independently, and every card shows what a service does, what a call costs and how many wallets
+    paid.* **Measured 30.12.2026 with `scripts/autonomo_check.py`:** *we are listed — slug
+    `kristo-intelligence`, host `kristo-intelligence-api.onrender.com`, `source "bazaar:payai"`,
+    `endpointCount 10`, `minPriceUsd 0.005`, `networks ["base"]`, created 28.10, updated 28.12 — and their
+    published numbers about us are **`payers30d: 5` and `calls30d: 30`**, the first third-party,
+    canary-filtered demand statement this service has.** *Their own totals: **8,742 projects, 234,008
+    endpoints, 6,619,473 calls in 30 days**, which agrees with x402apis's 1.5M a week (~6.5M a month) from a
+    different index.* **Their card carries nulls where a logo, docs, github and twitter would go** — a
+    listing improvement we could make by publishing those in the source catalog they read (`bazaar:payai`).
+    **AND THE READING FOUND OUR DEFECT:** *their numbers are 30-day while our ledger endpoints answer
+    `window: all_time`, so the next move was to ask ours for the same window — and `?days=30`,
+    `?window=30d`, `?since=…` all returned **HTTP 200 with the all_time figures**.* **A caller who asked for
+    thirty days got a number about every day since September and nothing said the parameter had been
+    dropped, so any comparison built on it would be between two different windows and would look like a
+    disagreement about the market.** *Fixed the same hour (`f9e720f`): both ledger endpoints now refuse
+    with **400 `unsupported_window`**, naming what was asked, the window the answer really covers, and the
+    pinned export where every row carries `settled_at` so a caller can window it themselves; twelve guards
+    pin it, including that the ordinary call still answers 200.* **A genuinely windowed ledger read is the
+    honest fix and is NOT attempted: it changes the read path.** *Verified live: `?days=30` → 400 on the
+    deployed service.* → #185.
+27. **A fifteen-minute outage of our own public statements, a restart that fixed it, and a 503 that names no
+    cause.** *Between roughly 14:16Z and 14:31Z on 30.12.2026 the three ledger-reading routes answered
+    **503** (`ledger_unreadable`, `classifier_unavailable`) — the pinned export, the payer classification and
+    the route table — while **`/health`, `/ready` (`database: postgresql, ready: true`), `/api/dashboard/data`
+    and every paid route were healthy**.* **The money side was never affected: all thirteen routes answered
+    402 with both rails throughout.** *A manual restart (`POST /v1/services/{id}/restart`, HTTP 200) returned
+    all four surfaces to 200 within ninety seconds, and **the ledger is intact after it — export 224 rows,
+    215 delivered, 9 never delivered, identical to before the incident**.* **Cause: NOT established, and the
+    reason it is not established is itself the finding:** *the routes catch the exception, log it, and answer
+    a message that names no cause; Render's public API exposes no logs for this service (the logs endpoint
+    answers 404), so from outside there was no instrument — twenty minutes of guessing at a failure whose
+    class name would have settled it.* **The 503 was the correct behaviour** — *"an unreadable ledger is not
+    an empty export" is this project's own rule and it held* — **but it was undiagnosable.** *Follow-up, and
+    it is small: put the exception CLASS NAME (nothing sensitive, no message) into the 503 payload on all
+    three routes, and consider a log surface we can read from here. This is the same defect class as a
+    refusal that carries its reason in a field while the sentence above says the cause is unknown.* → #186.
 
 ---
 

@@ -738,6 +738,38 @@ read back from `[Gmail]/Enviados` with no new bounce** — *raising the stale gr
 evidence, **asking** the refusal question instead of asserting the cause, and offering our `settled` beside
 `delivered` as the shape that would make their rate mean what it says.*
 
+**A second directory was read the same evening and it also lists us — with its own demand number about this
+service, and with a defect of ours attached to the reading.** *`autonomo.fun` ranks by **"the APIs that most
+wallets paid come first — test calls and fees don't count"**, this project's canary rule arrived at
+independently, and its card shows what a service does, what a call costs and how many wallets paid.*
+**Measured with `scripts/autonomo_check.py`:** *we are listed — `source "bazaar:payai"`, 10 endpoints,
+`minPriceUsd 0.005`, `networks ["base"]` — and **their published numbers about us are `payers30d: 5` and
+`calls30d: 30`, the first third-party canary-filtered demand statement this service has.*** *Their totals —
+**8,742 projects, 234,008 endpoints, 6,619,473 calls in 30 days** — agree with x402apis's 1.5M a week from a
+different index, which is the only reason either number is worth quoting.* **And the reading found a defect
+of ours, because their window is thirty days and ours is not:** *`?days=30`, `?window=30d` and `?since=…` on
+our own ledger endpoints all answered **HTTP 200 with the `all_time` figures**, so a caller who asked for
+thirty days got a number about every day since September and nothing said the parameter had been dropped —
+**a comparison between two different windows, wearing the look of a disagreement about the market.***
+**Fixed the same hour: both endpoints now refuse with 400 `unsupported_window`,** *naming what was asked, the
+window the answer really covers, and the pinned export where every row carries `settled_at` so a caller can
+window it themselves — verified live, twelve guards, and the ordinary call still 200.* **A genuinely
+windowed read is the real fix and is not attempted: it changes the read path.**
+
+**Then the deploy's own aftermath, which is the day's one incident and is recorded with its cause
+UNESTABLISHED.** *Between roughly 14:16Z and 14:31Z the three ledger-reading routes answered **503** — the
+pinned export, the payer classification, the route table — while **`/health`, `/ready` (which reports
+`database: postgresql, ready: true`), `/api/dashboard/data` and every paid route were healthy**.* **The money
+side was never affected: all thirteen routes answered 402 with both rails throughout.** *A manual restart
+(`POST /v1/services/{id}/restart`) returned all four surfaces to 200 within ninety seconds, and the ledger
+is intact after it — **224 rows, 215 delivered, 9 never delivered, identical to before**.* **Cause not
+established, and that is the finding: the routes catch the exception, log it, and answer a message that names
+no cause, while Render's public API exposes no logs for this service (the logs endpoint answers 404) — so
+from outside there was no instrument, and twenty minutes went into guessing at a failure whose class name
+would have settled it.** *The 503 itself was correct behaviour — "an unreadable ledger is not an empty
+export" is this project's own rule and it held — but it was undiagnosable, and the follow-up is small: put
+the exception CLASS NAME and nothing else into the 503 payload on all three routes.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
