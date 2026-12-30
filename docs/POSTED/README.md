@@ -58,6 +58,7 @@ letter* — and the reason they were not missed is that this project now asks th
 | file | thread | comment | posted |
 |---|---|---|---|
 | `reply_payto_proof_4740.md` | `x402-foundation/x402` **#4740** — *the `_x402-payto` DNS proposal, whose own open question is "how tenants of shared hosts could declare"*: answered by being one, with the proof published, verified from the served bytes, and five implementation notes for the next seller | `8215116688` | 30.12 08:33Z |
+| `reply_witness_4367.md` | `x402-foundation/x402` **#4367** — *to the maintainer of WITNESS, who verified a 32-payment list against the chain in that thread*: the buyer-side mirror of our seller-side record, the one case their tool cannot construct (a transfer that settled and produced no answer — we hold nine), and why a list of payments made and a list of payments that worked are different lengths on purpose | `8224934249` | 30.12 15:00Z |
 
 **What that comment is, and why it is the first of its kind here.** *The proposal exists because a 402
 names a `payTo` address and a client has no independent way to know it is the seller's; the draft's own

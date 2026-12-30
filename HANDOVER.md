@@ -810,6 +810,22 @@ overwhelming majority never present a payment at all** — while every one of th
 whose header reaches 8,580 characters on the dearest routes.* *Bandwidth is what that costs, and Render's 5 GB
 Hobby limit was already reached once, on 24.12.*
 
+**And a third party arrived in the settlement thread with the exact mirror of what this project publishes.**
+*`0xelligator`, who maintains **WITNESS**, checked @twzrd-sol's 24 November list against the chain — "in the
+571 Base blocks around those payments, that account made 32 USDC payments, and they are your 32. **Nothing is
+missing from the list**" — and turned it into a test case in WITNESS 0.5.2.* **Its README states the thesis in
+one line: "Find the payment your AI agent didn't report… a signature shows who wrote a receipt and cannot show
+the one nobody handed over."** *So WITNESS checks the buyer's record against the chain, and this project
+publishes the seller's record of the same conversation — **each is the other's missing evidence.*** **Comment
+`8224934249` (30.12 15:00Z, read back MATCH at 2,353 characters) answers it with the one case their tool
+cannot construct:** *WITNESS finds a receipt that is missing, changed or made up; **it cannot see the case
+where the buyer has their receipt, the transfer is on chain, and no answer ever came back** — the payment
+worked and the purchase did not. We hold nine of those, in a bundle already shaped for a checker: one row per
+claim, `settled` beside `delivered`, digest over the rows, no counterparty addresses.* *The reply also carries
+the caveat that keeps two such lists from being read as one: **a list of "payments the account made" and a
+list of "payments that worked" are different lengths on purpose**, which is why our own sample publishes a
+refusal next to the success.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
