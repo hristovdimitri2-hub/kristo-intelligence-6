@@ -7115,6 +7115,89 @@ suggested status code with the reason — which is the part a seller would norma
 offer, and does not claim to know how other people's agents behave — that limit is stated as the number the
 study would have to produce.*
 
+## DA. r/x402 — "Who has tested one endpoint serving both entries unpaid?" — we have, and here is the size (30.12.2026)
+
+**To:** the owner's Reddit account, as a comment on **"Same $0.25 price, two amount formats: 250000 on
+Bazaar, 0.25 on AWS"** (`r/x402`, `u/Worth_Wealth_6811`, ~16h before this was written). *Same account as
+§CZ, same reason it is a draft: no Reddit credential here and the thread is answered `403 Blocked` to an
+unauthenticated fetch.*
+
+**Why this post is answerable and the other four were not.** *Its closing question is a measurement request
+in one sentence — **"Who has tested one endpoint serving both entries unpaid?"** — and this service has
+published two entries in `accepts[]` since 29.12.2026, so the answer is a table rather than an opinion.*
+**Its checklist also names the thing that turned out to matter, "header size", and the measurement found a
+real risk:** *the challenge travels twice — as the JSON body and as a base64 `PAYMENT-REQUIRED` header —
+and **base64 expands by 4/3, so adding rails grows the header, not the body's structure.***
+
+**Measured 30.12.2026 with `scripts/measure_two_rail_envelope.py` — every route called unpaid, nothing
+paid, nothing claimed:**
+
+| measured | result |
+|---|---|
+| routes with two entries | **13 of 13**, and 7 aliases |
+| entries | `eip155:8453` (Base USDC, token address) and `eip155:5042` (Arc USDC, different contract), **both atomic units, the same `payTo`** |
+| header `accepts` vs body `accepts` | **identical on all 13** |
+| header size, cheapest route | 3,888 chars (`/api/stats`, $0.005) |
+| header size, dearest route | **8,580 chars** (`/api/v1/census-delta`, $25) → **6,433 bytes of JSON** |
+| against a common 8 KB per-header cap | **104% — over it** |
+
+**So the honest answer is: the mechanism works, and ours is too big on the two $25 routes.** *A client or
+proxy enforcing nginx's default 8 KB per-header limit would fail on exactly the routes where a broken
+listing costs the most, and succeed on the cheap ones — the worst shape of failure, because it looks like a
+bad payload rather than a sizing problem.* **The fix is queued and named rather than guessed at:** the
+header carries the whole document including the Bazaar discovery extension, while a buyer pays from
+`accepts` plus `resource.url` — *so the extension belongs in the body, and the trim is followed by a test
+that refuses a challenge header over 8,192 characters.*
+
+**And one more finding from doing it, which the post's format question does not cover.** *With two entries,
+the body's singular mirrors (`x402_network`, `x402_token_contract`, `x402_amount`) can only name one rail,
+so they mirror `accepts[0]`.* **A client that reads those and never reads `accepts[]` will pay on the first
+rail and believe it chose** — *and a directory that copied them once reported this service's dearest call as
+$0.005.*
+
+```
+We have — half of it, with numbers, and the size is the part I would want you to know.
+
+Our endpoint has published two entries in accepts[] since last night: eip155:8453 (Base USDC,
+by token address) and eip155:5042 (Arc USDC, a different contract), both in atomic units,
+both paying the same wallet. Thirteen paid routes, every one called unpaid:
+
+  13 of 13 answer 402 with a parsable challenge, two entries each
+  13 of 13: the base64 PAYMENT-REQUIRED header's accepts[] is IDENTICAL to the body's
+  header size: 3,888 characters on our cheapest route ($0.005) to 8,580 on our dearest ($25),
+  which is 6,433 bytes of JSON once base64 is undone
+
+That last line is why I am answering at all. 8,580 characters is above the 8 KB per-header
+default of a common web server (nginx's large_client_header_buffers). We are getting away
+with it because our host's proxy allows more, but a client or a proxy that enforces 8 KB
+would fail on our two $25 routes and succeed on the cheap ones. That is the worst shape of
+failure available: it looks like a bad payload on exactly the routes where a broken listing
+costs the most.
+
+The fix we have queued, so it is a plan and not a guess: the header currently carries the
+whole document, including the Bazaar discovery extension, while a buyer pays from accepts
+plus resource.url. The extension belongs in the body. Trim it from the header, then add a
+test that refuses a challenge header over 8,192 characters, so the next rail cannot quietly
+cross the line.
+
+What I cannot answer: we have no entry that quotes dollars with an iso4217 asset, so the AWS
+half of your comparison is untested here. Both of ours are atomic units on EVM chains, and
+your point holds -- the amount format has to be read PER ENTRY, not per network, because one
+envelope can carry both.
+
+One more thing from doing it, which your format question does not quite cover. With two
+entries, the body's singular mirrors (x402_network, x402_token_contract, x402_amount) can
+only name one rail, so they mirror accepts[0]. A client that reads those and never reads
+accepts[] pays on the first rail and believes it chose. A directory that copied ours once
+reported our dearest call as $0.005 for exactly that reason.
+```
+
+**Register:** *a table instead of an opinion, the size risk named with the number that crosses a common
+limit, the fix stated as a plan with the guard it needs, and the half we cannot answer declared rather than
+implied.* **What it does not do:** *it does not claim the two-rail envelope is proven end to end — no Arc
+settlement has happened yet — and it does not describe the header as "broken", because the measurement says
+it arrives intact from our platform and only exceeds a limit somebody else might enforce.*
+
 
 
 

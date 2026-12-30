@@ -503,6 +503,27 @@ findings; they have been open for eight weeks and are carried here so they stop 
     `402`, and a unilateral status change costs every client contract.* **A reply is drafted as §CZ for the
     owner to paste — this project holds no Reddit credential and an unauthenticated fetch of the thread is
     answered `403 Blocked`** → #182.
+24. **Our challenge header is over a common 8 KB limit on the two dearest routes, and the fix is named.**
+    *A public post asked who had tested an endpoint serving two entries in `accepts[]` unpaid, and named
+    "header size" in its checklist. Measured with `scripts/measure_two_rail_envelope.py`: **13 of 13 routes
+    serve two entries, the base64 `PAYMENT-REQUIRED` header's `accepts` is identical to the body's on all
+    thirteen, and the header runs from 3,888 characters (`/api/stats`, $0.005) to 8,580
+    (`/api/v1/census-delta`, $25) — 6,433 bytes of JSON.*** **8,580 is above the 8 KB per-header default of
+    a common web server (nginx `large_client_header_buffers`), so a client or proxy enforcing that would
+    fail on exactly the two routes where a broken listing costs the most and succeed on the cheap ones** —
+    *the worst shape of failure, because it looks like a bad payload rather than a sizing problem.*
+    **THE FIX, IN ORDER, AND IT IS THE FIRST TASK OF THE NEXT SESSION BECAUSE IT TOUCHES THE ENVELOPE:**
+    *the header carries the whole document including the Bazaar discovery extension while a buyer pays from
+    `accepts` plus `resource.url`, so the extension belongs in the body — **trim it from the header, then add
+    a test that refuses a challenge header over 8,192 characters**, so the next rail cannot quietly cross the
+    line. The guard must come with the trim rather than before it, or the suite goes red for a bound we
+    already exceed.* **Two readings that disagreed about this header are recorded as the reader's fault, not
+    the service's:** *two single fetches found an empty `PAYMENT-REQUIRED` and a third script decoded the same
+    route five times in a row; twelve further reads found **eleven 402s with the full 8,580-character header
+    and one transport timeout, and zero 402s without a header** — so the challenge is always present when a
+    response arrives, and the empty string was my error handling turning a timeout into a decode failure.*
+    *That is the third time in one day that my own reader created a false finding, which is why it is written
+    down here beside the number that is real* → #182, #183.
 
 ---
 

@@ -686,6 +686,27 @@ is the most stable code rather than the most precise one.* **A reply is drafted 
 Reddit account, because this project holds no Reddit credential and an unauthenticated fetch of the thread is
 answered `403 Blocked`.**
 
+**The next post from the same account asked the one question that a two-rail envelope makes measurable, and
+the measurement found a risk rather than a bug.** *"Who has tested one endpoint serving both entries unpaid?"
+— and this service has published two entries since 29.12.2026, so the answer is a table:* **13 of 13 paid
+routes answer 402 with a parsable challenge, two entries each, and the base64 `PAYMENT-REQUIRED` header's
+`accepts` array is identical to the body's on all thirteen.** *The sizes, measured with
+`scripts/measure_two_rail_envelope.py` — every route called unpaid:* **3,888 characters on the cheapest route
+and 8,580 on the dearest, which is 6,433 bytes of JSON once base64 is undone.** **Base64 expands by 4/3, so
+adding rails grows the header and not the body's structure, and 8,580 is above the 8 KB per-header default of
+a common web server (nginx's `large_client_header_buffers`).** *A client or proxy enforcing that limit would
+fail on exactly the two $25 routes and succeed on the cheap ones — the worst shape of failure, because it
+reads as a bad payload rather than as a sizing problem.* **The fix is named and deliberately not attempted at
+this hour, because it touches the envelope:** *the header carries the whole document including the Bazaar
+discovery extension while a buyer pays from `accepts` plus `resource.url` — so trim the extension from the
+header, **then** add a test refusing a header over 8,192 characters, in that order or the suite goes red for a
+bound already exceeded.* **And the third self-correction of the day is recorded with it:** *two single fetches
+found an empty `PAYMENT-REQUIRED` about the same route and a third script decoded it five times in a row, so
+twelve reads were run — **eleven 402s with the full header, one transport timeout, and zero 402s without a
+header** — which makes the empty string my error handling turning a timeout into a decode failure, not a
+missing challenge.* *Three false findings in one day, all of them mine and all of them the same shape: a
+reader that stopped reading and answered anyway.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
