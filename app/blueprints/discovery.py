@@ -53,6 +53,60 @@ X402_OWNERSHIP_PROOF = (
     "0xd93d5fc39cf60090e0cee18377e8f7556dd0b7aa3a59610cc55f3fbb3d21ffef40add4010d815de80285cdf66202471f9314237eb9672eb17410fa46408b52c61b"
 )
 
+# ── THE PAYOUT PROOF: `x402payto1`, signed by the receiving wallet (30.12.2026) ──
+#
+# WHY IT EXISTS, IN THE PROPOSAL'S OWN WORDS: *"A 402 names the `payTo` address, and the client has no
+# independent way to know it belongs to the seller. If the response is rewritten in transit or on a
+# compromised server, the agent pays someone else."* The **x402 Payout Proofs** draft lets a seller state
+# which addresses are its own in a place an attacker who only controls the HTTP response cannot change.
+#
+# AND IT NAMES OUR SITUATION AS THE HARD CASE. The DNS route is `_x402-payto.<host>`, and the draft's own
+# text says verifiers **MUST NOT** accept a record on a shared-hosting parent — *"anything in the private
+# section of the Public Suffix List, e.g. `onrender.com`, `workers.dev`, `vercel.app`"* — *"because one
+# customer's record there says nothing about another's subdomain".* **`onrender.com` is in that list
+# (measured 30.12.2026 against the live Public Suffix List), our zone is Render's and not ours, and so
+# section 3.2's well-known file is not a fallback for us — it is the only route we will ever have.**
+#
+# THE MESSAGE IS FIXED BY THE SPEC AND IS REPRODUCED HERE VERBATIM, because a signature whose text is not
+# written down beside it is a signature nobody can re-derive: section 4, UTF-8, no trailing newline, and
+# no `Network:` line because this proof is unscoped (one address, both our networks, same chain family):
+#
+#     x402 payout verification
+#     <blank line>
+#     Domain: kristo-intelligence-api.onrender.com
+#     Pay-to: 0xb4fcf8ef52b5dc275924aed2bae94fe6cb7fc844
+#     Issued: 2026-12-30
+#
+# THE KEY IS NOT ON THIS HOST, which is the draft's own security requirement: *"the signature comes from
+# the payout wallet itself, not from a key on the API server… Signing a proof is a one-time, offline step,
+# repeated only when rotating."* It was signed once, offline, by `scripts/sign_payto_proof.py` reading
+# `secrets/receiver_key.txt`; the script refuses to sign if that key does not control the configured
+# receiver, and `--check` re-verifies the result with no key at all.
+#
+# IF THE SERVICE MOVES TO ANOTHER HOST, THIS MUST BE RE-SIGNED — the domain is inside the signed text, so
+# a new host name invalidates the proof rather than merely relocating it.
+X402_PAYTO_PROOF_DOMAIN = "kristo-intelligence-api.onrender.com"
+X402_PAYTO_PROOF_ISSUED = "2026-12-30"
+X402_PAYTO_PROOF_SIGNATURE = (
+    "0x0ed04e7d86142defadbc0c96f289815da7702d661594e334416df91a5ca9e96e0c7362216e43d1a547cf79b29bf2f844249094684564177fbba838033138aba81c"
+)
+
+
+def x402_payto_proof_message(domain: str, address: str, issued: str) -> str:
+    """Section 4's message, rebuilt from the values that are published.
+
+    Shared by the route, the test and `scripts/sign_payto_proof.py`'s logic, so the text a verifier
+    reconstructs and the text that was signed cannot drift: *a second copy of a signed message is a
+    signature that verifies here and nowhere else.*
+    """
+    return ("x402 payout verification\n"
+            "\n"
+            "Domain: %s\n"
+            "Pay-to: %s\n"
+            "Issued: %s" % (domain.lower(),
+                            address.lower() if address.startswith("0x") else address,
+                            issued))
+
 discovery_bp = Blueprint("discovery", __name__)
 
 
@@ -192,8 +246,8 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2269
-SUITE_LAST_RUN = "2026-12-29"
+SUITE_TESTS_PASSED = 2277
+SUITE_LAST_RUN = "2026-12-30"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
 #: counter. It lives here, next to the suite figures and for the same reason: the
@@ -2405,6 +2459,72 @@ HANDORA_LISTING_ID = "ol_8cd6b3c26ccd16a0"
 def handora_marketplace_claim():
     """The host-ownership proof Handora's listing flow asks for, in plain text."""
     return Response(HANDORA_CLAIM_TOKEN + "\n", mimetype="text/plain")
+
+
+@discovery_bp.route("/.well-known/x402-payto.json")
+def x402_payto_proof():
+    """The payout proof: which address this host is paid at, signed by that address's own wallet.
+
+    THE SPEC'S FILE SHAPE, section 3.2 — `version`, `domain`, and one entry per address:
+
+        {"version": 1, "domain": "<the host it is served from>",
+         "payTo": [{"address": "0x…", "issued": "YYYY-MM-DD", "signature": "0x…"}]}
+
+    THREE PROPERTIES OF THE SHAPE ARE LOAD-BEARING, and each is the spec's requirement rather than a
+    stylistic choice:
+
+    * **`domain` MUST equal the host it is served from**, so it is built from `request.host` here and
+      never from a constant. *A file that names another host is `malformed` to a verifier, and the
+      point of the file is that it covers exactly one host.*
+    * **No redirects, small, few entries.** The draft says verifiers MUST NOT follow redirects and
+      SHOULD read at most 64 KB and 20 entries; one entry and no redirect is what that asks for.
+    * **Free, like every other proof file on this service.** A proof that cannot be read without
+      paying is not a proof — the same rule as `/.well-known/x402-trust.txt` and the claim files.
+
+    WHAT IT DOES NOT DO, stated because the draft is explicit and a reader should not have to infer it:
+    **the file is only as strong as the web server.** Someone who takes the server over can serve a
+    rewritten 402 and a rewritten file, both signed with a wallet of their own; the spec grades this
+    `site_signed`, below `dns_signed`, and the defence against that case is a verifier's history (its
+    hold on a newly listed address), not this document. **For this host there is no DNS upgrade
+    available at all** — the zone belongs to Render, and the draft forbids verifiers from accepting a
+    record on a shared-hosting parent like `onrender.com` — which is why the file is served rather
+    than merely described.
+    """
+    from main import X402_RECEIVER_ADDRESS
+
+    domain = (request.host or "").split(":")[0].lower()
+    # The published signature is bound to ONE host: it was signed over the production domain, so
+    # serving it under any other host would hand a verifier a signature that cannot verify — the
+    # honest thing is to publish the entry only where it is true, and to say so in `note`.
+    if domain != X402_PAYTO_PROOF_DOMAIN:
+        return jsonify({
+            "version": 1,
+            "domain": domain,
+            "payTo": [],
+            "note": ("No proof is published for this host. The signature this service holds was made "
+                     "over %s, and a signature for one domain does not verify for another — serving "
+                     "it here would be a proof that fails." % X402_PAYTO_PROOF_DOMAIN),
+        }), 200
+
+    payload = {
+        "version": 1,
+        "domain": domain,
+        "payTo": [{
+            "address": X402_RECEIVER_ADDRESS,
+            "issued": X402_PAYTO_PROOF_ISSUED,
+            "signature": X402_PAYTO_PROOF_SIGNATURE,
+        }],
+        # The signed message, reproduced so a verifier can rebuild it without reading this repository.
+        # It is not a spec field; an unknown key is ignored by a spec reader, and a reader that wants
+        # to check the signature by hand has the exact text in front of it.
+        "signed_message": x402_payto_proof_message(
+            domain, X402_RECEIVER_ADDRESS, X402_PAYTO_PROOF_ISSUED),
+    }
+    response = jsonify(payload)
+    # A proof is a document to be cached by the verifier on its own terms, not by a browser.
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    response.headers["Content-Type"] = "application/json"
+    return response
 
 
 @discovery_bp.route("/.well-known/agent-card.json")

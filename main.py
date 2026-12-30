@@ -757,6 +757,14 @@ X402_FREE_ENDPOINTS = {
     "/api/v1/settlement-routes",
     "/api/connectors", "/api/v1/quickstart", "/favicon.ico", "/favicon.svg",
     "/.well-known/x402-trust.txt",
+    # THE x402 PAYOUT PROOF (30.12.2026). `x402payto1` lets a seller state which payout addresses are
+    # its own in a place an attacker who only controls the HTTP response cannot change, and this host's
+    # only available form of it is the well-known file — *the zone belongs to Render, and the draft
+    # forbids verifiers from accepting a record on a shared-hosting parent such as `onrender.com`.*
+    # **Free, for the reason every proof file here is free: a proof that cannot be read without paying
+    # is not a proof, and a verifier that hits a 402 on this path would read it as "no proof published"
+    # — the one outcome that makes a hijacked payTo indistinguishable from an honest one.**
+    "/.well-known/x402-payto.json",
     # Handora's marketplace host-ownership claim (28.12.2026). Free for the reason every other
     # `.well-known` proof file here is free: **a proof that cannot be read without paying is not a
     # proof.** The token it serves is public by construction; the key that delists the listing is a
