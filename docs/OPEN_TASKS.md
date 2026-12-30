@@ -255,6 +255,28 @@ immediately."* Everything here is an answer owed to a named person or a clock al
     `docs/FIELD_SAMPLE_VERIFY_SELLER.json` because re-serialising the JSON before hashing changes the hash
     and that failure would be about the comparator's input rather than about our response.* **Posted as
     `8230285894`, 30.12 18:16Z** → #4367.
+    **THE RESULT CAME BACK THE SAME EVENING, AND IT IS THE FIRST INDEPENDENT COMPARATOR RUN ON BYTES WE
+    SERVED:** *`Ansinger` at 19:12:30Z, comment `8231784663` — **`pass` with `follows_rules`**, body 6,252
+    bytes and the SHA-256 equal to ours, and **the rule fingerprint (`429d740d…ad42d`) identical when he
+    re-read our listing at 19:09Z after the call**, so the pass cannot be read as a rule loosened to fit us.*
+    **He named what it does not cover, and the reply states it rather than accepting the pass alone:** *the
+    response itself says its window was not read completely, and **a shape rule must not pretend to see a
+    delivery claim** — which is why delivery is published as its own fact in
+    `/api/v1/settlements/export` (225 rows / 216 delivered / 9 settled and never delivered, `settled` and
+    `delivered` as separate fields).* **Answered as comment `8232791461` at 19:52:27Z, read back MATCH at
+    3,039 characters** → #4367.
+    **AND THE SAME QUESTION ASKED OF OUR OWN LISTINGS, because `sarmadahsan`'s finding nine responses on one
+    route that failed the seller's own published schema is a question for every seller in that thread:**
+    *"does the sample WE publish obey the rule WE publish?"* **Answered from the live listings on 30.12.2026:
+    13 paid routes checked, 13 pass, 0 fail** — *including the pinned served body of `/api/v1/verify-seller`,
+    with the ten `unclear` rows being the free routes in our OpenAPI, because a route that publishes no rule
+    is not a pass.* **Re-runnable: `scripts/selfcheck_output_schema.py`**, which prints the route count beside
+    the result. **And the trap, hit first and recorded because it is the reason to trust the answer:** *the
+    first version read `extensions.bazaar.schema.properties.output` as the rule and reported **all thirteen
+    routes failing** on `'type' is a required property` — that object is a descriptor and the rule is the
+    `example` inside it, as `Ansinger` said in the thread on 28.12.* **A checker that fails everything is a
+    checker to doubt before a service to accuse**, *which is why the convention and a deliberately failing
+    case are pinned in `tests/test_the_seller_sample_obeys_the_rule_it_publishes.py`.*
 
 ---
 

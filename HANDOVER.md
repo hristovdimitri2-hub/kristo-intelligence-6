@@ -1037,6 +1037,32 @@ boot-time retention pass holding the link past `PG_LOCK_WAIT_SECONDS` while `/ap
 reading — fits both, and two observations are not a mechanism.* **The check that would settle it is the log
 line that names the holder, which is the same thing this evening's outage already owes.**
 
+**AND THE COMPARATOR RESULT CAME BACK — A PASS, AND THE HALF THAT MAKES A PASS WORTH ANYTHING IS THE RULE'S
+OWN TIMESTAMP.** *`Ansinger` ran the frozen rule against the pinned bytes at 19:12:30Z: `pass` with
+`follows_rules`, body 6,252 bytes with a SHA-256 equal to ours, and — the part nobody asked him for — **the
+rule fingerprint identical when he re-read our listing at 19:09Z after the call**, so the result cannot be read
+as a rule loosened to fit us.* **He also named what a pass does not cover, and he is right: our own response
+says its window was not read completely, and that is a delivery claim a shape rule must not pretend to see.**
+*The reply points at where delivery is published as its own fact* — `settled` and `delivered` as separate
+fields per row in the export, 225 rows / 216 delivered / 9 settled and never delivered — *because **"a `null`
+where the rule promises an array" is a rule violation and is not evidence that a buyer was harmed**, and this
+project keeps those two claims in two places on purpose.*
+
+**AND THE SAME QUESTION WAS ASKED OF OUR OWN LISTINGS, WHICH IS THE ONLY REASON TO TRUST THE ANSWER.**
+*`Sarmad Siddiqui` reported nine responses on one route that failed the seller's own published schema — an
+optional field present as `null` where the schema promised an array — and the useful reading of another
+seller's finding is not "that is their problem" but **"does the sample WE publish obey the rule WE
+publish?"*** **Answered against the live listings: 13 paid routes checked, 13 pass, 0 fail**, the pinned
+served body of `/api/v1/verify-seller` included, and the ten `unclear` rows are the free routes in our
+OpenAPI — *a route that publishes no rule is not a pass.* **`scripts/selfcheck_output_schema.py` re-runs it
+and prints the route count beside the result.** **What makes the answer worth believing is that the first
+version of that script was wrong in the most alarming possible direction:** *it read
+`extensions.bazaar.schema.properties.output` as the rule and reported **all thirteen routes failing** on
+`'type' is a required property`, because that object is a descriptor — the rule is the `example` inside it, as
+`Ansinger` stated in the thread on 28 December.* **A checker that fails everything is a checker to doubt
+before a service to accuse**, *and both the convention and a deliberately failing case are pinned in
+`tests/test_the_seller_sample_obeys_the_rule_it_publishes.py` so the correction cannot quietly revert.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

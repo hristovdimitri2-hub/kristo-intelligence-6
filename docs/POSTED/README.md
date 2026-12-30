@@ -62,6 +62,7 @@ letter* — and the reason they were not missed is that this project now asks th
 | `reply_witness_export_coverage_4367.md` | `x402-foundation/x402` **#4367** — *the same party, after verifying our pinned export's digest and finding that our two receivers had taken 248 transfers while the document carried 224*: the four unrowed transfers verified from Base by hash and block, the `coverage` block that now names the receivers, the chain-read range and the omissions, the 0.04 + 0.128 USDC that appears in no revenue figure, and the confirmation that `rows_sha256` is unchanged so the pin still recomputes | `8230032614` | 30.12 18:06Z |
 | `reply_ansinger_sample_4367.md` | `x402-foundation/x402` **#4367** — *to the party who asked for one response published exactly as served, with its digest and its limits*: a bought `verify-seller` whose bytes are pinned unformatted, the sha256 of those bytes, the settlement that paid for it, and the two limits named before they are asked for | `8230285894` | 30.12 18:16Z |
 | `reply_witness_second_reading_4367.md` | `x402-foundation/x402` **#4367** — *the same reviewer's second reading of the pinned export, one hour later*: the third number that makes 223 − 204 = 19 and the block's 20 agree, the row count that now travels with the digest (and that our own $0.05 sample purchase is what moved it), and the sentence that claimed more than our own completeness file does | `8231819949` | 30.12 19:13Z |
+| `reply_ansinger_pass_4367.md` | `x402-foundation/x402` **#4367** — *the result of the comparator run the sample was published for*: `pass` with `follows_rules`, the digests equal, and the rule fingerprint unchanged before and after the call — plus our own answer to the same question, run against our own listings: 13 paid routes, 13 pass, 0 fail | `8232791461` | 30.12 19:52Z |
 
 **What that comment is, and why it is the first of its kind here.** *The proposal exists because a 402
 names a `payTo` address and a client has no independent way to know it is the seller's; the draft's own
@@ -120,3 +121,27 @@ not a question worth asking them for the sake of a sentence.* The document now c
 stranger reads (`why_a_row_can_be_missing`), the digest carries `rows_count` so an older pin stays checkable
 against a later read, and the coverage block carries the third number that makes its own arithmetic
 reproducible. *Ten guards in `tests/test_the_export_names_its_population.py`.*
+
+**And the comparator result the sample was published for, which arrived the same evening and named the one
+thing a shape rule cannot see.** *`Ansinger` ran the frozen rule against the pinned bytes at 19:12Z: **`pass`
+with `follows_rules`**, body digest equal to ours, and — the part that makes a pass worth anything —
+**the rule fingerprint identical before and after the call**, so the result cannot be read as a rule loosened
+to fit us.* **He flagged what it does not cover, and it is ours to state: the response itself says its window
+was not read completely, and a shape rule must not pretend to see that.** *So the reply points at the place
+where delivery is published as its own fact* (`/api/v1/settlements/export`: 225 rows, 216 delivered, 9 settled
+and never delivered, with `settled` and `delivered` as separate fields) — *because "a `null` where the rule
+promises an array" is a rule violation and is not evidence that a buyer was harmed, and those two claims are
+kept in two places on purpose.*
+
+**And the same question asked of our own listings, because a third party's finding about another seller is a
+question for every seller in the thread.** *`Sarmad Siddiqui` reported nine responses on one route that failed
+the seller's own published schema; rather than read that as news about somebody else, we asked whether **the
+sample WE publish obeys the rule WE publish** — and answered it from the live listings: **13 paid routes
+checked, 13 pass, 0 fail**, the pinned served body of `/api/v1/verify-seller` included, with the route count
+printed beside the result.* **The trap was hit first and is the reason to trust the answer:** *the first
+version of `scripts/selfcheck_output_schema.py` read `extensions.bazaar.schema.properties.output` as the rule
+and reported **all thirteen routes failing** on `'type' is a required property` — that object is a descriptor,
+and the rule is the `example` inside it, as Ansinger said in this thread on 28 December.* **A checker that
+fails everything is a checker to doubt before a service to accuse**, *which is why the convention and a
+deliberately failing case are both pinned in
+`tests/test_the_seller_sample_obeys_the_rule_it_publishes.py`.*
