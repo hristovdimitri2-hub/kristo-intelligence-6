@@ -1063,6 +1063,17 @@ version of that script was wrong in the most alarming possible direction:** *it 
 before a service to accuse**, *and both the convention and a deliberately failing case are pinned in
 `tests/test_the_seller_sample_obeys_the_rule_it_publishes.py` so the correction cannot quietly revert.*
 
+**And that guard's first push went red, for a reason worth keeping: green here is not green there when the
+difference is the environment.** *The full suite was green locally — 2,312 passed — and CI failed anyway,
+because the new assertions need a JSON Schema validator and `requirements-dev.txt` did not carry one. So the
+script would have answered `unclear` for every route on CI while answering 13 pass here, and **a guard whose
+answer is `unclear` on CI is a guard that never refuses there**.* *Reproduced before fixing — with the import
+blocked, `check()` returns verdict `unclear` — then fixed twice over: the dependency is declared with its
+reason, and a test now fails loudly and names the file when the validator is absent, so a missing dependency
+can never again read as an unclear result.* **`ab9a4d9` stays in history as the third red run of the day, and
+the class is named rather than the instance:** *the earlier two were pushed without reading CI at all; this one
+was pushed with CI green on the preceding commit and a local suite that could not see the difference.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
