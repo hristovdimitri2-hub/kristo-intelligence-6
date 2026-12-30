@@ -485,6 +485,24 @@ findings; they have been open for eight weeks and are carried here so they stop 
     nobody: the WG's verifiers may read it; a **custom domain is now a functional need rather than a
     cosmetic one**, because it is the only way this service can ever reach the `dns_signed` level* →
     #175, #181.
+23. **The ecosystem's own question — what does an endpoint answer when a lost reply is retried with the same
+    payment — was measured on our service, and the measurement found a defect of ours.** *A public study of
+    200 x402 APIs repeated each paid request with the identical signed payment: **160 of 189 answered `402
+    payment required` again** (inviting an agent to pay twice), 16 answered 200, only 7 answered `409`, and
+    of the 160 only 28 said in the body that the payment had been used.* **`scripts/replay_probe.py` did the
+    same to us: first call `200` with a `PAYMENT-RESPONSE` receipt carrying the transaction, network and
+    payer; the identical replay `401` in 0.9s, `reason: replay_detected: settlement 0x4940…aa9f was already
+    consumed`, no money moved — so we were never in the `402` bucket and we already send the receipt.** *The
+    defect was the sentence ABOVE the reason: "We could not identify the cause from the reason we were
+    given, so check all of these…" while the `reason` field named the exact settlement.* **Fixed and verified
+    live the same hour (`8db38b7`): the refusal now leads with "this authorization has already been used…
+    was NOT charged again", names the hash, the recovery condition and the export — six guards, one of which
+    fails if it ever claims the cause is unknown again.** *The status stays **401** rather than the study's
+    suggested 409, and that is a decision with its reason recorded: 401 is what our published documentation
+    promises for a presented credential that was refused, the harm the study names comes from answering
+    `402`, and a unilateral status change costs every client contract.* **A reply is drafted as §CZ for the
+    owner to paste — this project holds no Reddit credential and an unauthenticated fetch of the thread is
+    answered `403 Blocked`** → #182.
 
 ---
 

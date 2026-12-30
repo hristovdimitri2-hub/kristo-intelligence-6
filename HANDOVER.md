@@ -657,6 +657,35 @@ deciding authority forever and the entire defence against a compromised web serv
 rule in the draft's section 7.* **Which gives the pending domain purchase its first functional reason rather
 than a cosmetic one: a domain of our own is the only way this service can ever reach `dns_signed`.**
 
+**And the ecosystem's own question turned out to be one we could answer with a measurement — including a
+defect it found in us.** *A public study of 200 x402 APIs repeated each paid request with the **identical
+signed payment** to simulate a lost reply, and ended with a direct question: what does your endpoint answer
+when the buyer lost the reply and retries with the same payment?* **Its numbers are the reason it matters:
+160 of 189 answered `402 payment required` again** — *which invites an agent to pay twice* — **16 answered
+200, only 7 answered `409`, and of the 160 only 28 said in the body that the payment had been used.**
+*`scripts/replay_probe.py` did the same to this service: one real paid call with the buyer wallet, then the
+identical header replayed.* **First call `200` with a `PAYMENT-RESPONSE` receipt carrying the transaction,
+the network and the payer; the replay `401` in 0.9 s with `reason: replay_detected: settlement 0x4940…aa9f
+was already consumed`, and no money moved** — *so we were never in the `402` bucket, and the receipt the
+study asks for is one we already send.*
+
+**And the sentence above the reason said "We could not identify the cause from the reason we were given, so
+check all of these…" while the `reason` field named the consumed settlement exactly.** *The right answer was
+in a field and the wrong one was in the sentence — the defect class this project keeps finding in other
+people's data, arriving in a refusal a buyer would read.* **Fixed the same hour and verified live with a
+second paid probe (`8db38b7`): the refusal now leads with "this authorization has already been used, so it
+bought its call already and was NOT charged again", names the hash, says when a retry IS admitted (when our
+own record shows the first response never went out), and points at the settlement export.** *Six guards pin
+it, one of which fails if the replay refusal ever goes back to claiming the cause is unknown, and another
+that the older causes were not shadowed by the new entry.* **The status stays 401 rather than the study's
+suggested 409, and the reason is recorded rather than left to look like an oversight:** *401 is what our
+published documentation already promises for a credential that was presented and refused, the failure the
+study names is answering `402`, and a unilateral status change costs every client contract — while the state
+being described is a conflict rather than a credential problem, which is why the reply says plainly that 401
+is the most stable code rather than the most precise one.* **A reply is drafted as §CZ for the owner's
+Reddit account, because this project holds no Reddit credential and an unauthenticated fetch of the thread is
+answered `403 Blocked`.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

@@ -7022,6 +7022,99 @@ evidence rather than by assumption.** *That sequence is the whole argument for t
 until something proved it wrong, and the proof was not a second send.* **The public issue
 `circlefin/docs-examples#19` still carried 0 comments at 09:30Z on 30.12 — awaiting, not owed.**
 
+## CZ. r/x402 — what our endpoint answers when a lost reply is retried with the same payment (30.12.2026)
+
+**To:** the owner's Reddit account, as a comment on **"200 real purchases: 188 delivered, 160 answered a
+spent payment with a fresh 402"** (`r/x402`, posted by `u/Worth_Wealth_6811`, ~17h before this was written)
+— *and it answers `u/usually_guilty99`'s question in the same thread: "Did you let a buyer agent handle any
+of those 160 responses? I'm curious how many would sign a second payment without checking whether the first
+one settled?"*
+
+**Why this is a draft and not a post: this project holds no Reddit credential, and an unauthenticated fetch
+of the thread is answered `403 Blocked`.** *So the account is the owner's and the paste is his — the same
+boundary as the AI Lounge reply, and stated rather than quietly skipped.*
+
+**Why it is worth answering at all, given that the post ends in a paid offer.** *The study is real work with
+real numbers — 200 APIs, one call each at $0.005 or less, money checked on chain, then each paid request
+repeated with the identical signed payment — and its conclusion matches this project's own most expensive
+defect: **the danger is not the repeat (a spent EIP-3009 authorization cannot settle twice), it is an agent
+reading `402` as "pay again" and signing a fresh payment.*** **We hold a measured answer to its closing
+question, and we hold it because we measured ourselves the same day:** `scripts/replay_probe.py` makes one
+real paid call with the buyer wallet and then replays the identical header.*
+
+| what | measured 30.12.2026 |
+|---|---|
+| unpaid call | `402`, both rails, `accepts[0]` Base `$0.005` |
+| the paid call | `200` in 15.4s, `PAYMENT-RESPONSE` header: `{"success": true, "transaction": "0x4940592f…aa9f", "network": "eip155:8453", "payer": "0xE50c…5763"}` |
+| **the identical replay** | **`401` in 0.9s**, `reason: "replay_detected: settlement 0x4940592f…aa9f was already consumed"`, **no money moved** |
+| the defect it found in us | the sentence above the reason said *"We could not identify the cause from the reason we were given, so check all of these…"* |
+
+**So we were never in the `402 again` bucket (160 of 189), we already emit the receipt the study asks for,
+and the measurement found our own defect: the right answer was in the `reason` field and the wrong one was
+in the sentence above it.** *Fixed the same hour (`8db38b7`), with six guards — one of which fails if the
+replay refusal ever goes back to claiming the cause is unknown.*
+
+```
+Two answers from a seller who measured its own endpoint for exactly this question, plus the
+defect that measurement found in us.
+
+WHAT OUR ENDPOINT ANSWERS WHEN THE SAME SIGNED PAYMENT ARRIVES TWICE: 401 in 0.9s, with
+reason "replay_detected: settlement 0x4940592f...aa9f was already consumed". No money
+moves -- EIP-3009 refuses a spent authorization -- and the refusal names the exact
+settlement the first attempt produced. So we were never in the "402 again" bucket.
+
+THE RECEIPT HALF WE ALREADY EMIT, and it is worth checking yours for this: the
+successful call returns a PAYMENT-RESPONSE header carrying {"success": true,
+"transaction": "0x...", "network": "eip155:8453", "payer": "0x..."}. The buyer does not
+have to guess whether the first attempt settled.
+
+AND THE DEFECT THE MEASUREMENT FOUND, in our own refusal: the reason field named the
+consumed settlement exactly, while the sentence above it said "We could not identify the
+cause from the reason we were given, so check all of these: invalid signature, wrong
+amount/receiver, expired window, or insufficient balance." The right answer was in a
+field and the wrong one was in the sentence. Fixed today: the refusal now leads with
+"this authorization has already been used, it bought its call already and was NOT
+charged again", points at the hash in the reason field, and says when a retry IS
+admitted -- when our own record shows the first response was never delivered.
+
+ON 409 VERSUS 401, since your checklist asks for 409: we answer 401 deliberately, and I
+would rather say why than let it look like an oversight. 401 with WWW-Authenticate is
+what our published documentation already promises for a credential that was presented
+and refused, and our clients key on it. The failure mode your study identifies is
+answering 402, which re-invites payment; we never do that for a spent payment. If the
+ecosystem standardises on 409 for "seen, already handled", that is a one-line change and
+a documentation change and I would make it -- the state is a conflict rather than a
+credential problem, so I do not think 401 is the most precise code, only the most stable
+one.
+
+@usually_guilty99's question -- how many buyer agents would sign again -- has an answer
+on the client side, and it is the half sellers cannot fix. Our published Python client
+refuses to sign twice for terms it has already signed: a second 402 for the same terms
+returns payment_outcome_unknown, with the message "a new signature would be a SECOND
+payment, so none was made. Check the chain for the authorization nonce before retrying."
+It is a hard stop rather than a retry because a client cannot tell a lost reply from a
+lost server: signing again means paying twice, and no seller-side answer can undo it.
+What I cannot answer is the general population -- I know what our client does and I have
+no measurement of what other agents do after a 402. That is the number your study could
+produce and it would be worth having.
+
+ONE MORE THING YOUR CHECKLIST IS RIGHT ABOUT, from our own ledger. "Recognise a seen
+payment and answer with a receipt and recovery path" -- the recovery half is published as
+a free pinned document:
+https://kristo-intelligence-api.onrender.com/api/v1/settlements/export
+one row per consumed claim with settled beside delivered and a sha256 over the canonical
+rows. It reads 220 settled, 211 delivered, 9 settled and never delivered. Nine rows is
+not a rate and I am not quoting it as one; the point is that a buyer asking whether its
+payment produced an answer can check without asking us.
+```
+
+**Register:** *a measured answer to a direct question, the receipt we already send quoted verbatim, our own
+defect found by the same measurement and fixed the same hour, and an explicit refusal of the checklist's
+suggested status code with the reason — which is the part a seller would normally stay quiet about.*
+**What it does not do:** *it does not disparage the study, does not mention that the post ends in a $149
+offer, and does not claim to know how other people's agents behave — that limit is stated as the number the
+study would have to produce.*
+
 
 
 
