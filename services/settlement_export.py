@@ -34,6 +34,8 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Dict, Iterable, List, Optional
 
+import config
+
 #: The digest scope, stated in the document itself rather than in prose beside
 #: it — the §157 failure was precisely a scope that lived only in a reader's
 #: assumption.
@@ -112,8 +114,15 @@ def rows_sha256(rows: Iterable[Dict[str, Any]]) -> str:
 #: identifies the transfer, and publishing counterparties by address is a larger disclosure than the claim
 #: needs.
 COVERAGE = {
+    # READ FROM CONFIG, NEVER TYPED — and the first draft of this block is why the rule exists: it
+    # carried the current receiver with one capital letter in the wrong place
+    # (`…AeD2BaE94…` where the canonical spelling is `…AeD2baE94…`), which
+    # `test_no_tracked_file_carries_the_receiver_with_a_wrong_checksum` refused. **An address is the one
+    # string in this document a wallet validates before it signs, and EIP-55 exists precisely so that a
+    # single flipped letter is detectable — publishing a mis-cased one invites a strict client to refuse
+    # to pay.**
     "receivers": [
-        "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844 (current)",
+        "%s (current)" % config.get_base_fee_receiver(),
         "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f (retired 10.11.2026; a payment to it is a payment to us)",
     ],
     "chain_read": {

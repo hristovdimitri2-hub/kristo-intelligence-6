@@ -37,9 +37,14 @@ def _document():
 
 
 def test_the_document_names_the_receivers_it_covers():
+    import config
+
     coverage = _document()["coverage"]
     joined = " ".join(coverage["receivers"])
-    assert "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844" in joined, "the current receiver is not named"
+    # Read from config rather than typed: the first version of the export's coverage block carried the
+    # receiver with one capital letter in the wrong place, which the checksum guard refused. An address
+    # is the one string in this document a wallet validates before signing.
+    assert config.get_base_fee_receiver() in joined, "the current receiver is not named"
     assert "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f" in joined, "the retired receiver is not named"
     assert "retired" in joined, "the retired receiver is not labelled as retired"
 

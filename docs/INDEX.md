@@ -211,7 +211,7 @@ built.*
 | `integrations/dashboard_store.py` | ~5400 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~6200 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 2309 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 2314 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the
