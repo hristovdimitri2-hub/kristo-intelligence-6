@@ -95,6 +95,73 @@ def rows_sha256(rows: Iterable[Dict[str, Any]]) -> str:
     return hashlib.sha256(canonical_bytes(list(rows))).hexdigest()
 
 
+#: WHAT THIS EXPORT DOES NOT INCLUDE, and why it is now written down (30.12.2026).
+#:
+#: `0xelligator`, who maintains WITNESS, verified the pinned digest independently — it reproduces — and then
+#: read the export from the OTHER end: from the block of our first row to now, our two receivers took **248**
+#: USDC transfers while the document carries **224**. **Twenty of the difference are the gaps already listed
+#: in `docs/LEDGER_COMPLETENESS.json`, whose chain read stopped at block 71973214; four arrived after that
+#: block and are in no row and in no gap list.** All four were verified here on chain: single USDC transfers to
+#: the CURRENT receiver, 0.01 USDC each, all from one payer, in blocks 73257662 to 73259248 — and that payer
+#: is the largest external payer this service has.
+#:
+#: **The digest protects the rows that are there and says nothing about the ones that are not** — *which is
+#: the defect his reading found: a pinned document that does not name its population cannot be checked in both
+#: directions.* The receivers, the dated chain read and the omissions are therefore in the document itself.
+#: The payer's ADDRESS is still absent, by the same rule the rows keep: the transaction hash already
+#: identifies the transfer, and publishing counterparties by address is a larger disclosure than the claim
+#: needs.
+COVERAGE = {
+    "receivers": [
+        "0xB4FcF8ef52b5DC275924AeD2BaE94FE6cb7fC844 (current)",
+        "0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f (retired 10.11.2026; a payment to it is a payment to us)",
+    ],
+    "chain_read": {
+        "file": "docs/LEDGER_COMPLETENESS.json",
+        "measured": "2026-12-18",
+        "blocks": "51595461..71973214",
+        "chain_transfers_found": 223,
+        "ledger_rows_then": 204,
+        "in_chain_not_in_ledger": 20,
+        "in_chain_not_in_ledger_atomic": 128000,
+    },
+    "arrived_after_that_read": {
+        "count": 4,
+        # ATOMIC UNITS, like every other amount in this document. The first draft of this block carried
+        # `0.04` and the export's own canonical-JSON guard refused it — `_reject_non_canonical` raises on
+        # any float rather than serialising it approximately — *which is the schema rule catching the new
+        # block before a reader could.*
+        "amount_atomic": 40000,
+        "verified_on_chain": "2026-12-30",
+        "why_they_are_here": (
+            "Found by an outside reviewer reading this export from the other end, then verified on chain "
+            "here. They are in no row of this document and in no gap of the completeness file, because "
+            "that file's chain read stops at a lower block. Naming them is the difference between a "
+            "document that says what it contains and one that reads as complete."
+        ),
+        "transfers": [
+            {"tx_hash": "0x610079f50c7b371c2faac98ffc0e1b3304c6707aa391f4cb976370a5ac314b95",
+             "block": 73257662, "amount_atomic": 10000, "to": "current"},
+            {"tx_hash": "0x80d4540f28ca1561719523f3d35aed3227d3728cba8db30ca96407d9bec4be50",
+             "block": 73258220, "amount_atomic": 10000, "to": "current"},
+            {"tx_hash": "0xacfc83c8a1f48130e90f446b3c71f8350bc784b2d1a293525a4de19058b4de0b",
+             "block": 73258630, "amount_atomic": 10000, "to": "current"},
+            {"tx_hash": "0xedbb3c603d14fe21b01e1b8a7bcadcf85a9adeffb77e18120f0e9d81305a1d93",
+             "block": 73259248, "amount_atomic": 10000, "to": "current"},
+        ],
+    },
+    "not_included_total": {"count": 24, "amount_atomic": 168000},
+    "limits": (
+        "This export is a subset of the transfers to the receivers above: one row per payment the SERVICE "
+        "consumed, not one row per transfer that arrived. A transfer with no row is money that reached us "
+        "without a served call recorded beside it, and it is counted in no revenue figure we publish -- the "
+        "twenty and the four above are the ones currently known. The digest covers `rows` and nothing else, "
+        "so it can never say whether the population is complete; this block is what says what the population "
+        "is, and it is the part of the document a reader should check first."
+    ),
+}
+
+
 def build_row(claim: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """One `payment_guards` claim → one published row.
 
@@ -158,6 +225,8 @@ def build_document(claims: Iterable[Dict[str, Any]], as_of: str,
         # chain moved to the row, where it belongs.
         "asset": "USDC (6 decimals); the settlement network is named per row",
         "amount_unit": f"atomic units, {ATOMIC_DECIMALS} decimals",
+        # WHAT THIS DOCUMENT IS A SUBSET OF, stated before the counts rather than after them.
+        "coverage": COVERAGE,
         "networks": networks,
         "rows_without_a_network": unlabelled,
         "network_note": (

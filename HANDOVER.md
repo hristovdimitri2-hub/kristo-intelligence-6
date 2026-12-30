@@ -859,8 +859,32 @@ what fixed it was `git checkout -- main.py` and a surgical redo, because the fil
 known-good.** *A syntax check is not a behaviour check, and the test for the thing being edited is the only
 instrument that would have failed loudly.*
 
-**And a third party arrived in the settlement thread with the exact mirror of what this project publishes.**
-*`0xelligator`, who maintains **WITNESS**, checked @twzrd-sol's 24 November list against the chain — "in the
+**And a third party verified the pinned export and then found what it leaves out — which was the most useful
+review this artifact has had.** *`0xelligator`, who maintains WITNESS, replied on `x402-foundation/x402#4367`:
+**the pinned `rows_sha256` reproduces** — the first independent verification of that pin — every one of the 224
+rows is a Base transaction carrying one USDC transfer to one of our two receivers for the amount in the row,
+**and then, read from the other end, those two receivers took 248 USDC transfers while the document carries
+224.*** *Twenty of the difference are the gaps already in `docs/LEDGER_COMPLETENESS.json`, whose chain scan
+stops at block 71973214 — thirteen of those twenty are our own demo buyer wallet — **and four arrived after
+that block and were in no row and in no gap list.*** **Verified from Base the same evening:** *single USDC
+transfers to the current receiver, 10000 atomic units each (0.01 USDC), all four from one payer inside six
+minutes on 21 December, blocks 73257662 to 73259248, and that payer is the largest external payer this service
+has.* **So 0.04 USDC of real external money sits in no row, on top of the 0.128 USDC of the twenty — and it is
+in no revenue figure this project publishes, because a row is written only when the service CONSUMES a
+payment.** *His sentence about the document was the finding, and it is now fixed rather than argued with:
+**"The digest protects the rows that are there. It says nothing about the ones that are not. If the export
+named its receivers, its block range and the number of transfers it leaves out, anyone could check it both
+ways."*** **The export now carries a `coverage` block with both receivers (the current one and the one retired
+on 10.11), the dated chain read and its block range, the four verified transfers by hash and block, the
+24-transfer / 0.168 USDC omission total, and a `limits` sentence saying in the document that an unrowed
+transfer is counted in no revenue figure.** *The payer's address stays absent by the same rule the rows keep,
+six guards hold the block, and one pins that it does NOT move `rows_sha256`. And the export's own canonical-JSON
+guard refused the first draft — two floats — which is how they became atomic integers: **the schema rule caught
+the new section before a reader could.*** *`docs/LEDGER_COMPLETENESS.json` gained a dated addendum with the
+four, because extending a record and editing it are different acts.*
+
+**And the same party had arrived in that thread a few hours earlier with the exact mirror of what this project
+publishes.** *`0xelligator`, who maintains **WITNESS**, checked @twzrd-sol's 24 November list against the chain — "in the
 571 Base blocks around those payments, that account made 32 USDC payments, and they are your 32. **Nothing is
 missing from the list**" — and turned it into a test case in WITNESS 0.5.2.* **Its README states the thesis in
 one line: "Find the payment your AI agent didn't report… a signature shows who wrote a receipt and cannot show

@@ -221,5 +221,18 @@
   "step": "eth_getLogs in 2000-block chunks; the step is a REQUEST SIZE choice and not a resolution choice, because the call returns every matching log in the range.",
   "rpc_errors": "0 chunk(s) failed after retries. Those are GAPS IN THIS READ, not absences, and they are counted rather than ignored."
  },
+ "addendum_2026_12_30_the_four_after_the_read": {
+  "what": "Four USDC transfers to the CURRENT receiver that the read above does not cover, because its chain scan stopped at block 71973214. They are in no row of the pinned settlement export and in no gap of this file.",
+  "found_by": "0xelligator (WITNESS) read the export from the other end on 30.12.2026 and reported that these two receivers had taken 248 USDC transfers while the export carried 224 rows. Twenty of the difference are already in `gaps` below; these four arrived after this read's last block.",
+  "verified_here": "2026-12-30, read from Base: each transaction holds exactly one USDC transfer, 10000 atomic units (0.01 USDC), all four from one payer, between 08:31 and 08:37 UTC on 21 December, and that payer is the largest external payer this service has. The payer's address is deliberately not written here, by the same rule the export keeps: the transaction hash identifies the transfer, and publishing counterparties by address is a larger disclosure than the claim needs.",
+  "transfers": [
+   {"tx_hash": "0x610079f50c7b371c2faac98ffc0e1b3304c6707aa391f4cb976370a5ac314b95", "block": 73257662, "amount_atomic": 10000},
+   {"tx_hash": "0x80d4540f28ca1561719523f3d35aed3227d3728cba8db30ca96407d9bec4be50", "block": 73258220, "amount_atomic": 10000},
+   {"tx_hash": "0xacfc83c8a1f48130e90f446b3c71f8350bc784b2d1a293525a4de19058b4de0b", "block": 73258630, "amount_atomic": 10000},
+   {"tx_hash": "0xedbb3c603d14fe21b01e1b8a7bcadcf85a9adeffb77e18120f0e9d81305a1d93", "block": 73259248, "amount_atomic": 10000}
+  ],
+  "not_in_the_ledger_because": "A row is written when the SERVICE consumes a payment. These four arrived with no consumed call recorded beside them, so they appear in no row of the export and in no revenue figure this project publishes: 0.04 USDC of real external money, on top of the 0.128 USDC in `gaps`.",
+  "why_an_addendum_and_not_a_correction": "The numbers above are the measurement of 18.12.2026 and are not rewritten. This entry is dated and separate, which is the difference between extending a record and editing it. The settlement export now names its own receivers, its chain-read range and its omissions, so a reader can check the population in both directions instead of only the rows."
+ },
  "the_earlier_agent_economy_reconciliation": "Their 25-row list, matched by hash, found exactly ONE gap. This read covers 223 transfers and finds 20. Both are correct: theirs was a bounded window chosen by them, and this is the whole period the ledger spans."
 }

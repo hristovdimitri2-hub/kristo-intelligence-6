@@ -605,6 +605,32 @@ findings; they have been open for eight weeks and are carried here so they stop 
     was undiagnosable during the outage.* **Still owed from the same finding: a log surface we can read from
     here** *(Render's public API answers 404 on the logs endpoint)*, *which is why the class name is worth
     publishing at all.*
+31. **A third party read our pinned export from the other end and found 24 transfers it does not include — and
+    the fix is now in the document.** *`0xelligator` (WITNESS), 30.12 15:48Z on `x402-foundation/x402#4367`:
+    the pinned `rows_sha256` **reproduces** (an independent verification of the pin), every one of the 224 rows
+    is a Base transaction with one USDC transfer to one of our two receivers for the amount in the row —
+    **and then, from the block of our first row to now, those two receivers took 248 USDC transfers.***
+    *Twenty of the difference are the gaps already in `docs/LEDGER_COMPLETENESS.json` (that read stopped at
+    block 71973214, and 13 of its 20 are our own demo buyer wallet); **four arrived after it and were in no
+    row and no gap list.*** **Verified here on chain the same evening:** *single USDC transfers to the CURRENT
+    receiver, 10000 atomic units each (0.01 USDC), all from one payer, in six minutes on 21 December
+    (blocks 73257662 … 73259248) — and that payer is the largest external payer this service has.* **They are
+    in `payment_guards` in no row, which means 0.04 USDC of real external money appears in no revenue figure
+    this project publishes, on top of the 0.128 USDC of the twenty.** *A row is written when the service
+    CONSUMES a payment; money that arrives with no served call beside it has no row by construction.*
+    **His diagnosis of the document, which was right and is now fixed:** *"The digest protects the rows that
+    are there. It says nothing about the ones that are not. If the export named its receivers, its block range
+    and the number of transfers it leaves out, anyone could check it both ways."* **The export now carries a
+    `coverage` block naming both receivers (current and the one retired on 10.11), the dated chain read with
+    its block range, the four verified transfers by hash and block, the 24-transfer / 0.168 USDC omission
+    total, and a `limits` sentence that says the document is a subset of the transfers and that an unrowed
+    transfer is counted in no revenue figure.** *The payer's address stays out, by the same rule the rows keep.
+    Six guards in `tests/test_the_export_names_its_population.py`, one of which pins that the coverage block
+    does NOT move `rows_sha256` — the digest still covers `rows` and nothing else, which is what lets a third
+    party recompute it.* **And the export's own canonical-JSON guard refused the first draft of the block**
+    *(two floats, `0.128` and `0.04`), which is how they became atomic integers: the schema rule caught the new
+    section before a reader could.* *`docs/LEDGER_COMPLETENESS.json` gained a dated addendum with the four —
+    an extension, never a rewrite of the 18.12 measurement.* → #190.
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000
