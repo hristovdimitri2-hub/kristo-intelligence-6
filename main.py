@@ -8102,6 +8102,22 @@ _PAYMENT_REJECTIONS = (
     ("nonce",
      "This authorization's nonce has already been used. Each payment needs a new "
      "nonce; sign a fresh one."),
+    # ADDED 30.12.2026, AFTER MEASURING OUR OWN ANSWER TO THE QUESTION THE ECOSYSTEM IS ASKING.
+    # A public study of 200 x402 APIs repeated each paid request with the IDENTICAL signed payment to
+    # simulate a lost reply, and found 160 of 189 endpoints answered `402 payment required` again —
+    # which invites an agent to pay twice. **Our own probe (`scripts/replay_probe.py`) found we answer
+    # 401 with `replay_detected`, so we were never in that bucket — but the message above the reason
+    # said "we could not identify the cause from the reason we were given", while the reason field
+    # named the consumed settlement hash exactly.** *A refusal that carries the right answer in a field
+    # and the wrong one in the sentence is the defect this project keeps finding in other people's
+    # data, and it was ours.*
+    ("replay_detected",
+     "This authorization has already been used, so it bought its call already and was NOT charged "
+     "again: one signed authorization is one call. Our ledger holds the settlement it produced, and "
+     "its transaction hash is in the 'reason' field — look it up before doing anything else. If that "
+     "settlement was never delivered, a retry of this same payment is admitted and served; if it was "
+     "delivered, this refusal is the replay lock doing its job. "
+     "GET /api/v1/settlements/export publishes, per settlement, whether it was delivered."),
     ("signature",
      "The signature did not recover to the address it claims. Check that you "
      "signed with the payer key and over this exact challenge."),
