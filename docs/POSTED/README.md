@@ -61,6 +61,7 @@ letter* — and the reason they were not missed is that this project now asks th
 | `reply_witness_4367.md` | `x402-foundation/x402` **#4367** — *to the maintainer of WITNESS, who verified a 32-payment list against the chain in that thread*: the buyer-side mirror of our seller-side record, the one case their tool cannot construct (a transfer that settled and produced no answer — we hold nine), and why a list of payments made and a list of payments that worked are different lengths on purpose | `8224934249` | 30.12 15:00Z |
 | `reply_witness_export_coverage_4367.md` | `x402-foundation/x402` **#4367** — *the same party, after verifying our pinned export's digest and finding that our two receivers had taken 248 transfers while the document carried 224*: the four unrowed transfers verified from Base by hash and block, the `coverage` block that now names the receivers, the chain-read range and the omissions, the 0.04 + 0.128 USDC that appears in no revenue figure, and the confirmation that `rows_sha256` is unchanged so the pin still recomputes | `8230032614` | 30.12 18:06Z |
 | `reply_ansinger_sample_4367.md` | `x402-foundation/x402` **#4367** — *to the party who asked for one response published exactly as served, with its digest and its limits*: a bought `verify-seller` whose bytes are pinned unformatted, the sha256 of those bytes, the settlement that paid for it, and the two limits named before they are asked for | `8230285894` | 30.12 18:16Z |
+| `reply_witness_second_reading_4367.md` | `x402-foundation/x402` **#4367** — *the same reviewer's second reading of the pinned export, one hour later*: the third number that makes 223 − 204 = 19 and the block's 20 agree, the row count that now travels with the digest (and that our own $0.05 sample purchase is what moved it), and the sentence that claimed more than our own completeness file does | `8231819949` | 30.12 19:13Z |
 
 **What that comment is, and why it is the first of its kind here.** *The proposal exists because a 402
 names a `payTo` address and a client has no independent way to know it is the seller's; the draft's own
@@ -106,3 +107,16 @@ stored as served and not re-serialised, because reformatting the JSON before has
 that failure would be about the comparator's input rather than about our response; and the sample is
 reproducible by `scripts/field_sample_verify_seller.py`, which bought the route again on retry with the
 same signature and nonce — safe, because a replay is refused rather than charged twice.*
+
+**And the reply that corrects one of our own published sentences, which is the class of comment this
+directory has the least of.** *`0xelligator` re-read the export at 18:24:26Z and found three things. The third
+is the one worth recording here: **the coverage block said the omitted transfers were unserved "by
+construction", and our own `LEDGER_COMPLETENESS.json` says in its own words that the cause is unknown —
+naming a write that failed silently among the candidates, in which case the call WAS served and only the row
+is missing.*** **So a corrected sentence went back into a thread where the claim had been made, rather than
+being quietly fixed in the code:** *"no row" establishes that the ledger does not record the payment as
+consumed, and it does not establish that no answer went back — and only the payer could settle it, which is
+not a question worth asking them for the sake of a sentence.* The document now carries that as a field a
+stranger reads (`why_a_row_can_be_missing`), the digest carries `rows_count` so an older pin stays checkable
+against a later read, and the coverage block carries the third number that makes its own arithmetic
+reproducible. *Ten guards in `tests/test_the_export_names_its_population.py`.*

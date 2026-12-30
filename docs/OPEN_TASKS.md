@@ -190,9 +190,15 @@ immediately."* Everything here is an answer owed to a named person or a clock al
    endpoints. **Four canonical paid routes were added after the check date** — `/api/v1/verify-seller/cached`
    (15.12), `/api/v1/since` (19.12), `/api/v1/receiver-check` (19.12), `/api/v1/census-delta` (20.12) — so
    the rule was either met or broken and we did not look* → #169, C19.
-7. **`x402-foundation/x402` #4508 is `mergeable=blocked`, and six failing jobs are named against commit
-   `421c570`.** *Whether they are ours or fork-permission noise is not yet known, and "the PR is fine"
-   is not a claim this project makes without reading the log* → #35, #64, C5.
+7. **`x402-foundation/x402` #4508 — MERGED 30.12.2026 at 14:41:18Z, and it is the first pull request of
+   ours that a repository we do not own has accepted.** *The maintainer (`mialbu`) had put
+   `CHANGES_REQUESTED` on it on 15.12, item 1 of that review had been announced as done on 18.12 and never
+   committed, and the six failing jobs named against `421c570` were fork-permission noise — zero jobs, no
+   log, and none of those workflows reads `docs/`, which is the only thing the patch touches.* **Both
+   review items were committed as the signed `e7312cbbea` on 29.12, the reply that answers him by name is
+   comment `8188031224`, and the merge landed with no further ask.** *What is worth keeping from it is the
+   defect, not the win: **every reader this project owned read comments and nobody read reviews**, so a
+   `CHANGES_REQUESTED` from 15.12 sat unseen while the thread looked answered.* → #35, #64, C5.
 8. **The 29.12 label expiry — met today** → #47.
 9. **The monthly census snapshot — an operator duty with no scheduled runner.** *The alarm that checks it
    runs in no job, because no runner holds the private archive. A known recorded weakness rather than an
@@ -670,8 +676,23 @@ findings; they have been open for eight weeks and are carried here so they stop 
     settlement time and only appended, so the first `rows_count` rows of a later document reproduce the older
     digest — **verified against the live export, where the first 224 rows of the 225-row document hash to
     `9e7f1af5…`.*** *(3) **"By construction" went further than our own file** — see the correction in item 31
-    above.* → #190.
-32. **GLAMA, AND THE SIX MONTHS ARE NOT WHAT OUR OWN RECORD SAID THEY WERE.** *The owner's words, in
+    above.* **Answered in the thread as comment `8231819949` at 19:13:54Z, read back MATCH at 3,482 characters,
+    and the document was confirmed live at 19:13:42Z before the reply claimed it: `rows_count: 225`, the two
+    new coverage fields, and `why_a_row_can_be_missing` all present in the served JSON.** → #190.
+32. **THE LEDGER WENT DOWN A SECOND TIME, AND THIS TIME IT NAMED ITS CAUSE.** *From 18:57Z — the minute the
+    `6977eec` deploy went live — all three ledger surfaces answered `503 ledger_unreadable`, while `/health`,
+    `/ready`, all 13 paid routes and `/api/dashboard/data` stayed healthy.* **The `cause` field added after the
+    morning's identical outage did its job: it read `TimeoutError`, which the store raises when its ONE shared
+    Postgres link stays busy past `PG_LOCK_WAIT_SECONDS`** — *a stalled holder, which never clears itself.*
+    **Measured deterministically before touching anything:** *three reads each of export, settlement-classes and
+    settlement-routes all returned 503 in 4.2–6.3s with the same cause, and `/api/dashboard/data` returned 200
+    in 2.4s three times out of three — a bound being hit, not a broken path.* *`POST
+    /services/{id}/restart` returned 200 and all three routes read at 19:13:36Z.* **`scripts/restart_service.py`
+    now does that and waits, because an operator action performed by hand twice is how a fix becomes folklore.**
+    *What is still owed is unchanged and now costs a second outage: **the log line that names the holder**
+    (`shared Postgres link busy for %.0fs; holder=… held=…`) is written and unreadable from here, because the
+    Render logs endpoint answers 404 to this key* → item 30, #191.
+33. **GLAMA, AND THE SIX MONTHS ARE NOT WHAT OUR OWN RECORD SAID THEY WERE.** *The owner's words, in
     translation: "Glama is a terribly important server for us, and for six months we have not been able to get
     included in it." The mailbox holds the whole
     history in dated messages, and it changes the question from "Glama will not list us" to **"Glama is waiting
@@ -868,7 +889,7 @@ deleted, so the record of the fixing is the record of the fix.*
 | **Argus Lab** — paid pilot declined with the arithmetic; a reciprocal free measurement offered | 09.12 · answered and closed 29.12 | **nothing** — they passed on the unpaid engagement because our data offers *no research objective specific enough for a separate collaboration*, not because of the budget. Door open **only** for due-diligence material if this goes to a funding round, by email to `argus.testlab@gmail.com` | → #6 |
 | **Handora** — registration complete, listing live; three questions asked | 19.12 · answered 28.12 | them | → #7 |
 | **PayAI `docs#122`** — eight rows on the retired address, and the `?payTo=` case bug | 01.12 | PayAI | → #32 |
-| **`x402-foundation/x402` #4508** — a catalogue row is a snapshot of the last settled echo | 18.12 | the working group; **and us, while six jobs are red** | → #35 |
+| **`x402-foundation/x402` #4508** — a catalogue row is a snapshot of the last settled echo | 18.12 · **MERGED 30.12 14:41:18Z** | **nobody** — the working group accepted it, and the six red checks were never ours | → #35 |
 | **`x402 #4127`** — our refusal census was offered as the worked example; the fixture came from somebody else | 10.12 | the working group | → #36 |
 | **`wg-domain-discovery` #19** — the method gap, with their ingest-side argument unanswered | 25.11 | **us** | → #12 |
 | **Lumière PayCheck** — our paid-test queue answers `why: "paused"`; a passed test is the difference between their C and an A | 02.12 | their queue | → #37 |

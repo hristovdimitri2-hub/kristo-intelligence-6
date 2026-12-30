@@ -974,6 +974,59 @@ correction is readable rather than only the fix.* **A document that leaves a str
 row means no customer is a document that puts a figure in front of them that this project's own evidence does
 not support.**
 
+**AND THE FIRST PULL REQUEST OF OURS THAT SOMEBODY ELSE'S REPOSITORY ACCEPTED — merged 30.12.2026 at
+14:41:18Z.** *`x402-foundation/x402` #4508, "a catalogue row is a snapshot of the last settled echo, not a
+live view", one file changed, two commits, merged by the maintainer with no further ask.* **It is the same
+patch whose six red checks this project spent a day deciding were not ours** — *they were fork-permission
+noise: zero jobs, no log, and none of those workflows reads `docs/`, which is the only thing the patch
+touches* — *and the reason it sat blocked was not those checks at all but a `CHANGES_REQUESTED` review from
+15.12 that nobody here had read, because every reader this project owned read comments and none read
+reviews.* **Both review items went in as the signed `e7312cbbea` on 29.12 and the merge followed.** *The
+lesson is recorded rather than the win: a thread whose last word is ours can still be a thread waiting on
+us.*
+
+**AND THE DIRECTORY THAT PUBLISHES WHAT AGENTS PAID HAS PUT DELIVERY ON ITS ROADMAP, ON OUR TERMS.**
+*x402apis wrote on 29.12 at 23:42Z, in reply to the letter that offered our export as the missing column:
+"Thanks, this is the most useful reply the newsletter has had. I read your export and agree with all of it…
+We can't see delivery from the chain, so it has to come from the seller. I've put your design on our roadmap
+as written: a 'delivered' figure on provider pages, taken only from a seller-published export like yours with
+its digest shown, 'unknown' wherever no export exists, and no effect on ranking either way. **Yours would be
+the first one we read.**"* **They also conceded the canary point** — *their drop-list covers the seller's own
+wallets, but "a seller paying a testing service from their own budget still looks like a customer to us", and
+they will mark such payers as canaries rather than customers* — **and they described their sponsored spot
+honestly:** *booked per hour over x402 at `x402apis.com/sponsor`, and the card shows only what they measure
+(uptime from their own checks, real paying wallets with bots, fleets and the owner removed, and price), never
+anything a sponsor writes.* **Nothing is owed to them, and the sponsorship is a money decision with a date on
+it rather than a letter to write.**
+
+**And two smaller acknowledgements, both from services that changed something rather than answering something.**
+*mcptry wrote on 29.12 at 22:04Z that the price line we challenged is fixed: "From $0.25 a call" became "Price
+of the tool we checked: $0.25 a call, get_demand_census" with a note that other tools cost less or more, and
+they decided against probing more tools because every probe is a call to a server they do not run.* **And the
+Smithery security notice in the spam folder — their account database was entered on 16.12 — needs nothing from
+us: that listing is a 404 since their proxy stopped on 31.10 and the channel is already written off.** *It was
+reported to the owner on 29.12 for the same reason it is repeated here: a breach notice is worth reading even
+when the account it concerns is dead.*
+
+**AND THE LEDGER WENT DOWN A SECOND TIME — WITH THE SAME SIGNATURE, AND THIS TIME IT NAMED ITS CAUSE.**
+*From 18:57Z, the minute the `6977eec` deploy went live, all three ledger surfaces answered
+`503 ledger_unreadable` while `/health`, `/ready`, every paid route and `/api/dashboard/data` stayed healthy —
+the identical shape to the morning's fifteen-minute outage whose cause was never established.* **What the
+morning's fix bought is that the second one was diagnosable from outside:** the payload now carries `cause`,
+and it read **`TimeoutError`** — *which `integrations/dashboard_store.py` raises in one place: when its ONE
+shared Postgres link stays busy past `PG_LOCK_WAIT_SECONDS`.* **A stalled holder never clears itself, so
+before touching anything the state was measured rather than guessed:** *three reads each of the export, the
+classes and the routes returned 503 in 4.2–6.3s carrying the same cause, while `/api/dashboard/data`
+returned 200 in 2.4s three times out of three.* **A bound being hit is not a broken path, and the difference
+is what the three extra reads were for.** *`POST /services/{id}/restart` answered 200 and all three routes
+read at 19:13:36Z.* **`scripts/restart_service.py` now performs that and waits for the routes, because an
+operator action done by hand twice is how a fix turns into folklore** — *and because the honest measure of
+this outage is that the service has one shared Postgres link for every ledger read, so one stalled statement
+refuses every ledger surface at once while the rest of the product looks perfectly healthy.* **What is still
+owed is unchanged, and it has now cost two outages: the log line that names the holder is written and
+unreadable from here** — *`shared Postgres link busy for %.0fs; holder=… held=…` goes to Render's logs, and
+Render's logs endpoint answers 404 to the only key this project holds.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
