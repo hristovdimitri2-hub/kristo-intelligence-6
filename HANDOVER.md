@@ -925,6 +925,23 @@ the caveat that keeps two such lists from being read as one: **a list of "paymen
 list of "payments that worked" are different lengths on purpose**, which is why our own sample publishes a
 refusal next to the success.*
 
+**AND THE SAMPLE ANSINGER ASKED FOR, which is the one artifact here that was BOUGHT rather than illustrated.**
+*Asked in that same thread: publish one response exactly as served, with its digest and its limits, so a
+comparator can run against what a buyer actually received rather than against a description of it.* **So the
+route was bought for real:** `GET /api/v1/verify-seller?receiver=0xd4cdA900839c0feD4374EE37EA0dbe8E4C6fd08f&days=30`,
+read **2026-12-30T18:15:30Z**, HTTP **200**, **6,252 bytes**, sha256 of exactly those bytes
+`af5845c035fa2c315515ecee9fb8a361650c0e1619019696731a6bb3f10ceeb2`, and the settlement that paid for it named
+beside them — `0xe25bea36ee1bb272b54f6cac544ce34baec2a60d5c34baf36d462adf2467a27e`, Base, 50,000 atomic USDC,
+paid by our own demo wallet through the ordinary x402 v2 exact flow. **The bytes are pinned unformatted in
+`docs/FIELD_SAMPLE_VERIFY_SELLER.json` and the digest is computed over the file on disk**, because
+re-serialising the JSON before hashing changes the hash — and that failure would be about the comparator's
+input rather than about our response, which is the kind of failure this project has had to name before.
+*Producing it found one more instance of the same class in our own tool:* `scripts/field_sample_verify_seller.py`
+first sent the payment signature but omitted the header on its retry and got a second `402`, then hit an SSL
+transport error — **the retry now passes the signature and tolerates four transport failures, and it is safe to
+retry because the same signature and nonce are reused and a replay is refused rather than charged twice.***
+**Posted as `8230285894` at 30.12 18:16Z, read back matching at 2,357 characters** → #4367.
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
@@ -946,4 +963,4 @@ contains other parties' material; and the delta archive, because it is the paid 
 
 ---
 
-*Last updated: 29.12.2026.*
+*Last updated: 30.12.2026.*

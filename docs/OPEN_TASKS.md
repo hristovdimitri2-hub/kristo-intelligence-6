@@ -240,6 +240,15 @@ immediately."* Everything here is an answer owed to a named person or a clock al
     disagree.** *The first thousand Arc settlements cost nothing (`/credits?payTo=<receiver>` read
     `freeCreditsLeft: 1000` before any of this was written).* **What is owed now: a real Arc settlement seen
     end to end, and the first external payer on either rail** → #175, #177.
+16. **Ansinger — DONE 30.12.2026: the sample they asked for was bought and pinned.** *On
+    `x402-foundation/x402#4367` they asked for one response published exactly as served, with its digest
+    and its limits, so that a comparator can run against what a buyer actually received.* **Answer: a real
+    purchase of `GET /api/v1/verify-seller?receiver=0xd4cdA900…&days=30`, read 30.12 18:15:30Z, HTTP 200,
+    6,252 bytes, sha256 `af5845c035fa2c315515ecee9fb8a361650c0e1619019696731a6bb3f10ceeb2`, settlement
+    `0xe25bea36…` on Base for 50,000 atomic USDC.** *The bytes are stored unformatted in
+    `docs/FIELD_SAMPLE_VERIFY_SELLER.json` because re-serialising the JSON before hashing changes the hash
+    and that failure would be about the comparator's input rather than about our response.* **Posted as
+    `8230285894`, 30.12 18:16Z** → #4367.
 
 ---
 

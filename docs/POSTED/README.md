@@ -60,6 +60,7 @@ letter* — and the reason they were not missed is that this project now asks th
 | `reply_payto_proof_4740.md` | `x402-foundation/x402` **#4740** — *the `_x402-payto` DNS proposal, whose own open question is "how tenants of shared hosts could declare"*: answered by being one, with the proof published, verified from the served bytes, and five implementation notes for the next seller | `8215116688` | 30.12 08:33Z |
 | `reply_witness_4367.md` | `x402-foundation/x402` **#4367** — *to the maintainer of WITNESS, who verified a 32-payment list against the chain in that thread*: the buyer-side mirror of our seller-side record, the one case their tool cannot construct (a transfer that settled and produced no answer — we hold nine), and why a list of payments made and a list of payments that worked are different lengths on purpose | `8224934249` | 30.12 15:00Z |
 | `reply_witness_export_coverage_4367.md` | `x402-foundation/x402` **#4367** — *the same party, after verifying our pinned export's digest and finding that our two receivers had taken 248 transfers while the document carried 224*: the four unrowed transfers verified from Base by hash and block, the `coverage` block that now names the receivers, the chain-read range and the omissions, the 0.04 + 0.128 USDC that appears in no revenue figure, and the confirmation that `rows_sha256` is unchanged so the pin still recomputes | `8230032614` | 30.12 18:06Z |
+| `reply_ansinger_sample_4367.md` | `x402-foundation/x402` **#4367** — *to the party who asked for one response published exactly as served, with its digest and its limits*: a bought `verify-seller` whose bytes are pinned unformatted, the sha256 of those bytes, the settlement that paid for it, and the two limits named before they are asked for | `8230285894` | 30.12 18:16Z |
 
 **What that comment is, and why it is the first of its kind here.** *The proposal exists because a 402
 names a `payTo` address and a client has no independent way to know it is the seller's; the draft's own
@@ -95,3 +96,13 @@ whole point of writing them down:*
 * **The channel and the condition.** He offered `argus.testlab@gmail.com` for asynchronous email, and the
   door is open **only** for due-diligence material if this ever goes to a funding round. *Nothing is owed
   to him and nothing should be sent until that condition is real.*
+
+**And the sample that closed the day, bought with real money rather than illustrated.** *Ansinger asked for
+one response published exactly as served, with its digest and its limits; the answer is
+`GET /api/v1/verify-seller` for a third-party receiver, read `2026-12-30T18:15:30Z`, HTTP 200, **6,252
+bytes**, sha256 `af5845c035fa2c315515ecee9fb8a361650c0e1619019696731a6bb3f10ceeb2`, with the settlement that
+paid for it named in the same comment.* **Two details are the point of pinning raw bytes.** *The file is
+stored as served and not re-serialised, because reformatting the JSON before hashing changes the hash and
+that failure would be about the comparator's input rather than about our response; and the sample is
+reproducible by `scripts/field_sample_verify_seller.py`, which bought the route again on retry with the
+same signature and nonce — safe, because a replay is refused rather than charged twice.*
