@@ -5415,6 +5415,52 @@ def api_settlements_export():
     return response
 
 
+# ── A WINDOW WE CANNOT HONOUR IS REFUSED, NOT SILENTLY IGNORED (30.12.2026) ──
+#
+# THE DEFECT THIS FIXES, found by asking our own endpoint the question a directory asks.
+# `agenticrouter.io` publishes `payers30d` and `calls30d` for this service, so the obvious
+# next move was to compare them with our own numbers — and our two ledger endpoints answer
+# `window: all_time`. Asking them for a window (`?days=30`, `?window=30d`, `?since=…`)
+# returned **HTTP 200 with the all_time figures**, which is the worst possible answer: a
+# caller who asked for thirty days gets a number about every day since September and has no
+# way to see that the parameter was dropped. **Every comparison built on it would be between
+# two different windows and would look like a disagreement about the market.**
+#
+# WHY A REFUSAL RATHER THAN A WINDOW. The windowed number needs a date-filtered read of the
+# settlement ledger, which is a change to the read path and not a change to a message. What
+# can be fixed in one step, and is worth fixing immediately, is the silence: **a request that
+# cannot be answered as asked gets 400 naming the window the answer really covers and pointing
+# at the pinned export, where every row carries `settled_at` and a caller can window it
+# themselves.** *That is the same rule `/.well-known/search` already follows — it answers 400
+# with the shapes it accepts rather than an empty 200 — and the same rule as a reader that
+# must report its own scope.*
+_WINDOW_PARAMS = ("days", "window", "since", "until", "from", "to", "start", "end")
+
+
+def _refuse_unhonourable_window(endpoint: str):
+    """Return a 400 response when a window was asked for, or None when it was not."""
+    asked = sorted(name for name in _WINDOW_PARAMS if request.args.get(name))
+    if not asked:
+        return None
+    payload = _safe_jsonify({
+        "ok": False,
+        "error": "unsupported_window",
+        "asked_for": {name: request.args.get(name) for name in asked},
+        "window": "all_time",
+        "message": (
+            "This endpoint answers one window — `all_time`, since the first settlement on "
+            "16.09.2026 — and it does not filter by date. The parameter(s) %s were NOT "
+            "applied, so the numbers below would have been all_time while you asked for "
+            "something else; that is why this is a refusal and not a 200. For a windowed "
+            "view, use /api/v1/settlements/export and group the rows by `settled_at`: it is "
+            "free, pinned by digest, and every row carries its settlement time."
+            % ", ".join(asked)),
+        "endpoint": endpoint,
+    })
+    payload.status_code = 400
+    return payload
+
+
 @app.route("/api/v1/settlement-classes")
 def api_settlement_classes():
     """What actually paid us, classified — and the unflattering part too.
@@ -5438,6 +5484,9 @@ def api_settlement_classes():
 
     Free, deliberately. See `X402_FREE_ENDPOINTS`.
     """
+    _refusal = _refuse_unhonourable_window("api_settlement_classes")
+    if _refusal is not None:
+        return _refusal
     _record_request("api_settlement_classes", True)
     try:
         summary = dashboard_db.settlement_class_summary()
@@ -5524,6 +5573,9 @@ def api_settlement_routes():
     and "we cannot read our ledger" are different facts and only one of them is
     ours to publish.
     """
+    _refusal = _refuse_unhonourable_window("api_settlement_routes")
+    if _refusal is not None:
+        return _refusal
     _record_request("api_settlement_routes", True)
     try:
         summary = dashboard_db.settlement_route_summary()
