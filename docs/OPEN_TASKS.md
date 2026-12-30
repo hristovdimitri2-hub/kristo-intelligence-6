@@ -524,6 +524,35 @@ findings; they have been open for eight weeks and are carried here so they stop 
     response arrives, and the empty string was my error handling turning a timeout into a decode failure.*
     *That is the third time in one day that my own reader created a false finding, which is why it is written
     down here beside the number that is real* → #182, #183.
+25. **We are already in a live x402 router, it checks us free 70–86 times a month, and its paid purchases
+    agree with our ledger to the second.** *`agenticrouter.io` indexes public x402 discovery catalogs itself
+    — "no form to fill in and nothing to pay" — and its Guaranteed mode **buys a call with the router's own
+    wallet and runs six checks on the ANSWER before charging the agent**, which makes it a third party
+    measuring the delivery side. Measured 30.12.2026 with `scripts/agenticrouter_check.py`:*
+    * **10 rows for this service** — six canonical cheap routes plus four alias rows;
+    * **their free checks: 70–86 per route over 30 days, every one passed, `uptime_30d` 1.0, ~237–872 ms
+      typical** — an independent uptime and latency record of us that nothing here knew existed;
+    * **`valid_rate` 1.0 on nine routes and 0.5 on one**, and their own card explains the 0.5:
+      `paid_checks.last_at 2026-12-15T03:20:17Z`, `last.result "valid"`, **`checks_14d: 0`** — a grade two
+      weeks old that reads as current;
+    * **the reconciliation, which is the finding: their `last_called_at` for `/api/bot-status`
+      (28.12 14:19:49Z) and `/api/sales` (28.12 14:20:29Z) match our own settlement rows to the second**,
+      and those rows are in the pinned export.
+    **THE HONEST FRAMING, applying our own rule to ourselves: a router's verification purchase is a canary,
+    not a customer.** *Their model requires buying once to verify before selling a guarantee, so `paid_calls`
+    1–3 per route is mostly their own instrument — the same distinction this project asked SealKeeper and
+    x402apis to adopt, now pointed at a number that would flatter us if read as demand.* **It does not
+    satisfy the one measure**, which asks for a payment from a foreign address for something expensive by
+    20.01.2027: their cap is **$0.05 a call**, so four of our thirteen routes — including both $25 ones — are
+    listed there and can never be bought. **Two defects in their view of us, one of them ours:** *three of
+    the ten rows are our **alias paths** (`/api/v1/whale-alerts`, `/api/v1/arbitrage-opportunities`,
+    `/api/v1/onchain-sales`) showing `missed_runs 1241` while the canonical routes are fresh — stale
+    duplicates that our own alias publication created; and our deliberate **503 "no payment taken" refusal
+    before settling** may be scored as a defective answer, which would count a seller protecting the buyer as
+    the failure the guarantee exists to catch.* **§DB went to `connect@agenticrouter.io` at 13:53:25Z** —
+    *read back out of `[Gmail]/Enviados`, no new bounce* — *raising the stale grade against their own card's
+    evidence, asking the refusal question instead of asserting the cause, offering the pinned export as the
+    shape, and noting both smaller points* → #184.
 
 ---
 

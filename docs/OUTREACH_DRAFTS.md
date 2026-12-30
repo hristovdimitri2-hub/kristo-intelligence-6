@@ -7198,6 +7198,96 @@ implied.* **What it does not do:** *it does not claim the two-rail envelope is p
 settlement has happened yet — and it does not describe the header as "broken", because the measurement says
 it arrives intact from our platform and only exceeds a limit somebody else might enforce.*
 
+## DB. AgenticRouter — your record and mine agree, one grade is old, and one question is your boundary (30.12.2026)
+
+**To:** `connect@agenticrouter.io` — *the address their own `llms.txt`, sellers page and footer publish.
+Probed at the server first: the domain's MX is Google Workspace and it is a **catch-all**, so a `2xx` at
+RCPT proves nothing about the mailbox — which is exactly why `scripts/rcpt_probe.py` reports that verdict
+rather than a tick, and why the read-back after sending is the check.*
+
+**Subject:** `Your catalog and my ledger agree to the second, one valid_rate is two weeks old, and a refusal is not a defect`
+
+**Why this letter exists, and it began as a look at their own documentation.** *Their `llms.txt` says the
+catalog "indexes public x402 discovery catalogs and refreshes every 15 minutes… there is no form to fill in
+and nothing to pay", and their Guaranteed mode **buys a call with the router's own wallet and runs six
+checks on the answer before charging the agent** — that is, a third party measuring the delivery side.*
+**So being in their catalog was checked rather than assumed, and the check found more than a listing:**
+`scripts/agenticrouter_check.py` reads their catalog from the outside and compares it with our own pinned
+ledger.*
+
+| measured 30.12.2026 | result |
+|---|---|
+| our endpoints in their catalog | **10** (six canonical cheap routes plus four alias rows) |
+| their free checks of us | **70–86 per route over 30 days, every one passed, `uptime_30d` 1.0**, ~237–872 ms typical |
+| their paid calls, graded | **`valid_rate` 1.0 on nine routes**, 0.5 on one |
+| the 0.5, explained by their own card | `paid_checks.last_at 2026-12-15T03:20:17Z`, `last.result "valid"`, **`checks_14d: 0`** |
+| reconciliation | their `last_called_at` for `/api/bot-status` (28.12 14:19:49Z) and `/api/sales` (14:20:29Z) **match our settlement rows to the second** |
+
+**So the letter says three things, and the second is a request about their presentation rather than our
+score.** *The old grade is true and reads as current* — *a rate shown without its window is the same defect
+as a badge reading "from $0.25 a call", which this project has already written to another directory about.*
+**And the third is a boundary of their guarantee rather than a defect of ours:** *our service refuses paid
+calls **before** settling when the data engine is cold — 503, "no payment taken", nothing on chain, the
+agent charged $0, and a retry a minute later succeeds.* ***If a paid check recorded that as a defective
+answer, `valid_rate` counts a seller protecting the buyer as the same event as a seller taking the money and
+delivering nothing — which is the failure the guarantee exists to catch.*** *The letter does not assume it
+did; it asks, and offers our own distinction (`settled` beside `delivered`, published free and pinned) as the
+shape that would make the rate mean what it says.*
+
+```
+Hello,
+
+I run kristo-intelligence-api.onrender.com, one of the sellers in your catalog. Three things
+from reading it from the outside this morning, all reproducible.
+
+1. YOUR RECORD AND OURS AGREE, AND THAT IS WORTH SAYING. For /api/bot-status and /api/sales,
+your card's last_called_at (2026-12-28T14:19:49Z and 14:20:29Z) matches our own settlement
+ledger to the second. A third party's paid calls and a seller's own rows agreeing is a check
+most catalogs cannot make, so I checked it rather than assumed it.
+
+2. ONE GRADE IS TWO WEEKS OLD AND THE CARD DOES NOT SAY SO. Our /api/arb/opportunities shows
+valid_rate 0.5 in the compact listing. Your own card carries the explanation: paid_checks
+last_at 2026-12-15T03:20:17Z, last result "valid", http_status 200, checks_14d 0. So the one
+failing paid check is older than two weeks and the most recent one was valid, while a reader
+of the summary sees 0.5 and reads a current defect. Showing the date beside the rate, the way
+you already show typical_response_ms and checked_at, would fix that without changing a rule.
+It is the same shape as a badge I have written to another directory about: a true number whose
+window is not shown reads as a property of the service.
+
+3. THE QUESTION BEHIND THAT FAILURE, AND IT IS YOUR BOUNDARY. Our service refuses some paid
+calls BEFORE settling: when the data engine is cold after a deploy, the route answers 503 with
+"no payment taken" rather than charging and returning nothing. Nothing moves on chain, the
+agent is charged $0, and the same request a minute later succeeds. If a paid check recorded
+that as a defective answer, then valid_rate counts a deliberate refusal -- the seller
+protecting the buyer -- as the same event as "took the money and delivered nothing", which is
+the failure your guarantee exists to catch. Do you distinguish them? I do on my own side:
+every settled call carries settled and delivered separately, free and pinned at
+https://kristo-intelligence-api.onrender.com/api/v1/settlements/export
+(224 settled, 215 delivered, 9 settled and never delivered, as of today). If a receipt could
+carry "refused before settlement, nothing charged" as its own outcome, the valid rate would
+mean exactly what it says.
+
+Two smaller notes, in case they are useful. Your $0.05 per-call cap means four of our thirteen
+routes are listed but never buyable, including our two $25 ones -- so a buyer reading the
+catalog sees a sample of our price list and not the range, and a line on the card saying so
+would be honest about it. And three of the ten rows you hold for us are our alias paths
+(/api/v1/whale-alerts, /api/v1/arbitrage-opportunities, /api/v1/onchain-sales): they show
+missed_runs 1241 while their canonical routes are fresh, so they are stale duplicates of
+products you already list.
+
+Thank you for publishing check_history. It is more than most directories show, and it is why
+this letter could be specific.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *a reconciliation offered as a finding rather than a compliment, a stale grade reported against
+their own card's evidence, and the one question that is about their guarantee's semantics — with our own
+ledger as the proposed shape.* **What it does not do:** *it does not ask to be listed (we already are), does
+not dispute the 0.5, and does not assume the failure was a refusal — it asks, because a letter that asserts
+the cause of somebody else's instrument is the defect this project keeps finding in other people's data.*
+
 
 
 
