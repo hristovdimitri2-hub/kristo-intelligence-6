@@ -603,6 +603,25 @@ catch-all server accepts everything and would otherwise make every positive resu
 to be asked for; it exists because `_tools/gh_post.py` can write a comment and cannot open an issue, and the
 choice was a snippet typed once or a small tool with the same discipline.*
 
+**And the morning of 30.12 answered three of the letters at once, which is what the caveats were for.**
+*The Circle delivery recorded as **unproven** — Proofpoint refuses this host's IP, so the address could not be
+verified at RCPT — was proven **fourteen minutes** after the send: an autoresponder carrying **`Case Number:
+00171224`**, then a human reply from `customer-support@circle.com` signed "John": **"We'll share your findings
+with our Agent Marketplace team for review."** The caveat stayed until something proved it wrong, and what
+proved it wrong was not another send.* **`mcptry` changed its page because of §CR** — *"From $0.25 a call" was
+the price of the one tool their weekly check called, so the card now reads "Price of the tool we checked:
+$0.25 a call, get_demand_census" with a note that other tools cost less or more, and they declined more probes
+with a reason worth keeping: "every probe is a call to a server we don't run, so we keep it to one a week".
+That change is **claimed and not yet verified** — their page renders client-side and one read timed out — so it
+is recorded as a claim, because a directory that says it fixed something is not a directory that fixed it.*
+**And `x402apis` adopted the delivery column as written**: *"the most useful reply the newsletter has had", a
+`delivered` figure taken only from a seller-published export with its digest, `unknown` where none exists, no
+ranking effect, **"Yours would be the first one we read"**, and payers that fund a test or monitoring service
+to be marked as canaries rather than customers.* *Their sponsored cards "show only what we measure, never
+anything the sponsor writes" — so the decision on the sponsored spot is **hold**, with the trigger named:
+book it when the delivered figure exists, because that is the moment a spot carries a number no other
+seller's card can.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

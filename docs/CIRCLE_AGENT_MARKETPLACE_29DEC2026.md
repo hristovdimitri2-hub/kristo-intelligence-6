@@ -130,3 +130,23 @@ without the owner awake.*
   0x3600…0000}`, `/pricing` returns `freeCreditsPerWallet: 1000, creditUsd: 0.001, gasMultiplier: 1.3`, and
   `/credits?payTo=<our receiver>` answered `freeCreditsLeft: 1000` — *so the first thousand Arc settlements
   cost this project nothing, and the buyer needs no native gas at all.*
+
+---
+
+## 7. The morning after: the report reached a person, and the delivery caveat was retired by evidence
+
+*The letter to `support@circle.com` went at 18:49:56Z with its delivery **recorded as unproven** — the
+Proofpoint block meant the address could not be verified at RCPT, so the only check left was the read-back.*
+**Their mailbox answered twice within fourteen minutes:**
+
+* **18:50:10Z — autoresponder from `noreply@circle.com`:** *"Thank You for Reaching Out to Circle Customer
+  Care… **Case Number: 00171224**"*.
+* **19:02:41Z — a human reply from `customer-support@circle.com`, signed "John":** *"I understand the
+  discrepancies you've identified and the difficulty in submitting your services for listing. **We'll share
+  your findings with our Agent Marketplace team for review.** We'll follow up once we have more
+  information."*
+
+**So delivery is proven, the report is inside Circle and routed to the marketplace team, and the public issue
+is the checkable half.** *`circlefin/docs-examples#19` carried **0 comments** at 09:30Z on 30.12 — awaiting
+rather than owed.* **And the caveat was retired the right way round:** *it stayed in the record until
+something proved it wrong, and what proved it wrong was not another send.*

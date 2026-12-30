@@ -7005,6 +7005,23 @@ unflattering number.* **What it does not do:** *it does not ask to be listed, do
 and does not present our absence from their catalogue as the defect — the defects are theirs, and the
 absence is context.*
 
+**SENT 29.12.2026 18:49:56Z** — *read back out of `[Gmail]/Enviados` (To `support@circle.com`, subject
+verbatim), and the delivery question the record could not answer is answered by their own mailbox fourteen
+minutes later:*
+
+* **18:50:10Z — `noreply@circle.com` autoresponder:** *"Thank You for Reaching Out to Circle Customer Care…
+  **Case Number: 00171224**"*.
+* **19:02:41Z — a human reply from `customer-support@circle.com`, signed "John":** *"Thank you for reaching out
+  to the Circle Customer Care Team and for sharing such a detailed report. I understand the discrepancies
+  you've identified and the difficulty in submitting your services for listing. **We'll share your findings
+  with our Agent Marketplace team for review.** We'll follow up once we have more information."*
+
+**So the sentence written when this letter went — "its delivery is unproven, because Circle's MX refuses this
+host's IP and the address could not be verified at RCPT" — was true when written, and is now resolved by
+evidence rather than by assumption.** *That sequence is the whole argument for the rule: the caveat stayed
+until something proved it wrong, and the proof was not a second send.* **The public issue
+`circlefin/docs-examples#19` still carried 0 comments at 09:30Z on 30.12 — awaiting, not owed.**
+
 
 
 

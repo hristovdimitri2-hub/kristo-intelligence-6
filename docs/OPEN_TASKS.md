@@ -431,6 +431,40 @@ findings; they have been open for eight weeks and are carried here so they stop 
     **Action: none.** *Gmail keeps retrying, and a resend through the same path would add a duplicate when
     the deferral clears — a second send is not a delivery check. If it fails permanently, the fallback is
     their x402 endpoint once it answers again, or the original thread* → #10, #179.
+19. **The Circle report arrived, and the check that said "unproven" was answered by their own mailbox.**
+    *Item 17 above recorded the delivery as unproven because Proofpoint refuses this host's IP and the
+    address could not be verified at RCPT. **The morning of 30.12 answered both halves: an autoresponder at
+    18:50Z with `Case Number: 00171224`, and a human reply from `customer-support@circle.com` signed "John"
+    at 19:02Z** — *"I understand the discrepancies you've identified and the difficulty in submitting your
+    services for listing. **We'll share your findings with our Agent Marketplace team for review.** We'll
+    follow up once we have more information."* **So: the email landed, the report is inside Circle, and the
+    public issue is the checkable half.** *`circlefin/docs-examples#19` still had **0 comments** at 09:30Z on
+    30.12 — awaiting, not owed, and nothing is asked of the owner. If a `delivered` field ships, the offer to
+    be the first listing that publishes its own unflattering number stands* → #178.
+20. **Two directories have now changed their pages because of a letter from here, and the second one is still
+    a claim.** *`mcptry` replied on 29.12 22:04Z that our §CR finding was right:* **"From \$0.25 a call" was
+    the price of the one tool our weekly check called, so "from" overstated what we know. We've changed it to
+    your second suggestion. Your card now reads "Price of the tool we checked: \$0.25 a call,
+    get_demand_census", with a note that other tools on the server can cost less or more.** *They declined to
+    probe more tools with a reason worth keeping — "every probe is a call to a server we don't run, so we keep
+    it to one a week" — and said it "goes live with our next update today".* **It is NOT verified here yet:
+    their server page renders client-side, the fetched HTML contains no price text, and one read timed out —
+    so this is a claim and is recorded as one.** *Verify on 30.12 by reading the page in a browser or once
+    their update lands; a directory that says it fixed something is not a directory that fixed it* → #45,
+    C11.
+21. **x402apis adopted the delivery column as written, and the sponsorship decision has a stated trigger.**
+    *Their reply of 29.12 23:42Z calls our letter "the most useful reply the newsletter has had" and puts the
+    design on their roadmap **as written**: a `delivered` figure on provider pages, taken only from a
+    seller-published export like ours with its digest shown, **"unknown"** wherever no export exists, and no
+    effect on ranking either way — **"Yours would be the first one we read."** They also accepted the canary
+    point: a seller paying a testing service from its own budget "still looks like a customer to us" and they
+    will mark payers that fund a test or monitoring service as canaries.* **On the sponsored spot: it is
+    booked at `https://x402apis.com/sponsor`, paid over x402 per hour, and the card "shows only what we
+    measure, never anything the sponsor writes" — uptime, real paying wallets, price.** *Decision, and it is
+    the interesting one: **hold.** The $299/week placement was refused because it could not be measured;
+    this one can be, so the reason to wait is different — **once the delivered figure exists it will appear
+    on sponsored cards the same way, and that is the moment a spot carries something no other seller's card
+    can** — a measured delivery number. Book it then, not now* → #178, #180.
 
 ---
 
