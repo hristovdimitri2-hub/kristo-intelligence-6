@@ -15,3 +15,14 @@
 
 # ── Testing ────────────────────────────────────────────────────────────────
 pytest==9.2.0
+
+# ── Validating our own published output rule (added 30.12.2026) ────────────
+#
+# WHY THIS IS HERE RATHER THAN OPTIONAL. `scripts/selfcheck_output_schema.py` answers the question a
+# third party's finding raised on `x402-foundation/x402#4367` — *does the sample WE publish obey the rule
+# WE publish?* — and it answers `unclear` when no validator is installed. **A guard whose answer is
+# `unclear` on CI is a guard that never refuses there**, which is the exact defect this project keeps
+# finding: the first push of that script went red because the test asserted `pass` while CI had no
+# validator, so the dependency is declared AND the test now fails loudly when it is missing.
+jsonschema==4.26.0
+

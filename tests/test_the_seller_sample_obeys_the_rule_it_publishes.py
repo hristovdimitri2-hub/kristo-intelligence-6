@@ -24,6 +24,7 @@ route. The question that leaves every seller in that thread, this one included, 
 """
 from __future__ import annotations
 
+import importlib
 import pathlib
 import sys
 
@@ -31,6 +32,24 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from scripts import selfcheck_output_schema as check  # noqa: E402
+
+
+def test_the_validator_is_actually_installed_here():
+    """The checker's ability to answer at all is checked, because `unclear` is not a pass.
+
+    *This test exists because the first push of this file went red on CI: every assertion below needs a
+    JSON Schema validator, CI installs `requirements-dev.txt`, and `jsonschema` was not in it — so the
+    tests did not fail on a wrong answer, they failed on no answer at all, which reads as a broken test
+    rather than as a missing dependency.* **A guard whose answer is `unclear` on CI is a guard that never
+    refuses there**, so the dependency is declared and this names it when it is absent.
+    """
+    try:
+        importlib.import_module("jsonschema")
+    except ImportError:  # pragma: no cover - the point is that this must not happen on CI
+        raise AssertionError(
+            "jsonschema is not installed, so the output-schema self-check cannot pass or fail here. "
+            "It is declared in requirements-dev.txt, which is the file CI installs — a missing "
+            "dependency is not an unclear result, it is a check that did not run.")
 
 #: A listing shaped like ours: the rule lives INSIDE the output descriptor, and the seller's sample sits
 #: beside it in `info.output.example`.
