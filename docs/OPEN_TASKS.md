@@ -626,7 +626,14 @@ findings; they have been open for eight weeks and are carried here so they stop 
     (blocks 73257662 … 73259248) — and that payer is the largest external payer this service has.* **They are
     in `payment_guards` in no row, which means 0.04 USDC of real external money appears in no revenue figure
     this project publishes, on top of the 0.128 USDC of the twenty.** *A row is written when the service
-    CONSUMES a payment; money that arrives with no served call beside it has no row by construction.*
+    CONSUMES a payment, so a transfer with no row is one this ledger does not record as consumed — and that
+    is all it establishes.* **THE SENTENCE THAT STOOD HERE SAID "no row by construction" AND OVERCLAIMED, which
+    the same reviewer caught on his second reading:** *`docs/LEDGER_COMPLETENESS.json` says the cause is unknown
+    and names a write that failed silently among the candidates — in which case **the call WAS served and only
+    the row is missing** — so the absence of a row cannot be used to conclude that no answer was delivered.*
+    **The coverage block now carries `why_a_row_can_be_missing` saying exactly that, in the document rather than
+    in this list: only the payer of those transfers could say whether the responses arrived, and no revenue
+    figure here counts the money either way.**
     **His diagnosis of the document, which was right and is now fixed:** *"The digest protects the rows that
     are there. It says nothing about the ones that are not. If the export named its receivers, its block range
     and the number of transfers it leaves out, anyone could check it both ways."* **The export now carries a
@@ -648,6 +655,22 @@ findings; they have been open for eight weeks and are carried here so they stop 
     current receiver is now read from `config.get_base_fee_receiver()` instead of typed, and `fab2087` sits
     in history as a red run because it was pushed without reading CI first, which is this project's own rule
     and the day's second violation of it.* → #190.
+    **HIS SECOND READING, 18:25Z the same evening, and it found three more things — all three are in the
+    document now.** *(1) **The arithmetic a reader does first.** "223 transfers minus 204 rows is 19, and the
+    block says 20. Both counts are right": the ledger's first row settled in block 51395216, below the read's
+    first block 51595461, so it is in no subtraction against that read. The block now carries
+    `ledger_rows_before_the_read_started: 1`, `ledger_rows_inside_the_read: 203` and the row itself with its
+    block, so 223 − 203 = 20 is checkable from the block alone; `counts.ledger_not_chain: 1` was in
+    `LEDGER_COMPLETENESS.json` and this is the same number said where the subtraction is printed.* *(2) **The
+    digest belongs to a read, not to a table.** "A sale at 18:15:23Z added row 225, so the live digest is now
+    `1b8846f1…`. Quoting the row count next to a digest would keep both checkable." **The row that moved it was
+    our own $0.05 sample purchase from the Ansinger reply twelve minutes earlier** — the same thread, our own
+    money, a digest that changed under a reader as he re-read it. `digest.rows_count` now travels with
+    `rows_sha256`, and `checking_an_older_pin` states the property that makes it useful: rows are ordered by
+    settlement time and only appended, so the first `rows_count` rows of a later document reproduce the older
+    digest — **verified against the live export, where the first 224 rows of the 225-row document hash to
+    `9e7f1af5…`.*** *(3) **"By construction" went further than our own file** — see the correction in item 31
+    above.* → #190.
 32. **GLAMA, AND THE SIX MONTHS ARE NOT WHAT OUR OWN RECORD SAID THEY WERE.** *The owner's words, in
     translation: "Glama is a terribly important server for us, and for six months we have not been able to get
     included in it." The mailbox holds the whole

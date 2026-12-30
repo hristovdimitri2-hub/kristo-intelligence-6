@@ -942,6 +942,38 @@ transport error — **the retry now passes the signature and tolerates four tran
 retry because the same signature and nonce are reused and a replay is refused rather than charged twice.***
 **Posted as `8230285894` at 30.12 18:16Z, read back matching at 2,357 characters** → #4367.
 
+**AND THE STRANGER WHO READ OUR PINNED EXPORT TWICE — the second reading found the export claiming more than
+our own evidence supports, and it was right.** *`0xelligator` re-read the export at 18:24:26Z and reported
+three things, all of them now in the document.*
+
+**One: the arithmetic a reader does before reading anything else.** *"223 transfers minus 204 rows is 19, and
+the block says 20. Both counts are right."* **The ledger's first row, `0x08bc0939…`, settled in block 51395216
+— below the chain read's first block 51595461 — so it is in no subtraction against that read, and 223 − 203 =
+20.** *The block printed two numbers where the subtraction needs three, and the third was in a different file;
+it now carries `ledger_rows_before_the_read_started: 1`, `ledger_rows_inside_the_read: 203`, the row itself
+with its block, and a test pinning the identity so the two can never drift apart again.*
+
+**Two: a digest is a fact about a read, not about a table, and the count has to travel with it.** *"A sale at
+18:15:23Z added row 225, so the live digest is now `1b8846f1…`. Quoting the row count next to a digest would
+keep both checkable."* **The sale that moved it was our own $0.05 purchase of `/api/v1/verify-seller` — the
+sample published in that same thread twelve minutes earlier, which means the export changed under a reader
+because we bought from ourselves in the same conversation.** *`digest` now carries `rows_count`, and
+`checking_an_older_pin` states the property that makes it useful: rows are ordered by settlement time and only
+appended, so the first `rows_count` rows of a later document reproduce an older digest — verified against the
+live export at 18:37:48Z, where the first 224 rows of the 225-row document hash to `9e7f1af5…`, the value
+published at 18:06.*
+
+**Three: "by construction" was ours claiming more than our own file does, and this is the class this project
+keeps having to be told about.** *`LEDGER_COMPLETENESS.json` says it does not establish WHY, and among the
+candidates it names is a write that failed silently — in which case **the call was served and only the row is
+missing**.* **So "no row" establishes that the ledger does not record the payment as consumed, and it does not
+establish that no answer went back; the payer of those four transfers is the only party who could say, and
+asking them for the sake of a sentence is not worth doing.** *The coverage block now carries
+`why_a_row_can_be_missing`, and the sentence it replaces is quoted in `docs/OPEN_TASKS.md` item 31 so the
+correction is readable rather than only the fix.* **A document that leaves a stranger to infer that a missing
+row means no customer is a document that puts a figure in front of them that this project's own evidence does
+not support.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

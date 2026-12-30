@@ -131,8 +131,27 @@ COVERAGE = {
         "blocks": "51595461..71973214",
         "chain_transfers_found": 223,
         "ledger_rows_then": 204,
+        # THE THIRD QUANTITY, ADDED 30.12.2026 BECAUSE ITS ABSENCE MADE TWO TRUE NUMBERS LOOK WRONG.
+        # `0xelligator` did the subtraction a reader does first: 223 transfers minus 204 rows is 19, and
+        # this block says 20. **Both are right and the block was the half that was incomplete:** the
+        # ledger's first row settled in block 51395216, below the read's first block 51595461, so it is
+        # outside the read and cannot appear in a subtraction against it. 223 - 203 = 20, and the row that
+        # makes the other arithmetic look wrong is now named instead of being left in a file the reader
+        # would have to open.
+        "ledger_rows_before_the_read_started": 1,
+        "ledger_rows_inside_the_read": 203,
         "in_chain_not_in_ledger": 20,
         "in_chain_not_in_ledger_atomic": 128000,
+        "row_outside_the_read": {
+            "tx_hash": "0x08bc09390d0a9c5563338a6a5eefdd9d44677ea3237f387da34c686a450eeb0f",
+            "block": 51395216,
+            "why": (
+                "The first row of the ledger, and it settled before the chain read begins, so it is in "
+                "no subtraction against that read. `docs/LEDGER_COMPLETENESS.json` records it as "
+                "`counts.ledger_not_chain: 1`; this block now says it too, because a reader checking "
+                "223 - 204 = 19 against a stated 20 needs the third number rather than an argument."
+            ),
+        },
     },
     "arrived_after_that_read": {
         "count": 4,
@@ -160,6 +179,22 @@ COVERAGE = {
         ],
     },
     "not_included_total": {"count": 24, "amount_atomic": 168000},
+    # WHAT THE ABSENCE OF A ROW DOES AND DOES NOT ESTABLISH — *the sentence this replaces said the
+    # omissions were unserved "by construction", and the reviewer who reads this export most closely
+    # pointed out that our own completeness file refuses to say why.* **A row is written when the service
+    # consumes a payment, so "no served call recorded" does follow in one direction; the other direction,
+    # "therefore no call was served", does not, and it is the one a revenue figure would want.** The
+    # candidates are listed in `docs/LEDGER_COMPLETENESS.json` and one of them — a write that failed
+    # silently — means the call was served and only its row is missing. The payer is the only party who
+    # could settle it, and this document must not settle it by implication.
+    "why_a_row_can_be_missing": (
+        "A row is written when the service CONSUMES a payment, so a transfer with no row is one this "
+        "ledger does not record as consumed. That is all it establishes. Whether the call was served is "
+        "NOT established by the missing row: `docs/LEDGER_COMPLETENESS.json` says the cause is unknown, "
+        "and among the candidates it names is a write that failed silently -- in which case the call was "
+        "served and only its row is missing. Only the payer of such a transfer could say whether the "
+        "answer arrived, and no revenue figure here counts the money either way."
+    ),
     "limits": (
         "This export is a subset of the transfers to the receivers above: one row per payment the SERVICE "
         "consumed, not one row per transfer that arrived. A transfer with no row is money that reached us "
@@ -257,12 +292,30 @@ def build_document(claims: Iterable[Dict[str, Any]], as_of: str,
             "algorithm": DIGEST_ALGORITHM,
             "canonical_form": DIGEST_CANONICAL_FORM,
             "covers": DIGEST_COVERS,
+            # THE COUNT TRAVELS WITH THE DIGEST, added 30.12.2026. *The reviewer pointed out what this
+            # export had been asking a reader to do without saying so: the digest covers the rows in THIS
+            # response, so it changes the moment a sale is written, and a third party holding yesterday's
+            # digest has no way to say which read it belongs to.* **Two facts make the count sufficient.**
+            # The rows are ordered by `consumed_at`, then `tx_hash` — a total order, so a later read
+            # appends and never reorders — and that means hashing the first `rows_count` rows of a later
+            # document reproduces the older digest exactly. Verified on 30.12.2026 against the live export:
+            # the first 224 rows of the 225-row document hash to `9e7f1af5…`, the value published at 18:06
+            # when the count was 224, and the row that moved it to `1b8846f1…` was this project's own
+            # $0.05 sample purchase at 18:15:23Z.
+            "rows_count": len(rows),
             "rows_sha256": rows_sha256(rows),
             "how_to_check": (
                 "Canonicalise the `rows` array exactly as received (RFC 8785: "
                 "sorted keys, no insignificant whitespace, UTF-8 unescaped), "
                 "hash with sha256, and compare to `rows_sha256`. The digest "
                 "covers `rows` and nothing else in this document."),
+            "checking_an_older_pin": (
+                "This digest belongs to the read above, so it moves whenever a row is added. Quote "
+                "`rows_count` beside it: a reader holding an older digest can canonicalise the first "
+                "`rows_count` rows of a later document and reproduce it, because rows are ordered by "
+                "settlement time and only appended. Without the count the older digest is checkable "
+                "against nothing."
+            ),
         },
         "row_fields": list(ROW_FIELDS),
         "payer_addresses": (
