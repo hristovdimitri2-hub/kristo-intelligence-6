@@ -997,6 +997,21 @@ findings; they have been open for eight weeks and are carried here so they stop 
       `test_the_rollup_days_are_single_days_and_they_stop_at_the_window` pins the unit itself.
       `scripts/prove_the_rollup_guard_refuses.py` now injects the shipped one-statement body and requires
       the guard to go red: **eight refusals observed.**
+    - **AND IT WAS VERIFIED LIVE, WHICH IS THE ONLY THING THAT CLOSES THIS ITEM.** *The deployed `/health`,
+      read at 18:43–18:46Z on 31.12 across the redeploy:*
+
+      ```
+      18:43:38  rollup ok=false  reason "canceling statement due to statement timeout"
+      18:44:40  (the new process booting: the whale pass mid-flight)
+      18:46:43  rollup ok=TRUE counted=1136865   whale ok=TRUE   retention age=0.03h removed=5490
+      ```
+
+      *And the permanent tables, read straight from the database afterwards:* **`request_log_daily` holds
+      7,051 buckets and 1,136,865 calls covering 01.12 → 30.12, and `whaleflow_daily` holds 30 buckets and
+      68,923 movements over the same days.** *That is the whole point of step 1 of the expansion direction:
+      the rows are still deleted at 30 days and the INFORMATION no longer is.* **`retention` going from a
+      2.9-hour-old `removed: "240"` to `age: 0.03h, removed: 5490` is the deletion starting again — this
+      time justified by an aggregate that exists.**
 
 38. **THE DAILY INCIDENT ALARM WENT RED ON 30.12 AND ITS RED MEANT "THE LEDGER COULD NOT BE READ", WHICH
     IS THE ONE THING ITS OWN NAME SAYS IT DOES NOT MEAN.** *Found on 31.12.2026 while finishing item 37:

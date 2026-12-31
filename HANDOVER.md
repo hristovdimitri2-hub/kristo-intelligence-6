@@ -1450,6 +1450,21 @@ window of it is the same failing statement waiting to happen.
 against total runtime passes on a fast machine and means nothing on a slow one. The refusal is the shipped
 one-statement body, injected: **eight refusals observed.**
 
+**And the deploy after that one worked, which is the only thing that closes this.** *`/health` across the
+redeploy, 18:43–18:46Z on 31.12:*
+
+```
+18:43:38  rollup ok=false  reason "canceling statement due to statement timeout"
+18:44:40  (the new process booting: the whale pass mid-flight)
+18:46:43  rollup ok=TRUE counted=1136865   whale ok=TRUE   retention age=0.03h removed=5490
+```
+
+**Read from the database rather than from the service that wrote it:** `request_log_daily` holds **7,051
+buckets and 1,136,865 calls** covering 01.12 → 30.12, and `whaleflow_daily` holds **30 buckets and 68,923
+movements** over the same days. *`retention` moved from a 2.9-hour-old `removed: "240"` to
+`age: 0.03h, removed: 5490` — the deletion running again, this time justified by an aggregate that exists,
+which is the entire purpose of the change that failed twice on its way here.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
