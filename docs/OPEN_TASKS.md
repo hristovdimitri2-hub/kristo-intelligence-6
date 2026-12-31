@@ -957,6 +957,15 @@ findings; they have been open for eight weeks and are carried here so they stop 
       through it in `scripts/prove_the_rollup_guard_refuses.py`.* **The other Postgres-backed stores were
       checked the same day and are clean: `crm_store`, `catalog_store` and `research_store` contain no
       positional subscript of a row at all.**
+    - **ONE THING THE LIVE FAILURE SHOWED THAT IS LEFT ALONE ON PURPOSE, written down so it is a decision
+      and not an oversight.** *With both rollups failing, the purges stop — and `/health` said so only in
+      the rollup block: `retention.last_run_at` stayed at the previous success (13:49Z against a 14:41Z
+      failure), `reason: null`, `overdue: false`, while `removed: "240"` was read from two hours earlier.*
+      **The 48-hour `overdue` bound is therefore the SLOW signal, and `rollup.ok: false` is the fast one.**
+      *That is the design as documented — `_publish_retention_heartbeat` says in as many words that it is
+      "written only on SUCCESS, so the stamp ages when the pass stops running", and `age_hours` is
+      published beside it* — and tightening it would mean putting the rollup's failure into the retention
+      block, which is two facts in one field. **What was actually missing was this sentence.**
 
 38. **THE DAILY INCIDENT ALARM WENT RED ON 30.12 AND ITS RED MEANT "THE LEDGER COULD NOT BE READ", WHICH
     IS THE ONE THING ITS OWN NAME SAYS IT DOES NOT MEAN.** *Found on 31.12.2026 while finishing item 37:
