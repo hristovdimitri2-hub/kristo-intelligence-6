@@ -64,12 +64,56 @@ def get(repo: str, path: str):
         return exc.code, exc.read().decode("utf-8", "replace")[:300]
 
 
-def last_comment(repo: str, number: int):
-    """The newest comment on a thread, or None when nobody has spoken but the opener."""
-    status, rows = get(repo, "/issues/%d/comments?per_page=100" % number)
+def pages_for(total: int, per_page: int = 100) -> int:
+    """How many pages of comments a thread with `total` comments has. Never zero."""
+    return max(1, (int(total) + per_page - 1) // per_page)
+
+
+def last_comment(repo: str, number: int, total: int, fetch=None):
+    """The newest comment on a thread — read from the LAST page, not the first.
+
+    **THE DEFECT THIS FIXES, MEASURED 31.12.2026.** This function used to ask for
+    `?per_page=100` and take `rows[-1]`, which on `x402-foundation/x402#4367` — **137 comments,
+    and the busiest thread this project is party to** — reported the 100th comment as the newest
+    and named a speaker from 25.12 while comments from 31.12 sat unread below the fold. *It said
+    "SOMEONE ANSWERED" and it was right about the direction and wrong about the person, the date
+    and everything in the newest six comments — and a reader that truncates a list and reports the
+    truncation as the end is the defect this project keeps finding in other people's tools.*
+
+    Returns (comment, note). `note` is non-empty when the page it read was not the page it wanted.
+    """
+    fetch = fetch or (lambda path: get(repo, path))
+    page = pages_for(total)
+    status, rows = fetch("/issues/%d/comments?per_page=100&page=%d" % (number, page))
     if status != 200 or not isinstance(rows, list) or not rows:
-        return None
-    return rows[-1]
+        return None, "page %d of %d unreadable (%s)" % (page, page, status)
+    # A page short of `per_page` is the last page; a full one means the count was wrong, and saying
+    # so is the whole point (a full last page would mean there are comments after the ones read).
+    note = ""
+    if page > 1 and len(rows) >= 100:
+        note = "page %d came back full, so the comment count (%d) was stale" % (page, total)
+    return rows[-1], note
+
+
+def all_comments(repo: str, number: int, total: int, cap: int = 25, fetch=None):
+    """Every comment, paged. Returns (rows, pages_read, complete).
+
+    `complete=False` means the cap stopped the read, and every caller says so rather than printing
+    a subset as the whole thread.
+    """
+    fetch = fetch or (lambda path: get(repo, path))
+    rows: list = []
+    page = 1
+    pages = pages_for(total)
+    while page <= min(pages, cap):
+        status, chunk = fetch("/issues/%d/comments?per_page=100&page=%d" % (number, page))
+        if status != 200 or not isinstance(chunk, list):
+            return rows, page, False
+        rows.extend(chunk)
+        if len(chunk) < 100:
+            return rows, page, True
+        page += 1
+    return rows, min(pages, cap), len(rows) >= total
 
 
 def say(thread: str) -> None:
@@ -86,16 +130,18 @@ def say(thread: str) -> None:
     kind = "PR  " if is_pr else "issue"
     print("  %s %-44s [%s] %d comment(s)" % (kind, thread, issue.get("state"), comments))
     print("      %s" % (issue.get("title") or "")[:110])
-    newest = last_comment(repo, int(number))
+    newest, note = last_comment(repo, int(number), comments)
     if newest is None:
-        print("      last= NOBODY has replied since it was opened (%s)"
-              % (issue.get("created_at") or "")[:10])
+        print("      last= NOT READ (%s)" % (note or "no comment returned"))
         return
     author = (newest.get("user") or {}).get("login", "?")
     when = (newest.get("updated_at") or newest.get("created_at") or "")[:10]
     ours = author.lower() == OUR_LOGIN
     verdict = "last=us  -> WAITING on them" if ours else "last=them -> SOMEONE ANSWERED"
-    print("      %s   %s  %s" % (verdict, author, when))
+    print("      %s   %s  %s  (of %d comment(s), page %d of %d)"
+          % (verdict, author, when, comments, pages_for(comments), pages_for(comments)))
+    if note:
+        print("      NOTE: %s" % note)
     body = " ".join((newest.get("body") or "").split())
     print("      %s" % body[:220])
 
@@ -139,8 +185,8 @@ def read_thread(thread: str, last: int, match: str = "") -> None:
              (issue.get("updated_at") or "")[:10], issue.get("comments", 0)))
     print("-" * 100)
     print((issue.get("body") or "").strip() or "(empty body)")
-    status, rows = get(repo, "/issues/%d/comments?per_page=100" % int(number))
-    if status == 200 and isinstance(rows, list) and rows:
+    rows, pages_read, complete = all_comments(repo, int(number), issue.get("comments", 0))
+    if rows:
         examined = len(rows)
         shown = rows[-last:] if last else rows
         if match:
@@ -149,8 +195,10 @@ def read_thread(thread: str, last: int, match: str = "") -> None:
             shown = [r for r in shown
                      if pattern.search(r.get("body") or "")
                      or pattern.search((r.get("user") or {}).get("login") or "")]
+        print("\n(READ %d comment(s) in %d page(s)%s)"
+              % (examined, pages_read, "" if complete else " — THE CAP STOPPED THE READ, this is a subset"))
         if last and len(rows) > last and not match:
-            print("\n(%d earlier comment(s) not shown)" % (len(rows) - last))
+            print("(%d earlier comment(s) not shown)" % (len(rows) - last))
         if match:
             print("\n(--match %r: %d of %d comment(s) shown)" % (match, len(shown), examined))
         for row in shown:

@@ -833,6 +833,36 @@ findings; they have been open for eight weeks and are carried here so they stop 
     rows and exits non-zero when they disagree, because its first version printed `delivered 0` for all 227
     rows by reading a field the document does not have.*
 
+35. **TWO READERS SAID THEY HAD READ US, AND BOTH HAD STOPPED EARLY.** *Found within an hour of each other
+    on 31.12, from the two §0 duties, and they are one class: a reader that truncates and reports the
+    truncation as the whole.*
+    - **Our own GitHub sweep read 100 of 137 comments and called it the end.** *`scripts/gh_threads.py`
+      asked for `?per_page=100` and took the last row of that page, so on
+      `x402-foundation/x402#4367` — the busiest thread we are party to — it named a speaker from
+      **25.12** and printed "SOMEONE ANSWERED" while six newer comments sat unread, two of them
+      addressed to us by name and one asking for changes.* **FIXED: `last_comment` reads the LAST page
+      (`pages_for(137) == 2`), `all_comments` pages the whole thread and returns `complete=False` when
+      its cap stopped it, and both say how many comments they read.** *Five guards in
+      `tests/test_the_thread_reader_reads_the_last_page.py`, the first of which fails unless a
+      137-comment thread asks for page 2.* **Re-run: #4367's true last speaker is `biubrave` on
+      31.12, and nothing in that thread is owed by us** — *Elligator's two requested changes were both
+      in the document before his message arrived ("Thank you for fixing the document itself"), and the
+      newest comments ask us nothing.*
+    - **MyCo's weekly settlement job failed twice, at the same ~08:00Z, saying our payment data was
+      "cut off around 2013 characters".** *It repeated on 30.12 and 31.12, and "responses cut off"
+      is a claim about our side of the wire, so it was measured rather than believed.* **Measured
+      31.12: all 14 paid routes answer a complete, parseable 402 (6,923–10,474 bytes, every one
+      `json.loads`-clean); all ten free surfaces answered on 30 of 30 attempts at 0.28–1.98 s; the
+      export that timed out once for us at 09:30Z answered 3/3 at 0.33 s; and no body we serve is
+      within 2% of 2,013 bytes** *(`scripts/probe_402_bodies.py`,
+      `scripts/time_the_public_routes.py`).* **The likeliest route they read is `/api/dashboard-stats`
+      — the payment summary, 200 OK, 22,179 bytes — and a reader that stops at ~2 KB of a 22 KB
+      document fails to parse it and calls the store broken; `/api/dashboard/data` is 69,129 bytes and
+      would fail the same way.** *So the finding is theirs to name, and the honest position is that it
+      is NOT reproducible from here: two consecutive weeks at the same byte count is a pattern, and
+      "not reproducible" is not "not happening".* **The next step is one question to MyCo — which route
+      and which byte count — because a reader that cannot read us is a reader that will not count us.**
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

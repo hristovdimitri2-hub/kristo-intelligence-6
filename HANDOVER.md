@@ -1195,6 +1195,50 @@ series with no accumulation looks like.*
 
 ---
 
+## §FI — Two readers said they had read us, and both had stopped early (31.12.2026, second session)
+
+**Both were found from the two duties that open every session — GitHub first, then the mailbox — and they are
+one class: a reader that truncates a list and reports the truncation as the end.** *This project has found that
+defect in other people's tools four times; on 31.12 it was ours and theirs in the same hour.*
+
+**Ours.** *`scripts/gh_threads.py`, the reader that answers §0's real question — "has anyone answered us" —
+asked GitHub for `?per_page=100` and took the last row of that page.* **On `x402-foundation/x402#4367`, which
+has 137 comments and is the busiest thread this project is party to, it therefore named a speaker from 25.12
+and printed `last=them -> SOMEONE ANSWERED` while six newer comments sat unread** — *two of them addressed to
+us by name, and one of them (Elligator, 30.12 18:25Z) asking for two changes.* **It was right about the
+direction and wrong about the person, the date, and everything in the newest comments, and the same bug was in
+`--read`, which fetched page 1 and called it the thread.** *Fixed: `last_comment` reads the LAST page
+(`pages_for(137)` is 2), `all_comments` pages the whole thread and returns `complete=False` when its cap stopped
+it, and every path prints how many comments it actually read. Five guards in
+`tests/test_the_thread_reader_reads_the_last_page.py`, the first of which fails unless a 137-comment thread
+asks for page 2.* **Re-read: the true last speaker is `biubrave` on 31.12, and nothing in that thread is owed
+by us** — *Elligator's two changes had both been made before his message was even read ("Thank you for fixing
+the document itself"), and the newest comments ask us nothing, so the sweep's answer changed from "someone is
+waiting on us" to "nobody is", which is the only reason a sweep is worth running.*
+
+**Theirs.** *MyCo's weekly settlement job failed on 30.12 and again on 31.12 at the same ~08:00Z, reporting
+**"your API's payment store failed after 3 tries (responses cut off around 2013 characters)"** — and a claim
+about a cut-off is a claim about our side of the wire, so it was measured rather than believed.* **Measured
+31.12: every one of the 14 paid routes answers a complete 402 body that parses as JSON (6,923–10,474 bytes);
+all ten free surfaces answered on 30 of 30 attempts at 0.28–1.98 s; the export that timed out once for us at
+09:30Z answered 3/3 at 0.33 s on re-measurement; and no body we serve is within 2% of 2,013 bytes**
+*(`scripts/probe_402_bodies.py`, `scripts/time_the_public_routes.py`, unpaid reads only).* **And the likeliest
+thing they are reading is `/api/dashboard-stats` — the payment summary, HTTP 200, 22,179 bytes — where a reader
+that stops at ~2 KB of a 22 KB document fails to parse it and reports the store as broken;
+`/api/dashboard/data` is 69,129 bytes and would fail the same way.** *The honest position is therefore split,
+and both halves are stated: **the failure is not reproducible from here, and "not reproducible" is not "not
+happening"** — two consecutive weeks at the same byte count is a pattern, and a reader that cannot read us is a
+reader that will not count us.*
+
+**What both halves have in common, and why it is written down rather than fixed and forgotten.**
+*A reader that answers "somebody is waiting on us" from the first hundred comments, and a reader that answers
+"the payment store failed" after reading a fifth of a 22 KB document, are the same failure seen from two sides:
+**neither says what it did not read.** The GitHub one is fixed and guarded; the MyCo one is theirs to name, and
+the next step is one question to them — which route, and which byte count — because guessing which of our
+surfaces they read would be exactly the kind of conclusion this project refuses to write.*
+
+---
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **What an auditor can check here without asking us anything.**
