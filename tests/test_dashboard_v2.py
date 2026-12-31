@@ -1151,7 +1151,13 @@ def _group_by_violations(sql: str) -> list:
         return []
     selected = text[up.index("SELECT") + 6:up.index("FROM")]
     grouped_raw = text[up.index("GROUP BY") + 8:]
-    for stop in ("ORDER BY", "LIMIT", "HAVING"):
+    # `ON CONFLICT` joined this list on 31.12.2026, when the request_log rollup became the first
+    # `INSERT … SELECT … GROUP BY … ON CONFLICT` in the store. **The conflict target is a clause that
+    # FOLLOWS the grouping, and without stopping here the checker read
+    # `1, 2, 3, 4, 5 on conflict (day, path, …)` as a mixed list and refused a query PostgreSQL
+    # accepts.** *Stopping later would be weakening the guard; stopping at a clause boundary is
+    # reading the clause correctly — the ordinals are still resolved against the select list below.*
+    for stop in ("ORDER BY", "LIMIT", "HAVING", "ON CONFLICT"):
         if stop in grouped_raw.upper():
             grouped_raw = grouped_raw[:grouped_raw.upper().index(stop)]
     grouped = {c.strip().strip('"').lower() for c in split_top(grouped_raw)}

@@ -216,12 +216,38 @@ def _deletion_section(base: str, problems: list) -> None:
         problems.append("/health unreadable: %s" % str(health)[:120])
         return
     retention = health.get("retention") or {}
+    rollup = health.get("rollup") or {}
     print("  request_log + whaleflow_events   DELETED at 30 days "
           "(WHALE_RETENTION_DAYS_DEFAULT / REQUEST_LOG_RETENTION_DAYS_DEFAULT)")
     print("  /health retention: removed %s row(s), last run %s, age %.2f h, overdue %s"
           % (retention.get("removed"), str(retention.get("last_run_at"))[:19],
              float(retention.get("age_hours") or 0), retention.get("overdue")))
-    print("  **Neither stream publishes how many rows it HOLDS — only how many it removed.**")
+    # ── the half that does NOT get deleted (added 31.12.2026) ─────────────────
+    # `request_log_daily`: one permanent row per day, path, source, status and traffic-class, written
+    # BEFORE the deletion. **Without this block the line above reads as "we delete who asked us what";
+    # with it, the honest reading is "we delete the rows and keep the count".**
+    print("  WHAT SURVIVES: request_log_daily — never deleted")
+    print("  /health rollup: ok=%s, %s %s in %s bucket(s), last run %s, age %.2f h%s"
+          % (rollup.get("ok"), rollup.get("counted"), rollup.get("unit"),
+             rollup.get("buckets"), str(rollup.get("last_run_at"))[:19],
+             float(rollup.get("age_hours") or 0),
+             "" if rollup.get("ok") else "  <-- FAILED, so NOTHING is being deleted"))
+    if rollup.get("reason"):
+        print("  rollup reason: %s" % rollup.get("reason"))
+    # ── the whale half (added 31.12.2026, the same day and for the same reason as the traffic half) ──
+    # `whaleflow_daily`: one permanent row per day AND per threshold, because "whale" is a property of a
+    # bar rather than of a transfer. **The threshold is printed with the count**: *53 movements is a
+    # quiet day at $5M and a broken scanner at $50k, and a number without its bar cannot tell them
+    # apart.*
+    whale = health.get("whale_rollup") or {}
+    print("  WHAT SURVIVES: whaleflow_daily — never deleted, one row per day PER THRESHOLD")
+    print("  /health whale_rollup: ok=%s, %s %s in %s bucket(s), last run %s, age %.2f h%s"
+          % (whale.get("ok"), whale.get("counted"), whale.get("unit"),
+             whale.get("buckets"), str(whale.get("last_run_at"))[:19],
+             float(whale.get("age_hours") or 0),
+             "" if whale.get("ok") else "  <-- FAILED, so the whale rows are NOT being deleted"))
+    if whale.get("reason"):
+        print("  whale rollup reason: %s" % whale.get("reason"))
     if retention.get("reason"):
         print("  retention reason: %s" % retention.get("reason"))
     database = health.get("database") or {}

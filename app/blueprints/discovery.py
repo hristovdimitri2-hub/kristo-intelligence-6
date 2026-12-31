@@ -246,7 +246,7 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2341
+SUITE_TESTS_PASSED = 2367
 SUITE_LAST_RUN = "2026-12-31"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -414,15 +414,29 @@ def _dependency_state(memory_only: bool = False):
             getattr(_entry, "RETENTION_HEARTBEAT_KEY", "request_log_retention_at"),
             getattr(_entry, "RETENTION_REMOVED_KEY",
                     "request_log_retention_removed"),
+            getattr(_entry, "ROLLUP_HEARTBEAT_KEY", "request_log_rollup_at"),
+            getattr(_entry, "ROLLUP_CALLS_KEY", "request_log_rollup_calls"),
+            getattr(_entry, "ROLLUP_BUCKETS_KEY", "request_log_rollup_buckets"),
+            getattr(_entry, "ROLLUP_ERROR_KEY", "request_log_rollup_error"),
+            getattr(_entry, "WHALE_ROLLUP_HEARTBEAT_KEY", "whaleflow_rollup_at"),
+            getattr(_entry, "WHALE_ROLLUP_MOVEMENTS_KEY", "whaleflow_rollup_movements"),
+            getattr(_entry, "WHALE_ROLLUP_BUCKETS_KEY", "whaleflow_rollup_buckets"),
+            getattr(_entry, "WHALE_ROLLUP_ERROR_KEY", "whaleflow_rollup_error"),
         )
     else:
         from main import _lock, _wallet_state, crm_store, dashboard_db
         from main import (MONITOR_HEARTBEAT_KEY, MONITOR_HEARTBEAT_BLOCK_KEY,
                           SALES_SCAN_HEARTBEAT_KEY, RETENTION_HEARTBEAT_KEY,
-                          RETENTION_REMOVED_KEY)
+                          RETENTION_REMOVED_KEY, ROLLUP_HEARTBEAT_KEY,
+                          ROLLUP_CALLS_KEY, ROLLUP_BUCKETS_KEY, ROLLUP_ERROR_KEY,
+                          WHALE_ROLLUP_HEARTBEAT_KEY, WHALE_ROLLUP_MOVEMENTS_KEY,
+                          WHALE_ROLLUP_BUCKETS_KEY, WHALE_ROLLUP_ERROR_KEY)
         heartbeat_keys = (MONITOR_HEARTBEAT_KEY, MONITOR_HEARTBEAT_BLOCK_KEY,
                           SALES_SCAN_HEARTBEAT_KEY, RETENTION_HEARTBEAT_KEY,
-                          RETENTION_REMOVED_KEY)
+                          RETENTION_REMOVED_KEY, ROLLUP_HEARTBEAT_KEY,
+                          ROLLUP_CALLS_KEY, ROLLUP_BUCKETS_KEY, ROLLUP_ERROR_KEY,
+                          WHALE_ROLLUP_HEARTBEAT_KEY, WHALE_ROLLUP_MOVEMENTS_KEY,
+                          WHALE_ROLLUP_BUCKETS_KEY, WHALE_ROLLUP_ERROR_KEY)
     from config import BASE_CHAIN_ID
 
     try:
@@ -441,7 +455,16 @@ def _dependency_state(memory_only: bool = False):
     # these three reads queue behind the shared link's lock, and a liveness check
     # has no business queueing behind a resource another instance is holding.
     monitor_key, monitor_block_key, scan_key, retention_key, retention_removed_key = (
-        heartbeat_keys)
+        heartbeat_keys[:5])
+    (rollup_key, rollup_calls_key, rollup_buckets_key, rollup_error_key) = (
+        heartbeat_keys[5:9])
+    # The whale four (31.12.2026). A SEPARATE SLICE, not more names in the one above: the two rollups
+    # fail independently, and a reader that took them from one set of keys could not tell which pass
+    # the numbers came from. *The slices are positional, so `tests/test_the_rollup_outlives_the_rows.py`
+    # asserts that each store's keys land in the group its block reads — a silent off-by-one here would
+    # publish the traffic counts under the whale heading.*
+    (whale_rollup_key, whale_rollup_movements_key, whale_rollup_buckets_key,
+     whale_rollup_error_key) = heartbeat_keys[9:13]
     # The IN-PROCESS stamps first. `_wallet_state` is keyed by the same names, so
     # they are already in `wallet` — captured here before the shared reads below
     # overwrite the keys, because the shared read is the one that can be skipped
@@ -469,6 +492,39 @@ def _dependency_state(memory_only: bool = False):
                 wallet[retention_removed_key] = (
                     dashboard_db.get_meta(retention_removed_key, "")
                     or local_retention_removed)
+                # ── the rollup stamps (31.12.2026) ───────────────────────────
+                # The same rule as the retention stamp above, and the failure is
+                # written down rather than implied: `ok` is False when the last
+                # attempt carried an error, and the error's own words travel with
+                # it. A rollup that failed means request_log is NOT being trimmed,
+                # which is a storage risk that must not read as a healthy pass.
+                wallet[rollup_key] = (
+                    dashboard_db.get_meta(rollup_key, "") or wallet.get(rollup_key))
+                wallet[rollup_calls_key] = (
+                    dashboard_db.get_meta(rollup_calls_key, "")
+                    or wallet.get(rollup_calls_key))
+                wallet[rollup_buckets_key] = (
+                    dashboard_db.get_meta(rollup_buckets_key, "")
+                    or wallet.get(rollup_buckets_key))
+                wallet[rollup_error_key] = (
+                    dashboard_db.get_meta(rollup_error_key, "")
+                    or wallet.get(rollup_error_key) or "")
+                # ── the whale rollup stamps (31.12.2026) ─────────────────────
+                # Same rule again, on the other table we delete. Read from the shared store first for
+                # the same reason: the pass runs in whichever process started, and `/health` may be
+                # answered by the other one.
+                wallet[whale_rollup_key] = (
+                    dashboard_db.get_meta(whale_rollup_key, "")
+                    or wallet.get(whale_rollup_key))
+                wallet[whale_rollup_movements_key] = (
+                    dashboard_db.get_meta(whale_rollup_movements_key, "")
+                    or wallet.get(whale_rollup_movements_key))
+                wallet[whale_rollup_buckets_key] = (
+                    dashboard_db.get_meta(whale_rollup_buckets_key, "")
+                    or wallet.get(whale_rollup_buckets_key))
+                wallet[whale_rollup_error_key] = (
+                    dashboard_db.get_meta(whale_rollup_error_key, "")
+                    or wallet.get(whale_rollup_error_key) or "")
         except Exception:
             pass
     # Aged HERE rather than in the route, so `/health` stays a dictionary read of
@@ -480,6 +536,23 @@ def _dependency_state(memory_only: bool = False):
             wallet.get(retention_key), wallet.get(retention_removed_key))
     except Exception:                                              # noqa: BLE001
         wallet["retention_block"] = None
+    try:
+        from main import _rollup_state
+        wallet["rollup_block"] = _rollup_state(
+            wallet.get(rollup_key), wallet.get(rollup_calls_key),
+            wallet.get(rollup_buckets_key), wallet.get(rollup_error_key))
+    except Exception:                                              # noqa: BLE001
+        wallet["rollup_block"] = None
+    try:
+        # The same function with a different unit — *the count travels with the noun, so a reader of
+        # `/health` cannot mistake 53 whale movements for 53,000 page requests.*
+        from main import _rollup_state
+        wallet["whale_rollup_block"] = _rollup_state(
+            wallet.get(whale_rollup_key), wallet.get(whale_rollup_movements_key),
+            wallet.get(whale_rollup_buckets_key), wallet.get(whale_rollup_error_key),
+            unit="movements")
+    except Exception:                                              # noqa: BLE001
+        wallet["whale_rollup_block"] = None
 
 
     memory_monitor_ready = bool(
@@ -634,6 +707,40 @@ def health():
             "removed": None,
             "age_hours": None,
             "overdue": None,
+            "reason": "the dependency read has not run yet",
+        }),
+        # ── THE AGGREGATE THAT MAKES THE BOUND HONEST (31.12.2026) ────────────
+        # The 30-day horizon above deletes rows that cannot be re-read from anywhere. What makes that
+        # acceptable is `request_log_daily`: one permanent row per day, path, source, status and
+        # traffic-class, written BEFORE the deletion and never deleted itself. So this block is not
+        # decoration — **`ok: false` means the last rollup failed, the deletion was therefore skipped,
+        # and the bound on request_log is not being held.** *A reader has to be able to see both halves
+        # in one place, or the same endpoint would report a healthy retention pass over a stream whose
+        # information is being thrown away.*
+        rollup=(wallet.get("rollup_block") or {
+            "last_run_at": None,
+            "counted": None,
+            "unit": "rows",
+            "buckets": None,
+            "ok": None,
+            "overdue": None,
+            "age_hours": None,
+            "reason": "the dependency read has not run yet",
+        }),
+        # ── THE SAME TWO HALVES FOR THE WHALE FEED (31.12.2026) ───────────────
+        # `purge_old_whale_events` deletes at 30 days on the same boot pass, so it has the same hole
+        # and the same answer: the aggregate is written first, the deletion is skipped if it failed,
+        # and this block is where a reader can see which of the two happened. `unit` says `movements`
+        # because a whale movement and a page request are not interchangeable counts, and because the
+        # threshold those movements were counted at lives in the table's key rather than here.
+        whale_rollup=(wallet.get("whale_rollup_block") or {
+            "last_run_at": None,
+            "counted": None,
+            "unit": "movements",
+            "buckets": None,
+            "ok": None,
+            "overdue": None,
+            "age_hours": None,
             "reason": "the dependency read has not run yet",
         }),
     ), 200

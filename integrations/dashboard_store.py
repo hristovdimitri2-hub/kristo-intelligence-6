@@ -505,6 +505,74 @@ WHALE_BACKFILL_HOURS_DEFAULT = 24    # initial backfill on first run
 # audit afterwards.
 REQUEST_LOG_RETENTION_DAYS_DEFAULT = 30
 
+# ── the request_log ROLLUP: what survives the rows ─────────────────────────
+# *Added 31.12.2026, and it exists because of a sentence in the paragraph above.*
+#
+# `request_log` is trimmed at 30 days **because no query reads more than 24 hours** — the horizon
+# deletes nothing any surface would have shown. **But that is a statement about QUERIES, and it is
+# not a statement about the DATA.** The rows are the only record of who asked this service for what,
+# and unlike a chain transfer they cannot be re-read from anywhere: *`docs/DATA_INVENTORY_AND_EXPANSION.md`
+# says exactly that, and it is the one stream where "deleted" means "gone".* Measured on 31.12.2026:
+# 1,159,242 rows in the window, ~38,000 a day, and **~53% of them are the same internal noise** — so
+# more than half of what gets deleted is duplicated noise we could have counted once and kept.
+#
+# SO THE ANSWER IS NOT A LONGER HORIZON, AND THAT MATTERS. The horizon is what fixed the 07.11 memory
+# kill; the aggregates over ~783K rows already took 10-21 seconds each. Raising 30 days to a year
+# would multiply the same reads by twelve and put the board and the census route back where they
+# were. **The information is what must be kept, not the rows**: one aggregate row per day, per path,
+# per source, per status, split into internal-noise and real traffic. A few dozen rows a day instead
+# of ~38,000, forever, and the raw table keeps its ceiling.
+#
+# `main._request_log_retention` ROLLS UP FIRST AND DELETES SECOND, and it does not delete at all if
+# the rollup failed — *a retention pass that removes rows nobody aggregated is the deletion this whole
+# change exists to prevent, and a failure recorded in a log nobody reads is not a guard.*
+REQUEST_ROLLUP_TABLE = "request_log_daily"
+
+#: **WHAT COUNTS AS INTERNAL NOISE, DEFINED ONCE.** *Measured 31.12.2026: this is ~840 rows an hour,
+#: about 53% of everything the service logs* — Render's own health checks and keep-alive, which are
+#: real requests and not demand. The traffic summary builds this string inline and the rollup needs the
+#: same predicate; **two copies of it would let the permanent aggregate and the live panel disagree
+#: about the same rows forever, and the disagreement would be invisible because both would look
+#: right.** So it is one constant, and `tests/test_the_rollup_outlives_the_rows.py` fails if either
+#: site stops using it.
+INTERNAL_TRAFFIC_SQL = "user_agent LIKE 'Render/%'"
+
+#: **HOW FAR BACK A FIRST RUN MAY REACH — NOT HOW FAR BACK EVERY RUN LOOKS.**
+#:
+#: *This was 3, and 3 was a hole big enough to swallow the whole change.* The pass aggregates and THEN
+#: deletes, so a rollup that only ever looked three days back would freeze three days and then stand
+#: aside while the purge took the other twenty-seven — days it had never counted. **Measured on
+#: 31.12.2026: `request_log` held 1,159,242 rows across 30 days, and a three-day first run would have
+#: kept about a tenth of them and destroyed the rest while every guard stayed green.**
+#:
+#: So the window is not "the last N days"; it is **every complete day that has not been frozen yet**
+#: (`_rollup_start_day`), and this number is only the BOUND on that: it is the retention horizon,
+#: because a first run can never find a row older than the purge would have removed, and a first run
+#: that was unbounded would be a stall on a table somebody else's bug had grown. Three days of overlap
+#: were the old self-healing story; the watermark replaces it and heals gaps of any length.
+REQUEST_ROLLUP_DAYS_DEFAULT = REQUEST_LOG_RETENTION_DAYS_DEFAULT
+
+# ── the WHALE-feed rollup: the same answer for the other table we delete (31.12.2026) ──────
+# *`purge_old_whale_events` deletes at 30 days for exactly the reason `purge_old_requests` does, and
+# it had exactly the same hole: it took the evidence with it.* The whale feed is the one stream here
+# that CAN be re-read — the transfers are on Base and a block range can be asked again — but the
+# re-read is not equivalent and not free: it needs an RPC endpoint, a block range, and the archive
+# node we do not pay for, while the row in front of us is the one that was already verified against
+# chain when it arrived. **"It can be re-read from the chain" is an argument about the chain, not
+# about us**, and it stops being true the moment the public RPC we use declines the range.
+#
+# Measured 31.12.2026: the feed is ~53 movements a day at the $5M threshold — small enough that
+# keeping every row for a year would cost nothing, which is exactly why the horizon is NOT being
+# raised. The horizon exists to bound a table that once reached 427 MB in under five days at the old
+# $50k threshold (see `purge_old_whale_events`); that hazard returns the moment the threshold is
+# lowered again, and a horizon that is only safe while the threshold is high is not a bound. So the
+# rows keep their ceiling and the FACTS survive here.
+WHALE_ROLLUP_TABLE = "whaleflow_daily"
+
+#: The same bound for the whale backfill, for the same reason and with the same history behind it:
+#: *a three-day window beside a thirty-day purge is a pass that deletes what it never counted.*
+WHALE_ROLLUP_DAYS_DEFAULT = WHALE_RETENTION_DAYS_DEFAULT
+
 
 def whale_threshold() -> float:
     """Current whale threshold (USDC) — env WHALE_THRESHOLD, read live."""
@@ -1265,6 +1333,14 @@ class HistoryStore:
         # Path index for the payment funnel / top-paths queries (option B,
         # double-door 11.10) — see _ensure_request_log_path_index().
         self._ensure_request_log_path_index()
+        # The permanent per-day aggregate of request_log (31.12.2026) — the half
+        # of the traffic that outlives the rows. See REQUEST_ROLLUP_TABLE.
+        self._ensure_request_rollup_table()
+        # The same thing for the whale feed, and it is a SECOND table rather
+        # than more columns on the first because the two streams share nothing:
+        # one is what people asked us, the other is what the chain did. See
+        # WHALE_ROLLUP_TABLE.
+        self._ensure_whale_rollup_table()
         # The canonical MONEY table (moved here 14.09 — see the class comment).
         # `block_number` is BIGINT: Base has been above the 2^31 range for a
         # while and SQLite's INTEGER is 64-bit anyway.
@@ -2143,7 +2219,7 @@ class HistoryStore:
         # the rows substr(ts, 1, 10) = today used to match — but lets
         # idx_request_log_ts serve the predicate instead of forcing a scan.
         day_params = (today, tomorrow)
-        internal_sql = "user_agent LIKE 'Render/%'"
+        internal_sql = INTERNAL_TRAFFIC_SQL
 
         degraded: List[str] = []
         # Panels deliberately NOT attempted on this pass. Kept separate from
@@ -2252,12 +2328,12 @@ class HistoryStore:
                       FROM request_log ORDER BY id DESC LIMIT ?""",
                    (recent_limit,), all_, []) or []
         hourly = q("hourly",
-                   """SELECT substr(ts, 12, 2) AS hour, COUNT(*) AS n,
-                             SUM(CASE WHEN user_agent LIKE 'Render/%'
-                                      THEN 1 ELSE 0 END) AS noise
-                      FROM request_log
-                      WHERE ts >= ? AND ts < ?
-                      GROUP BY substr(ts, 12, 2) ORDER BY hour""",
+                   f"""SELECT substr(ts, 12, 2) AS hour, COUNT(*) AS n,
+                              SUM(CASE WHEN {internal_sql}
+                                       THEN 1 ELSE 0 END) AS noise
+                       FROM request_log
+                       WHERE ts >= ? AND ts < ?
+                       GROUP BY substr(ts, 12, 2) ORDER BY hour""",
                    day_params, all_, []) or []
         by_path = q("by_path",
                     """SELECT path, COUNT(*) AS n FROM request_log
@@ -2613,6 +2689,296 @@ class HistoryStore:
         _rows, rowcount = self._run(
             "DELETE FROM whaleflow_events WHERE ts < ?", (cutoff,))
         return max(0, rowcount)
+
+    def _rollup_start_day(self, rollup_table: str, base_table: str,
+                          key_where: str = "", key_params: tuple = ()):
+        """The first day a rollup still has to cover, and whether that day is a BACKFILL.
+
+        **THIS IS WHAT MAKES THE FIRST RUN A BACKFILL INSTEAD OF A THREE-DAY WINDOW, AND WITHOUT IT
+        THE WHOLE CHANGE IS FALSE ON THE DAY IT SHIPS.** *The pass aggregates and then deletes. A
+        rollup that only ever looked three days back would freeze three days and let the purge take the
+        other twenty-seven — days it had never counted — so the information the aggregate exists to
+        preserve would be destroyed by the very pass that claims to be preserving it. Measured
+        31.12.2026: 1,159,242 rows across 30 days in `request_log`.*
+
+        **A WATERMARK RATHER THAN "ALWAYS THIRTY DAYS", BECAUSE THE SECOND RUN HAS TO BE CHEAP.**
+        Re-aggregating a month of rows at every boot would put back the cost the 30-day horizon was
+        chosen to avoid. So the window starts at the last day already frozen — one day of overlap,
+        which heals a partial write because the insert is an upsert on the whole key — or, when nothing
+        has ever been frozen, at the oldest row still in the table.
+
+        `key_where` exists for the whale table, whose rows are frozen **per threshold**: *a watermark
+        taken across all thresholds would let a rollup at a new bar start from the old bar's last day
+        and skip the backfill it has never done.*
+
+        Returns `(YYYY-MM-DD or None, is_backfill)`. **THE FLAG IS RETURNED RATHER THAN INFERRED FROM
+        `None`, because "no rows at all" and "no watermark but rows present" are two different facts
+        and the second one is the backfill.** *The first version of this returned only a day, so a
+        genuinely first run over a populated table reported itself as an ordinary one — which is how a
+        log line that says "3 days re-aggregated" would have read while the other 27 days waited to be
+        deleted.*
+
+        **AND THE OLD END IS CHECKED, NOT ONLY THE NEW ONE.** *A watermark that only asked "what is the
+        newest day I froze" would skip a hole on the OLD side forever: freeze days 1..3 with a small
+        bound once, and every later run starts at day 1 — days 4..30 are never aggregated and are
+        deleted on schedule.* So the oldest day in the source is compared with the oldest day frozen,
+        and the run starts at the SOURCE whenever the aggregate does not already reach back that far.
+        The frozen set is always a contiguous run of days ending at `end` (every window is
+        `[start, end)` and each start is at or before the previous one), so this one comparison is
+        sufficient — there are no holes in the middle to look for.
+        """
+        rows, _ = self._run(
+            f"SELECT MAX(day) AS last_day, MIN(day) AS first_day FROM {rollup_table} "
+            "WHERE 1 = 1" + key_where,
+            tuple(key_params), fetch="one")
+        row = rows or (None, None)
+        last_day = str(row[0])[:10] if row[0] else None
+        first_frozen = str(row[1])[:10] if len(row) > 1 and row[1] else None
+        rows, _ = self._run(
+            f"SELECT MIN(ts) AS first_ts FROM {base_table}", (), fetch="one")
+        first_ts = (rows or (None,))[0] if rows else None
+        if not first_ts:
+            return None, True
+        first_present = str(first_ts)[:10]
+        for stamp in (last_day, first_frozen):
+            if stamp:
+                try:
+                    datetime.fromisoformat(stamp)
+                except ValueError:            # a hand-edited or foreign row must not stop the pass
+                    return first_present, True
+        if not last_day or not first_frozen or first_frozen > first_present:
+            # The aggregate does not reach back as far as the rows do: this is a backfill, and it is
+            # the case that exists on the first run after this feature ships.
+            return first_present, True
+        return last_day, False
+
+    def _ensure_request_rollup_table(self) -> None:
+        """Create `request_log_daily` — the permanent aggregate (31.12.2026).
+
+        **EVERY COLUMN IS NOT NULL ON PURPOSE, INCLUDING THE ONES THAT CAN BE NULL UPSTREAM.** A
+        primary key over a nullable column is a table that can hold the same fact twice — NULL is not
+        equal to NULL in a unique index on PostgreSQL, so `(day, NULL, …)` would insert again on every
+        run while `(day, '', …)` does not. *An aggregate that double-counts on a second run is worse
+        than no aggregate, because it looks like growth.* So the SELECT coalesces and the DDL forbids.
+
+        Idempotent: `CREATE TABLE IF NOT EXISTS`, and the insert is an upsert on the whole key.
+        """
+        self._run(
+            f"""CREATE TABLE IF NOT EXISTS {REQUEST_ROLLUP_TABLE} (
+                    day         TEXT    NOT NULL,
+                    path        TEXT    NOT NULL,
+                    source      TEXT    NOT NULL,
+                    status_code INTEGER NOT NULL,
+                    internal    INTEGER NOT NULL,
+                    calls       BIGINT  NOT NULL,
+                    PRIMARY KEY (day, path, source, status_code, internal)
+                )"""
+        )
+
+    def roll_up_requests(self, days: int = REQUEST_ROLLUP_DAYS_DEFAULT,
+                         internal_sql: str = INTERNAL_TRAFFIC_SQL) -> dict:
+        """Aggregate COMPLETE days of `request_log` into the permanent table.
+
+        Returns `{"days": n, "calls": m, "first_day": …, "last_day": …}` — *the counts are returned
+        rather than only logged, because the caller must be able to refuse to delete when this did
+        not work, and a function whose result is only a log line cannot be refused on.*
+
+        `internal_sql` is passed in rather than imported, and its default is
+        `INTERNAL_TRAFFIC_SQL` — the ONE definition the traffic summary also uses. **A second copy of
+        the predicate would let this aggregate and the live panel disagree about the same rows
+        forever, and the disagreement would be invisible because both numbers would look right.**
+
+        Only complete days: the window ends at today's 00:00 UTC, so a running day is never frozen
+        into the permanent table at a partial count.
+
+        **THE WINDOW IS A WATERMARK, NOT A FIXED LOOKBACK, AND THAT IS THE DIFFERENCE BETWEEN BACKFILL
+        AND DATA LOSS.** *The first version looked three days back and the purge reaches thirty: it
+        would have frozen three days and then deleted the other twenty-seven, which is the exact
+        failure this aggregate exists to prevent, with the advantage of looking like it worked.* The run
+        now covers every complete day that has not been frozen yet — thirty of them on the first run —
+        so the deletion can only ever remove rows the aggregate already holds.
+        """
+        now = datetime.now(timezone.utc)
+        end = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        floor = end - timedelta(days=max(1, int(days)))
+        last_frozen, backfill = self._rollup_start_day(REQUEST_ROLLUP_TABLE, "request_log")
+        if last_frozen:
+            start = max(datetime.fromisoformat(last_frozen + "T00:00:00+00:00"), floor)
+            # A frozen day can never be today (only complete days are written), but a watermark that
+            # somehow landed on or after `end` would make the window empty or negative — and an empty
+            # window would report a successful rollup while covering nothing.
+            if start >= end:
+                start = end - timedelta(days=1)
+        else:
+            start = floor
+        params = (start.isoformat(), end.isoformat())
+        # GROUP BY ORDINALS, AND AN EXISTING GUARD IS WHY. The first version wrote
+        # `GROUP BY day, path, source, status_code, internal` — the aliases — and
+        # `tests/test_dashboard_v2.py::test_group_by_survives_both_dialects` refused it.
+        #
+        # IT WAS RIGHT TO REFUSE, and not for the reason it first looked like. PostgreSQL does accept
+        # an output-column alias in GROUP BY, but **an alias that collides with an INPUT column name
+        # resolves to the input column**, and `path`, `source` and `status_code` are exactly that: the
+        # group key would have been the raw nullable column while the SELECT list returned
+        # `COALESCE(path, '')`. PostgreSQL would have raised `GroupingError` on the first row with a
+        # NULL — SQLite would have accepted it silently, which is the same dialect split the guard was
+        # written for on 14.09. `GROUP BY 1, 2, 3, 4, 5` names the SELECT expressions themselves, so
+        # the coalesced values ARE the keys, and the checker resolves each ordinal against the item it
+        # points at (none of them an aggregate).
+        self._run(
+            f"""INSERT INTO {REQUEST_ROLLUP_TABLE}
+                    (day, path, source, status_code, internal, calls)
+                SELECT substr(ts, 1, 10) AS day,
+                       COALESCE(path, '') AS path,
+                       COALESCE(source, '') AS source,
+                       COALESCE(status_code, 0) AS status_code,
+                       CASE WHEN ({internal_sql}) THEN 1 ELSE 0 END AS internal,
+                       COUNT(*) AS calls
+                  FROM request_log
+                 WHERE ts >= ? AND ts < ?
+                 GROUP BY 1, 2, 3, 4, 5
+                ON CONFLICT (day, path, source, status_code, internal)
+                DO UPDATE SET calls = excluded.calls""",
+            params)
+        rows, _ = self._run(
+            f"""SELECT MIN(day) AS first_day, MAX(day) AS last_day,
+                       COUNT(*) AS buckets, COALESCE(SUM(calls), 0) AS calls
+                  FROM {REQUEST_ROLLUP_TABLE}
+                 WHERE day >= ? AND day < ?""",
+            (start.date().isoformat(), end.date().isoformat()), fetch="one")
+        first, last, buckets, calls = (rows or (None, None, 0, 0))
+        return {"days": (end - start).days, "buckets": int(buckets or 0), "calls": int(calls or 0),
+                "first_day": first, "last_day": last,
+                "backfill": backfill,
+                "window": (start.date().isoformat(), end.date().isoformat())}
+
+    def request_daily_totals(self, limit: int = 400) -> list:
+        """The permanent daily totals, newest first — for the census and for a human to read.
+
+        *A table nobody can read is a table nobody can check*, so this exists next to the writer.
+        """
+        rows, _ = self._run(
+            f"""SELECT day, SUM(calls) AS calls,
+                       SUM(CASE WHEN internal = 1 THEN calls ELSE 0 END) AS internal_calls
+                  FROM {REQUEST_ROLLUP_TABLE}
+                 GROUP BY day ORDER BY day DESC LIMIT ?""",
+            (int(limit),), fetch="all")
+        return [dict(row) for row in (rows or [])]
+
+    def _ensure_whale_rollup_table(self) -> None:
+        """Create `whaleflow_daily` — what survives the whale rows (31.12.2026).
+
+        **THE THRESHOLD IS PART OF THE PRIMARY KEY, AND THAT IS THE WHOLE DESIGN.** *"Whale" is not a
+        property of a transfer; it is a property of a threshold, and that threshold is read live from
+        the environment (`whale_threshold()`) and was changed once already — from $50k to $5M on
+        18.09.2026, because at $50k the feed was 227,000 movements a day of market noise.* An
+        aggregate that summed across a threshold change would report a day as having both 53 and
+        227,000 whales, and **the sum of two different definitions is a number that means nothing.**
+        So the threshold travels in the key, the same way `request_log_daily` carries `internal`: a
+        row here always answers "how many movements of at least THIS size happened on THIS day".
+
+        `threshold_usdc` is rounded to six decimals before it is used as a key (`roll_up_whale_events`
+        does the rounding), because a float that is part of a unique index has to be reproducible —
+        *a key that differs in the last bit on a second run would insert the day twice and look like
+        growth.*
+
+        Idempotent: `CREATE TABLE IF NOT EXISTS`, and the insert is an upsert on the whole key.
+        """
+        real = "DOUBLE PRECISION" if self.backend == "postgresql" else "REAL"
+        self._run(
+            f"""CREATE TABLE IF NOT EXISTS {WHALE_ROLLUP_TABLE} (
+                    day            TEXT NOT NULL,
+                    threshold_usdc {real} NOT NULL,
+                    movements      BIGINT NOT NULL,
+                    usdc           {real} NOT NULL,
+                    PRIMARY KEY (day, threshold_usdc)
+                )"""
+        )
+
+    def roll_up_whale_events(self, days: int = WHALE_ROLLUP_DAYS_DEFAULT,
+                             threshold: Optional[float] = None) -> dict:
+        """Aggregate COMPLETE days of `whaleflow_events` into the permanent table.
+
+        Returns `{"days", "buckets", "movements", "usdc", "threshold", "first_day", "last_day",
+        "window"}` — *the counts are returned rather than only logged, because the caller must be
+        able to refuse to delete when this did not work, and a function whose only output is a log
+        line cannot be refused on.*
+
+        **`movements` IS ONLY EVER COUNTED AT ONE THRESHOLD, AND THAT IS WHY `threshold` IS IN THE
+        RETURN.** The rows below this one in the table may have been written under a different one
+        (see `_ensure_whale_rollup_table`), so this function sums ONLY its own threshold's buckets and
+        hands the threshold back with the number. *A reader that gets `movements: 53` and no threshold
+        cannot tell a quiet day from a raised bar.*
+
+        Only complete days: the window ends at today's 00:00 UTC, so a running day is never frozen
+        into the permanent table at a partial count — the same window and the same reasoning as
+        `roll_up_requests`.
+
+        **AND THE WINDOW IS A WATERMARK PER THRESHOLD, FOR THE SAME REASON IT IS ONE AT ALL.** *A fixed
+        three-day lookback beside a thirty-day purge deletes what it never counted; a watermark taken
+        across every threshold would let a rollup at a newly lowered bar start from the old bar's last
+        frozen day and skip the backfill it has never done.* So the bar is part of the watermark query
+        as well as of the key.
+        """
+        now = datetime.now(timezone.utc)
+        end = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        if threshold is None:
+            threshold = whale_threshold()
+        threshold = round(float(threshold), 6)
+        floor = end - timedelta(days=max(1, int(days)))
+        last_frozen, backfill = self._rollup_start_day(
+            WHALE_ROLLUP_TABLE, "whaleflow_events",
+            key_where=" AND threshold_usdc = ?", key_params=(threshold,))
+        if last_frozen:
+            start = max(datetime.fromisoformat(last_frozen + "T00:00:00+00:00"), floor)
+            if start >= end:
+                start = end - timedelta(days=1)
+        else:
+            start = floor
+        # GROUP BY ORDINALS, for the reason written out in full at `roll_up_requests`: an output
+        # alias that collides with an input column resolves to the INPUT column on PostgreSQL, and
+        # `day` is not a real column here (nor is `threshold_usdc`) — but the rule is the rule, and
+        # the guard that taught it to us checks every grouped query in this module.
+        self._run(
+            f"""INSERT INTO {WHALE_ROLLUP_TABLE}
+                    (day, threshold_usdc, movements, usdc)
+                SELECT substr(ts, 1, 10) AS day,
+                       ? AS threshold_usdc,
+                       COUNT(*) AS movements,
+                       COALESCE(SUM(amount_usdc), 0) AS usdc
+                  FROM whaleflow_events
+                 WHERE ts >= ? AND ts < ? AND amount_usdc >= ?
+                 GROUP BY 1, 2
+                ON CONFLICT (day, threshold_usdc)
+                DO UPDATE SET movements = excluded.movements, usdc = excluded.usdc""",
+            (threshold, start.isoformat(), end.isoformat(), threshold))
+        rows, _ = self._run(
+            f"""SELECT MIN(day) AS first_day, MAX(day) AS last_day,
+                       COUNT(*) AS buckets,
+                       COALESCE(SUM(movements), 0) AS movements,
+                       COALESCE(SUM(usdc), 0) AS usdc
+                  FROM {WHALE_ROLLUP_TABLE}
+                 WHERE day >= ? AND day < ? AND threshold_usdc = ?""",
+            (start.date().isoformat(), end.date().isoformat(), threshold), fetch="one")
+        first, last, buckets, movements, usdc = (rows or (None, None, 0, 0, 0.0))
+        return {"days": (end - start).days, "buckets": int(buckets or 0),
+                "movements": int(movements or 0), "usdc": round(float(usdc or 0.0), 6),
+                "threshold": threshold, "first_day": first, "last_day": last,
+                "backfill": backfill,
+                "window": (start.date().isoformat(), end.date().isoformat())}
+
+    def whale_daily_totals(self, limit: int = 400) -> list:
+        """The permanent whale buckets, newest first — for the census and for a human to read.
+
+        The threshold is returned as a COLUMN rather than folded away, for the reason it is in the
+        primary key: *two rows for the same day are two different questions.*
+        """
+        rows, _ = self._run(
+            f"""SELECT day, threshold_usdc, movements, usdc
+                  FROM {WHALE_ROLLUP_TABLE}
+                 ORDER BY day DESC, threshold_usdc DESC LIMIT ?""",
+            (int(limit),), fetch="all")
+        return [dict(row) for row in (rows or [])]
 
     def purge_old_requests(self, days: int = REQUEST_LOG_RETENTION_DAYS_DEFAULT
                            ) -> int:
@@ -4440,6 +4806,36 @@ HYBRID since 14.09:
         """
         return self.history.purge_old_requests(days)
 
+    def roll_up_requests(self, days: int = REQUEST_ROLLUP_DAYS_DEFAULT,
+                         internal_sql: str = INTERNAL_TRAFFIC_SQL) -> dict:
+        """The permanent aggregate — see HistoryStore.roll_up_requests (31.12.2026).
+
+        **THIS IS THE HALF THAT MAKES THE DELETION BELOW HONEST.** The raw rows are trimmed at 30 days
+        because nothing queries further back; the per-day buckets are never trimmed, because they are
+        the only surviving record of who asked this service for what.
+        """
+        return self.history.roll_up_requests(days, internal_sql)
+
+    def request_daily_totals(self, limit: int = 400) -> list:
+        """The permanent daily totals — see HistoryStore.request_daily_totals."""
+        return self.history.request_daily_totals(limit)
+
+    def roll_up_whale_events(self, days: int = WHALE_ROLLUP_DAYS_DEFAULT,
+                             threshold: Optional[float] = None) -> dict:
+        """The permanent whale aggregate — see HistoryStore.roll_up_whale_events.
+
+        **DELEGATED, AND THAT IS NOT DECORATION.** `main` holds a `DashboardStore` while the whale
+        rows live in `HistoryStore`; a pass-through that is forgotten is a live-only failure that a
+        unit test with a stubbed store cannot see (the recorded reason one screen up at
+        `settlement_route_summary`). `tests/test_the_rollup_outlives_the_rows.py` therefore asserts
+        against the REAL store, not a double.
+        """
+        return self.history.roll_up_whale_events(days, threshold)
+
+    def whale_daily_totals(self, limit: int = 400) -> list:
+        """The permanent whale buckets — see HistoryStore.whale_daily_totals."""
+        return self.history.whale_daily_totals(limit)
+
     #: Meta keys that MUST survive a deploy. Render wipes the local file, and
     #: auto-deploy is on: every push used to reset the whale watermark, which
     #: re-scanned 24h of chain (~900 getLogs) and left the PAID feed ~35 minutes
@@ -4492,7 +4888,26 @@ HYBRID since 14.09:
                          # held — and on the ephemeral disk it would be wiped by the
                          # very restart it is describing, which is the same defect
                          # the arbitrage keys above had. See `main._retention_state`.
-                         "request_log_retention_at", "request_log_retention_removed")
+                         "request_log_retention_at", "request_log_retention_removed",
+                         # ── the rollup heartbeat (31.12.2026) ──────────────────
+                         # Same reason, and one more of its own: the rollup's stamp carries whether
+                         # the last attempt FAILED, and a failure that is wiped by the next deploy is
+                         # a failure nobody will ever see. `/health` reads these keys, so they have
+                         # to survive the process that wrote them.
+                         "request_log_rollup_at", "request_log_rollup_calls",
+                         "request_log_rollup_buckets", "request_log_rollup_error",
+                         # ── the WHALE rollup heartbeat (31.12.2026) ───────────
+                         # The same four facts about the other table we delete. The whale feed is
+                         # trimmed at 30 days by the same boot pass, and a rollup failure there
+                         # stops the trim exactly as it does for request_log — so `/health` has to
+                         # be able to read it, which means the stamp has to outlive the process.
+                         #
+                         # *Kept as its own four keys rather than sharing the ones above:* the two
+                         # passes fail independently (different tables, different SQL), and one
+                         # key holding whichever pass wrote last would report a healthy whale
+                         # rollup on the strength of a request-log success.
+                         "whaleflow_rollup_at", "whaleflow_rollup_movements",
+                         "whaleflow_rollup_buckets", "whaleflow_rollup_error")
 
     def get_meta(self, key: str, default: Optional[str] = None) -> Optional[str]:
         if key in self.DURABLE_META_KEYS:

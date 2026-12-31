@@ -872,6 +872,68 @@ findings; they have been open for eight weeks and are carried here so they stop 
       "not reproducible" is not "not happening".* **The next step is one question to MyCo — which route
       and which byte count — because a reader that cannot read us is a reader that will not count us.**
 
+36. **STOP DELETING, START AGGREGATING: `request_log_daily` IS BUILT, AND THE DECISION IS WHY IT IS NOT A
+    LONGER HORIZON.** *Direction A of `docs/DATA_INVENTORY_AND_EXPANSION.md`, step 1, done 31.12.2026.*
+    **The measurement that decided the shape:** *`request_log` holds **1,159,242 rows** inside the 30-day
+    window — ~38,000 a day, and **~53% of them are the same internal noise** (Render checks, a flat 840 rows
+    an hour) — while the module's own comment records that the board's aggregates over ~783K rows took
+    **10–21 seconds each** against an 8-second statement timeout.* **So a year of rows would multiply exactly
+    those reads by twelve; the ceiling stays and the FACT survives instead: one permanent row per day, path,
+    source, status and traffic-class, a few dozen a day instead of 38,000.**
+    - **The ordering is the guard:** `main._request_log_retention` aggregates first and trims second, and **if
+      the rollup fails it deletes NOTHING** — *not a warning beside a completed deletion, because a deletion
+      recorded in a field nobody reads is indistinguishable from a successful aggregate.* **`/health` now
+      publishes `rollup` (`ok: false` means no deletion is happening at all, which is a storage risk that must
+      be visible), the four keys are in `DURABLE_META_KEYS`, and the noise predicate is one constant,
+      `INTERNAL_TRAFFIC_SQL`, shared with the board.**
+    - **Twenty-six guards** in `tests/test_the_rollup_outlives_the_rows.py` — *including "the aggregate
+      survives the purge", which is the claim the whole change rests on* — **and every defect was injected
+      and watched going red** in `scripts/prove_the_rollup_guard_refuses.py` *(a purge that wipes the
+      aggregate; a pass that deletes after a failed rollup; a three-day lookback; a watermark that ignores
+      its old end; a `/health` fallback with the wrong key)*.
+    - **An existing guard caught a real defect in the new SQL before any test of mine ran:**
+      `GROUP BY day, path, source, …` grouped by the INPUT columns of the same names, so PostgreSQL would
+      have raised `GroupingError` on the first NULL while SQLite accepted it silently. *Fixed to
+      `GROUP BY 1, 2, 3, 4, 5`; the checker also learned that `ON CONFLICT` terminates a group list.*
+    - **Still deleted with no permanent aggregate, named rather than implied:** *DexScreener's spreads, the
+      price series we serve, and the censuses.* **Three more tables of the same shape, and the next thing in
+      this direction.** *(Whale events were on this list and came off it the same day — item 37.)*
+
+37. **THE WHALE ROLLUP: THE OTHER TABLE WE DELETE, AND THE TWO DEFECTS THAT WERE FOUND BY FINISHING IT.**
+    *Direction A, step 1b, 31.12.2026 — the half of item 36 that the whale feed was owed.*
+    `whaleflow_events` is trimmed by the same boot pass at the same 30 days, for the same reason: *at the
+    old $50k threshold it reached **427 MB in under five days** and would have hit the 1 GB cap in about a
+    week.* **The weaker half of the argument applies here and it is worth writing down: whale transfers CAN
+    be re-read from Base — but a re-read needs an RPC endpoint, a block range and an archive node we do not
+    pay for, while the row in front of us was already verified against chain when it arrived.** *"It can be
+    re-read from the chain" is an argument about the chain, not about us.*
+    - **One design difference from the traffic table, and it is the whole reason the table has two columns
+      in its key:** *"whale" is not a property of a transfer, it is a property of a THRESHOLD — read live
+      from the environment, and moved once already ($50k → $5M on 18.09.2026, because at $50k the feed was
+      227,000 movements a day of market noise).* So `whaleflow_daily` is keyed by `(day, threshold_usdc)`:
+      **a day aggregated at two different bars is two rows, and `SUM(movements)` across them is a number
+      that answers no question at all while looking exactly like growth.**
+    - **THE FIRST DEFECT, FOUND BY WRITING THE SECOND HALF: the rollup window was three days and the purge
+      reaches thirty.** *The traffic rollup shipped that way hours earlier and its twelve guards were all
+      green — because every one of them inserted its rows inside the window it was testing.* **On the real
+      table that is 1,159,242 rows across 30 days: the first deploy would have frozen about a tenth of the
+      history and then deleted the rest — the change destroying the information it was written to save.**
+      Fixed by making the window a WATERMARK rather than a fixed lookback: *every complete day that has not
+      been frozen yet*, thirty of them on the first run, one on the next.
+    - **THE SECOND DEFECT, FOUND BY ATTACKING THE FIX: a watermark that only asks what the NEWEST frozen day
+      was skips an old hole for ever.** *Freeze three days once — with a small bound, or after a deploy that
+      had one — and every later run starts at day 1, so days 4..30 are never aggregated and are deleted on
+      schedule.* The start day now compares the OLDEST day in the source with the oldest day frozen.
+    - **Both are guarded, and both guards were watched refusing:** `test_the_first_run_reaches_the_whole_
+      retained_history` (25 days present, the pass called with its defaults, then the real purge) and
+      `test_a_bound_that_was_once_too_small_does_not_leave_the_old_days_behind`. **A third guard came out of
+      a wrong shape rather than a wrong number:** `/health`'s fallback literal still said `calls` while the
+      real block publishes `counted`, so a client would have worked all day and broken on the one response
+      that means "we have not looked yet".
+    - **`/health` now publishes `whale_rollup` beside `rollup`, with `unit: "movements"`** — *the count
+      travels with its noun, because 53 whale movements and 53,000 page requests are not interchangeable
+      numbers* — and `scripts/data_inventory_today.py` prints what survives on both sides.
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

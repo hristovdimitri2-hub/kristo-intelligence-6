@@ -133,6 +133,52 @@ fetched from someone else's "now", and our own judgements about them:**
 **A data business is an inventory of the past. We currently sell the present and delete the past on a
 schedule, and the deletion is the one operation in this project that cannot be undone by re-running it.**
 
+### What changed within hours of that sentence being written (31.12.2026, 16:00Z, and 16:20Z)
+
+**The rows are still deleted at 30 days, and the INFORMATION no longer is — on BOTH of the streams that
+were named above.** *The same day this page was committed, `request_log_daily` was added: one permanent row
+per day, path, source, status and traffic-class — a few dozen rows a day instead of ~38,000 — written
+**before** the deletion and never deleted itself.* **`main._request_log_retention` now aggregates first and
+trims second, and if the aggregate fails it deletes nothing at all**, with the outcome published in
+`/health` under `rollup` (`ok: false` means the deletion is NOT happening, which is a storage risk nobody
+would otherwise see).
+
+**An hour later the other deleted stream got the same treatment, and its row in this page had been
+"whale events and their classes".** `whaleflow_daily` now keeps one permanent row per day **and per
+threshold**: *"whale" is not a property of a transfer but of a bar that is read live from the environment
+and was moved once already ($50k → $5M on 18.09.2026), so a day counted at two bars is two rows — and a
+sum across them would answer no question at all while looking exactly like growth.* `/health` publishes it
+as `whale_rollup`, and the count carries its own noun (`unit: "movements"`).
+
+**And building that second half found a defect in the first one, which is the part of this page worth
+keeping.** *The rollup's first version looked **three days** back while the purge reaches **thirty**. Its
+twelve guards were all green, because every one of them inserted its rows inside the window it was testing.
+On the real table — 1,159,242 rows across 30 days — the first deploy would have frozen about a tenth of the
+history and then deleted the rest: the change destroying the information it was written to save.* **The fix
+is a watermark rather than a fixed lookback** (every complete day not yet frozen, thirty of them on the
+first run), **and attacking the fix found a second defect in it**: *a watermark that only asked what the
+newest frozen day was would skip an old hole for ever.* **Both are now guarded, and both guards were watched
+refusing.**
+
+**Why not simply keep the rows, which is what "stop deleting" sounds like.** *Measured 31.12.2026:
+`request_log` holds 1,159,242 rows inside the 30-day window — ~38,000 a day, of which **~53% is the same
+internal noise** (Render's own checks and keep-alives, a flat 840 rows an hour).* **The horizon is not
+what makes the data disposable; it is what fixed the 07.11 memory kill, where the board's aggregates over
+~783K rows took 10–21 seconds each against an 8-second statement timeout. Raising the horizon to a year
+would multiply exactly those reads by twelve.** *So the ceiling stays and the fact survives: the answer to
+"we cannot re-read this" is to write down the part worth keeping, not to hoard the part that costs.*
+
+**And the guards for it were watched refusing, not assumed to work:** *`tests/test_the_rollup_outlives_the_rows.py`
+(26 guards) includes the claim that each aggregate survives the purge, and that the first run reaches the
+whole retained history; and `scripts/prove_the_rollup_guard_refuses.py` injects five defects — a purge that
+wipes the aggregate, a pass that deletes after a failed rollup, a three-day lookback, a watermark that
+ignores its old end, and a `/health` fallback literal written with the key the real block stopped using —
+and requires each to go red. All five did.* **One of the existing guards had already caught a real defect in
+the new SQL before any of this ran: `GROUP BY day, path, …` on the new INSERT grouped by the *input* columns
+of the same names, so PostgreSQL would have raised a `GroupingError` on the first NULL while SQLite accepted
+it silently** — *the dialect split `test_group_by_survives_both_dialects` was written for on 14.09, catching
+it a second time.*
+
 ---
 
 ## 4. Three expansion directions, ranked by what they cost and who buys
@@ -197,7 +243,9 @@ publish it as a product with a period and a price.**
    exists — `scripts/data_inventory_today.py`, run against the live service** (it also re-derives the
    export's published counts from its own rows and exits non-zero when they disagree, *because the first
    version of that script printed a confident `delivered 0` for all 227 rows by reading a field the document
-   does not have*).
+   does not have*). **And the first two tables are built: `request_log_daily` and `whaleflow_daily`, both
+   permanent, both written before the deletion** — *see §3, and the three streams that still have no permanent
+   aggregate: DexScreener's spreads, the price series we serve, and the censuses.*
 4. **Then pick one of A, B or C** — *and only one* — with the money and the customer named before the code is
    written.
 

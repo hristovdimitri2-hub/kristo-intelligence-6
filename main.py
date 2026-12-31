@@ -1057,12 +1057,47 @@ except Exception as _reclass_exc:  # pragma: no cover - defensive
 # than the retention horizon are ballast — and at the previous $50k threshold
 # they were a storage hazard too (427 MB in under five days on a 1 GB plan).
 # Idempotent: a second run deletes 0 rows.
-try:
-    _purged = dashboard_db.purge_old_whale_events()
-    log.info("Whale retention: %d row(s) older than %d days removed.",
-             _purged, WHALE_RETENTION_DAYS_DEFAULT)
-except Exception as _purge_exc:  # pragma: no cover - defensive
-    log.warning("Whale retention failed (non-fatal): %s", _purge_exc)
+#
+# ── AND THE ROLLUP GOES FIRST (31.12.2026) ────────────────────────────────
+# **A whale row LOOKS re-readable from Base and is not, in the way that matters.** The transfers are on
+# chain, but the POPULATION we called whales depends on the threshold in force when we scanned — and
+# that threshold moved from $50k to $5M on 18.09.2026. *A re-scan today cannot rediscover yesterday's
+# population, and `recorded_at` is a fact only we hold.* So `whaleflow_daily` keeps a permanent per-day
+# aggregate with **the threshold written into the key**, because an aggregate of "whale movements" that
+# does not name the definition is a number nobody can compare across a threshold change.
+#
+# Same ordering rule as the request log, and for the same reason: if the aggregate fails, this deletes
+# nothing and says so in `/health`.
+#
+# IT IS A FUNCTION NOW, CALLED AT THE BOTTOM OF THE MODULE (31.12.2026). *It used to run inline here,
+# and the rollup cannot: the four heartbeat keys and `_publish_rollup_heartbeat` are defined further
+# down this file, and Python executes top to bottom — so an inline call would raise `NameError` at
+# import and the service would not boot.* The pass is still inline (not a daemon thread) and still
+# runs before the port binds; only the call site moved, and it moved so the pass could be tested
+# directly, which it now is.
+def _whale_rollup_and_purge() -> None:
+    try:
+        rolled = {}
+        error = ""
+        try:
+            rolled = dashboard_db.roll_up_whale_events()
+            log.info("Whale rollup: %s movement(s) in %s bucket(s), threshold %s USDC, "
+                     "%s day(s) in window %s..%s%s.",
+                     rolled.get("movements"), rolled.get("buckets"), rolled.get("threshold"),
+                     rolled.get("days"), rolled.get("window", (None, None))[0],
+                     rolled.get("window", (None, None))[1],
+                     " — BACKFILL, nothing had been frozen yet" if rolled.get("backfill") else "")
+        except Exception as roll_exc:  # noqa: BLE001 — the response to it is the point
+            error = str(roll_exc)
+            log.warning("Whale rollup FAILED, so nothing will be deleted: %s", roll_exc)
+        _publish_rollup_heartbeat(rolled, error, keys=WHALE_ROLLUP_KEYS)
+        if error:
+            return
+        purged = dashboard_db.purge_old_whale_events()
+        log.info("Whale retention: %d row(s) older than %d days removed.",
+                 purged, WHALE_RETENTION_DAYS_DEFAULT)
+    except Exception as purge_exc:  # pragma: no cover - defensive
+        log.warning("Whale retention failed (non-fatal): %s", purge_exc)
 
 # ── request_log retention (07.11) ─────────────────────────────────────────
 # The other unbounded table, and the reason one slow panel could take the whole
@@ -1087,6 +1122,20 @@ except Exception as _purge_exc:  # pragma: no cover - defensive
 # immediately; the pass drains in the background, logging what it removed. The
 # whale pass can stay inline because it deletes single-digit rows.
 def _request_log_retention() -> None:
+    """Aggregate the complete days, THEN trim the rows. Never the other way round.
+
+    **WHY THE ORDER IS THE WHOLE POINT (31.12.2026).** The 30-day horizon is right for the ROWS — no
+    query reads further back than 24 hours, and the horizon is what fixed the 07.11 memory kill. *But
+    the rows are the only record of who asked this service for what, and unlike a chain transfer they
+    cannot be re-read from anywhere.* So `request_log_daily` keeps one row per day, path, source,
+    status and traffic-class forever — a few dozen rows a day instead of ~38,000 — and this pass rolls
+    up first and deletes second.
+
+    **AND IF THE ROLLUP FAILS, THE PASS DELETES NOTHING.** *Not a warning beside a completed deletion:
+    a deletion recorded in a log nobody reads is indistinguishable from a successful aggregate, which
+    is the exact failure this change exists to prevent.* The failure is published in `/health` under
+    `rollup` for the same reason.
+    """
     try:
         # ITS OWN POSTGRES LINK. This is the single most expensive thing the
         # process does to that database: on a first run it DELETEs over a million
@@ -1096,6 +1145,23 @@ def _request_log_retention() -> None:
         # in its heaviest form, and it is the reason this pass is not run at
         # import either.
         store = _isolated_store("request-log-retention")
+        rolled = {}
+        rollup_error = ""
+        try:
+            rolled = store.roll_up_requests()
+            log.info("Request-log rollup: %s day(s) re-aggregated%s, %s call(s) in %s "
+                     "bucket(s), window %s..%s.",
+                     rolled.get("days"),
+                     " — BACKFILL, nothing had been frozen yet" if rolled.get("backfill") else "",
+                     rolled.get("calls"), rolled.get("buckets"),
+                     rolled.get("window", (None, None))[0],
+                     rolled.get("window", (None, None))[1])
+        except Exception as exc:  # noqa: BLE001 — the response to it is the point
+            rollup_error = str(exc)
+            log.warning("Request-log rollup FAILED, so this pass deletes nothing: %s", exc)
+        _publish_rollup_heartbeat(rolled, rollup_error)
+        if rollup_error:
+            return
         removed = store.purge_old_requests()
         log.info("Request-log retention: %d row(s) older than %d days removed.",
                  removed, REQUEST_LOG_RETENTION_DAYS_DEFAULT)
@@ -1298,6 +1364,139 @@ def _publish_retention_heartbeat(removed: int) -> str:
         dashboard_db.set_meta(RETENTION_REMOVED_KEY, str(int(removed)))
     except Exception as exc:                                       # noqa: BLE001
         log.debug("Retention heartbeat could not be persisted: %s", exc)
+    return now
+
+
+# ── the ROLLUP heartbeat (31.12.2026) ─────────────────────────────────────
+# **A GUARD THAT CANNOT BE READ FROM OUTSIDE IS A GUARD THAT WILL BE BELIEVED.** The rollup is what
+# makes the 30-day deletion of `request_log` honest, and the failure that matters is the quiet one:
+# the rollup throws, the pass deletes anyway, and the only trace is a log line nobody reads while the
+# permanent table stays empty. So the rollup stamps itself, and `/health` publishes whether it worked.
+#
+# The `error` is carried in the stamp RATHER THAN ONLY IN THE LOG, because "the deletion is not
+# happening" is a fact a reader has to be able to see: with the rollup broken, `request_log` stops
+# being trimmed at all, which is a storage risk in its own right and must not look like a healthy pass.
+ROLLUP_HEARTBEAT_KEY = "request_log_rollup_at"
+ROLLUP_CALLS_KEY = "request_log_rollup_calls"
+ROLLUP_BUCKETS_KEY = "request_log_rollup_buckets"
+ROLLUP_ERROR_KEY = "request_log_rollup_error"
+
+# ── the WHALE rollup's four stamps (31.12.2026) ────────────────────────────
+# **THE SECOND ROLLUP IS WHERE THE FIRST ONE'S FOUR CONSTANTS WOULD HAVE BEEN REUSED BY MISTAKE.** The
+# whale pass writes the same four facts about a different table, and the temptation is one set of keys
+# for both — which would mean the key holds whichever pass wrote last, so `/health` would report a
+# healthy whale rollup on the strength of a request-log success. *Two passes, two tables, two sets of
+# stamps; the shared thing is the WRITER (`_publish_rollup_heartbeat` takes the keys), and that is the
+# only thing that should be shared.*
+WHALE_ROLLUP_HEARTBEAT_KEY = "whaleflow_rollup_at"
+WHALE_ROLLUP_MOVEMENTS_KEY = "whaleflow_rollup_movements"
+WHALE_ROLLUP_BUCKETS_KEY = "whaleflow_rollup_buckets"
+WHALE_ROLLUP_ERROR_KEY = "whaleflow_rollup_error"
+
+#: The four stamp keys as one tuple, so the call sites pass a unit rather than four arguments in an
+#: order that has to be remembered. `discovery.py` reads these names from the module the same way.
+WHALE_ROLLUP_KEYS = (WHALE_ROLLUP_HEARTBEAT_KEY, WHALE_ROLLUP_MOVEMENTS_KEY,
+                     WHALE_ROLLUP_BUCKETS_KEY, WHALE_ROLLUP_ERROR_KEY)
+
+
+def _as_int(value):
+    """`None` for anything that is not a number, so a published block never says `"None"`.
+
+    *The meta store hands back strings, and `str(None)` is a string that reads as a measurement.*
+    """
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _rollup_state(stamp, counted=None, buckets=None, error=None, now=None,
+                  unit: str = "rows") -> dict:
+    """Say what a rollup did, in words, including the case where it failed.
+
+    Pure and clock-injectable, like `_retention_state`, and it carries the same warning in its shape:
+    *a run that never happened and a run that failed are two different facts, and a single boolean
+    cannot hold them.*
+
+    **ONE FUNCTION FOR EVERY ROLLUP, AND `unit` IS WHY IT CAN BE.** *Two copies of this ageing logic
+    would eventually disagree about what "overdue" means, and a block that says `counted: 48211`
+    without saying 48,211 of WHAT is the kind of number this project keeps finding in other people's
+    dashboards.* The unit travels with the count.
+    """
+    now = now or datetime.now(timezone.utc)
+    counted, buckets = _as_int(counted), _as_int(buckets)
+    parsed = None
+    if stamp:
+        try:
+            parsed = datetime.fromisoformat(str(stamp))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+        except Exception:                                          # noqa: BLE001
+            parsed = None
+    if parsed is None:
+        return {
+            "last_run_at": None,
+            "counted": counted,
+            "unit": unit,
+            "buckets": buckets,
+            "ok": False,
+            "overdue": True,
+            "age_hours": None,
+            "reason": ("no %s rollup has ever been recorded, so the permanent daily aggregate is "
+                       "empty and the deletion is not yet justified by it" % unit),
+        }
+    age_hours = max(0.0, (now - parsed).total_seconds() / 3600.0)
+    return {
+        "last_run_at": parsed.isoformat(),
+        "counted": counted,
+        "unit": unit,
+        "buckets": buckets,
+        "ok": not error,
+        "overdue": age_hours > RETENTION_OVERDUE_HOURS,
+        "age_hours": round(age_hours, 2),
+        "reason": error or (None if age_hours <= RETENTION_OVERDUE_HOURS else
+                            "the rollup runs at process start and this process has not started "
+                            "for %.1f hours (limit %.0f)" % (age_hours, RETENTION_OVERDUE_HOURS)),
+    }
+
+
+def _publish_rollup_heartbeat(rolled, error: str = "", keys=None) -> str:
+    """Stamp the rollup ATTEMPT — success or failure — in memory and in the shared store.
+
+    Unlike the retention stamp this one is written on failure too, because the failure is the fact
+    that has to survive: *an absent stamp would read as "never ran", and "never ran" is the one state
+    in which nobody has checked whether the deletion above was justified.*
+
+    `keys` names the four stamp keys, so the request log and the whale feed use the same writer —
+    *the second rollup is where a copy of this function would have started to drift.*
+
+    THE COUNT IS TAKEN UNDER THE NAME ITS OWN STORE USES: `calls` for the traffic ledger, `movements`
+    for the whale feed. *The alternative was to make the whale store call its movements "calls", which
+    would have put a wrong noun into the log line and into `/health` to save three lines here.*
+    """
+    stamp_key, counted_key, buckets_key, error_key = keys or (
+        ROLLUP_HEARTBEAT_KEY, ROLLUP_CALLS_KEY, ROLLUP_BUCKETS_KEY, ROLLUP_ERROR_KEY)
+    now = datetime.now(timezone.utc).isoformat()
+    rolled = rolled or {}
+    counted = rolled.get("counted")
+    if counted is None:
+        for alt in ("calls", "movements"):
+            if alt in rolled:
+                counted = rolled[alt]
+                break
+    buckets = rolled.get("buckets")
+    with _lock:
+        _wallet_state[stamp_key] = now
+        _wallet_state[counted_key] = counted
+        _wallet_state[buckets_key] = buckets
+        _wallet_state[error_key] = error
+    try:
+        dashboard_db.set_meta(stamp_key, now)
+        dashboard_db.set_meta(counted_key, "" if counted is None else str(counted))
+        dashboard_db.set_meta(buckets_key, "" if buckets is None else str(buckets))
+        dashboard_db.set_meta(error_key, error)
+    except Exception as exc:                                       # noqa: BLE001
+        log.debug("Rollup heartbeat could not be persisted: %s", exc)
     return now
 
 
@@ -13550,6 +13749,14 @@ def _start_background_threads():
     #
     # Started here instead: after the module is importable and the port is
     # bound, which is where a4c1cb0 already said work of this shape belongs.
+    #
+    # ── AND THE WHALE PASS IS CALLED HERE FOR THE SAME REASON (31.12.2026) ──
+    # *Not a thread: it is two statements over a table of ~53 rows a day, and a
+    # thread would make "did the rollup happen before the deletion" a race in
+    # the one place where the order is the whole point.* It runs BEFORE the
+    # retention thread starts, so on a first boot the aggregates both exist
+    # before anything is trimmed.
+    _whale_rollup_and_purge()
     threading.Thread(target=_request_log_retention, daemon=True,
                      name="request-log-retention").start()
     threading.Thread(target=_detect_reorgs, daemon=True,

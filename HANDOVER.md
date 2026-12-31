@@ -1239,6 +1239,92 @@ surfaces they read would be exactly the kind of conclusion this project refuses 
 
 ---
 
+## §FJ — Stop deleting: the rows still go, the information stays (31.12.2026, second session)
+
+**The owner's brief was that the thing we sell is data, and §FH ended with the uncomfortable half of it: the
+request log is the one big stream that cannot be re-read from anywhere, and it was deleted at 30 days.**
+*The obvious reading of "stop deleting, start accumulating" is to raise the horizon. Measured before doing it:
+**`request_log` holds 1,159,242 rows inside the 30-day window — ~38,000 a day, of which ~53% is the same
+internal noise** (Render's own checks, a flat 840 rows an hour), and the module's own comment records why the
+ceiling exists: the board's aggregates over ~783K rows took **10–21 seconds each** against an 8-second
+statement timeout, which is what made one slow panel able to fail the whole board on 07.11.* **A year of rows
+would multiply exactly those reads by twelve. So the ceiling stays, and the fact survives instead.**
+
+**What was built.** `request_log_daily`: one permanent row per day, path, source, status and traffic-class —
+*a few dozen rows a day instead of ~38,000, and never deleted itself.* **`main._request_log_retention` now
+aggregates first and trims second, and the ordering is the whole point: if the rollup fails the pass deletes
+NOTHING**, *rather than logging a warning beside a completed deletion — a deletion recorded in a field nobody
+reads is indistinguishable from a successful aggregate, which is the exact failure this change exists to
+prevent.* **The outcome is published in `/health` under `rollup`: `ok: false` means no deletion is happening,
+which is a storage risk a reader has to be able to see, and `reason` carries the error's own words.** *Four new
+meta keys are named in `DURABLE_META_KEYS`, because a stamp that describes the next process's deletion must
+survive this one.* **And the noise predicate became ONE constant, `INTERNAL_TRAFFIC_SQL`** — *two copies would
+have let the permanent aggregate and the live panel split the same traffic differently forever, and both
+numbers would have looked right.*
+
+**The guards, and the part that makes them worth something.** Twenty-six in
+`tests/test_the_rollup_outlives_the_rows.py`: the aggregate counts what it says it counts, running it twice
+counts once, **the aggregate SURVIVES the purge that deletes the rows**, the pass rolls up before it deletes,
+a failed rollup deletes nothing, both heartbeat keys are durable, and `/health` publishes both halves.
+*`scripts/prove_the_rollup_guard_refuses.py` then injected every defect — a purge that wipes the aggregate, a
+pass that deletes after a failed rollup, a three-day lookback, a watermark that ignores its old end, and a
+`/health` fallback literal written with the key the real block stopped using — and required each to go red;
+all five did.* **And an EXISTING guard caught a real defect in the new SQL before any of that ran:** the first
+version grouped by the aliases (`GROUP BY day, path, source, …`), and `test_group_by_survives_both_dialects`
+refused it — *because `path`, `source` and `status_code` are also INPUT column names, so PostgreSQL would have
+grouped by the raw nullable column while selecting `COALESCE(path, '')` and raised `GroupingError` on the first
+NULL, while SQLite accepted it silently.* **That is the same dialect split that guard was written for on 14.09,
+catching the same class a second time; the fix is `GROUP BY 1, 2, 3, 4, 5`, which names the SELECT expressions
+themselves.** *The checker also learned one clause boundary — `ON CONFLICT` now terminates the group list,
+because an `INSERT … SELECT … GROUP BY … ON CONFLICT` put a clause after it that the reader was parsing as part
+of the grouping.*
+
+**THEN THE SECOND TABLE, AND THE TWO DEFECTS THAT FINISHING IT FOUND — WHICH IS THE PART WORTH READING.**
+`whaleflow_events` was on the "still deleted, no aggregate" list above for about an hour. *It is trimmed by
+the same boot pass at the same 30 days, for a recorded reason: at the old $50k threshold it reached **427 MB
+in under five days** and would have hit the 1 GB cap in about a week.* **The argument for keeping it is
+weaker than the traffic ledger's and it is worth writing down honestly: whale transfers CAN be re-read from
+Base — but a re-read needs an RPC endpoint, a block range and an archive node we do not pay for, while the row
+in front of us was already verified against chain when it arrived.** *"It can be re-read from the chain" is an
+argument about the chain, not about us.* So `whaleflow_daily` exists, keyed by `(day, threshold_usdc)` —
+**because "whale" is not a property of a transfer but of a THRESHOLD, read live from the environment and moved
+once already ($50k → $5M on 18.09.2026); a day aggregated at two bars is two rows, and `SUM(movements)` across
+them answers no question at all while looking exactly like growth.** `/health` publishes it as `whale_rollup`
+beside `rollup`, with `unit: "movements"` — *the count travels with its noun.*
+
+1. **THE FIRST DEFECT: the rollup window was three days and the purge reaches thirty.** *The traffic rollup
+   shipped that way hours earlier and its twelve guards were all green — because every one of them inserted
+   its rows inside the window it was testing.* **On the real table that is 1,159,242 rows across 30 days: the
+   first deploy would have frozen about a tenth of the history and then deleted the rest, so the change would
+   have destroyed the information it was written to save.** *A guard that could not have seen it is not
+   evidence that it was safe.* Fixed by making the window a **watermark** — every complete day not yet frozen,
+   thirty of them on the first run, one on the next — and guarded by
+   `test_the_first_run_reaches_the_whole_retained_history`: 25 days present, the pass called with its
+   DEFAULTS, then the real purge and a question to the aggregate about what it still knows.
+2. **THE SECOND DEFECT: a watermark that only asks what the NEWEST frozen day was skips an old hole for
+   ever.** *Freeze three days once — with a small bound, or after a deploy that had one — and every later run
+   starts at day 1, so days 4..30 are never aggregated and are deleted on schedule.* Fixed by comparing the
+   OLDEST day in the source with the oldest day frozen; guarded by
+   `test_a_bound_that_was_once_too_small_does_not_leave_the_old_days_behind`. **Both guards were watched
+   refusing the defect they describe, in the same script as the other three.**
+3. **A third came out of a wrong SHAPE rather than a wrong number:** `/health`'s fallback literal still said
+   `calls` while the real block publishes `counted`, so a client reading `counted` would have worked all day
+   and broken on the one response that means "we have not looked yet". *The guard is a static check of the
+   literal against the real function's own output, and it is injected as a text substitution — because a
+   fallback that is only ever asserted against an injected block is never read at all.*
+4. **And one honest note about the window's own report:** the returned `days` is the LENGTH OF THE WINDOW, not
+   the number of days that had rows in it, and `backfill` says whether this run covered history that had never
+   been frozen. *The first version of that flag was inferred from the day being `None`, which reported every
+   first run over a populated table as an ordinary one — the same class of wrong answer as the three-day
+   window, in the log line that would have described it.*
+
+**What is still deleted and now has no permanent aggregate, named rather than implied:** *DexScreener's
+spreads, the price series we serve, and the censuses.* **They are the next three tables of the same shape, and
+the argument for them is the same one that worked here: write down the part worth keeping, do not hoard the
+part that costs.**
+
+---
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **What an auditor can check here without asking us anything.**
