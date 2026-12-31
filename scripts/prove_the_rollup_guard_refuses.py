@@ -1,4 +1,4 @@
-"""Make the rollup guard refuse, on purpose, seven ways.
+"""Make the rollup guard refuse, on purpose, eight ways.
 
 The project's rule: **a guard that has never been seen to refuse is not a guard.** The claims in
 `tests/test_the_rollup_outlives_the_rows.py` that matter are:
@@ -13,13 +13,17 @@ The project's rule: **a guard that has never been seen to refuse is not a guard.
 6. **a single-row read is read BY NAME** — the row is a `sqlite3.Row` on SQLite and a `dict` under
    psycopg's `dict_row`, so `row[0]` is a `KeyError: 0` in production whose message is the string `"0"`;
 7. the source scanner behind (6) can see the read THAT SHIPPED, which reached its column through an
-   alias rather than a bare `row[0]`.
+   alias rather than a bare `row[0]`;
+8. **no statement the rollup builds covers more than one day** — the whole 30-day window in one
+   statement is 52.9 seconds of server time against an 8-second `statement_timeout`, which is the error
+   the deployed service was actually cancelled on.
 
-All seven are easy to assert and easy to assert vacuously, so this runs the real tests against
+All eight are easy to assert and easy to assert vacuously, so this runs the real tests against
 doctored copies of the thing they describe — a purge that also wipes the aggregate, a pass that
 deletes anyway, a rollup whose default bound is the three days it shipped with, a watermark that only
-looks at its new end, a `/health` literal written with the key the real block stopped using, and the
-positional row read that took both rollups down on 31.12.2026 — and requires each to fail.
+looks at its new end, a `/health` literal written with the key the real block stopped using, the
+positional row read that took both rollups down on 31.12.2026, and the whole-window statement that took
+the traffic one down an hour later — and requires each to fail.
 
 Run: python scripts/prove_the_rollup_guard_refuses.py
 """
@@ -267,11 +271,70 @@ def main() -> int:
                    lambda: a_scanner_blind_to_the_shipped_read()):
         failures.append("scanner blind to the shipped read")
 
+    # 8. The shape that actually failed live: the WHOLE window in ONE statement.
+    #
+    # *Measured in production on 31.12.2026: 52.9 seconds for the 30-day window against an 8-second
+    # `statement_timeout`, and 1.2 seconds for the heaviest single day.* The doctored method below is the
+    # shipped v1 body — one INSERT over `[start, end)` — with the window arithmetic kept, because the
+    # claim under test is about the STATEMENTS the pass builds and not about the numbers it returns.
+    def one_statement_for_the_whole_window(tmp):
+        from datetime import datetime, timedelta, timezone
+        from integrations.dashboard_store import (HistoryStore, INTERNAL_TRAFFIC_SQL,
+                                                  REQUEST_ROLLUP_TABLE)
+
+        original = HistoryStore.roll_up_requests
+
+        def doctored(self, days=30, internal_sql=INTERNAL_TRAFFIC_SQL):
+            now = datetime.now(timezone.utc)
+            end = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            start = end - timedelta(days=int(days))
+            self._run(                                   # the defect, injected: one statement, whole window
+                f"""INSERT INTO {REQUEST_ROLLUP_TABLE}
+                        (day, path, source, status_code, internal, calls)
+                    SELECT substr(ts, 1, 10) AS day,
+                           COALESCE(path, '') AS path,
+                           COALESCE(source, '') AS source,
+                           COALESCE(status_code, 0) AS status_code,
+                           CASE WHEN ({internal_sql}) THEN 1 ELSE 0 END AS internal,
+                           COUNT(*) AS calls
+                      FROM request_log
+                     WHERE ts >= ? AND ts < ?
+                     GROUP BY 1, 2, 3, 4, 5
+                    ON CONFLICT (day, path, source, status_code, internal)
+                    DO UPDATE SET calls = excluded.calls""",
+                (start.isoformat(), end.isoformat()))
+            rows, _ = self._run(
+                f"""SELECT MIN(day) AS first_day, MAX(day) AS last_day,
+                           COUNT(*) AS buckets, COALESCE(SUM(calls), 0) AS calls
+                      FROM {REQUEST_ROLLUP_TABLE} WHERE day >= ? AND day < ?""",
+                (start.date().isoformat(), end.date().isoformat()), fetch="one")
+            row = rows or None
+            return {"days": (end - start).days,
+                    "buckets": int((row["buckets"] if row else 0) or 0),
+                    "calls": int((row["calls"] if row else 0) or 0),
+                    "first_day": (row["first_day"] if row else None),
+                    "last_day": (row["last_day"] if row else None),
+                    "backfill": True,
+                    "window": (start.date().isoformat(), end.date().isoformat())}
+
+        HistoryStore.roll_up_requests = doctored          # the defect, injected
+        monkey = _MonkeyPatch()
+        try:
+            guard.test_no_rollup_statement_covers_more_than_one_day(tmp, monkey)
+        finally:
+            monkey.undo()
+            HistoryStore.roll_up_requests = original
+
+    with tempfile.TemporaryDirectory() as tmp:
+        if not refuses("one statement over the whole window",
+                       lambda: one_statement_for_the_whole_window(pathlib.Path(tmp))):
+            failures.append("whole window in one statement")
+
     print()
     if failures:
         print("NOT PROVEN: %s" % ", ".join(failures))
         return 1
-    print("All seven refusals observed. The guard reads the deletion it claims to read.")
+    print("All eight refusals observed. The guard reads the deletion it claims to read.")
     return 0
 
 

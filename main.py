@@ -1079,8 +1079,12 @@ def _whale_rollup_and_purge() -> None:
     try:
         rolled = {}
         error = ""
+        # ITS OWN LINK, for the traffic pass's reason and one new one: this is now thirty statements
+        # rather than one (see `HistoryStore.roll_up_whale_events`), and the shared link is what every
+        # request in this process waits on.
+        store = _isolated_store("whale-rollup")
         try:
-            rolled = dashboard_db.roll_up_whale_events()
+            rolled = store.roll_up_whale_events()
             log.info("Whale rollup: %s movement(s) in %s bucket(s), threshold %s USDC, "
                      "%s day(s) in window %s..%s%s.",
                      rolled.get("movements"), rolled.get("buckets"), rolled.get("threshold"),
@@ -12239,6 +12243,14 @@ _ISOLATION_POOLS = {
     "requests-snapshot": "snapshot",
     "whaleflow-scan": "background-heavy",
     "request-log-retention": "background-heavy",
+    # THE WHALE ROLLUP JOINS THE SAME POOL AS THE TRAFFIC ONE ON PURPOSE (31.12.2026). *It used to run
+    # inline at boot on the SHARED link — one statement, about a second, which nobody minded.* **The
+    # day-per-statement fix turned that into thirty statements, and a heavy pass on the shared link is
+    # the 08.11 defect by name: the holder keeps the lock, every request queues behind it, and the
+    # caller that waits too long is refused.** Sharing `background-heavy` is deliberate: the two rollup
+    # passes are the same kind of work and they run one after the other at boot, so a second connection
+    # would buy nothing and cost a slot — see the note in `_isolated_store` about a connection per job.
+    "whale-rollup": "background-heavy",
     "reorg-watch": "background-light",
     "dashboard-scan": "background-light",
     "sentinel": "background-light",
@@ -13751,11 +13763,18 @@ def _start_background_threads():
     # bound, which is where a4c1cb0 already said work of this shape belongs.
     #
     # ── AND THE WHALE PASS IS CALLED HERE FOR THE SAME REASON (31.12.2026) ──
-    # *Not a thread: it is two statements over a table of ~53 rows a day, and a
-    # thread would make "did the rollup happen before the deletion" a race in
-    # the one place where the order is the whole point.* It runs BEFORE the
-    # retention thread starts, so on a first boot the aggregates both exist
-    # before anything is trimmed.
+    # *Not a thread: it is a short pass over a table of ~53 rows a day, and a thread would
+    # make "did the rollup happen before the deletion" a race in the one place where the
+    # order is the whole point.* It runs BEFORE the retention thread starts, so on a first
+    # boot the aggregates both exist before anything is trimmed.
+    #
+    # IT IS NO LONGER TWO STATEMENTS (31.12.2026, later the same day): the traffic rollup was
+    # cancelled by the 8-second statement timeout with the whole window in one statement (52.9
+    # seconds of server time on the real table), so both passes now build ONE STATEMENT PER DAY —
+    # about thirty on a first boot. *The whale pass stays inline because it is still short: the
+    # day-sized statement over this table is well under a second, so the whole pass is a few.*
+    # **The sentence above used to say "two statements" and that is the kind of comment this
+    # project has a recorded mistake about: a description that the code stopped implementing.**
     _whale_rollup_and_purge()
     threading.Thread(target=_request_log_retention, daemon=True,
                      name="request-log-retention").start()

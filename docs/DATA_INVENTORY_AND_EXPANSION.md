@@ -194,6 +194,15 @@ stores were checked the same day and contain no positional row read at all.* **T
 arriving a second time: a fact you cannot re-read is a fact you must have written down — and a field that
 cannot say what went wrong is very nearly as bad.**
 
+**And a fourth, found an hour later by the deploy that fixed the third: the aggregate was one statement over
+the whole thirty days, and it was 6.6 times too slow for the database's own limit.** *Timed on the server
+(31.12.2026, through a read-only job, with the job's own 25-second floor removed): the whole 30-day window —
+1,163,048 rows — takes **52.9 seconds**, and the heaviest single day — 44,627 rows — takes **1.2 seconds**,
+against a `statement_timeout` of **8**. The deployed pass was cancelled with exactly that error.* **So both
+rollups now build one statement per day.** *The point of writing it here is not the speed: it is that the
+aggregate is the thing that lets the deletion be honest, so a pass that cannot reach the aggregate deletes
+nothing at all — which is what the live service did for the hours between the two deploys.*
+
 ---
 
 ## 4. Three expansion directions, ranked by what they cost and who buys

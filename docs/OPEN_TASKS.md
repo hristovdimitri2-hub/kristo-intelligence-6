@@ -966,6 +966,37 @@ findings; they have been open for eight weeks and are carried here so they stop 
       "written only on SUCCESS, so the stamp ages when the pass stops running", and `age_hours` is
       published beside it* — and tightening it would mean putting the rollup's failure into the retention
       block, which is two facts in one field. **What was actually missing was this sentence.**
+    - **THE FOURTH DEFECT, FOUND BY THE DEPLOY THAT FIXED THE THIRD: the whole window in ONE statement.**
+      *The row-type fix went live at 16:02Z and the two halves parted company: `whale_rollup` came back
+      `ok: true, counted 68923, buckets 30`, and the traffic half failed again — with a different reason
+      this time, `canceling statement due to statement timeout`, which is a real answer instead of `"0"`.*
+      **Measured on 31.12 through the read-only job path, with the job's own 25-second floor removed by
+      timing the statement on the server between two `clock_timestamp()` calls:**
+
+      | statement | server time | rows |
+      |---|---|---|
+      | the whole 30-day window, one statement | **52.9 s** | 1,163,048 |
+      | the heaviest single day (2026-12-16) | **1.2 s** | 44,627 |
+      | the day 2026-12-30 | **0.9 s** | — |
+
+      *This module's statements are cancelled after 8 seconds (`PG_STATEMENT_TIMEOUT_MS`), so the aggregate
+      was 6.6× over the line and a single day is 6.6× under it.* **Fixed by making the day the unit: both
+      rollups now build one statement per day — about thirty on a first boot, one or two afterwards — so
+      the pass that deletes nothing until the aggregate exists can actually reach the aggregate.**
+      *The whale half got the same shape although it passed, and it is worth saying why: at the $50k bar
+      this feed reached 427 MB in under five days (~90,000 rows a day), and a 30-day window of that is the
+      same 53-second statement waiting to happen.* **A fix applied to the table that failed and not to the
+      one beside it is a fix that will be revisited.** The whale pass also moved off the SHARED link onto
+      the `background-heavy` pool, because thirty statements on the link every request waits on is the
+      08.11 defect by name.
+    - **Three guards for it, and the eighth refusal.** *The claim is not "the rollup is fast" — it is "no
+      statement this pass builds is bigger than a day", because a guard written against total runtime
+      passes on a fast machine and means nothing on a slow one.* `test_no_rollup_statement_covers_more_
+      than_one_day` reads the bounds of every INSERT the pass issues and refuses any that spans more than
+      a day (and any window whose days are not contiguous), the same for the whale half, and
+      `test_the_rollup_days_are_single_days_and_they_stop_at_the_window` pins the unit itself.
+      `scripts/prove_the_rollup_guard_refuses.py` now injects the shipped one-statement body and requires
+      the guard to go red: **eight refusals observed.**
 
 38. **THE DAILY INCIDENT ALARM WENT RED ON 30.12 AND ITS RED MEANT "THE LEDGER COULD NOT BE READ", WHICH
     IS THE ONE THING ITS OWN NAME SAYS IT DOES NOT MEAN.** *Found on 31.12.2026 while finishing item 37:

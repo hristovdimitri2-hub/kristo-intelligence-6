@@ -332,3 +332,56 @@ question directly rather than a habit that assumes somebody already did.*
 `scripts/gh_threads.py` (who spoke last, and whether we are owed an answer) and one `git cat-file`
 against a hash.
 
+---
+
+## 16. READING AN EXIT CODE THAT CAME FROM THE PIPELINE AND NOT FROM THE PROGRAM
+
+**What happened (31.12.2026), three times in one session, and the middle one would have been expensive if I
+had believed it.**
+
+**Three commands, three `[exit code: 1]` markers, and every one of them had succeeded.**
+`git push` printed its progress to *stderr* — which is where git puts progress by design — and the reported
+exit code was 1 while the line in the same output said `9c71be8..1fe0543  main -> main`.
+`python scripts/prove_the_rollup_guard_refuses.py 2>&1 | Select-Object -Last 20` reported 1 while the script's
+last line was its own success line and its own `sys.exit` passed 0.
+`python scripts/ci_per_commit.py` reported 1 through the pipe and 0 when run bare — **same command, two
+readings, and the file it wrote to stderr was empty**, so there was nothing for a real failure to have been.
+
+**WHY.** *`2>&1` merges the error stream INTO the PowerShell pipeline, so a native program's stderr becomes
+ErrorRecords in the pipeline, and the pipeline's exit code is the pipeline's — not the program's.* **A tool
+that writes progress to stderr is not a tool that failed**, and git is the clearest case: it has always done
+this, and the harness reports the merge, not the push.
+
+**THE CHECK:** *read `$LASTEXITCODE` in a command that does not pipe the streams together, or run the command
+bare with `> file 2> file` and read the file.* **And for git specifically, read the `old..new  branch ->
+branch` line, because that line is the fact and the marker is not.** *This is item 6's rule — run the checks
+in a separate command and read the exit code — with the other half added: the command whose exit code you
+read has to be the command you meant.*
+
+---
+
+## 17. A GUARD THAT MEASURED THE ANSWER AND NEVER THE COST
+
+**What happened (31.12.2026).** *The rollup that keeps the deleted data honest shipped with 26 guards and
+eleven refusals, and every one of them was about what the aggregate COUNTS: the right calls, the right
+noise split, the right days, the aggregate surviving the purge.* **Not one of them was about what it COSTS.**
+*On the deployed database — 1,163,048 rows and a tenth of a CPU — the single statement that aggregated the
+whole thirty-day window took **52.9 seconds** against an **8-second** `statement_timeout`, and Postgres
+cancelled it. The rollup never ran, so the purge never ran.*
+
+**Why the guards could not have seen it:** *they ran against a temporary SQLite file holding seven rows.*
+**A test that measures an answer cannot see a limit; the limit is a property of the machine the answer is
+computed on.** *And the two facts that would have predicted it were already written down in the code being
+changed — the module's own comment records aggregates over ~783K rows taking 10–21 seconds, and the 07.11
+memory kill is the reason the horizon is thirty days at all.* **I read those comments and did not do the
+arithmetic they invited: 30 days × 38,000 rows a day is 1.14M rows, which is more than the 783K that already
+took 10–21 seconds.**
+
+**THE CHECK:** *before shipping a statement that must run against the real database, ask what it reads and
+multiply — and when a fold already exists beside it in the same file (10–21 seconds for 783K rows), use it.
+When the answer is "it depends on the size", the unit of work is the fix, not the timeout: the same
+aggregate bounded to one day takes 1.2 seconds, and thirty of those take thirty seconds without any single
+statement being near the line.* **And the guard for that is a guard about the statement — "no statement this
+pass builds covers more than one day" — not about the clock, because a guard written against total runtime
+passes on a fast machine and means nothing on a slow one.**
+

@@ -2783,6 +2783,18 @@ class HistoryStore:
                 )"""
         )
 
+    @staticmethod
+    def _rollup_days(start: datetime, end: datetime):
+        """Every complete day in `[start, end)`, oldest first — one statement each.
+
+        *A generator, and the caller never builds a statement over more than one of these.* See
+        `roll_up_requests` for the two production measurements that made the day the unit.
+        """
+        day = start.replace(hour=0, minute=0, second=0, microsecond=0)
+        while day < end:
+            yield day
+            day += timedelta(days=1)
+
     def roll_up_requests(self, days: int = REQUEST_ROLLUP_DAYS_DEFAULT,
                          internal_sql: str = INTERNAL_TRAFFIC_SQL) -> dict:
         """Aggregate COMPLETE days of `request_log` into the permanent table.
@@ -2819,7 +2831,23 @@ class HistoryStore:
                 start = end - timedelta(days=1)
         else:
             start = floor
-        params = (start.isoformat(), end.isoformat())
+        # ONE DAY PER STATEMENT, AND THE TWO MEASUREMENTS THAT DECIDED IT. Read from production on
+        # 31.12.2026 through a read-only job, with the job's own 25-second floor removed by timing the
+        # statement on the server between two `clock_timestamp()` calls:
+        #
+        #   * the whole 30-day window (1,163,048 rows) .......... **52.9 seconds**
+        #   * the heaviest single day (2026-12-16, 44,627 rows) . **1.2 seconds**
+        #   * the day 2026-12-30 ................................ **0.9 seconds**
+        #
+        # And this module's statements are cancelled after **8 seconds** (`PG_STATEMENT_TIMEOUT_MS`).
+        # *The deployed rollup failed at 16:02:45Z with exactly that error — `canceling statement due to
+        # statement timeout` — while the whale half, over the 68,977 rows of its own table, succeeded.*
+        # **So the pass is now thirty statements of about a second instead of one statement of
+        # fifty-three, and the first run is the one that matters because it is the one with thirty days
+        # to cover.** A day at a time also makes the failure granular: the days already written stay
+        # written, the watermark resumes from the oldest gap, and the deletion is still refused by the
+        # caller if any day raises.
+        #
         # GROUP BY ORDINALS, AND AN EXISTING GUARD IS WHY. The first version wrote
         # `GROUP BY day, path, source, status_code, internal` — the aliases — and
         # `tests/test_dashboard_v2.py::test_group_by_survives_both_dialects` refused it.
@@ -2833,21 +2861,22 @@ class HistoryStore:
         # written for on 14.09. `GROUP BY 1, 2, 3, 4, 5` names the SELECT expressions themselves, so
         # the coalesced values ARE the keys, and the checker resolves each ordinal against the item it
         # points at (none of them an aggregate).
-        self._run(
-            f"""INSERT INTO {REQUEST_ROLLUP_TABLE}
-                    (day, path, source, status_code, internal, calls)
-                SELECT substr(ts, 1, 10) AS day,
-                       COALESCE(path, '') AS path,
-                       COALESCE(source, '') AS source,
-                       COALESCE(status_code, 0) AS status_code,
-                       CASE WHEN ({internal_sql}) THEN 1 ELSE 0 END AS internal,
-                       COUNT(*) AS calls
-                  FROM request_log
-                 WHERE ts >= ? AND ts < ?
-                 GROUP BY 1, 2, 3, 4, 5
-                ON CONFLICT (day, path, source, status_code, internal)
-                DO UPDATE SET calls = excluded.calls""",
-            params)
+        for day_start in self._rollup_days(start, end):
+            self._run(
+                f"""INSERT INTO {REQUEST_ROLLUP_TABLE}
+                        (day, path, source, status_code, internal, calls)
+                    SELECT substr(ts, 1, 10) AS day,
+                           COALESCE(path, '') AS path,
+                           COALESCE(source, '') AS source,
+                           COALESCE(status_code, 0) AS status_code,
+                           CASE WHEN ({internal_sql}) THEN 1 ELSE 0 END AS internal,
+                           COUNT(*) AS calls
+                      FROM request_log
+                     WHERE ts >= ? AND ts < ?
+                     GROUP BY 1, 2, 3, 4, 5
+                    ON CONFLICT (day, path, source, status_code, internal)
+                    DO UPDATE SET calls = excluded.calls""",
+                (day_start.isoformat(), (day_start + timedelta(days=1)).isoformat()))
         rows, _ = self._run(
             f"""SELECT MIN(day) AS first_day, MAX(day) AS last_day,
                        COUNT(*) AS buckets, COALESCE(SUM(calls), 0) AS calls
@@ -2953,19 +2982,28 @@ class HistoryStore:
         # alias that collides with an input column resolves to the INPUT column on PostgreSQL, and
         # `day` is not a real column here (nor is `threshold_usdc`) — but the rule is the rule, and
         # the guard that taught it to us checks every grouped query in this module.
-        self._run(
-            f"""INSERT INTO {WHALE_ROLLUP_TABLE}
-                    (day, threshold_usdc, movements, usdc)
-                SELECT substr(ts, 1, 10) AS day,
-                       ? AS threshold_usdc,
-                       COUNT(*) AS movements,
-                       COALESCE(SUM(amount_usdc), 0) AS usdc
-                  FROM whaleflow_events
-                 WHERE ts >= ? AND ts < ? AND amount_usdc >= ?
-                 GROUP BY 1, 2
-                ON CONFLICT (day, threshold_usdc)
-                DO UPDATE SET movements = excluded.movements, usdc = excluded.usdc""",
-            (threshold, start.isoformat(), end.isoformat(), threshold))
+        #
+        # AND ONE DAY PER STATEMENT HERE TOO, although this table is small enough to fit: 68,977 rows
+        # aggregate in about a second, so this pass never met the 8-second line the traffic one crossed
+        # at 52.9 seconds. *It gets the same shape because the size is not a property of the design* —
+        # at the $50k bar this feed reached 427 MB in under five days, which is roughly 90,000 rows a
+        # day, and a 30-day window of that is the same 53-second statement waiting to happen. **A fix
+        # applied to the table that failed and not to the one beside it is a fix that will be revisited.**
+        for day_start in self._rollup_days(start, end):
+            self._run(
+                f"""INSERT INTO {WHALE_ROLLUP_TABLE}
+                        (day, threshold_usdc, movements, usdc)
+                    SELECT substr(ts, 1, 10) AS day,
+                           ? AS threshold_usdc,
+                           COUNT(*) AS movements,
+                           COALESCE(SUM(amount_usdc), 0) AS usdc
+                      FROM whaleflow_events
+                     WHERE ts >= ? AND ts < ? AND amount_usdc >= ?
+                     GROUP BY 1, 2
+                    ON CONFLICT (day, threshold_usdc)
+                    DO UPDATE SET movements = excluded.movements, usdc = excluded.usdc""",
+                (threshold, day_start.isoformat(),
+                 (day_start + timedelta(days=1)).isoformat(), threshold))
         rows, _ = self._run(
             f"""SELECT MIN(day) AS first_day, MAX(day) AS last_day,
                        COUNT(*) AS buckets,

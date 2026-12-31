@@ -1415,6 +1415,41 @@ subscript of a row at all**, and now have the audit recorded rather than assumed
 (1,159,242 rows, aggregates at 10–21 s against an 8-second statement timeout), the facts survive in
 `request_log_daily` and `whaleflow_daily`, and the count still travels with its noun.
 
+### §FL, continued — the fix went live, and the two halves parted company
+
+**The row-type fix deployed at 16:02Z, and reading `/health` ten minutes later showed one half working and
+one half failing for a NEW reason** — which is the most useful shape a second failure can have:
+
+* `whale_rollup` — **`ok: true`, `counted: 68923`, `buckets: 30`**, first stamp 16:02:34Z.
+* `rollup` — `ok: false`, and the reason is no longer `"0"`: the production `dashboard_meta` held
+  **`canceling statement due to statement timeout`**, written at 16:02:45Z.
+
+**Measured, not guessed, and the measurement needed its own correction.** *The first two timings — 33.4 s
+for one day and 66.3 s for the whole window — were unreadable, because a bare `SELECT 1` through the same
+read-only job path costs 24.9 s: the job floor was most of both numbers.* **The second attempt put the
+aggregate inside one statement between two `clock_timestamp()` calls and returned `-1 day, 23:59:59.999999`
+for all three — a timing instrument that reports zero, which would have "proved" the rollup is free.** The
+third version made the timestamp a column of the CTE that consumes the aggregate, so the order could not be
+optimised away:
+
+| statement | server time | rows |
+|---|---|---|
+| the whole 30-day window, one statement | **52.9 s** | 1,163,048 |
+| the heaviest single day (2026-12-16) | **1.2 s** | 44,627 |
+| the day 2026-12-30 | **0.9 s** | — |
+
+**Against an 8-second `statement_timeout`, that is 6.6× over the line as one statement and 6.6× under it as
+a day.** So the day became the unit: both rollups build one statement per day — about thirty on a first
+boot, one or two afterwards — the whale pass left the shared link for the `background-heavy` pool (thirty
+statements on the link every request waits on is the 08.11 defect by name), and the whale half got the same
+shape although it passed, because at the $50k bar that feed reached 427 MB in under five days and a 30-day
+window of it is the same failing statement waiting to happen.
+
+**The guard is about the STATEMENT and not the clock:** *"the rollup is fast" is a claim about the machine;
+"no statement this pass builds covers more than one day" is a claim about the code* — and a guard written
+against total runtime passes on a fast machine and means nothing on a slow one. The refusal is the shipped
+one-statement body, injected: **eight refusals observed.**
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER

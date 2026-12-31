@@ -799,6 +799,117 @@ def test_the_watermark_reads_both_of_its_ends_by_name_like_postgres(tmp_path, mo
     assert sum(r["calls"] for r in store.request_daily_totals()) == 7, "counted twice"
 
 
+def _statements(store, monkeypatch):
+    """Every statement the pass issues, with its parameters, in order.
+
+    *The rollup's cost is a property of the STATEMENTS it builds, so the guard has to watch the
+    statements rather than the answer.* A pass that returns the right numbers by reading thirty days at
+    once is a pass that will be cancelled on the real table — see the two measurements in
+    `HistoryStore.roll_up_requests`.
+    """
+    real = store.history._run
+    seen = []
+
+    def _run(sql, params=(), fetch=""):
+        seen.append((" ".join(sql.split()), tuple(params)))
+        return real(sql, params, fetch)
+
+    monkeypatch.setattr(store.history, "_run", _run)
+    return seen
+
+
+def _rollup_writes(seen, table):
+    """`[(start, end)]` for each rollup INSERT into `table` — its own WHERE bounds, parsed."""
+    writes = []
+    for sql, params in seen:
+        if not sql.startswith("INSERT INTO %s" % table):
+            continue
+        bounds = [p for p in params if isinstance(p, str) and "T" in p and p[4] == "-"]
+        assert len(bounds) >= 2, "the INSERT carried no time bounds: %s %s" % (sql[:80], params)
+        writes.append((datetime.fromisoformat(bounds[-2]), datetime.fromisoformat(bounds[-1])))
+    return writes
+
+
+def test_no_rollup_statement_covers_more_than_one_day(tmp_path, monkeypatch):
+    """THE FIX FOR THE LIVE FAILURE, AS A PROPERTY OF THE SQL RATHER THAN OF A NUMBER.
+
+    *Measured in production on 31.12.2026, with the read-only job's 25-second floor removed by timing the
+    statement on the server: the aggregate over the whole 30-day window — 1,163,048 rows — took **52.9
+    seconds**, and the heaviest single day (2026-12-16, 44,627 rows) took **1.2 seconds**. This module's
+    statements are cancelled after **8 seconds**, which is the error the deployed rollup actually
+    died of: `canceling statement due to statement timeout`.*
+
+    **So the claim is not "the rollup is fast" — it is "no statement this pass builds is bigger than a
+    day".** *A guard written against the total runtime would pass on a fast machine and mean nothing on
+    a slow one; the statement's own bounds are the same on every machine.*
+    """
+    store = DashboardStore(tmp_path / "day_sized.db")
+    _insert(store, _window_rows())
+    seen = _statements(store, monkeypatch)
+
+    out = store.roll_up_requests(days=6)
+    writes = _rollup_writes(seen, "request_log_daily")
+
+    assert out["calls"] == 7, out
+    # ONE STATEMENT PER DAY OF THE WINDOW — and the count is taken from the window the pass reports
+    # rather than typed here, because the first run starts at the OLDEST RETAINED ROW (26.12 for rows
+    # five days old) and not at the `days` floor. *A guard with a hand-typed 6 would have been a guard
+    # about the clock.* The floor only has to hold when the rows reach back further than it.
+    assert out["days"] >= 5, "the window collapsed — this guard would be measuring one statement: %s" % out
+    assert len(writes) == out["days"], (
+        "a %d-day window is %d statements, not %d — the day is not the unit: %s"
+        % (out["days"], out["days"], len(writes), writes))
+    assert (writes[0][0].date().isoformat(), writes[-1][1].date().isoformat()) == out["window"], (
+        "the statements cover %s..%s and the pass reports %s"
+        % (writes[0][0].date(), writes[-1][1].date(), out["window"]))
+    for start, end in writes:
+        assert end - start == timedelta(days=1), (
+            "a rollup statement covered %s, not one day — on the real table that is the 52.9-second "
+            "statement against an 8-second limit: %s..%s" % (end - start, start, end))
+    for earlier, later in zip(writes, writes[1:]):
+        assert later[0] == earlier[1], (
+            "the day-sized statements are not contiguous, so a day could be skipped: %s" % (writes,))
+
+
+def test_the_whale_rollup_is_day_sized_too(tmp_path, monkeypatch):
+    """The table that did NOT fail gets the same shape, because the size is not a property of the design.
+
+    *68,977 rows aggregate in about a second, so this pass never met the 8-second line. It gets the same
+    treatment anyway: at the $50k bar this feed reached 427 MB in under five days — roughly 90,000 rows a
+    day — and a 30-day window of that is the same failing statement waiting to happen.*
+    """
+    store = DashboardStore(tmp_path / "whale_day_sized.db")
+    _insert_whales(store, _whale_window_rows())
+    seen = _statements(store, monkeypatch)
+
+    out = store.roll_up_whale_events(days=6, threshold=THRESHOLD)
+    writes = _rollup_writes(seen, "whaleflow_daily")
+
+    assert out["movements"] == 3, out
+    assert len(writes) == out["days"], (
+        "a %d-day window is %d statements, not %d: %s" % (out["days"], out["days"], len(writes), writes))
+    for start, end in writes:
+        assert end - start == timedelta(days=1), (
+            "a whale rollup statement covered %s: %s..%s" % (end - start, start, end))
+
+
+def test_the_rollup_days_are_single_days_and_they_stop_at_the_window(tmp_path):
+    """`_rollup_days` is the unit the whole fix rests on, so it is checked directly.
+
+    *It yields midnights one day apart, and it never yields the closing bound* — the window is half-open
+    `[start, end)` so that today, which is not a complete day, is never frozen at a partial count.
+    """
+    from integrations.dashboard_store import HistoryStore
+
+    start = datetime(2026, 12, 1, 13, 45, tzinfo=timezone.utc)     # a mid-day start, floored to midnight
+    end = datetime(2026, 12, 5, tzinfo=timezone.utc)
+    days = list(HistoryStore._rollup_days(start, end))
+
+    assert days == [datetime(2026, 12, day, tzinfo=timezone.utc) for day in (1, 2, 3, 4)], days
+    assert end not in days, "the closing bound is not a complete day and must not be rolled up"
+    assert not list(HistoryStore._rollup_days(end, end)), "an empty window must yield nothing at all"
+
+
 def single_row_positional_offenders(source: str):
     """`[(lineno, name)]` for every integer subscript of a name bound to a SINGLE-row read.
 
