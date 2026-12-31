@@ -116,7 +116,7 @@ built.*
 
 | file | lines | what it is |
 |---|---|---|
-| `docs/DATA_INVENTORY_AND_EXPANSION.md` | 204 | **The supply chain, product by product** — where each field comes from, whose it is, what we delete on a timer, what is genuinely ours, the three expansion directions, and the measured stock (`scripts/data_inventory_today.py`). *Its table is held equal to `X402_PRICE_MAP` in both directions by `tests/test_the_supply_chain_names_every_paid_route.py`, because the first draft of that table sold two free routes and omitted four paid ones* |
+| `docs/DATA_INVENTORY_AND_EXPANSION.md` | 205 | **The supply chain, product by product** — where each field comes from, whose it is, what we delete on a timer, what is genuinely ours, the three expansion directions, and the measured stock (`scripts/data_inventory_today.py`). *Its table is held equal to `X402_PRICE_MAP` in both directions by `tests/test_the_supply_chain_names_every_paid_route.py`, because the first draft of that table sold two free routes and omitted four paid ones* |
 
 ### The open work
 

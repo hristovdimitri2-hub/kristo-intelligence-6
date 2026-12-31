@@ -26,7 +26,8 @@ measurements in it were read from the code and the live service today, not remem
 | `/api/v1/endpoint-demand` — demand for ANY x402 endpoint | that endpoint's own 402 for its `payTo`, then **Base RPC** for settlements to it | **the rail's, not the product's** | per call |
 | `/api/v1/census-delta` — what changed since last month | our own ledger + the payer classifier | **ours** — the classifier is a judgement, not a chain fact | as-of, per report |
 | `/api/v1/since` — everything since a moment the buyer names | our own ledger | **ours** | live |
-| `/api/stats`, `/api/bot-status` — our counters, the market snapshot, bot state | our own counters + a market snapshot built from **CoinGecko**, **DexScreener** and **alternative.me** (Fear & Greed, `services/market_data.py:33`) | **mixed** | live |
+| `/api/stats` — our counters and the market snapshot | our own durable request counters and product list, plus a snapshot built from **CoinGecko**, **DexScreener** and **alternative.me** (Fear & Greed, `services/market_data.py:33`; assembled at `main.py:9612`) | **mixed** | live |
+| `/api/bot-status` — the bot's own state | our own bot state + wallet state, with `last_heartbeat_means` beside the field two buyers misread (`main.py:10033-10053`); **no market data at all** | **ours** | live |
 | `/api/sales` — on-chain sales history | our own ledger | **ours, and nobody else can have it** | live |
 | `/mcp` (GET) — the MCP summary | the same document that `/mcp.json` serves free | **ours** | live |
 
