@@ -36,6 +36,7 @@ rather than of a transfer, so the bar is part of the aggregate's key, and there 
 """
 from __future__ import annotations
 
+import ast
 import inspect
 import pathlib
 import sys
@@ -708,6 +709,217 @@ def test_the_whale_horizon_is_thirty_days_and_the_window_reaches_it():
     assert WHALE_ROLLUP_DAYS_DEFAULT == WHALE_RETENTION_DAYS_DEFAULT, (
         "the whale rollup reaches back less far than the whale purge deletes — the same hole as the "
         "traffic ledger had, on the other table")
+
+
+# ---------------------------------------------------------------------------
+# THE ROW TYPE. 31.12.2026: `row[0]` on a Postgres row cost a deploy.
+#
+# *The two rollups shipped, and on the deployed service both published `ok: false` with the reason
+# `"0"` — while every test in this file was green.* The reason is a dialect difference that a suite
+# running on SQLite cannot see:
+#
+#   * SQLite hands back `sqlite3.Row`, which supports `row[0]` AND `row["day"]`;
+#   * PostgreSQL hands back a `dict` — `_pg_open` sets `row_factory=dict_row` so that panel readers can
+#     index by column name — so `row[0]` raises `KeyError: 0`, whose `str()` is the string `"0"`.
+#
+# **`"0"` is also what `str(KeyError("0"))` is not**: the message of a numeric key error is the key
+# itself, so the failure arrived in `/health` as a reason that names nothing at all. The guards below
+# run the SAME SQL against the SAME data and change ONE thing — the row type — because *a guard for a
+# dialect difference has to fake the dialect, not the data.*
+# ---------------------------------------------------------------------------
+
+
+def _as_postgres_rows(store, monkeypatch):
+    """Make every read come back as a `dict`, the way psycopg's `dict_row` does in production."""
+    real = store.history._run
+
+    def _run(sql, params=(), fetch=""):
+        rows, rowcount = real(sql, params, fetch)
+        if fetch == "one" and rows is not None:
+            rows = dict(rows)
+        elif fetch == "all" and rows:
+            rows = [dict(row) for row in rows]
+        return rows, rowcount
+
+    monkeypatch.setattr(store.history, "_run", _run)
+    assert isinstance(store.history._run("SELECT 1 AS n", (), "one")[0], dict), (
+        "the fake dialect did not take — this guard would be measuring SQLite and calling it Postgres")
+    return store
+
+
+def test_the_request_rollup_reads_its_row_by_name_like_postgres(tmp_path, monkeypatch):
+    """The whole pass, run against dict rows. Under the positional read it raised `KeyError: 0`."""
+    store = DashboardStore(tmp_path / "pg_rows.db")
+    _insert(store, _window_rows())
+    _as_postgres_rows(store, monkeypatch)
+
+    out = store.roll_up_requests(days=6)
+
+    assert out["calls"] == 7, "a Postgres row must be read by name: %s" % out
+    assert isinstance(out["buckets"], int) and out["buckets"] > 0, out
+    assert out["first_day"] == _day(5) and out["last_day"] == _day(4), out
+    assert out["backfill"] is True, out
+    assert sum(r["calls"] for r in store.request_daily_totals()) == 7
+
+
+def test_the_whale_rollup_reads_its_row_by_name_like_postgres(tmp_path, monkeypatch):
+    store = DashboardStore(tmp_path / "pg_whale.db")
+    _insert_whales(store, _whale_window_rows())
+    _as_postgres_rows(store, monkeypatch)
+
+    out = store.roll_up_whale_events(days=6, threshold=THRESHOLD)
+
+    assert out["movements"] == 3, "a Postgres row must be read by name: %s" % out
+    assert out["usdc"] == pytest.approx(22_500_000.0), out
+    assert out["first_day"] == _day(5) and out["last_day"] == _day(4), out
+    assert out["threshold"] == THRESHOLD, out
+    assert sum(r["movements"] for r in store.whale_daily_totals()) == 3
+
+
+def test_the_watermark_reads_both_of_its_ends_by_name_like_postgres(tmp_path, monkeypatch):
+    """The second run is where the watermark is read and the row has four columns to get wrong.
+
+    `_rollup_start_day` asks for `MAX(day)`, `MIN(day)` and `MIN(ts)` — three values out of two
+    single-row reads — and the FIRST run never touches the watermark at all, which is why a guard that
+    only ran the pass once would have missed the read that failed in production.
+    """
+    store = DashboardStore(tmp_path / "pg_watermark.db")
+    _insert(store, _window_rows())
+    _as_postgres_rows(store, monkeypatch)
+
+    first = store.roll_up_requests(days=6)
+    second = store.roll_up_requests(days=6)
+
+    assert first["backfill"] is True and first["calls"] == 7, first
+    assert second["backfill"] is False, (
+        "the second run is not a backfill, and the watermark is what says so: %s" % second)
+    assert second["first_day"] == _day(4), (
+        "the watermark must come back as a DAY, not as the name of the column it was read from: %s"
+        % second)
+    assert sum(r["calls"] for r in store.request_daily_totals()) == 7, "counted twice"
+
+
+def single_row_positional_offenders(source: str):
+    """`[(lineno, name)]` for every integer subscript of a name bound to a SINGLE-row read.
+
+    *A function of the SOURCE rather than of the file*, for the reason the `/health` fallback helper is:
+    a guard that can only read the live file cannot be shown to refuse, and **a guard never seen to
+    refuse is not a guard.** `scripts/prove_the_rollup_guard_refuses.py` feeds it the shipped
+    positional read.
+    """
+    tree = ast.parse(source)
+    offenders = []
+
+    def is_one_row_call(node):
+        if not isinstance(node, ast.Call):
+            return False
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        if name != "_run":
+            return False
+        for kw in node.keywords:
+            if kw.arg == "fetch" and isinstance(kw.value, ast.Constant):
+                return kw.value.value == "one"
+        for arg in node.args[2:3]:
+            if isinstance(arg, ast.Constant):
+                return arg.value == "one"
+        return False
+
+    def bound_names(target):
+        """Every plain name a target binds — `rows, _ = …` binds two, and the tuple is the usual shape."""
+        if isinstance(target, ast.Name):
+            return [target.id]
+        if isinstance(target, (ast.Tuple, ast.List)):
+            return [n for t in target.elts for n in bound_names(t)]
+        return []
+
+    def scope_nodes(scope):
+        """One scope's own statements — never the scopes nested inside it.
+
+        *A `comprehension` binds its own `row`, and the module's top level is not the inside of every
+        function in it*: walking the whole module as one scope is what made the first version of this
+        guard accuse `{row[1] for row in rows}` on a `PRAGMA` — a SQLite-only read, and not the defect.
+        **A checker that fails everything is a checker to doubt before a service to accuse.**
+        """
+        for node in scope.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            yield from ast.walk(node)
+
+    def walk_scope(scope):
+        """Names bound to a single row in this scope, to a fixed point (aliases included)."""
+        nodes = list(scope_nodes(scope))
+        single = set()
+        for node in nodes:
+            if not isinstance(node, ast.Assign):
+                continue
+            targets = [n for t in node.targets for n in bound_names(t)]
+            value = node.value
+            origin = False
+            if isinstance(value, ast.Subscript) and is_one_row_call(value.value):
+                origin = True                       # `row = self._run(..., "one")[0]`
+            if is_one_row_call(value):
+                origin = True                       # `rows, _ = self._run(..., fetch="one")`
+            if not origin:
+                names = (list(value.values) if isinstance(value, ast.BoolOp) else [value])
+                origin = any(isinstance(n, ast.Name) and n.id in single for n in names)
+            if origin:
+                single.update(targets)
+        for node in nodes:
+            if (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name)
+                    and node.value.id in single and isinstance(node.slice, ast.Constant)
+                    and isinstance(node.slice.value, int)):
+                offenders.append((node.lineno, node.value.id))
+
+    walk_scope(tree)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            walk_scope(node)
+
+    return sorted(set(offenders))
+
+
+def test_no_single_row_read_in_the_store_is_indexed_by_position():
+    """A source guard over the whole module, so the next `row[0]` cannot arrive with no test at all.
+
+    *The pass-level guards above only cover the reads that a test happens to execute.* This one walks
+    the AST for every name bound to a SINGLE-row `_run` — including through the `row = rows or (None,)`
+    alias that the shipped defect used — and refuses any integer subscript of it. `_run(…, fetch="all")`
+    results are lists and are indexed positionally on purpose all over this module; only single rows
+    are in scope, because a single row is the one thing whose type differs between the dialects.
+    """
+    offenders = single_row_positional_offenders(
+        (ROOT / "integrations" / "dashboard_store.py").read_text(encoding="utf-8"))
+    assert not offenders, (
+        "a single-row read is indexed by position — that is a `dict` in production and a "
+        "`KeyError: 0` whose message is the string \"0\": %s"
+        % ", ".join("line %d: %s[...]" % site for site in offenders))
+
+
+def test_the_row_type_guard_can_actually_see_the_shipped_defect():
+    """The guard above is fed the code that shipped, so it cannot pass by seeing nothing at all.
+
+    *The shipped read was not a bare `row[0]`*: it reached the column through `row = rows or (None,)`,
+    an alias of a tuple-unpacked single-row read. A scanner that only understood the direct form would
+    report nothing and look like a clean bill of health — **an absence of findings is only evidence if
+    the checker has been shown to find the thing.**
+    """
+    shipped = (
+        "def _rollup_start_day(self):\n"
+        "    rows, _ = self._run(\"SELECT MAX(day) AS last_day\", (), fetch=\"one\")\n"
+        "    row = rows or (None, None)\n"
+        "    return str(row[0])[:10] if row[0] else None\n")
+    assert single_row_positional_offenders(shipped), (
+        "the scanner did not see a positional read of a single row — the guard in this file is "
+        "measuring nothing")
+
+    clean = (
+        "def _rollup_start_day(self):\n"
+        "    row = self._run(\"SELECT MAX(day) AS last_day\", (), \"one\")[0]\n"
+        "    return str(row[\"last_day\"])[:10] if row else None\n")
+    assert not single_row_positional_offenders(clean), (
+        "the scanner accuses a row read by name — a checker that fails everything is a checker to "
+        "doubt before a service to accuse")
 
 
 if __name__ == "__main__":  # pragma: no cover

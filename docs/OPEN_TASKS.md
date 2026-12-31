@@ -886,11 +886,12 @@ findings; they have been open for eight weeks and are carried here so they stop 
       publishes `rollup` (`ok: false` means no deletion is happening at all, which is a storage risk that must
       be visible), the four keys are in `DURABLE_META_KEYS`, and the noise predicate is one constant,
       `INTERNAL_TRAFFIC_SQL`, shared with the board.**
-    - **Twenty-six guards** in `tests/test_the_rollup_outlives_the_rows.py` — *including "the aggregate
-      survives the purge", which is the claim the whole change rests on* — **and every defect was injected
-      and watched going red** in `scripts/prove_the_rollup_guard_refuses.py` *(a purge that wipes the
-      aggregate; a pass that deletes after a failed rollup; a three-day lookback; a watermark that ignores
-      its old end; a `/health` fallback with the wrong key)*.
+    - **Thirty-one guards** in `tests/test_the_rollup_outlives_the_rows.py` — *including "the aggregate
+      survives the purge", which is the claim the whole change rests on, and the row-type guards that came
+      out of the live failure below* — **and every defect was injected and watched going red** in
+      `scripts/prove_the_rollup_guard_refuses.py` *(a purge that wipes the aggregate; a pass that deletes
+      after a failed rollup; a three-day lookback; a watermark that ignores its old end; a `/health`
+      fallback with the wrong key; a row read by position; and a scanner that would have been blind to it)*.
     - **An existing guard caught a real defect in the new SQL before any test of mine ran:**
       `GROUP BY day, path, source, …` grouped by the INPUT columns of the same names, so PostgreSQL would
       have raised `GroupingError` on the first NULL while SQLite accepted it silently. *Fixed to
@@ -933,6 +934,79 @@ findings; they have been open for eight weeks and are carried here so they stop 
     - **`/health` now publishes `whale_rollup` beside `rollup`, with `unit: "movements"`** — *the count
       travels with its noun, because 53 whale movements and 53,000 page requests are not interchangeable
       numbers* — and `scripts/data_inventory_today.py` prints what survives on both sides.
+    - **THE THIRD DEFECT, AND THE FIRST ONE THE DEPLOYED SERVICE FOUND FOR US: both rollups failed live,
+      with the reason `"0"`.** *Read from the deployed `/health` hours after the push and confirmed against
+      the production `dashboard_meta`: `rollup.ok = false`, `whale_rollup.ok = false`, `reason: "0"`, the
+      call and bucket stamps empty, and `whaleflow_daily` with zero rows against 55 days of whale data
+      waiting to be frozen.* **The guard held, which is why this was a stopped rollup and not a lost
+      history: with the aggregate failing, NEITHER purge ran, so nothing was deleted while it was broken.**
+      *Cause, reproduced here in one line: `_rollup_start_day` read its row by POSITION — `row[0]` — and the
+      row is a `sqlite3.Row` on SQLite but a **`dict`** under psycopg's `dict_row` in production, so it
+      raised `KeyError: 0` — whose `str()` is the string `"0"`, which is what `/health` published as the
+      reason.* **`"0"` is what `str(KeyError("0"))` is not: the message of a numeric key error is the key
+      itself, so the failure arrived in the one field meant to describe it naming nothing at all.** *The
+      module's own comment records the mirror image of this trap ("tuple indices must be integers") from the
+      day `dict_row` was added — the same dialect difference, read the other way round.*
+    - **The fix is name access at all four single-row reads, and three guards that fake the dialect rather
+      than the data:** *the same SQL, the same rows, handed back as `dict`s the way production does* — the
+      request pass, the whale pass, and the watermark on a second run, which is the only run that reads the
+      watermark at all. **Plus a source scanner over the whole module** (`single_row_positional_offenders`),
+      because the guards only cover the reads a test executes, and **the scanner is fed the code that
+      actually shipped** — an alias of a tuple-unpacked single row, not a tidy `row[0]` — since an absence
+      of findings is only evidence if the checker has been shown to find the thing. *Both new refusals go
+      through it in `scripts/prove_the_rollup_guard_refuses.py`.* **The other Postgres-backed stores were
+      checked the same day and are clean: `crm_store`, `catalog_store` and `research_store` contain no
+      positional subscript of a row at all.**
+
+38. **THE DAILY INCIDENT ALARM WENT RED ON 30.12 AND ITS RED MEANT "THE LEDGER COULD NOT BE READ", WHICH
+    IS THE ONE THING ITS OWN NAME SAYS IT DOES NOT MEAN.** *Found on 31.12.2026 while finishing item 37:
+    the "Label windows" workflow's `incidents` job failed on 30.12 at 12:46Z with `Process completed with
+    exit code 1`.* **That script has exactly one documented meaning for exit 1 — an incident window on our
+    chain contained a refused settlement, i.e. an outage that cost us a sale — and its own TIMING says it
+    was something else: 12:46:25 → 12:51:17 is four minutes and fifty-two seconds, which is the poll loop
+    giving up.** *`build_demand_census._db` fails by `raise SystemExit("no complete DC payload …")`, and
+    `SystemExit` is a `BaseException`: `except Exception` does not catch it and Python exits **1**. So a
+    transport failure and a lost sale were the same colour.* **Re-measured on 31.12 over the same nine
+    windows and their own recorded bounds: all clean, exit 0** — and a reproduction on the day hit the
+    same path for real, with a ConnectionError storm and `exit=1`.
+    - **The guard existed for the CREDENTIAL and not for the READ.** *The workflow comment already records
+      the 07.12 lesson — "a missing secret is not a lost sale" — and that reasoning was applied to one of
+      the four ways this check can fail.* Now all three failures that mean "cannot measure" return **2**,
+      go through one `_cannot_check()` that says so in an `::error::` annotation, and name the transport's
+      own words: the probe, the incident feed, and the window measurement.
+    - **A SECOND, INDEPENDENT HOLE, REAL REGARDLESS OF THE 30.12 CAUSE: a window that has not closed was
+      judged.** *`resolved_at` is null while an incident is live, so its window ends at the clock, and any
+      refusal inside it is our ordinary rate — about two a day — arriving rather than this incident's
+      effect.* Those windows are now printed **STILL OPEN — NOT JUDGED**, counted, and left for the next
+      daily run. **The rule is asserted in both directions**, because "never fail on a live incident" would
+      be the same wolf-crying failure wearing the other coat: the same counts with the window closed must
+      still fail.
+    - **`refused` stopped being the complement of `settled`.** *`authorised` means "credential arrived and
+      verified; outcome undetermined" — the store's own docstring — so `outcome <> 'settled'` counted an
+      unknown as evidence of a lost sale.* It is now `IN ('rejected','settle_failed')`, with the third
+      state counted separately **and printed**, because *a category nobody can see is a category that
+      decides a red.*
+    - **And a red now carries its evidence into the checks UI:** `::error::` lines naming the window, its
+      bounds, its own counts and its control — *so the next red is diagnosable without the job log, which
+      needs admin rights on the repository.* **15 → 17 guards** in `tests/test_cdp_incident_windows.py`,
+      including both new failure paths and the pair that pins "not yet" as distinct from "never".
+    - **Still open:** *whether the 30.12 red hid a real lost sale is not known and may never be.* If it did,
+      the sale is already lost; **what is no longer open is the class — an alarm whose failure mode is
+      indistinguishable from the thing it alarms about.**
+
+39. **THE FRESHNESS WRITER WAS FLIPPING THE LINE ENDINGS OF THE FILE IT OWNS, AND THE DIFF COULD NOT SHOW
+    IT.** *Found 31.12.2026 by checking what the doc writers left behind, not by any test: one run of
+    `scripts/bump_index_freshness.py --write` left `docs/INDEX.md` with CRLF endings.* **`Path.write_text`
+    translates `\n` to `\r\n` on Windows unless it is told not to, and the repository stores that file as
+    LF because of its `text=auto eol=lf` attribute — so the committed blob stayed LF, every reviewer saw
+    four changed lines, and the working copy was a file nobody wrote.** *`bump_suite_count.py` had already
+    solved this for itself (it writes bytes and refuses if the endings change); the freshness writer was
+    the one of the three that did not.* Fixed with `newline="\n"` plus the same self-check, and guarded by
+    `test_the_writers_leave_the_line_endings_alone` in `tests/test_index_is_not_stale.py` — *the guard was
+    watched refusing, by putting CRLF into the file and requiring the test to go red, then restoring the
+    bytes and verifying they were identical.* **Scoped to the files the writers own and not to the tree:**
+    **79 of the 337 markdown files here are CRLF**, most inside a checked-out worktree that nothing
+    rewrites, and a guard that fails on all of them is one to doubt before it is one to obey.
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one

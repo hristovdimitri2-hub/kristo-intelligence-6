@@ -63,3 +63,31 @@ def test_the_pointer_states_its_own_length_and_it_is_true():
     lines, _section = handover_facts()
     assert int(match.group(1)) == lines, (
         "docs/INDEX.md says the pointer is %s lines and the file has %d" % (match.group(1), lines))
+
+
+def test_the_writers_leave_the_line_endings_alone():
+    """The one difference `git diff` cannot show here, and therefore the one nobody reviews.
+
+    *Measured 31.12.2026: one run of `bump_index_freshness.py --write` left `docs/INDEX.md` with CRLF
+    endings while git answered `i/lf w/crlf` — the committed blob stays LF because of the
+    `text=auto eol=lf` attribute, so every reviewer sees four changed lines.* **The cause is one default:
+    `Path.write_text` translates `\\n` to `\\r\\n` on Windows unless it is told not to**, and the writer
+    that owns this file was the only one of the three that did not say so — `bump_suite_count.py` writes
+    bytes and refuses if the endings change, which is where the idea came from.
+
+    This checks the files the writers own, **not every `.md` in the tree**: 79 of the 337 markdown files
+    here are CRLF, most of them inside a checked-out worktree and never rewritten by anything, and a
+    guard that fails on all of them is a guard to doubt before it is a guard to obey.
+    """
+    for name in ("docs/INDEX.md", "README.md", "HANDOVER.md"):
+        with open(os.path.join(ROOT, name), "rb") as handle:
+            raw = handle.read()
+        assert b"\r\n" not in raw, (
+            "%s has CRLF line endings while the repository stores it as LF — a difference the diff "
+            "cannot show, which means a change nobody reviewed" % name)
+
+    source = read(os.path.join(ROOT, "scripts", "bump_index_freshness.py"))
+    assert 'newline="\\n"' in source, (
+        "the freshness writer no longer asks for LF explicitly, so its next `--write` on Windows will "
+        "flip the file's line endings again — the EOL check above only fires on a day a number changes, "
+        "and a guard that fires late is a guard that fires after the edit is already reviewed")

@@ -142,7 +142,19 @@ def main() -> int:
 
     changed = text != before
     if args.write and changed:
-        INDEX.write_text(text, encoding="utf-8")
+        # LF ONLY, ON EVERY PLATFORM. `Path.write_text` translates "\n" to "\r\n" on Windows, so this
+        # `--write` used to flip the file's line endings while git's `eol=lf` attribute kept the change
+        # out of the diff — *the committed blob stayed LF and the working copy did not.* **A difference
+        # a diff cannot show is a difference nobody reviews.** Measured 31.12.2026: one run was enough
+        # for `git ls-files --eol docs/INDEX.md` to answer `w/crlf`, and nothing in the suite noticed.
+        raw_before = INDEX.read_bytes()
+        INDEX.write_text(text, encoding="utf-8", newline="\n")
+        raw_after = INDEX.read_bytes()
+        if (b"\r\n" in raw_after) != (b"\r\n" in raw_before):
+            INDEX.write_bytes(raw_before)          # put it back rather than leave a half-write
+            print("\nREFUSING to write %s — the rewrite changed the line endings"
+                  % INDEX.relative_to(REPO))
+            return 1
         print("\nwrote %s" % INDEX.relative_to(REPO))
     elif changed:
         print("\nINDEX.md is STALE — run with --write")

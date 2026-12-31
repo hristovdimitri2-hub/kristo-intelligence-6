@@ -1,4 +1,4 @@
-"""Make the rollup guard refuse, on purpose, five ways.
+"""Make the rollup guard refuse, on purpose, seven ways.
 
 The project's rule: **a guard that has never been seen to refuse is not a guard.** The claims in
 `tests/test_the_rollup_outlives_the_rows.py` that matter are:
@@ -9,19 +9,24 @@ The project's rule: **a guard that has never been seen to refuse is not a guard.
    purge;
 4. a bound that was once too small does not leave the OLD days behind for ever;
 5. the `/health` fallback block has the same shape as the real one, because it is what a caller gets
-   on the response that means "we have not looked yet".
+   on the response that means "we have not looked yet";
+6. **a single-row read is read BY NAME** — the row is a `sqlite3.Row` on SQLite and a `dict` under
+   psycopg's `dict_row`, so `row[0]` is a `KeyError: 0` in production whose message is the string `"0"`;
+7. the source scanner behind (6) can see the read THAT SHIPPED, which reached its column through an
+   alias rather than a bare `row[0]`.
 
-All five are easy to assert and easy to assert vacuously, so this runs the real tests against
+All seven are easy to assert and easy to assert vacuously, so this runs the real tests against
 doctored copies of the thing they describe — a purge that also wipes the aggregate, a pass that
 deletes anyway, a rollup whose default bound is the three days it shipped with, a watermark that only
-looks at its new end, and a `/health` literal written with the key the real block stopped using — and
-requires each to fail.
+looks at its new end, a `/health` literal written with the key the real block stopped using, and the
+positional row read that took both rollups down on 31.12.2026 — and requires each to fail.
 
 Run: python scripts/prove_the_rollup_guard_refuses.py
 """
 
 import pathlib
 import sys
+import textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -51,10 +56,19 @@ class _MonkeyPatch:
 
 
 def refuses(label, run):
+    """A doctored subject that makes the guard fail is the only proof the guard is a guard.
+
+    The five text-shaped refusals below raise `AssertionError` — the guard's own verdict. The row-type
+    refusal does not: it raises the `KeyError: 0` the deployment raised, which is a failing test too,
+    and printing its type is what keeps a crash from being mistaken for a clean assertion.
+    """
     try:
         run()
-    except AssertionError as exc:
-        print("REFUSED  %-46s %s" % (label, str(exc).splitlines()[0][:80]))
+    except BaseException as exc:                                   # noqa: BLE001 — see the docstring
+        kind = type(exc).__name__
+        detail = str(exc).splitlines()[0][:70] if str(exc) else "(no message)"
+        mark = "" if isinstance(exc, AssertionError) else "%s — " % kind
+        print("REFUSED  %-46s %s%s" % (label, mark, detail))
         return True
     print("PASSED   %-46s <- the guard did NOT refuse; it is not a guard" % label)
     return False
@@ -197,11 +211,67 @@ def main() -> int:
     if not refuses("a /health fallback with the wrong key", fallback_with_the_wrong_key):
         failures.append("fallback shape")
 
+    # 6. The row read that shipped: positional, which SQLite tolerates and Postgres does not.
+    #
+    # The defect is injected into the REAL method by doctoring its own source, so the doctored body is
+    # the body that ran in production down to the surrounding lines. It is not enough to write a small
+    # positional method here: **a guard is proven by making its subject misbehave, and the subject is
+    # this function.** On SQLite the doctored read still works — which is the whole reason it shipped.
+    def positional_row_read(tmp):
+        import inspect
+        from integrations.dashboard_store import HistoryStore
+
+        module = sys.modules["integrations.dashboard_store"]
+        source = textwrap.dedent(inspect.getsource(HistoryStore._rollup_start_day))
+        doctored = (source.replace('row["last_day"]', "row[0]")
+                          .replace('row["first_day"]', "row[1]")
+                          .replace('rows["first_ts"]', "rows[0]"))
+        assert doctored != source, "the injection did not match — the guard reads something else"
+
+        namespace = {}
+        exec(compile(doctored, "<doctored _rollup_start_day>", "exec"),
+             module.__dict__, namespace)
+        original = HistoryStore._rollup_start_day
+        HistoryStore._rollup_start_day = namespace["_rollup_start_day"]   # the defect, injected
+        monkey = _MonkeyPatch()
+        try:
+            guard.test_the_request_rollup_reads_its_row_by_name_like_postgres(tmp, monkey)
+        finally:
+            monkey.undo()
+            HistoryStore._rollup_start_day = original
+
+    with tempfile.TemporaryDirectory() as tmp:
+        if not refuses("a single row read by POSITION",
+                       lambda: positional_row_read(pathlib.Path(tmp))):
+            failures.append("positional row read")
+
+    # 7. The scanner behind (6), which has to see the SHIPPED shape in the REAL file and not a tidy
+    # strawman of it.
+    #
+    # The shipped read went `row = rows or (None, None)` and then `row[0]` — an alias of a tuple-unpacked
+    # single-row read, not a bare subscript of the `_run` result. The text below is the real file with
+    # only those two name reads put back positionally, and the claim under test is the one a vacuous
+    # scanner would make: *"this file has no positional reads."* Requiring that claim to fail is what
+    # shows the scanner is reading the code it says it reads.
+    def a_scanner_blind_to_the_shipped_read():
+        path = ROOT / "integrations" / "dashboard_store.py"
+        real = path.read_text(encoding="utf-8")
+        doctored = (real.replace('row["last_day"]', "row[0]")
+                        .replace('row["first_day"]', "row[1]"))
+        assert doctored != real, "the injection did not match — the scanner reads something else"
+        found = guard.single_row_positional_offenders(doctored)
+        assert not found, (
+            "the shipped shape is reported, so the scanner is not blind: %s" % found)
+
+    if not refuses("a scanner blind to the shipped read",
+                   lambda: a_scanner_blind_to_the_shipped_read()):
+        failures.append("scanner blind to the shipped read")
+
     print()
     if failures:
         print("NOT PROVEN: %s" % ", ".join(failures))
         return 1
-    print("All five refusals observed. The guard reads the deletion it claims to read.")
+    print("All seven refusals observed. The guard reads the deletion it claims to read.")
     return 0
 
 

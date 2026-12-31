@@ -2731,12 +2731,20 @@ class HistoryStore:
             f"SELECT MAX(day) AS last_day, MIN(day) AS first_day FROM {rollup_table} "
             "WHERE 1 = 1" + key_where,
             tuple(key_params), fetch="one")
-        row = rows or (None, None)
-        last_day = str(row[0])[:10] if row[0] else None
-        first_frozen = str(row[1])[:10] if len(row) > 1 and row[1] else None
+        # BY COLUMN NAME, NEVER BY POSITION. **THIS LINE COST A DEPLOY ON 31.12.2026.** *`fetch="one"`
+        # returns a `sqlite3.Row` on SQLite, where `row[0]` works, and a `dict` on PostgreSQL — because
+        # `_pg_open` sets `row_factory=dict_row` so that readers can index by column name. `row[0]` under
+        # psycopg raises `KeyError: 0`, `str(KeyError(0))` is the string `"0"`, and that is what `/health`
+        # published as the reason BOTH rollups failed — while every local test was green.* **The module's
+        # own note about `dict_row` records this trap in the other direction ("tuple indices must be
+        # integers"); this was its mirror image, and the guard that catches it has to hand the reader a
+        # dict.** *Name access works on both row types, which is why it is the only kind used here.*
+        row = rows or None
+        last_day = str(row["last_day"])[:10] if row and row["last_day"] else None
+        first_frozen = str(row["first_day"])[:10] if row and row["first_day"] else None
         rows, _ = self._run(
             f"SELECT MIN(ts) AS first_ts FROM {base_table}", (), fetch="one")
-        first_ts = (rows or (None,))[0] if rows else None
+        first_ts = rows["first_ts"] if rows else None
         if not first_ts:
             return None, True
         first_present = str(first_ts)[:10]
@@ -2846,8 +2854,14 @@ class HistoryStore:
                   FROM {REQUEST_ROLLUP_TABLE}
                  WHERE day >= ? AND day < ?""",
             (start.date().isoformat(), end.date().isoformat()), fetch="one")
-        first, last, buckets, calls = (rows or (None, None, 0, 0))
-        return {"days": (end - start).days, "buckets": int(buckets or 0), "calls": int(calls or 0),
+        # By NAME, not by position: `fetch="one"` is a `sqlite3.Row` on SQLite and a `dict`
+        # under psycopg's `dict_row` in production (see `_rollup_start_day`, 31.12.2026).
+        row = rows or None
+        first = row["first_day"] if row else None
+        last = row["last_day"] if row else None
+        buckets = (row["buckets"] if row else 0) or 0
+        calls = (row["calls"] if row else 0) or 0
+        return {"days": (end - start).days, "buckets": int(buckets), "calls": int(calls),
                 "first_day": first, "last_day": last,
                 "backfill": backfill,
                 "window": (start.date().isoformat(), end.date().isoformat())}
@@ -2960,9 +2974,14 @@ class HistoryStore:
                   FROM {WHALE_ROLLUP_TABLE}
                  WHERE day >= ? AND day < ? AND threshold_usdc = ?""",
             (start.date().isoformat(), end.date().isoformat(), threshold), fetch="one")
-        first, last, buckets, movements, usdc = (rows or (None, None, 0, 0, 0.0))
-        return {"days": (end - start).days, "buckets": int(buckets or 0),
-                "movements": int(movements or 0), "usdc": round(float(usdc or 0.0), 6),
+        row = rows or None
+        first = row["first_day"] if row else None
+        last = row["last_day"] if row else None
+        buckets = (row["buckets"] if row else 0) or 0
+        movements = (row["movements"] if row else 0) or 0
+        usdc = (row["usdc"] if row else 0.0) or 0.0
+        return {"days": (end - start).days, "buckets": int(buckets),
+                "movements": int(movements), "usdc": round(float(usdc), 6),
                 "threshold": threshold, "first_day": first, "last_day": last,
                 "backfill": backfill,
                 "window": (start.date().isoformat(), end.date().isoformat())}

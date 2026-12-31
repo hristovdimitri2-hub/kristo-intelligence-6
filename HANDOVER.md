@@ -1325,6 +1325,98 @@ part that costs.**
 
 ---
 
+## §FK — The daily incident alarm was red on 30.12, and its red meant "the ledger could not be read" (31.12.2026)
+
+**Found while finishing §FJ, by reading the mailbox rather than the repository:** the `Label windows` workflow's
+`incidents` job failed on 30.12 at 12:46Z, and its annotation said only `Process completed with exit code 1`.
+*That script has exactly one documented meaning for exit 1 — **an incident window on our chain contained a
+refused settlement**, i.e. an outage that cost us a sale.* **Re-measured on 31.12 over the same nine windows
+and their own recorded bounds: all clean, exit 0.**
+
+**The run's own timing is the evidence.** *12:46:25 → 12:51:17 is four minutes and fifty-two seconds, which is
+the poll loop giving up.* `build_demand_census._db` fails by `raise SystemExit("no complete DC payload …")`,
+**and `SystemExit` is a `BaseException` — `except Exception` does not catch it and Python exits 1.** So a
+transport failure and a lost sale were the same colour, and a reproduction on 31.12 hit the same path for real:
+a ConnectionError storm and `exit=1`. **The guard already existed for the CREDENTIAL** — the workflow's own
+comment records the 07.12 lesson, *"a missing secret is not a lost sale"* — **and that reasoning had been
+applied to one of the four ways this check can fail.**
+
+**What was fixed.** All three failures that mean "cannot measure" — the probe, the incident feed, and the window
+measurement — now return **2**, and go through one `_cannot_check()` that says so in an `::error::` annotation
+with the transport's own words. **And a red now carries its evidence into the checks UI:** the window, its
+bounds, its own counts and its control, because *the job log needs admin rights on this repository — the reason
+a 09.12 red was unreadable — and an annotation that says "exit code 1" is a prompt to go looking with nowhere
+to look.*
+
+**A SECOND, INDEPENDENT HOLE, real whatever the 30.12 cause was: a window that had not closed was judged.**
+*`resolved_at` is null while an incident is live, so `windows()` ends it at the clock — and any refusal inside
+it is our ordinary rate, about two a day, arriving rather than this incident's effect.* Those are now printed
+**STILL OPEN — NOT JUDGED**, counted in a `NOT JUDGED` line, and left to the next daily run, *which reads the
+same window once it has an end the clock did not write.* **The rule is asserted in both directions, because
+"never fail on a live incident" is the same wolf-crying failure wearing the other coat: the same counts with the
+window closed must still fail.**
+
+**And `refused` stopped being the complement of `settled`.** *`authorised` means "credential arrived and
+verified; outcome undetermined" — the store's own docstring for `record_payment_attempt` — so
+`outcome <> 'settled'` was counting an unknown as evidence of a lost sale.* It is now
+`IN ('rejected','settle_failed')`, with the third state counted separately **and printed**, because *a category
+nobody can see is a category that decides a red.*
+
+*15 → 17 guards in `tests/test_cdp_incident_windows.py`, including both new failure paths.* **What stays open
+is whether the 30.12 red hid a real lost sale: that is not known and may never be.** *What is no longer open is
+the class — an alarm whose failure mode was indistinguishable from the thing it alarms about.*
+
+---
+
+## §FL — The rollups shipped, and both halves failed live with the reason `"0"` (31.12.2026, third session)
+
+**Read from the deployed service hours after §FJ was pushed, not from a test:** `/health` published
+`rollup: {ok: false, reason: "0"}` and `whale_rollup: {ok: false, reason: "0"}` — and the production
+`dashboard_meta` agreed with it: the call and bucket stamps empty, and `whaleflow_daily` with **zero rows**
+against 55 days of whale data waiting to be frozen. *A feature that reports itself broken is a feature that
+is broken; the question was only why.*
+
+**The guard held, and that is why this was a stopped rollup and not a lost history.** *The ordering is the
+whole design: aggregate first, delete second, and if the aggregate fails delete nothing.* With both halves
+failing, **neither purge ran** — `request_log` and `whaleflow_events` were untouched for the hours the
+service was up with a broken rollup. *The second defect of §FJ was found this way too; this is the first time
+the guard was exercised by a failure we did not inject.*
+
+**The cause, reproduced locally in one line.** `_rollup_start_day` read its row **by position** — `row[0]` —
+and the row is a `sqlite3.Row` on SQLite but a **`dict`** under psycopg's `dict_row` in production, because
+`_pg_open` sets that factory so panel readers can index by column name. **`row[0]` on a dict raises
+`KeyError: 0`, and `str(KeyError(0))` is the string `"0"`** — which is what `/health` published as the
+reason. *`"0"` is also what `str(KeyError("0"))` is not: the message of a numeric key error is the key itself,
+so the failure arrived in the one field meant to describe it, naming nothing at all.* **A failure recorded in
+a field that cannot describe itself is indistinguishable from a success, and this is the same class the
+project has now met six times.** *The module's own comment records the mirror image of this trap — "tuple
+indices must be integers" — from the day `dict_row` was added, which is why the fix is written next to it.*
+
+**Why no test saw it.** Every guard in `tests/test_the_rollup_outlives_the_rows.py` ran on SQLite, where both
+`row[0]` and `row["day"]` work. *A single-row read cannot be tested for this by testing the data; the dialect
+is the thing that differs.* So the three new guards **fake the dialect and not the data**: the same SQL, the
+same rows, handed back as `dict`s — over the request pass, the whale pass, and a **second** run, which is the
+only run that reads the watermark at all.
+
+**And a scanner over the whole module, because those three guards only cover the reads a test executes.**
+`single_row_positional_offenders` walks the AST for every name bound to a single-row read — including through
+the `row = rows or (None, None)` alias that actually shipped — and refuses an integer subscript of it.
+*The scanner is fed the shipped code, not a tidy `row[0]`, because* **an absence of findings is only evidence
+if the checker has been shown to find the thing** *— and its first version accused a `PRAGMA` comprehension in
+a SQLite-only branch, which is the other half of the same lesson.* Five refusals became **seven** in
+`scripts/prove_the_rollup_guard_refuses.py`, and the row-type one refuses with the deployment's own
+`KeyError: 0` rather than with an assertion.
+
+**Checked the same day, because this is a class and not an incident:** `crm_store`, `catalog_store` and
+`research_store` — the other three stores that open Postgres with `dict_row` — contain **no positional
+subscript of a row at all**, and now have the audit recorded rather than assumed.
+
+**What is still true and unchanged by the failure:** the horizon stays at 30 days for the reason §FJ gives
+(1,159,242 rows, aggregates at 10–21 s against an 8-second statement timeout), the facts survive in
+`request_log_daily` and `whaleflow_daily`, and the count still travels with its noun.
+
+---
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **What an auditor can check here without asking us anything.**

@@ -169,15 +169,30 @@ would multiply exactly those reads by twelve.** *So the ceiling stays and the fa
 "we cannot re-read this" is to write down the part worth keeping, not to hoard the part that costs.*
 
 **And the guards for it were watched refusing, not assumed to work:** *`tests/test_the_rollup_outlives_the_rows.py`
-(26 guards) includes the claim that each aggregate survives the purge, and that the first run reaches the
-whole retained history; and `scripts/prove_the_rollup_guard_refuses.py` injects five defects — a purge that
-wipes the aggregate, a pass that deletes after a failed rollup, a three-day lookback, a watermark that
-ignores its old end, and a `/health` fallback literal written with the key the real block stopped using —
-and requires each to go red. All five did.* **One of the existing guards had already caught a real defect in
+(31 guards) includes the claim that each aggregate survives the purge, that the first run reaches the whole
+retained history, and that every single-row read is read by NAME; and `scripts/prove_the_rollup_guard_refuses.py`
+injects seven defects — a purge that wipes the aggregate, a pass that deletes after a failed rollup, a
+three-day lookback, a watermark that ignores its old end, a `/health` fallback literal written with the key
+the real block stopped using, a row read by position, and a scanner that would have been blind to it — and
+requires each to go red. All seven did.* **One of the existing guards had already caught a real defect in
 the new SQL before any of this ran: `GROUP BY day, path, …` on the new INSERT grouped by the *input* columns
 of the same names, so PostgreSQL would have raised a `GroupingError` on the first NULL while SQLite accepted
 it silently** — *the dialect split `test_group_by_survives_both_dialects` was written for on 14.09, catching
 it a second time.*
+
+**And then the deployed service found a third defect that no local test could have seen, because it is not a
+property of the data but of the DIALECT.** *Hours after the push, `/health` on the live service published
+`rollup: {ok: false, reason: "0"}` and `whale_rollup: {ok: false, reason: "0"}`.* **A single-row read was
+indexed by position — `row[0]` — and the row is a `sqlite3.Row` on SQLite but a `dict` under psycopg's
+`dict_row` in production (the factory is set so panel readers can read columns by name), so it raised
+`KeyError: 0`, whose `str()` is the string `"0"`.** *So the failure arrived in the one field meant to describe
+it naming nothing at all.* **The deletion did not happen while the aggregate was broken — the ordering of the
+two steps is what made this a stopped rollup rather than a lost history** — *and the fix is name access at
+every single-row read, three guards that hand the reader `dict`s instead of `sqlite3.Row`s, and a source
+scanner over the whole module that is fed the code that actually shipped. The other three Postgres-backed
+stores were checked the same day and contain no positional row read at all.* **This is the page's own point
+arriving a second time: a fact you cannot re-read is a fact you must have written down — and a field that
+cannot say what went wrong is very nearly as bad.**
 
 ---
 

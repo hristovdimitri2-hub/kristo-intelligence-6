@@ -42,12 +42,20 @@ UA = "Mozilla/5.0 (compatible; kristo-intelligence/1.0; +https://kristo-intellig
 #: `Delayed Sends` on Ethereum is a settlement risk for a Base-only seller too.
 CHAIN_HINTS = ("base", "ethereum", "eth ", "erc-20", "erc20", "usdc", "sends", "receives")
 
-#: SIX subqueries, each taking the same two boundaries — so the placeholders are POSITIONAL.
+#: SEVEN subqueries, each taking the same two boundaries — so the placeholders are POSITIONAL.
 #: The first version used `%(f)s` named parameters and raised `KeyError: 'attempts'`, because
 #: `build_demand_census._db` applies its own `%` formatting on the way in: **a helper that
 #: formats a string cannot be handed a string that formats itself.** The same trap as the
 #: `--days` block divisor earlier in this project — a layer doing something the caller assumed
 #: it did not.
+#:
+#: **`refused` IS THE OUTCOMES THAT MEAN REFUSED, AND `undetermined` IS EVERYTHING ELSE (31.12.2026).**
+#: *It used to be `outcome <> 'settled'`, and the store's own list of outcomes says why that is too
+#: wide: `authorised` means "credential arrived and verified; outcome undetermined".* **An
+#: undetermined attempt is not evidence of a lost sale, and the alarm's whole contract is that a red
+#: run means an incident cost us a settlement.** *So the third state is counted separately and
+#: printed rather than folded into the evidence — a category nobody can see is a category that
+#: decides a red.*
 SQL_TEMPLATE = """
     SELECT
       (SELECT count(*) FROM payment_attempts
@@ -60,7 +68,11 @@ SQL_TEMPLATE = """
       (SELECT count(*) FROM payment_attempts
         WHERE ts::timestamptz >= '%s'::timestamptz
           AND ts::timestamptz <  '%s'::timestamptz
-          AND outcome <> 'settled')                                   AS refused,
+          AND outcome IN ('rejected', 'settle_failed'))               AS refused,
+      (SELECT count(*) FROM payment_attempts
+        WHERE ts::timestamptz >= '%s'::timestamptz
+          AND ts::timestamptz <  '%s'::timestamptz
+          AND outcome NOT IN ('settled', 'rejected', 'settle_failed')) AS undetermined,
       (SELECT count(*) FROM onchain_sales
         WHERE ts::timestamptz >= '%s'::timestamptz
           AND ts::timestamptz <  '%s'::timestamptz)                  AS sales,
@@ -94,7 +106,15 @@ def _when(value):
 
 
 def windows(incidents, lookback_days, now=None):
-    """(name, from, to, touches_our_chain) for every incident inside the lookback."""
+    """(name, from, to, touches_our_chain, still_open) for every incident in the lookback.
+
+    **`still_open` IS A FIELD RATHER THAN SOMETHING A CALLER INFERS, AND THAT IS THE FIX OF
+    31.12.2026.** *`resolved_at` is null while an incident is live, so the window above ends at the
+    clock — which is right for MEASURING and wrong for JUDGING: any refusal inside it has not been
+    attributed to the incident yet, and our ordinary refusal rate is about two a day, so a live window
+    on our chain swallows the baseline and reports it as a lost sale.* **The first version returned
+    only the four fields, so every caller had already lost the distinction by the time it mattered.**
+    """
     now = now or datetime.now(timezone.utc)
     floor = now - timedelta(days=lookback_days)
     out = []
@@ -102,18 +122,19 @@ def windows(incidents, lookback_days, now=None):
         started = _when(incident.get("created_at"))
         if started is None or started < floor:
             continue
-        ended = _when(incident.get("resolved_at")) or now
+        resolved = _when(incident.get("resolved_at"))
+        ended = resolved or now
         if ended < started:
             ended = started
         name = (incident.get("name") or "").strip()
         lowered = name.lower()
         touches = any(hint in lowered for hint in CHAIN_HINTS)
-        out.append((name, started, ended, touches))
+        out.append((name, started, ended, touches, resolved is None))
     return sorted(out, key=lambda row: row[1], reverse=True)
 
 
 def measure(census, frm, to):
-    args = (frm.isoformat(), to.isoformat()) * 6
+    args = (frm.isoformat(), to.isoformat()) * 7
     return (census._db({"w": SQL_TEMPLATE % args}).get("w") or [{}])[0]
 
 
@@ -130,16 +151,16 @@ def window_queries(rows):
     that way, the eight windows of the last 14 days answered in one call.
     """
     sql, order = {}, []
-    for index, (_name, started, ended, _touches) in enumerate(rows):
+    for index, (_name, started, ended, _touches, _open) in enumerate(rows):
         control = (started - timedelta(days=1), ended - timedelta(days=1))
         for label, (frm, to) in (("w%d" % index, (started, ended)),
                                  ("c%d" % index, control)):
-            sql[label] = SQL_TEMPLATE % ((frm.isoformat(), to.isoformat()) * 6)
+            sql[label] = SQL_TEMPLATE % ((frm.isoformat(), to.isoformat()) * 7)
         order.append(index)
     return sql, order
 
 
-def is_costly(row, touches_our_chain):
+def is_costly(row, touches_our_chain, still_open=False):
     """Did this incident window cost us a settlement?
 
     A REFUSAL INSIDE AN INCIDENT ON **OUR** CHAIN, and nothing else. The first version
@@ -154,8 +175,36 @@ def is_costly(row, touches_our_chain):
     failure this alarm was built to avoid, one layer down.* A refusal in a window that
     does not name Base or Ethereum is printed as context and is **not** evidence about
     that incident.
+
+    **AND A WINDOW THAT HAS NOT CLOSED IS NOT EVIDENCE EITHER (31.12.2026).** *An incident
+    with no `resolved_at` is measured up to the clock, so its window is still growing — and
+    the refusals inside it are the baseline arriving, not this incident's effect. The next
+    daily run reads the same window once it has closed, so refusing to judge it now costs
+    nothing and removes a red that means "we looked too early".* **The rule is not "never
+    fail on a live incident": it is "fail on it tomorrow, when the window has an end that
+    the clock did not write".**
     """
+    if still_open:
+        return False
     return bool(touches_our_chain and row.get("refused"))
+
+
+def _cannot_check(why: str) -> int:
+    """Say that the alarm could not measure, and that this is not a lost sale. Returns 2.
+
+    **EXIT 2 IS NOT EXIT 1, AND THE DIFFERENCE IS THE WHOLE CONTRACT OF THIS JOB.** *`SystemExit("no
+    complete DC payload …")` — which is how the ledger helper fails — exits **1**, and 1 is what the
+    job's name reserves for "an incident on our chain cost us a settlement". So a transport failure and
+    a lost sale were the same colour.* The sentence goes into an ANNOTATION as well as stdout, because
+    the job log needs admin rights on the repository; that was learned the hard way on 07.12 and then
+    applied to only two of the four ways this check can fail.
+    """
+    message = ("CANNOT CHECK: %s. No incident window was judged, so this is NOT an incident that cost "
+               "us a settlement — and it is not a clear result either. The next daily run measures the "
+               "same windows again." % why)
+    print(message)
+    print("::error::" + message)
+    return 2
 
 
 def main() -> int:
@@ -201,18 +250,32 @@ def main() -> int:
         # admin rights on the repository.** So the failure was unreadable by exactly the reader
         # most likely to fix it: the same defect as "read the job log" in `ci.yml`, one job over.
         # `::error::` in stdout is how a message reaches the checks UI.
-        message = ("CANNOT CHECK: the production ledger is not reachable (%s). Every incident "
-                   "window would be reported as unmeasured, which is not the same as clear. "
-                   "**This is not an incident that cost a settlement.** The scheduled job needs "
-                   "RENDER_API_KEY as a repository secret — the SELECT runs inside a Render "
-                   "one-off job, so the database URL is not the credential a runner needs; by "
-                   "hand, run this from the project root where secrets/ provides the key."
-                   % type(exc).__name__)
-        print(message)
-        print("::error::" + message)
-        return 2
+        return _cannot_check(
+            "the production ledger is not reachable (%s). Every incident window would be reported "
+            "as unmeasured, which is not the same as clear. The scheduled job needs RENDER_API_KEY "
+            "as a repository secret — the SELECT runs inside a Render one-off job, so the database "
+            "URL is not the credential a runner needs; by hand, run this from the project root "
+            "where secrets/ provides the key." % type(exc).__name__)
 
-    incidents = fetch_incidents().get("incidents") or []
+    # ── AND THE OTHER TWO WAYS THE ALARM CAN FAIL TO MEASURE (31.12.2026) ─────────────
+    #
+    # **THE RED OF 30.12.2026 WAS ALMOST CERTAINLY THIS, AND IT LOOKED LIKE A LOST SALE.**
+    # The run failed with "Process completed with exit code 1", and exit 1 is what this job's name
+    # reserves for "an incident on our chain cost us a settlement". *Its own timing says otherwise:
+    # 12:46:25 -> 12:51:17 is four minutes and fifty-two seconds, which is the poll loop giving up.*
+    # `build_demand_census._db` fails by `raise SystemExit("no complete DC payload …")` — **and
+    # `SystemExit` is a `BaseException`, so it is not caught by `except Exception`, and Python exits 1
+    # on it.** Re-measured on 31.12 over the same windows and their own recorded bounds: nine
+    # incidents, all clean. *An alarm that reports a transport failure as a lost sale is the
+    # wolf-crying failure the workflow's own comments say this job exists to avoid — and it was
+    # guarded for the CREDENTIAL and not for the READ.*
+    try:
+        incidents_payload = fetch_incidents()
+    except Exception as exc:                                       # noqa: BLE001
+        return _cannot_check("the CDP incident feed could not be read (%s: %s)"
+                             % (type(exc).__name__, exc))
+
+    incidents = incidents_payload.get("incidents") or []
     rows = windows(incidents, args.days)
     print("CDP incidents in the last %d days: %d" % (args.days, len(rows)))
     print()
@@ -220,34 +283,55 @@ def main() -> int:
     # ONE JOB FOR EVERY WINDOW. See `window_queries` — sixteen Render jobs is fifteen
     # minutes of a daily alarm for a computation the database answers in seconds.
     queries, order = window_queries(rows)
-    measured = census._db(queries) if queries else {}
+    try:
+        measured = census._db(queries) if queries else {}
+    except (Exception, SystemExit) as exc:    # SystemExit IS how the ledger helper fails
+        return _cannot_check("the ledger read failed after the probe succeeded (%s: %s). The windows "
+                             "were not measured" % (type(exc).__name__, exc))
 
-    report, costly = [], []
-    for index, (name, started, ended, touches) in enumerate(rows):
+    report, costly, pending = [], [], []
+    for index, (name, started, ended, touches, still_open) in enumerate(rows):
         row = (measured.get("w%d" % index) or [{}])[0]
         control = (measured.get("c%d" % index) or [{}])[0]
         minutes = int((ended - started).total_seconds() // 60)
         flag = "CHAIN" if touches else "     "
-        print("%s  %s" % (flag, name))
+        print("%s  %s%s" % (flag, name, "   [STILL OPEN]" if still_open else ""))
         print("        window  %s -> %s  (%d min)"
               % (started.isoformat(timespec="minutes"), ended.isoformat(timespec="minutes"),
                  minutes))
         print("        ours    attempts %(attempts)s  settled %(settled)s  refused %(refused)s  "
-              "sales %(sales)s  402s %(challenges)s  5xx %(server_errors)s" % row)
+              "undetermined %(undetermined)s  sales %(sales)s  402s %(challenges)s  "
+              "5xx %(server_errors)s" % row)
         print("        control attempts %(attempts)s  settled %(settled)s  refused %(refused)s  "
-              "sales %(sales)s  402s %(challenges)s  5xx %(server_errors)s" % control)
-        if is_costly(row, touches):
+              "undetermined %(undetermined)s  sales %(sales)s  402s %(challenges)s  "
+              "5xx %(server_errors)s" % control)
+        if is_costly(row, touches, still_open):
             print("        ** REFUSED SETTLEMENTS DURING A CHAIN INCIDENT — this incident "
                   "cost us a sale **")
-            costly.append(name)
+            costly.append((name, started, ended, row, control))
+        elif still_open and touches and row.get("refused"):
+            print("        ** STILL OPEN — NOT JUDGED. The end of this window is the clock, so a "
+                  "refusal inside it has not been attributed to the incident: our ordinary rate is "
+                  "about two a day. **")
+            print("           *This is not a pass. The next daily run reads the window once it has "
+                  "closed, and fails then if the refusals are still there.*")
+            pending.append(name)
+        elif still_open:
+            print("        (still open, so not judged — its window has no end the clock did not "
+                  "write)")
+            pending.append(name)
         elif row.get("refused"):
             print("        (refusals in this window are OUR ordinary rate, not this "
                   "incident: it does not name Base or Ethereum, so it cannot explain a "
                   "refusal on our rail — context, not a failure)")
+        elif row.get("undetermined"):
+            print("        (%s attempt(s) have no final outcome recorded, so the window is "
+                  "UNJUDGED rather than clear: 'we do not know yet' is not 'nothing happened')"
+                  % row.get("undetermined"))
         elif not row.get("attempts"):
             print("        (no payment attempt was made, so this window is UNEXERCISED — "
                   "it is not a pass)")
-        report.append({"name": name, "touches_our_chain": touches,
+        report.append({"name": name, "touches_our_chain": touches, "still_open": still_open,
                        "from": started.isoformat(), "to": ended.isoformat(),
                        "minutes": minutes, "ours": row, "control": control})
 
@@ -258,10 +342,40 @@ def main() -> int:
             handle.write("\n")
         print("\nwrote %s" % args.json_out)
 
+    if pending:
+        print("\n%d window(s) NOT JUDGED because they had not closed: %s"
+              % (len(pending), ", ".join(pending)))
+        print("That is not a pass and it is not a failure: an alarm cannot attribute the baseline "
+              "to an incident whose window the clock is still writing.")
+
     if args.check:
         if costly:
-            print("\nFAIL: %d incident window(s) ON OUR CHAIN contain a refused settlement: %s"
-                  % (len(costly), costly))
+            # ── THE EVIDENCE GOES INTO AN ANNOTATION, NOT ONLY INTO THE LOG (31.12.2026) ──────
+            #
+            # The job log needs admin rights on the repository — the file above records that as the
+            # reason a red run on 09.12 was unreadable — and an annotation that says only "Process
+            # completed with exit code 1" tells the reader nothing. **Measured 30.12.2026: the daily
+            # run went red, and by the next afternoon the same windows measured over their own
+            # recorded bounds were all clean, so the red could not be re-diagnosed from anything the
+            # run left behind.** *A red that cannot say which window it judged is a red nobody can
+            # act on, which is the defect this project keeps finding one layer down: the failure is
+            # recorded in a field nobody reads.* So the window, its bounds, its own counts and its
+            # control go into the checks UI in words.
+            print("\nFAIL: %d incident window(s) ON OUR CHAIN contain a refused settlement:"
+                  % len(costly))
+            for name, started, ended, row, control in costly:
+                message = (
+                    "%s — %s refused settlement(s) in the window %s -> %s UTC. ours: attempts %s, "
+                    "settled %s, refused %s, undetermined %s. control (the same window one day "
+                    "earlier): attempts %s, settled %s, refused %s."
+                    % (name, row.get("refused"),
+                       started.isoformat(timespec="minutes"),
+                       ended.isoformat(timespec="minutes"),
+                       row.get("attempts"), row.get("settled"), row.get("refused"),
+                       row.get("undetermined"),
+                       control.get("attempts"), control.get("settled"), control.get("refused")))
+                print("  " + message)
+                print("::error::" + message)
             return 1
         print("\nno incident on our chain contains a refused settlement")
     return 0

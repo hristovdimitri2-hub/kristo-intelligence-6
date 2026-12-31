@@ -109,6 +109,18 @@ jobs:
     # REFUSED settlement — an outage that actually cost us a sale. A window with no payment
     # attempt is printed as UNEXERCISED, because a quiet window is not a passing one.
     #
+    # THE THREE EXIT CODES, STATED HERE BECAUSE A RED RUN'S MEANING IS THE WHOLE POINT (31.12.2026):
+    #
+    #     0  measured, and no incident on our chain contains a refused settlement
+    #     1  measured, and at least one does — the annotation names the window, its bounds, its
+    #        counts and its control, because the job log needs admin rights on this repository
+    #     2  COULD NOT MEASURE — the credential, the incident feed or the ledger read failed.
+    #        **This is not a lost sale and it is not a clear result.** It used to be exit 1:
+    #        `build_demand_census._db` fails by `raise SystemExit`, which is a BaseException, so
+    #        `except Exception` did not catch it and Python exited 1 — the code reserved for
+    #        "an outage cost us a settlement". The run of 30.12.2026 failed that way after four
+    #        minutes and fifty-two seconds of polling, and nothing it left behind said so.
+    #
     # AND IT WAS RED EVERY DAY FOR A REASON NOBODY COULD READ, measured 09.12.2026. This job
     # passed `DATABASE_URL` — **the wrong credential for the wrong mechanism.** The SELECT runs
     # inside a Render one-off job, where Render supplies the URL itself; what the RUNNER needs is
