@@ -38,16 +38,35 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-TOKENS = Path("secrets/github_token.txt").read_text(encoding="utf-8").split()
-FINE = TOKENS[0]
-CLASSIC = TOKENS[1] if len(TOKENS) > 1 else TOKENS[0]
 OUR_LOGIN = "hristovdimitri2-hub"
 OUR_REPO = "hristovdimitri2-hub/kristo-intelligence-6"
 API = "https://api.github.com"
 
+_TOKENS: dict = {}
+
+
+def tokens() -> dict:
+    """The two tokens, read when they are first NEEDED and not when the module is imported.
+
+    **WHY LAZY, MEASURED 31.12.2026 ON CI.** This module used to read `secrets/github_token.txt` at
+    import time, so `import gh_threads` required a credential — and the pagination guards added that
+    same day **failed on CI with `FileNotFoundError` while passing locally**, because CI has no
+    `secrets/` directory. *A module that cannot be imported without a credential is a module nobody
+    can inspect, and the rule is exact here: green here is not green there when the difference is the
+    environment.* Reproduced locally by importing from a directory with no `secrets/`, then fixed
+    here — and `tests/test_the_thread_reader_reads_the_last_page.py` now refuses any module-level
+    statement that reads a secret.
+    """
+    if "fine" not in _TOKENS:
+        found = Path("secrets/github_token.txt").read_text(encoding="utf-8").split()
+        _TOKENS["fine"] = found[0]
+        _TOKENS["classic"] = found[1] if len(found) > 1 else found[0]
+    return _TOKENS
+
 
 def token_for(repo: str) -> str:
-    return FINE if repo.split("/")[0].lower() == OUR_LOGIN else CLASSIC
+    pair = tokens()
+    return pair["fine"] if repo.split("/")[0].lower() == OUR_LOGIN else pair["classic"]
 
 
 def get(repo: str, path: str):

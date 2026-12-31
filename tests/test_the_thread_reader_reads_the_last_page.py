@@ -17,6 +17,7 @@ that matters most is the first: **a 137-comment thread must ask for page 2.**
 """
 from __future__ import annotations
 
+import ast
 import pathlib
 import sys
 
@@ -24,6 +25,43 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import gh_threads  # noqa: E402
+
+SOURCE = (ROOT / "scripts" / "gh_threads.py").read_text(encoding="utf-8")
+
+
+def test_the_module_imports_without_a_credential():
+    """The module must not require `secrets/` to be importable.
+
+    **THIS IS THE GUARD FOR THE RED CI RUN OF 31.12.2026.** The pagination tests below passed locally
+    and the run failed on CI with `FileNotFoundError: secrets/github_token.txt`, because this module
+    read its tokens at import time and CI has no `secrets/`. *A module that cannot be imported
+    without a credential is a module nobody can inspect* — so the tokens are read lazily now, and
+    this asserts there is no import-time token global left to creep back.
+    """
+    assert callable(gh_threads.tokens)
+    assert not hasattr(gh_threads, "FINE"), "an import-time token global came back"
+    assert not hasattr(gh_threads, "CLASSIC"), "an import-time token global came back"
+    assert not hasattr(gh_threads, "TOKENS"), "an import-time token global came back"
+
+
+def test_no_module_level_statement_reads_a_secret():
+    """No statement executed AT IMPORT may read a file — the class, not just the instance.
+
+    Parsed rather than grepped, and function bodies are skipped on purpose: reading the token file
+    inside `tokens()` is the whole point of the fix. What is refused is a read that happens while the
+    module is being imported.
+    """
+    tree = ast.parse(SOURCE)
+    offenders = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Attribute) and sub.attr in ("read_text", "read_bytes", "open"):
+                offenders.append((sub.lineno, sub.attr))
+    assert not offenders, (
+        "scripts/gh_threads.py reads a file at IMPORT time, so importing it needs that file to "
+        "exist (this is exactly how the 31.12 CI run went red): %s" % offenders)
 
 
 def fake_fetcher(total: int, record: list):

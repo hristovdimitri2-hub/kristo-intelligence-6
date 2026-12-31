@@ -848,6 +848,15 @@ findings; they have been open for eight weeks and are carried here so they stop 
       31.12, and nothing in that thread is owed by us** — *Elligator's two requested changes were both
       in the document before his message arrived ("Thank you for fixing the document itself"), and the
       newest comments ask us nothing.*
+      **AND THE GUARD WENT RED ON CI BEFORE IT WAS BELIEVED — the same class, one layer down:**
+      *`import gh_threads` read `secrets/github_token.txt` at module level, so on CI (which has no
+      `secrets/`) the new test file was a **collection error** while every test passed locally.
+      Reproduced locally by importing the module from a directory with no `secrets/`, then fixed:
+      the tokens are read lazily, and the test file now refuses any **import-time** read by parsing
+      the module rather than grepping it.* **Measured while fixing, and NOT fixed here: the same
+      import-time read is in `scripts/gh_comment.py:36` and `scripts/gh_merge.py:33`** — *the suite
+      does not import them, so they cost nothing on CI, but neither can be inspected without a
+      credential, and a tool that cannot be imported cannot be tested.*
     - **MyCo's weekly settlement job failed twice, at the same ~08:00Z, saying our payment data was
       "cut off around 2013 characters".** *It repeated on 30.12 and 31.12, and "responses cut off"
       is a claim about our side of the wire, so it was measured rather than believed.* **Measured
