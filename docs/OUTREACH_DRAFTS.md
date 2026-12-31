@@ -7425,6 +7425,100 @@ seconds.* **What it does not do:** *it does not argue about who asked for the re
 plainly that the request was ours and that the removal was legitimate at the time — and it does not threaten,
 complain or re-pitch the service. It closes by accepting a "no" and naming where that answer goes.*
 
+## DF. o11 — yes to the introduction, and the three questions that make it worth having (31.12.2026)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who asked for a yes or no and offered to introduce us to
+o11's team.
+**Subject:** `o11: yes, introduce us, and three things their team should answer first`
+
+**Why yes, and what was measured rather than taken from the letter.** *He relayed o11's terms in their own
+words and asked for a yes or no; **the terms are real and match their documentation**, read the same morning
+at `docs.o11.ai/providers` and `docs.o11.ai/selling-purchases`: a **tool listing is charged per call**, the
+fee is **3%**, statements run **Monday to Monday (UTC)** and pay **Tuesday**, amounts under **$25 carry over**,
+and the key o11 calls with is one **your own billing doesn't charge** because o11 bills the buyer and pays the
+seller.* **Two details in their docs are the ones that decide how we list:** *a listing is described in one
+`o11.yaml`, and `o11-provider import-openapi` builds it from an OpenAPI file — **we already serve
+`/openapi.json`, so the listing is generated from the schema rather than written by hand** — and keys can be
+scoped per endpoint (`keys plan LISTING_ID per-endpoint`), which is the "dedicated key, limited to the routes
+you choose" in his letter, in their own mechanism.* **The three routes are the market-data ones, at their live
+prices, measured on the deployment this morning:** `/api/v1/signal` **$0.01**, `/api/arb/opportunities`
+**$0.005**, `/api/v1/whaleflow` **$0.01** — *and o11's catalogue has no arbitrage tool, which is what he asked
+their team about.*
+
+**What the letter refuses to do.** *It does not say yes and stop, because a bare yes hands our name and
+endpoints to a platform whose calls will never appear in our published counts.* **It names the one thing only
+the owner can do** — *accept the provider terms and connect the bank, tax and identity details, which their
+docs correctly reserve to a workspace owner or admin* — **and it asks the three questions whose answers decide
+whether o11's traffic can be published honestly:** *a machine-readable per-endpoint, per-day count and refund
+figure so o11 calls are a second labelled number and never an inference; whether a host we control the content
+of can be the "verified website" when we own no domain; and what a refunded or failed call looks like in the
+statement, because our own record keeps `settled` and `delivered` apart and 9 of 225 settled calls have no
+delivery recorded.* **And the expectation is stated rather than left to be discovered:** *at these prices the
+$25 threshold is 2,500 to 5,000 calls, so this is distribution and not revenue in the near term.*
+
+```
+Maryan,
+
+Yes — introduce us. Two things first so the introduction is useful rather than a handshake, and
+one of them is not mine to skip.
+
+WHAT IS READY. Three market-data routes are live at their published prices, per call, in USDC on
+Base:
+
+  /api/v1/signal              $0.01
+  /api/arb/opportunities      $0.005
+  /api/v1/whaleflow           $0.01
+
+We serve /openapi.json, so their CLI can build the listing from the schema instead of from a
+description, and we can serve a price list and a verification file from the same host. The
+dedicated key would be scoped to those three routes, with our own rate limits, revocable at any
+time, and never visible to a buyer's agent.
+
+WHAT IS MINE AND NOT SOMEBODY ELSE'S TO DO. Accepting the provider terms and connecting the bank
+account — identity, tax and bank details — is a step I take myself, and their documentation is
+right to require a workspace owner or admin for it. So: introduce us, we will prepare the
+listing, and nothing is signed before I have done that step.
+
+THREE QUESTIONS FOR THEIR TEAM, the first being the one that matters most to me.
+
+1. Counts, machine-readable. o11 buyers pay o11, so those calls never touch our on-chain ledger.
+   We publish our settlement counts with a digest over the rows and we do not mix sources. Can we
+   read a per-endpoint, per-day count of calls and refunds — an export, an API or a webhook — so
+   o11's calls are a second, separately labelled number rather than something we infer or omit?
+
+2. The verified website. We have no domain of our own: the API is served from
+   kristo-intelligence-api.onrender.com, and we can serve their verification file, our price list
+   and the OpenAPI from that host. Is a host whose content we control acceptable as the verified
+   website, or does o11 require a registered domain? We have met this question before on the
+   hosting side and answered it with a signed proof, so we would rather ask than discover it in
+   review.
+
+3. Refunds and failed calls in the statement. Our published record keeps settled and delivered
+   apart, and 9 of 225 settled calls have no delivery recorded. If o11 refunds a call, we want it
+   as its own line, so that a refunded call is never presented as revenue or as delivery.
+
+On the terms as you relayed them: 3%, weekly, refunds off the statement, no chargeback cover — all
+acceptable as stated. Our exposure is bounded by whatever rate limit we put on that key, which is
+why we set the limit ourselves rather than inherit one.
+
+One expectation stated plainly so nobody is surprised later: this is distribution, not revenue, in
+the near term. At $0.005 to $0.01 a call, the $25 threshold is 2,500 to 5,000 calls. We would
+rather be listed early and be honest about the size than be sold a launch.
+
+Thank you for asking before sharing anything.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register:** *the yes is in the first two words; everything after it is either a measured price, a step that
+belongs to the owner, or a question whose answer decides whether o11's calls can be published without
+corrupting a figure we already publish with a digest.* **What it does not do:** *it does not ask him to
+negotiate, it does not accept on the owner's behalf anything that needs identity or a bank, and it does not
+pretend the volume will be large — the threshold arithmetic is printed so the first payout is not mistaken for
+failure.*
+
+
 
 
 

@@ -289,6 +289,30 @@ immediately."* Everything here is an answer owed to a named person or a clock al
     harmed buyers, for the reason `0xelligator` himself had us correct an hour earlier — a row can be missing
     because a write failed silently, which is exactly what `why_a_row_can_be_missing` now says in the
     document.* **Posted as comment `8233648880` at 20:26:14Z, read back MATCH at 1,571 characters.**
+17. **o11 (YC W26) — the introduction was accepted, and the letter that does it is `§DF`, sent 31.12.2026 at
+    06:31Z.** *Maryan Kondratyuk (Sipiteno) asked for a yes or no: o11 runs a wallet and catalogue that agents
+    pay per call from, their team named **market data** as the category they most want, and o11's catalogue
+    holds no arbitrage tool — which is what two of our routes are.* **The terms in his letter were checked
+    against o11's own documentation the same morning rather than accepted from a message:** *a **tool listing
+    is charged per call**, the fee is **3%**, statements run **Monday to Monday (UTC)** and pay **Tuesday**,
+    amounts under **$25 carry over**, the key o11 calls with is one **our own billing does not charge**, and a
+    listing is described in `o11.yaml` which `o11-provider import-openapi` builds **from an OpenAPI file we
+    already serve** (`/openapi.json`), with keys scopeable per endpoint — *the "dedicated key limited to the
+    routes you choose" in his letter, in their own mechanism.* **What was offered: the three market-data
+    routes at their live prices** — `/api/v1/signal` **$0.01**, `/api/arb/opportunities` **$0.005**,
+    `/api/v1/whaleflow` **$0.01** — *key scoped to those three, our own rate limits, revocable.* **WHAT IS
+    OWED, AND IT IS THE OWNER'S HANDS: accepting the provider terms and connecting the bank, tax and identity
+    details**, *which o11's docs correctly reserve to a workspace owner or admin; the listing can be prepared
+    before that and nothing is signed until then.* **And three questions went with the yes, the first being
+    the one that decides whether this channel can be published honestly:** *(1) a **machine-readable
+    per-endpoint, per-day count of calls and refunds**, because o11's buyers pay o11 and those calls never
+    touch our on-chain ledger — **without it, o11 usage is either omitted from every count we publish or mixed
+    into one that carries a digest**; (2) whether a **host we control the content of** can be the verified
+    website when we own no domain — *the same structural question as `_x402-payto`, answered there on the
+    hosting side*; (3) what a **refunded or failed call** looks like in the statement, so a refunded call is
+    never presented as revenue or as delivery.* **Expectation stated in the letter rather than discovered
+    later: at $0.005–$0.01 a call the $25 threshold is 2,500–5,000 calls, so this is distribution and not
+    revenue in the near term** → #175.
 
 ---
 

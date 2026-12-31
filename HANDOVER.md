@@ -1088,6 +1088,36 @@ harmed — which is what the same reviewer had us write into the document an hou
 only be read in the direction that flatters us is not a record, and this one now says the weaker reading out
 loud in the document a stranger reads.**
 
+**AND THE FIRST MORNING OF THE NEW DAY BROUGHT A CHANNEL, ASKED FOR AS A YES OR NO — AND THE ANSWER IS YES
+WITH THREE QUESTIONS ATTACHED.** *Maryan Kondratyuk (Sipiteno) wrote on 31.12 at 06:03Z: **o11 (YC W26) runs
+a wallet and catalogue that AI agents pay per call from, their team named market data as the category they
+most want, and o11's catalogue holds no arbitrage tool** — which is exactly what two of our routes are. He
+relayed their terms in their own words and asked for a yes or no, and offered to introduce us.* **The terms
+were checked against o11's own documentation the same morning rather than accepted from a message:** *a tool
+listing is charged per call, the fee is **3%**, statements run Monday to Monday (UTC) and pay Tuesday, amounts
+under **$25 carry over**, the key o11 calls with is one our own billing does not charge — and **a listing is
+described in one `o11.yaml` that `o11-provider import-openapi` builds from an OpenAPI file, which this service
+already serves at `/openapi.json`**, with keys scopeable per endpoint.* **So the "dedicated key limited to the
+routes you choose" in his letter is their own mechanism, not a favour, and the listing can be generated from
+the schema rather than written by hand.** *§DF was sent at 06:31Z with the three market-data routes and their
+live prices — `/api/v1/signal` $0.01, `/api/arb/opportunities` $0.005, `/api/v1/whaleflow` $0.01 — the key
+scoped to those three, our own rate limits, revocable.*
+
+**What the letter refuses to do is say yes and stop, because a bare yes hands our name and our endpoints to a
+platform whose calls will never appear in our published counts.** *o11's buyers pay o11, so those calls never
+touch the on-chain ledger that every settlement figure here comes from.* **So the yes carries three questions,
+and the first is the one that decides whether this channel can be published honestly:** *(1) a
+**machine-readable per-endpoint, per-day count of calls and refunds** — without it o11 usage is either omitted
+from every number we publish or mixed into one that carries a digest; (2) whether **a host whose content we
+control** can be the verified website when we own no domain — the same structural question as `_x402-payto`,
+answered there on the hosting side; (3) what a **refunded or failed call** looks like in the statement, so a
+refunded call is never presented as revenue or as delivery.* **And the honest half is printed rather than left
+to be discovered:** *at $0.005–$0.01 a call, the $25 payout threshold is 2,500 to 5,000 calls, so this is
+distribution and not revenue in the near term.* **What is owed next is the owner's hands and nothing else:
+accepting the provider terms and connecting the bank, tax and identity details**, *which o11's documentation
+correctly reserves to a workspace owner or admin — the listing can be prepared before that, and nothing is
+signed until he does it.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
