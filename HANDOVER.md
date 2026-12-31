@@ -1118,6 +1118,81 @@ accepting the provider terms and connecting the bank, tax and identity details**
 correctly reserves to a workspace owner or admin — the listing can be prepared before that, and nothing is
 signed until he does it.*
 
+## §FH — What we sell is data, and until today nobody had written down where it comes from (31.12.2026)
+
+**The owner's words on 31.12 were the shortest brief of the month and the one nobody had answered: *"the most
+important thing emerging here is collecting data, so we could think about expanding data — I don't even know
+where we collect it from, but it turns out the most important thing we will sell is data."*** *He was right,
+and the defect was that no page named the sources, their licences or their failure modes.* **So
+`docs/DATA_INVENTORY_AND_EXPANSION.md` is that page, and every figure in it was read from the code and the
+live service rather than remembered.**
+
+**What it found first is that the first version of its own table was wrong in both directions.**
+*It listed `/api/v1/forecasts` and `/api/v1/settlements/export` as "what we sell" — both are free — and left
+four of the fourteen priced routes out entirely: `/api/bot-status`, `/api/v1/since`,
+`/api/v1/verify-seller/cached` and `/mcp`.* **A partial catalogue reads as a complete one, which is this
+project's most repeated defect, so the table is now held equal to `main.X402_PRICE_MAP` in both directions by
+`tests/test_the_supply_chain_names_every_paid_route.py`** — *a route cannot arrive without a row, and a row
+cannot claim a product that is not priced.* **And the guard was watched refusing rather than assumed to
+refuse:** *four doctored copies of the page — a route removed, a free route sold, the stated count changed, a
+column emptied — each went red, in `scripts/prove_the_supply_chain_guard_refuses.py`.*
+
+**The strategic half, in two sentences.** *The market-data half of the catalogue is bought in — arbitrage
+spreads are DexScreener's, the prices behind the signal are CoinGecko's, and anyone can buy the same inputs,
+so the raw data is not a moat.* **What is ours and cannot be re-derived is delivery (`settled` and
+`delivered` per row, with nine settled calls that produced no answer), our own dated judgements (payer
+classes, refusal reasons, the completeness read), the scored track record, and the cross-seller census.**
+*And the supply chain already carries an unanswered question: `services/market_data.py:137` sends
+`x-cg-demo-api-key`, so the price feed is on a **demo** plan while its output is sold at $0.01 a call.* **The
+terms and pricing pages answer `403` to an automated reader — a bot challenge, measured today — so that
+reading is a browser job and is recorded as owed rather than done.**
+
+**Two dated changes in the supply chain, both published by the supplier and both read from their changelog
+today.** *(1) **20.01.2027, 02:00 UTC:** CoinGecko's Demo tier drops hourly history on
+`/coins/{id}/market_chart/range` to a **3-month** window and on-chain pool lists to the first 20 pools.* **Our
+signal resolution reads that exact endpoint with no key at all** — `services/signal_track_record.py:199-208`
+is a bare `requests.get` — *so it is on the Demo tier by construction; in normal operation the target is the
+signal's own 24-hour window, and a re-resolution of anything older than three months would come back empty
+while the record says only `unresolved`, without saying which of the two causes it was.* *(2) **11.01.2027,
+02:00 UTC:** the same API accepts TLS 1.3 only.* **Measured on this machine: `TLSv1.3` negotiated with
+`api.coingecko.com` and `api.dexscreener.com` (Python 3.12.10, OpenSSL 3.0.16,
+`scripts/tls_version_check.py`), so our client library is ready — Render is a different machine and is not
+verified**, *and the check on the day is to read `freshness.coingecko` on `/api/v1/signal` after 02:00 UTC.*
+
+**The uncomfortable half is what we delete.** `WHALE_RETENTION_DAYS_DEFAULT = 30` and
+`REQUEST_LOG_RETENTION_DAYS_DEFAULT = 30` *(`integrations/dashboard_store.py:482`, purged in `main.py:1061`)*,
+**and the live `/health` today says what that costs: `retention {"last_run_at": "2026-12-31T06:36:52Z",
+"removed": 17268, "age_hours": 2.79}` — 17,268 request-log rows in one pass, against 684 and 522 in the two
+passes read yesterday**, *which is its own small finding about how much of our traffic is crawlers.* **The
+distinction that decides how bad it is: anything that lives only on Base can be re-read from Base, and what
+can never be re-created is what we took from someone else's "now" plus our own judgements about it.** *A data
+business is an inventory of the past; we sell the present and delete the past on a schedule, and the deletion
+is the one operation here that re-running cannot undo.*
+
+**Three expansion directions are ranked by cost and by who buys, and only the fourth step is the owner's.**
+**A — keep the series** *(persist what we already fetch, with timestamps; a table and a retention decision,
+no new sources)*; **B — own the market data** *(read Base pools with our own RPC and compute spreads, depth,
+volume ourselves, so the arb route stops borrowing DexScreener and the same reads feed whaleflow)*;
+**C — sell the agent-economy census** *(the cross-seller view, where nobody else has delivery at all — a
+subscription or a dated report, not a per-call route)*. *What must not happen is stated too: do not rebuild
+CoinGecko, do not resell third-party data at a larger scale before the licence question is answered, and do
+not add routes to look bigger.* **If only one thing is done, it is A, and the first step of A is to stop
+deleting and start accumulating.**
+
+**And the stock was measured rather than described, which is the half that makes the recommendation more than
+a preference.** `scripts/data_inventory_today.py` *reads only the free surfaces, prints what each stream holds,
+and re-derives the export's own published counts (`count`, `settled_count`, `delivered_count`,
+`settled_not_delivered_count`, `digest.rows_count`) from its rows, exiting non-zero if any of them disagrees —
+**which is in there because the first version of that script printed a confident `delivered 0` for all 227
+rows by reading a field the document does not have**, the same defect this project keeps finding in other
+people's readers.* **Measured 31.12.2026 at 09:31Z: settlements 227 rows over 55 days with rows (2.1 a day,
+all four published counts agreeing); forecasts 26 rows, every one made on 28.12.2026 and every one still
+open; refusals 38 attempts over 30 days (22 refused, 16 settled) with `recorded_since` 07.11.2026; external
+class 18 payers / 57 settlements / 0.516 USDC against own-key 2 payers / 156 settlements / 3.115 USDC.**
+*So the inventory is one real 227-row series, one forecast batch from a single day, and two large streams
+whose size nobody can read because they are deleted on a timer — and the forecast column shows exactly what a
+series with no accumulation looks like.*
+
 ---
 
 ### REPORT FOR EXTERNAL REVIEWER
@@ -1139,4 +1214,4 @@ contains other parties' material; and the delta archive, because it is the paid 
 
 ---
 
-*Last updated: 30.12.2026.*
+*Last updated: 31.12.2026.*

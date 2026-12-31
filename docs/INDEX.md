@@ -4,7 +4,7 @@
 external auditor, or a person coming back after a month. Read this before you go
 looking for files.
 
-**Last change:** 28.12.2026. *This line is written by hand and nothing checks it; it was five
+**Last change:** 31.12.2026. *This line is written by hand and nothing checks it; it was five
 weeks stale on 28.12.2026, which is the defect this file exists to catch in other people's
 copies. The facts it certifies are the three in §0, and those two ARE checked
 (`tests/test_index_is_not_stale.py`).*
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/hristovdimitri2-hub/kristo-intelligence-6/main
 **How to tell that a copy is stale:**
 - `HANDOVER.md` **is the public POINTER, not the record.** The full chronological record --
   **24,967 lines** -- is in **`kristo-intelligence-data`** (private), moved there on
-  **2026-12-19**. The pointer itself is **1143 lines**, and this line is the freshness check:
+  **2026-12-19**. The pointer itself is **1218 lines**, and this line is the freshness check:
   *if it names a repository, a record length and a move date, it is current; if any of the three is
   missing, the pointer has gone stale and a reader cannot tell what they are holding.*
 - If it reaches §39, §57 or §66 — the copy is stale, do not judge by it.
@@ -91,6 +91,7 @@ built.*
 | **what the project is** | `README.md` (English), `README.bg.md` (Bulgarian) |
 | **the whole history and decisions** | **`HANDOVER.md`** — the public POINTER at the private record (its length is stated once, in §0 above) |
 | **what is open RIGHT NOW** | **`docs/OPEN_TASKS.md`** — the only live list |
+| **what we sell, and where its data actually comes from** | **`docs/DATA_INVENTORY_AND_EXPANSION.md`** — the supply chain per product, what is ours, what we delete, and the three expansion directions |
 | **tasks for an external auditor** | `docs/AUDIT_BRIEF.md` |
 | **how the payment gate works** | `docs/GUARD_METHODOLOGY.md` |
 | **where we are listed** | `docs/DISTRIBUTION_STATUS.md` |
@@ -110,6 +111,12 @@ built.*
 | `docs/CONTEXT_AND_ROADMAP.md` | 488 | Context and the way forward |
 | `docs/ACTION_BOARD.md` | 395 | Task board, including unaddressed ones (F-findings) |
 | `docs/weekly/2026-09-29.md` | 71 | Weekly minutes |
+
+### The data we sell
+
+| file | lines | what it is |
+|---|---|---|
+| `docs/DATA_INVENTORY_AND_EXPANSION.md` | 204 | **The supply chain, product by product** — where each field comes from, whose it is, what we delete on a timer, what is genuinely ours, the three expansion directions, and the measured stock (`scripts/data_inventory_today.py`). *Its table is held equal to `X402_PRICE_MAP` in both directions by `tests/test_the_supply_chain_names_every_paid_route.py`, because the first draft of that table sold two free routes and omitted four paid ones* |
 
 ### The open work
 
@@ -211,7 +218,7 @@ built.*
 | `integrations/dashboard_store.py` | ~5400 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~6200 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 2329 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 2334 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the

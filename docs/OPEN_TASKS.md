@@ -795,6 +795,44 @@ findings; they have been open for eight weeks and are carried here so they stop 
     separately: whether the four failed builds mean the record needs a working `Dockerfile.glama` first** —
     *the build logs are behind their admin page and can be read from the owner's signed-in browser in one
     click.* → #191.
+34. **THE PRODUCT IS DATA, AND UNTIL 31.12 NO PAGE SAID WHERE THE DATA COMES FROM.** *The owner's brief, in
+    translation: "the most important thing emerging here is collecting data… it turns out the most important
+    thing we will sell is data."* **Written down now in `docs/DATA_INVENTORY_AND_EXPANSION.md` (HANDOVER §FH):
+    every one of the 14 priced routes on a row with its source, whose it is, and the freshness we publish** —
+    *held equal to `X402_PRICE_MAP` in both directions by `tests/test_the_supply_chain_names_every_paid_route.py`,
+    because the first draft of that table sold two free routes and omitted four paid ones, and because the guard
+    was watched refusing four doctored copies (`scripts/prove_the_supply_chain_guard_refuses.py`).*
+    **Three things in it are open rather than answered.**
+    - **The CoinGecko demo key.** *`services/market_data.py:137` sends `x-cg-demo-api-key`, so the price feed runs
+      on a demo plan while the output is sold at $0.01 a call.* **The terms and pricing pages answer `403` to an
+      automated reader (measured 31.12), so reading them is a browser job** — *the owner's one click, or ours
+      with a browser; the answer goes on the page either way.*
+    - **Two dated changes in the supply chain, from the supplier's own changelog and read on 31.12.**
+      *20.01.2027 02:00 UTC: the Demo tier drops `/coins/{id}/market_chart/range` to a 3-month window — and that
+      is the exact endpoint our signal resolution reads, keyless (`services/signal_track_record.py:199-208`), so
+      an old re-resolution returns `unresolved` without saying whether the plan simply cannot see that far back.*
+      *11.01.2027 02:00 UTC: TLS 1.3 only. Measured here: `TLSv1.3` to both `api.coingecko.com` and
+      `api.dexscreener.com` (`scripts/tls_version_check.py`), so the client is ready; **Render is a different
+      machine and unverified**, and the check on the day is `freshness.coingecko` on `/api/v1/signal` after
+      02:00 UTC.*
+    - **We delete the past on a 30-day timer.** `WHALE_RETENTION_DAYS_DEFAULT = 30` and
+      `REQUEST_LOG_RETENTION_DAYS_DEFAULT = 30`; **the live `/health` today reads `removed: 17268, age_hours
+      2.79`** *(684 and 522 in the two passes read yesterday).* *Anything that lives only on Base can be re-read
+      from Base; what cannot be re-created is what we took from someone else's "now" plus our own judgements.*
+    **What is owed next is small and only partly ours:** *the licence reading above, the rows-per-day inventory
+    per stream, and then one of the three expansion directions — **A keep the series, B own the market data
+    (read Base pools with our own RPC instead of borrowing DexScreener), C sell the agent-economy census** — with
+    the money and the customer named before the code is written.* **The choice between A, B and C is the
+    owner's; everything before it is ours.** *If only one thing is done, it is A: stop deleting, start
+    accumulating.*
+    **And the stock is now measured: `scripts/data_inventory_today.py`, run against the live service on
+    31.12 at 09:31Z** *(settlements 227 rows / 55 days with rows / 2.1 a day, all four of the export's
+    published counts agreeing with its rows; forecasts 26 rows, all made on 28.12 and all still open;
+    refusals 38 attempts over 30 days — 22 refused, 16 settled — with `recorded_since` 07.11.2026; external
+    class 18 payers / 57 settlements / 0.516 USDC).* *The script re-derives the export's counts from its own
+    rows and exits non-zero when they disagree, because its first version printed `delivered 0` for all 227
+    rows by reading a field the document does not have.*
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000
