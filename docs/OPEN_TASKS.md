@@ -1141,6 +1141,40 @@ findings; they have been open for eight weeks and are carried here so they stop 
       descriptor is the only primitive that reliably unblocks a reader on a socket whose peer has gone, and
       `Connection.close()` is not it. That is the next step here and it is not pretended to be done.*
 
+42. **TWO LIVE DEFECTS FOUND WHILE VERIFYING THE OUTAGE FIX, AND NEITHER IS FIXED YET — recorded so they
+    are the next session's first job and not a rediscovery.** *Both were read from the deployed service's own
+    logs on 01.01.2027 between 08:48Z and 09:02Z, not inferred.*
+    - **THE 30-DAY PURGE IS FAILING ON THE SAME 8-SECOND STATEMENT TIMEOUT THE ROLLUP FAILED ON.**
+      *`Request-log retention failed (non-fatal): canceling statement due to statement timeout` at 08:23:12Z
+      and 08:33:17Z, and the `retention` block is empty on `/health` — "no retention pass has ever been
+      recorded in the shared store" — while `request_log_rollup_at` is present and green.* **So the aggregate
+      is written and the deletion never happens: nothing has been trimmed since 31.12 16:56Z.** *The batch
+      size is 5000 and the loop is batched, but the SUBQUERY is not: `DELETE … WHERE id IN (SELECT id FROM
+      request_log WHERE ts < ? ORDER BY id LIMIT 5000)` scans from the start of the primary key on a
+      1.16M-row table, on a 0.1-CPU database, and the horizon moved into a new day today — so the first batch
+      is the one that times out, and it times out on every boot, for ever.* **The fix is the one this project
+      has now used twice: make the unit a DAY.** *The rollup went from 52.9 seconds to 1.2 by doing one day per
+      statement; the purge should delete the oldest retained-out day in batches of 5000 until that day is
+      gone, and only then move to the next — each statement then scans one day (~40k rows) instead of
+      walking the whole key.* **And the guard for it is the same shape: no statement the purge builds may
+      read more than one day.**
+    - **THE CHAIN MONITOR HAS NOT RESCANNED SINCE 08:33:07Z.** *Its last `Monitoring USDC transfers … from
+      block` line is 08:33:07Z; the process that booted at 08:48:38Z started the thread and never reached it,
+      and `blockchain.monitor.last_check_time` has not moved since.* **This is a revenue-visibility defect
+      rather than a revenue defect — the guard path records a settlement at request time, so a real payment
+      would still be delivered — but `onchain_sales` is what the board and the censuses read, and a monitor
+      that is not scanning is a ledger that lags silently.** *The likeliest cause is the public Base RPC
+      rate-limiting this service (`getLogs … refused (span=5000, HTTP 429)` was already in the log on 31.12),
+      which `_init_wallet` handles by retrying for ever rather than by giving up — so the thread is alive and
+      the fact that it is doing nothing is visible only as a stale timestamp.* **Next step: read the
+      monitor's own retry lines, and make "the monitor has not ticked in N minutes" a published fact rather
+      than something a reader has to notice.**
+    - **And one honest addition to §FM's fix:** *the boot-time wedge happened AGAIN in the new process —
+      `holder=agent-loop held=302s` from 08:48:41Z, clearing by itself at 08:53:45Z — which the idle-reconnect
+      cannot help with, because that connection was opened by that same process seconds earlier.* **The
+      idle bound covers the suspended-instance case it was written for; a socket that dies during normal use
+      is the case the hold bound with `socket.shutdown()` is for, and that is now the second thing waiting.**
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000
