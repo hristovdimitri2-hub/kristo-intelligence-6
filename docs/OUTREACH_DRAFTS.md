@@ -7659,6 +7659,101 @@ that only exists in a mailbox is a statement nobody can cite.
 
 **Register:** *the correction is in the second paragraph rather than in a footnote; the hashes are printed so his column needs nothing from us; the digest of the document quoted is printed with it; and the one thing our evidence cannot do is stated by us before he finds it.* **What it does not do:** *it does not ask him for the paid sprint, does not dispute his count, and does not present "one customer, not six" as relief — the retry path never claimed any of the nine, which is the actual defect and is now in the open list.*
 
+## DH. Sipiteno — the catalogue tracker, confirmed, and yes to the free sample (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, answering his reply of 01.01.
+**Subject:** `Confirmed: 0xeda6...d776 is a crawler, our external figure drops because of it, and yes to the sample`
+
+**What his letter did, and it is worth more than the audit he offered.** *He marked the nine unusable and put
+the 21 October signal payment beside them as the only affected external buyer — the reading our own ledger
+supports. Then he corrected US rather than the other way round: our letter inferred a discrepancy from his
+"12 candidate settlements" and asked him to relabel, and he answered that **those twelve came from Sipiteno's
+own book and not from a second measurement of Kristo**, so the inference was ours and it was wrong.* **And he
+added the one thing we had not asked for: the largest December payer we class as `external` is, from his side,
+a catalogue tracker.**
+
+**Checked before accepted, and confirmed with a number twice his.** *`0xeda6…d776` settled **16** times, not
+three — 10 distinct routes, 10.12 → 31.12, one or two a day, $0.005–$0.01 each, $0.105, every one delivered.*
+**The label is `sampler` now, the public figures moved the moment it deployed, and the letter says which way
+and why** — *read live from `/api/v1/settlement-classes` at 2027-01-01T11:05Z: **`external` 18/57/$0.516 →
+17/40/$0.406** and **`sampler` 4/27/$0.132 → 5/44/$0.242**, with the total unchanged at 263 settlements, so
+rows moved rather than disappeared.* **This is the second class correction this quarter that shrinks the
+figure we quote about ourselves, and both came from asking what a payment was rather than how much it was.**
+
+**What the reply concedes.** *The wrong inference is named as ours, in the second sentence, because a
+correction that arrives only as a question is half a correction; and our fan-out test is admitted in writing
+to be blind to a crawler that only ever visits one shop, which is a limit of the instrument and not of this
+wallet.* **The guard that refused the label until its evidence entry existed is named as the reason the label
+carries a date and an identifier.**
+
+**Register:** *the concession comes before the correction; the effect on the public figures is stated in the
+letter rather than left for him to notice; the free sample is accepted on the design, with the one part that
+is ours — how long a paid payload is stored — named as a retention decision with a horizon rather than waved
+through as a courtesy.* **What it does not do:** *it does not claim the fan-out test is fixed, does not promise
+a storage design before deciding one, and does not ask him to prepare anything that carries a price.*
+
+```
+Maryan,
+
+Two things in your letter are worth more than the audit, and then the answer you asked for.
+
+THE FIRST IS THAT YOU CORRECTED US RATHER THAN THE OTHER WAY ROUND. Our letter inferred that your twelve
+candidate settlements were a second measurement of our ledger, and asked you to relabel ours because of the
+difference. They were your own book, so the inference was mine and it was wrong; two books are two books, and
+I withdraw the comparison rather than leave it standing in a letter that is now on the record.
+
+THE SECOND IS THE CATALOGUE TRACKER, WHICH WE HAD NOT ASKED FOR. Checked before accepted, and your
+identification is confirmed with a number twice the one you gave:
+
+  0xeda6...d776   16 settlements, not three
+                  10 DISTINCT routes, 2026-12-10 to 2026-12-31
+                  one or two a day, $0.005 to $0.01 each, $0.105 in total
+                  every one delivered
+
+A buyer walks one route; this walks the list. It is a crawler on our side now, and the reason it was never
+caught belongs where the test lives: every other crawler in our registry was found by OUTGOING fan-out -- 50
+or more distinct receivers in 30 days -- and this one pays one seller across that seller's whole published
+catalogue, so its fan-out is us. To a fan-out test it looks like a loyal customer. That limit is in the
+evidence note beside the label, with your name on the identification and our ledger on the confirmation.
+
+WHAT IT DOES TO OUR PUBLISHED FIGURES, stated because it moves them DOWN. Read live from
+/api/v1/settlement-classes at 2027-01-01T11:05Z:
+
+  external   18 payers / 57 settlements / $0.516   ->   17 / 40 / $0.406
+  sampler     4 payers / 27 settlements / $0.132   ->    5 / 44 / $0.242
+  total      263 settlements, unchanged -- the rows moved, they did not disappear
+
+A crawler is not demand, and the honest direction for a seller's own number is down. This is the second class
+correction this quarter that shrank the figure we quote about ourselves, and both came from asking what a
+payment was rather than how much it was.
+
+ON THE NINE: your reading is ours. All nine settled and none was delivered; the 21 October /api/v1/signal
+payment is the only one of them against a real counterparty, and it belongs beside the delivery report since
+29 November, which is 63 settlements and 63 delivered. None of the nine was ever claimed by our retry path --
+that is a defect on our side, and your question is what surfaced it.
+
+AND YES TO THE FREE SAMPLE, on the design as you described it: keep each response against the transaction that
+settled it, mark the settled payments that were never delivered, and let the buyer retrieve the result without
+paying twice. That is aimed exactly at the one real customer failure in our ledger. One part of it is ours to
+decide rather than yours to build: how long a paid payload is stored, and in what form. Our own retention
+deletes raw request rows at thirty days and keeps the aggregate, so "store the answer against the
+transaction" has to be a deliberate retention decision with its own horizon rather than an accident of a
+table. Tell me what your sample assumes about that and I will answer it as a decision with a date.
+
+Matthew can read the note as a snapshot; our unattributed calls are still unverified, and it is labelled that
+way in the note.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+**Register (the reply):** *the concession leads, the correction is accepted with the number that supports it,
+the published figures are quoted from the live surface with its timestamp, and the free sample is accepted on
+the design while the one decision that is ours is named instead of absorbed.* **What it does not do:** *it does
+not defend the inference that was wrong, does not claim the fan-out test is fixed, and does not promise the
+storage design before deciding it.*
+
+
 
 
 
