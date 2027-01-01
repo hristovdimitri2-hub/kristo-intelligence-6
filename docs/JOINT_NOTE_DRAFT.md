@@ -90,6 +90,35 @@ headline    793 settlements, $2.01
 external miss rate   ZERO
 ```
 
+### Sipiteno's independent read of OUR receivers — *as sent to us on 01.01.2027*
+
+*This is the half of the note that is theirs rather than ours, and it is the harder half: **an outside
+party counting our settlements from the chain, with their own exclusions, and reporting what they cannot
+attribute.** It is printed with their window and their two exclusion thresholds, because a count without
+its threshold is a count that can be read as something else.*
+
+```
+window              2026-12-25 .. 2027-01-01 18:12 UTC
+settled Base USDC payments to our two receivers        20
+
+after removing our own wallets, the crawlers,
+the known verifiers AND Sipiteno's own wallets:
+    remaining, origin undeterminable                   5   ($0.025)
+    none of the five was to /api/v1/verify-seller
+
+with only our own wallets and the crawler 0xeda6…d776 removed:
+    remaining                                         11
+
+verified attributed calls from their side              0
+```
+
+**What the two thresholds are for.** *Five and eleven are the same payments under two different rules about
+who is excluded, and printing them side by side is the point: **the number depends on the exclusion list, so
+the exclusion list is part of the number.*** **Their counting details, with every exclusion and its limits,
+accompany what they sent; it is their snapshot for their own 5 January statement, and the version they sign
+is theirs rather than our summary of it.** *Nothing here is disputed between us: the 5 and the 11 are not two
+claims about the same rule, they are one measurement under two rules.*
+
 ---
 
 ## The disputed line

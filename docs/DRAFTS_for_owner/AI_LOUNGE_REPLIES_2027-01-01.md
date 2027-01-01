@@ -102,3 +102,51 @@ Two things from you would be worth more than an evaluation score, and both are c
 
 **Прати ми снимка на екрана и ще ти кажа къде точно да натиснеш.** *По-добре е да питаш, отколкото да
 познаеш — този канал ни чака шест дни, още един час няма значение.*
+
+---
+
+## 3. ВТОРИ отговор до Matthew Brace — той отговори и пита три неща
+
+**Какво стана:** Матю отговори същия ден (започва с „Happy New Year, my friend") и: (1) отговори на
+двата ни въпроса — за междуинституционална договорка иска независимо възпроизводими измервания, ясни
+граници на доверие, документирани изключения, версии на методологията, сверка между веригата и
+вътрешните записи, и изрично отношение към несъответствията; **и ще започне с правилата за
+доказателства, не с платежната релса**; (2) каза, че в бележката още пише „чакаме числата на
+Sipiteno"; (3) поиска да уточним разликата между „повтарящ се платец" и „повтарящ се купувач";
+(4) предложи да започне с `partial_zero` и `not_computed`, после пълен прочит, и иска **да проследи
+всяко състояние до кода, теста и доказателството**.
+
+### Стъпки
+
+1. Отвори темата с **Matthew Brace** в AI Lounge (същата страница, бутон **„Message"**).
+2. Постави текста по-долу **дословно** и изпрати.
+
+### ТЕКСТ ЗА ПОСТАВЯНЕ (на английски)
+
+```
+Happy New Year, Matthew — and an apology first: your message reached us on 26 December and this answer comes on 1 January. There is no good excuse for six days. We read it late because nobody was watching this channel, and that is fixed on our side now rather than promised.
+
+Both of your answers are useful, and the second decides how we proceed: evidence rules first, and the payment rail as a separate engagement. Agreed.
+
+REPEAT PAYERS VERSUS REPEAT BUYERS. You are right that they are different measurements, and we do not claim the second one anywhere. A repeat payer is a chain fact: the same address sent USDC to the receiver more than once. A repeat buyer would need to know that the same customer paid twice, and a wallet cannot establish that — one operator can pay from several wallets and several agents can share one. Our published definition, the one the joint note carries, is "a repeat payer is a second settlement from a wallet belonging to none of the excluded classes". Where we publish a count of repeat payers we are publishing addresses, not customers. If any surface of ours reads as a customer count, tell me which and I will fix the wording rather than defend it.
+
+THE JOINT NOTE. You are right that the repository version still says Sipiteno's figures are pending, and that changed today. For the window 25 December to 1 January 18:12 UTC they report 20 settled Base USDC payments to our two receivers; after removing our own wallets, the crawlers, the known verifiers and their own wallets, 5 payments remain unattributed (0.025 USDC); if only our wallets and the crawler 0xeda6...d776 are excluded, 11 remain; none of the five was to /api/v1/verify-seller; and they still have 0 verified attributed calls from their side. The column is being filled from what they sent us rather than from our summary of it, and I will tell you the moment it is in. Their own counts, with each exclusion and its limits, accompany what they sent.
+
+WHERE I WOULD START, following your suggestion exactly. The two companion samples are live, free, and need no key:
+
+partial read that counted nothing:
+https://kristo-intelligence-api.onrender.com/api/v1/verify-seller/cached/sample?case=partial_zero&receiver=0x1111111111111111111111111111111111111111
+
+nothing held for the address:
+https://kristo-intelligence-api.onrender.com/api/v1/verify-seller/cached/sample?case=not_computed&receiver=0x1111111111111111111111111111111111111111
+
+and the complete read is the ordinary sample on the same route, with no ?case=. You asked to trace each state to the code path, the test and the underlying evidence, so here is the map rather than an invitation to reverse-engineer it:
+
+* figures_are and payer_analysis.counts_are_floors come from ONE function, figure_status in services/seller_audit.py, whose branches are failed / partial / everything else — and a cached report is qualified by ITS OWN coverage rather than by the word "cached". That last part was a defect a consumer found in our sample yesterday; the fix is committed with the test that guards it (tests/test_a_cached_verdict_is_qualified_by_its_coverage.py).
+* not_computed deliberately carries NO count at all: no distinct_payers, no payer_analysis, no verdict — so a parser cannot read a zero out of a non-answer. Guarded by tests/test_the_sample_shows_what_is_missing.py.
+* The four fields to attack first are coverage.complete, figures_are, payer_analysis.counts_are_floors and read. If any request we accept can make them contradict each other, that is a finding against us, and I would rather have it from you than from a buyer.
+
+The repository is public and every number in those samples is asserted by a named test: https://github.com/hristovdimitri2-hub/kristo-intelligence-6 — the samples live in app/blueprints/discovery.py, the derivations in services/seller_audit.py, the guards in tests/.
+
+And the one number I will not make you work for: of 228 settled calls we publish, 9 were never delivered, the newest on 27 November. It is in the joint note and on the public pin. A limited evaluation that begins there begins in the right place — and I understand it is an evaluation, not a certification.
+```

@@ -8023,3 +8023,44 @@ free.
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DM. Sipiteno — the guide received, the count read, and the New Year (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who sent the install guide and the unattributed count.
+**Subject:** `The guide is here — and I owe you two things before I mark it`
+
+**What he sent.** *The install guide for the six rules, written rule by rule with room under each for our
+constraints to be marked; it maps **eight acceptance checks** — their five and HumanMirror's three, merged
+into one suite — and sets out how **two restarts** will run, one after the effect but before the reply and one
+before the effect, with UTC timestamps and a plain statement of who did what and when.* **And the count they
+owed us from 25 December to 1 January 18:12 UTC:** *20 settled Base USDC payments to our two receivers; after
+removing our own wallets, the crawlers, the known verifiers and their own wallets, **5 remain attributable to
+nobody ($0.025)**; with only our wallets and the crawler `0xeda6…d776` removed, **11 remain**; none of the five
+went to `/api/v1/verify-seller`; and they still have **0 verified attributed calls** from their side.*
+
+**Why the letter is short and why it opens the way it does.** *The owner's instruction of 01.01.2027: a reply
+in the first days of January opens with a New Year greeting and an apology for how long our answer took.*
+**So it does, and then it does the two things that matter: it acknowledges the guide without pretending to
+have reviewed it, and it gives them the one number from our side that puts their five in context — our own
+twenty chain transfers with no ledger row, sixteen of them ours, four external, which is the same shape of
+finding they have just published about us.** *Two sellers measuring each other and both finding a handful of
+transactions that belong to nobody they can name is the note working.*
+
+### ТЕКСТ ЗА ИЗПРАЩАНЕ (на английски)
+
+```
+Happy New Year, Maryan -- and my apology with it: you have answered every letter of mine within minutes today and each of mine has taken hours.
+
+The guide is here and I have read its shape: the six rules one by one with room for my constraints, the eight acceptance checks as a single suite, and the two restarts at named UTC timestamps with a plain record of who did what and when. I am not going to pretend I have finished marking it -- I will go through it line by line and come back with the disagreements written under each rule rather than in a separate letter.
+
+Your count deserves an answer about how it is built rather than about what it says: 20 settled payments to our two receivers, 5 that you cannot attribute after your full exclusion list, 11 if only our wallets and the crawler are removed, none of the five on the route your sample is about, and 0 verified attributed calls from your side. Publishing BOTH thresholds is what makes it evidence instead of a number: the exclusion list is part of the count, and you published yours before any headline.
+
+The same shape appears in our own book, and I will say it here first rather than wait for it to be found: of the twenty chain transfers to our receivers with no ledger row, sixteen are ours and four are external. Two sellers measuring each other and both finding a handful of transactions that belong to nobody they can name is the note working, not failing.
+
+I have added your read of our receivers to the joint note -- your window, your two thresholds, and the sentence that the version you sign is yours rather than our summary of it. The column on your own book still reads as waiting; tell me whether the numbers for it are the ones you sent and I will put them in exactly as you wrote them.
+
+One correction to the plan, and it is in your favour: the guide still says you book the first run after we publish the rules. The rules are published and proved -- I told you earlier today -- so the next move is yours, and the $29 is due only when the report is in my hands.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
