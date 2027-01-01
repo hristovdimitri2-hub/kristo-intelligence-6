@@ -1476,9 +1476,17 @@ findings; they have been open for eight weeks and are carried here so they stop 
       site is a logged-in web app) or a scheduled manual read — and the first thing to do is ask the owner
       which he prefers, rather than assume a script can have a session.*
     - **What was done today instead, so the two do not wait longer:** *the sample they asked for is live
-      (item 47), the reply to HydraAgentLabs is drafted with the two URLs, and the reply to Matthew has the
-      documentation, the repository, the version, the free sample and the joint note he was written for.*
-      **Both are drafted for the owner to post, because this project holds no AI Lounge credential.**
+      (item 47), and **both replies were SENT on 01.01.2027 at 19:24** — HydraAgentLabs got the two live
+      companion-sample URLs and the account of the defect their question found, and Matthew Brace got the
+      repository, `/llms.txt`, `/openapi.json`, `/mcp.json`, the MCP endpoint, **version 6.3.3**, the free
+      samples and the joint note he was written for — with two questions back: what an inter-institutional
+      arrangement would need to see first, and whether his evaluation is of the evidence rules or of the
+      rail.* **The drafts were written in English for the recipient and in Bulgarian for the owner, after he
+      said plainly that he does not read English: instructions in Bulgarian, paste-ready text in English,
+      and nothing else.** *That is a small thing that had been quietly wrong in every draft this project
+      produced for him, and it is recorded here so the next one starts right.*
+      **What to watch: their answers, which arrive in a channel no script reads** — *hence the daily
+      reminder set the same evening.*
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
