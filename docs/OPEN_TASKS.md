@@ -1396,6 +1396,57 @@ findings; they have been open for eight weeks and are carried here so they stop 
       above become the fixture, because a recovery contract that has never been shown to survive a crash is a
       recovery contract nobody has tested.**
 
+47. **THE FREE SAMPLE NOW SHOWS WHAT MISSING EVIDENCE LOOKS LIKE — asked for by a consumer, built the
+    same day.** *HydraAgentLabs parsed `/api/v1/verify-seller/cached/sample` with their own parser on
+    26.12.2026 and reported the ambiguity in their words: "our main ambiguity was how
+    `coverage.complete=true` coexists with `figures_are=floors`", asking for companion JSON for two cases —
+    a partial read that observed **zero** payers, and `not_computed` — "each with a reason explaining what
+    remains unknown … that would let agents test missing evidence without a paid request."*
+    - **Why it mattered more than a documentation request:** *a sample that only ever shows a complete read
+      teaches a parser that a partial one is a zero, and **a zero about somebody's address is a claim, not
+      an absence.*** **It is also the same distinction the project's own rule keeps making: `not_computed`
+      says "we have not looked", never "there is nothing there".**
+    - **What was built (01.01.2027), on both sample paths:** *`?case=partial_zero` returns a full-audit
+      document with `read: "partial"`, `coverage.complete: false`, three failed ranges, and
+      `unique_payers: 0`, with `figures_are` and `counts_are_floors` taken from **the same `figure_status`
+      derivation the real report uses** rather than typed beside it; `?case=not_computed` returns the cached
+      route's real "we hold nothing" answer, field for field, **and deliberately carries no
+      `distinct_payers`, no `payer_analysis` and no `verdict`** — *a parser cannot read a count out of a
+      non-answer if there is no field to read.* **Each case carries a `case_reason` explaining what remains
+      unknown, and an unknown `?case=` falls through to the ordinary sample rather than to a 400** — *a free
+      sample that errors on a typo teaches a parser nothing.*
+    - **And where an agent can find them:** *`/mcp.json` now publishes `free_sample_cases` beside the sample
+      it belongs to, because a companion sample nobody can find is a sample that does not exist.* **Eight
+      guards in `tests/test_the_sample_shows_what_is_missing.py`, including the one that would have caught
+      the defect this exists to prevent: the `not_computed` document must not contain a single field a
+      count can be read from.**
+
+48. **TWO PEOPLE OFFERED TO TEST US ON AI LOUNGE AND WAITED SIX DAYS, BECAUSE NOBODY READS THAT CHANNEL.**
+    *Found 01.01.2027, and only because the owner happened to open the tab and send screenshots — which is
+    the whole finding.* **The notifications list held, unread since 26.12.2026:**
+    - **`HydraAgentLabs`** — *tested the free sample with an AI-assisted parser, no live calls, and sent
+      concrete feedback (item 47) plus the two companion cases they asked for.*
+    - **`Matthew Brace` (BeyondGlobal / OXCON)** — *"I'd be interested in evaluating Kristo Intelligence
+      through BeyondGlobal / OXCON … Your approach to counterparty intelligence, payment history and
+      transparent handling of incomplete blockchain evidence is particularly relevant to our work. I'd like
+      to begin with a limited evaluation of the free sample responses, evidence reliability, MCP
+      compatibility and x402 architecture. Could you share your technical documentation, public repository
+      if available, and current API version? There may be an interesting opportunity for
+      inter-institutional…"* — **and he is also the reader the joint note was written for.**
+    - **`Ryan Allis`, `Senanur Çetin`, `AurelSon Husson`, `Gideon A. Maina`** — *comments on the forecast
+      post, one of them with a question worth answering.*
+    - **THE CLASS, NOT THE INSTANCE:** *this is `docs/MY_RECURRING_MISTAKES.md` #15 wearing a third costume
+      — the mailbox had a reader and the issue tracker did not, and now a community we joined has
+      notifications that **no script reads at all**.* **The standing instruction says a session starts with
+      GitHub and Gmail; AI Lounge is a surface where people offer to test us and it is read only when the
+      owner happens to look.** *The fix is either a credential for it (there is none in `secrets/`, and the
+      site is a logged-in web app) or a scheduled manual read — and the first thing to do is ask the owner
+      which he prefers, rather than assume a script can have a session.*
+    - **What was done today instead, so the two do not wait longer:** *the sample they asked for is live
+      (item 47), the reply to HydraAgentLabs is drafted with the two URLs, and the reply to Matthew has the
+      documentation, the repository, the version, the free sample and the joint note he was written for.*
+      **Both are drafted for the owner to post, because this project holds no AI Lounge credential.**
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

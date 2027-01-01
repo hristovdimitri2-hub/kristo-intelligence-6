@@ -270,7 +270,7 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2394
+SUITE_TESTS_PASSED = 2402
 SUITE_LAST_RUN = "2027-01-01"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2083,6 +2083,110 @@ def since_sample():
     })
 
 
+#: The missing-evidence cases this sample can show, asked for by a consumer by name (01.01.2027).
+_SAMPLE_CASES = ("partial_zero", "not_computed")
+
+
+def _sample_case_document(case, base_url, paid_path, cheap):
+    """One companion sample for one missing-evidence case, in the shape the real route returns.
+
+    **Built from the same `main._BAZAAR_OUTPUT_EXAMPLES` dicts the routes use and from the same
+    `figure_status` derivation the reports use** — *a sample that teaches a buyer a shape, a field or a
+    caveat the product no longer produces is worse than no sample, which is the defect this route's own
+    comment has recorded since December.*
+    """
+    from main import _BAZAAR_OUTPUT_EXAMPLES
+    from services.seller_audit import figure_status
+
+    if case == "not_computed":
+        # FIELD FOR FIELD from the real cached branch in `verify_seller` below: *a sample whose shape
+        # differs from the answer is a sample that lies to a parser.*
+        return {
+            "input": {
+                "type": "http", "method": "GET",
+                "queryParams": {"receiver": "Base address to audit (0x + 40 hex). Required.",
+                                "case": "partial_zero | not_computed — one of these two companion cases."},
+                "example_url": ("%s%s?case=not_computed&receiver="
+                                "0x1111111111111111111111111111111111111111" % (base_url, paid_path)),
+            },
+            "output_example": {
+                "ok": True,
+                "receiver": "0x1111111111111111111111111111111111111111",
+                "days": 7,
+                "read": "not_computed",
+                "served_from_cache": False,
+                "computed_at": None,
+                "message": ("No audit of this address is held right now, and this mode does not "
+                            "read the chain. Call the route without `cached=1` for a full audit."),
+                "would_cost": ("one full audit: 63 RPC requests over a 7-day window, measured "
+                               "13.12.2026 — which is why a per-payment check cannot do it"),
+            },
+            "paid_route": paid_path,
+            "case": "not_computed",
+            "case_reason": (
+                "THE ZERO IS OURS, NOT THE ADDRESS'S. `not_computed` means this service holds no audit of "
+                "that address and this mode does not read the chain — it is never a statement that the "
+                "address has no payers. An agent must treat it as UNKNOWN: retrying, escalating to the "
+                "full audit, or refusing to decide. A parser that maps it to 0 has invented evidence, "
+                "which is the one failure this route exists to make impossible."),
+            "disclaimer": _sample_disclaimer(paid_path),
+        }
+
+    # ── partial_zero: a partial read that happened to observe NOTHING ────────────────────────────────
+    label, note = figure_status("partial")
+    report = dict(_BAZAAR_OUTPUT_EXAMPLES["/api/v1/verify-seller"])
+    report.update({
+        "read": "partial",
+        "figures_are": label,
+        "figures_are_note": note,
+        "coverage": {"complete": False, "lookback_days": 7, "scanned_blocks": 81150,
+                     "failed_ranges": 3, "split_retries": 2},
+        "payer_analysis": {
+            "total_txs": 0,
+            "total_usdc": 0.0,
+            "unique_payers": 0,
+            "external_unique_payers": 0,
+            "known_verification_txs": 0,
+            "repeat_payers": 0,
+            "avg_check_usdc": 0.0,
+            "noise": {"large_txs": 0, "large_tx_count": 0},
+            "counts_are_floors": label == "floors",
+            "counts_are_floors_note": note,
+        },
+        "verdict": ("Partial read: part of the window could not be read, so the zero here is "
+                    "\"we have not finished looking\", never \"there are none\"."),
+        "served_from_cache": False,
+    })
+    report["notes"] = [
+        "Only incoming USDC transfers on Base to this exact address are read.",
+        "A `partial` read reports its figures as a floor, never as a zero — and a floor of zero is "
+        "not a zero.",
+        "`coverage.complete = false` is the field that says so; `figures_are` and "
+        "`payer_analysis.counts_are_floors` repeat it where the numbers are read.",
+    ]
+    return {
+        "input": {
+            "type": "http", "method": "GET",
+            "queryParams": {"receiver": "Base address to audit (0x + 40 hex). Required.",
+                            "case": "partial_zero | not_computed — one of these two companion cases."},
+            "example_url": ("%s%s?case=partial_zero&receiver="
+                            "0x1111111111111111111111111111111111111111" % (base_url, paid_path)),
+        },
+        "output_example": report,
+        "paid_route": paid_path,
+        "case": "partial_zero",
+        "case_reason": (
+            "A ZERO ON A PARTIAL READ IS NOT A ZERO. `coverage.complete = false` with three failed "
+            "ranges means the scan did not finish; `unique_payers: 0` is therefore the count of what was "
+            "READ, and the number of payers may be anything from zero upward. What remains unknown is "
+            "exactly the part of the window that could not be read — so the answer is `partial` with "
+            "`figures_are: \"floors\"`, and an agent should treat the figure as a lower bound rather than "
+            "as evidence of absence. This is the case a complete read can never show it, and the one a "
+            "parser is most likely to read as a clean zero."),
+        "disclaimer": _sample_disclaimer(paid_path),
+    }
+
+
 @discovery_bp.route("/api/v1/verify-seller/sample")
 @discovery_bp.route("/api/v1/verify-seller/cached/sample")
 def verify_seller_sample():
@@ -2092,6 +2196,15 @@ def verify_seller_sample():
     rules — `coverage.complete` false with a `partial` read — because a buyer
     needs to see that an incomplete read is published as incomplete before
     trusting a complete one.
+
+    **AND THE MISSING-EVIDENCE CASES, ASKED FOR BY NAME (01.01.2027).** *HydraAgentLabs tested this sample
+    with their own parser on 26.12.2026 and wrote that their main ambiguity was "how `coverage.complete =
+    true` coexists with `figures_are = floors`", asking for companion JSON for two cases — a partial read
+    that observed **zero** payers, and `not_computed` — "each with a reason explaining what remains
+    unknown", because that "would let agents test missing evidence without a paid request".* **A sample
+    that only ever shows a complete read teaches a parser that a partial one is a zero**, so both cases are
+    served from this route, chosen by `?case=`, built from the same example dicts the real routes use, and
+    carrying a reason rather than a decoration.
     """
     from services.seller_audit import MAX_AUDIT_DAYS, MIN_AUDIT_DAYS
     # THE SHAPE COMES FROM THE ONE SOURCE, NOT FROM A SECOND COPY OF IT. This route
@@ -2122,6 +2235,14 @@ def verify_seller_sample():
     # overquoting its own product by 10x, which is the exact defect the whaleflow sample had
     # (67%) and the reason the disclaimer is generated from the price map.**
     _cheap = request.path.rstrip("/").endswith("/cached/sample")
+    # ── ONE OF THE TWO MISSING-EVIDENCE CASES, when the caller names one (01.01.2027) ────────────────
+    # *An unknown value falls through to the ordinary sample rather than to an error: a free sample that
+    # 400s on a typo teaches a parser nothing and costs a buyer a round trip.*
+    _case = (request.args.get("case") or "").strip().lower().replace("-", "_")
+    if _case in _SAMPLE_CASES:
+        return jsonify(_sample_case_document(
+            _case, request.host_url.rstrip("/"),
+            "/api/v1/verify-seller/cached" if _cheap else "/api/v1/verify-seller", _cheap)), 200
     _paid_path = ("/api/v1/verify-seller/cached" if _cheap
                   else "/api/v1/verify-seller")
     _example = dict(_BAZAAR_OUTPUT_EXAMPLES[_paid_path])
@@ -5087,6 +5208,19 @@ def mcp_json():
                 "method": "GET",
                 "cost_usdc": _route_price("/api/v1/verify-seller/cached"),
                 "free_sample": f"{base_url}/api/v1/verify-seller/cached/sample",
+                # ── THE MISSING-EVIDENCE CASES, PUBLISHED WHERE AN AGENT LOOKS (01.01.2027) ──────────
+                # *A companion sample nobody can find is a sample that does not exist.* Asked for by
+                # HydraAgentLabs, who parsed the ordinary sample and could not tell how a partial read
+                # behaves — so both cases are named here, in the discovery document, beside the sample.
+                "free_sample_cases": {
+                    "partial_zero": (f"{base_url}/api/v1/verify-seller/cached/sample"
+                                     "?case=partial_zero&receiver=0x1111111111111111111111111111111111111111"),
+                    "not_computed": (f"{base_url}/api/v1/verify-seller/cached/sample"
+                                     "?case=not_computed&receiver=0x1111111111111111111111111111111111111111"),
+                    "note": ("A partial read that counted nothing, and an address we hold nothing for. "
+                             "The first is a floor and the second is our ignorance, and neither is a zero "
+                             "about the address — each carries a reason saying what remains unknown."),
+                },
                 "free_tier_eligible": bool(FREE_TIER_LIMIT),
                 "mcp_tool": None,
                 "note": ("a paid HTTP endpoint, not an MCP tool: pass ?receiver= and it "
