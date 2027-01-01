@@ -1413,6 +1413,27 @@ findings; they have been open for eight weeks and are carried here so they stop 
       excluding the half our nine rows are about.** *The reply says we will buy it when the half that matters
       is the half being tested: the same answer this project has now given three sellers, and the arithmetic
       is the reason rather than the work.*
+    - **AND THEN HE OFFERED THE TEST OF THE OTHER HALF, AND IT WAS ACCEPTED — 01.01.2027, 19:29.** *He
+      agreed with the argument about the $29 paid-call proof ("it verifies the half that has been checked
+      three times") and proposed instead, to run **once the six rules are implemented**, the following:*
+      **(1)** a paid call, then the same transaction requested again → the same body, no second charge;
+      **(2)** **we restart the service between their payment and their recovery → the body is still there**
+      — *the crash-survival test, and the one nobody has ever run;* **(3)** the same transaction on a
+      **different route** → rejected; **(4)** a transaction with nothing stored → said clearly, no further
+      charge; **(5)** settled/delivered/not-delivered correct in the aggregate. *The report carries every
+      transaction hash, request and response and is **publishable beside the recovery contract**; **$29 paid
+      only when the report is in our hands, and nothing at all if a check could not be performed.***
+      **Why the earlier no became a yes, in one line: the objection was never the price, it was the
+      coverage, and he changed the coverage.** *Three more checks were added from the other direction
+      (HumanMirror's): a crash after the effect but before the reply, a second crash before the effect, and a
+      stale-or-changed request — so the report tests a path rather than a single case.*
+      **And one thing was told to them unprompted, because it protects the integrity of their test:** *our
+      own deployments currently have a known degraded window of a few minutes after a boot, so a period after
+      the restart in which the service answers nothing is **our** defect under repair and not the recovery
+      path failing — and the report will say which of the two it was, with timestamps.*
+      **WHAT THIS MAKES OF THE WORK: the implementation now has an external party waiting to break it.** *The
+      sequencing is theirs and it is right — the rules are implemented and published first, then they book the
+      first run — so the next task in this file is no longer a proposal; it is owed.*
 
 47. **THE FREE SAMPLE NOW SHOWS WHAT MISSING EVIDENCE LOOKS LIKE — asked for by a consumer, built the
     same day.** *HydraAgentLabs parsed `/api/v1/verify-seller/cached/sample` with their own parser on

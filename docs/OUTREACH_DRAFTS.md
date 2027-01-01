@@ -7887,3 +7887,73 @@ their hashes, and your count of the unattributed calls is the last piece.
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DK. Sipiteno — the other half is the test, so the answer is yes (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who accepted our argument and then offered a test of the
+half that matters.
+**Subject:** `Yes — you changed what the test covers, and that changes the answer`
+
+**What he offered, and why the earlier refusal no longer applies.** *He agreed with our reasoning about the
+$29 paid-call proof — "it verifies the half that has been checked three times" — and then proposed the test
+of the other half, built on the six rules, to run once they are implemented:* **(1)** a paid call and then the
+same transaction requested again returns the same body with no second charge; **(2)** **we restart the Render
+service between their payment and their recovery, and the body is still there afterwards** — *the crash
+survival test;* **(3)** the same transaction on a **different route** is rejected; **(4)** a transaction with
+nothing stored says so clearly and charges nothing more; **(5)** settled / delivered / not-delivered show
+correctly in the aggregate. *The report carries every transaction hash, request and response, and is
+publishable beside the recovery contract. **$29, paid only when the report is in our hands, and nothing at
+all if they cannot perform a check.***
+
+**So the answer is yes, and the letter says why the earlier no became a yes:** *the objection was never the
+price, it was the coverage — and he changed the coverage.* **One sentence of honesty is added that he did not
+ask for:** *our own deploys currently have a known degraded window of a few minutes while the boot passes
+run, so a period after the restart in which the service is not ready is a defect of ours under repair and
+**not** the recovery path failing — and the report will say which it was rather than let it look like either.*
+
+**Register:** *the yes is in the first line and its reason is his own change to the offer; the five checks are
+accepted as the acceptance suite and three more from another direction are added to it; the sequencing is his
+own — it runs when the rules are published; and the payment terms are restated so there is no ambiguity.*
+**What it does not do:** *it does not accept a test before the implementation exists, does not ask for a
+discount, and does not let our own boot defect be mistaken for a failed recovery.*
+
+```
+Maryan,
+
+Yes. You changed what the test covers, and that changes the answer -- my objection was never the price, it
+was the coverage, and you have covered the half that matters.
+
+The five checks are accepted as the acceptance suite:
+
+1. A paid call, then the same transaction requested again: the same body, no second charge.
+2. A restart of our service between your payment and your recovery: the body is still there. This is the one
+   I care about most and the one nobody has ever tested.
+3. The same transaction on a different route: rejected.
+4. A transaction with nothing stored: said clearly, and no further charge.
+5. Settled / delivered / not-delivered correct in the aggregate.
+
+Three more come from another direction and belong in the same suite, so the report tests a path rather than a
+single case: a crash AFTER the downstream effect but before the reply; a second crash BEFORE the effect; and
+a retry carrying a stale or changed request. The last of those is the one most likely to be got wrong
+quietly.
+
+SEQUENCING, yours and I agree with it: the rules are implemented and published first, then you book the first
+run. Send the install guide whenever it is ready -- rule by rule as you described -- and I will mark each
+line where our own constraints disagree rather than quietly diverge from it.
+
+ONE THING I OWE YOU BEFORE THE RESTART, because it affects how to read the result. Our own deployments
+currently have a known defect: for a few minutes after a boot the service is not ready, and the passes that
+keep our aggregates are still running. That is ours and it is being repaired. So if you see a period after
+the restart in which the service answers nothing, it is not the recovery path failing -- and the report will
+say which of the two it was, with the timestamps, rather than let it look like a pass or a failure.
+
+ON THE MONEY: accepted as stated. Twenty-nine dollars when I have the report in my hands, nothing if any
+check could not be performed, and the report is publishable beside the recovery contract -- which is the part
+that makes it worth more than the contract on its own. A recovery somebody outside tried to break, and
+watched survive, is the only kind of evidence I would quote.
+
+And the last piece is yours: the count of the unattributed calls before 5 January.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
