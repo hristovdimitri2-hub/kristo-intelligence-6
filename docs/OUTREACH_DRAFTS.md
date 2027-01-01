@@ -8185,3 +8185,44 @@ And a happy New Year to you again — you have spent the first evening of it fin
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DQ. Sipiteno — the line, and it is the one they asked for (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondyuk, waiting for the single line.
+**Subject:** `Four gaps closed, two switches armed, one aged record seeded — name the day`
+
+**What the letter says, and nothing more.** *They asked for exactly one line, so they get it in the first
+sentence, followed by the four facts it stands on:* **the fingerprint is recorded with the settlement and
+compared on retrieval; "nothing stored" and "expired" answer 404 and 410 with `charged_now: false`; the daily
+aggregate is published at `/api/v1/settlements/daily` and shows 231 settled, 222 delivered, 9 not delivered;
+the two pause switches exist and are ours to arm; and the aged record is seeded on request through a
+token-protected route with the body left on disk past its horizon.** *Then the two facts they need to plan: the
+window is theirs to name, and the restarts are ours.*
+
+**Why the line is honest now and was not an hour ago.** *The five things were built earlier this evening but I
+would not send this until the deployed service could be checked rather than assumed* — **and it can: the
+aggregate answers on the live service with the nine historical failures in its `not_delivered` column, and the
+paywall still refuses an unpaid caller with 402.** *One thing is still red and it is not this: a published
+count of the test suite in README, which the CI environment collects differently from this machine. It is a
+number in a document, it touches no payment path, and the letter says so rather than hiding it.*
+
+```
+Maryan,
+
+Four gaps closed, two switches armed, one aged test record seeded. Name the day.
+
+What stands behind that line, so you can check it before you spend a morning:
+
+* the request fingerprint is recorded with the settlement and compared on retrieval — the same transaction with a changed query answers 409 request_mismatch and no body;
+* "nothing stored" answers 404 and a body past its horizon answers 410, both with charged_now: false and no payment challenge;
+* the daily aggregate is public at /api/v1/settlements/daily: as of this evening, 231 settled, 222 delivered, 9 not delivered — the nine are the historical failures this whole exchange exists for;
+* both pause switches exist, are armed by environment for one named route only, are bounded so a forgotten switch delays one request rather than the service, and are ours to arm and disable;
+* the aged record is one POST to a token-protected admin route: it writes a settlement and a body dated 31 days ago and LEAVES THE BODY ON DISK, so the boundary you proposed tests what it should — the horizon rather than the deletion job's last run.
+
+The window is yours to name: any day from 18:00 UTC, one hour apart, and the restarts are ours to perform. Send me the two timestamps and I will confirm the same afternoon.
+
+One thing I will not have you discover in the report: a published count of our own test suite in the README is currently failing our CI, because their environment collects a slightly different number of tests than this machine does. It touches no payment path — the aggregate above, the refusal above and the switches above are live and were checked on the deployed service — and I am fixing it in parallel rather than making you wait for a number in a document.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
