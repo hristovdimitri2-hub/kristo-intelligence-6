@@ -1616,6 +1616,44 @@ findings; they have been open for eight weeks and are carried here so they stop 
       the only thing owed — so the letter back is one short paragraph and nothing else.** *No run is proposed,
       no date is named until the five things exist.*
 
+50. **THE FULL SWEEP — inbox, promotions, spam and GitHub, 01.01.2027: what was hiding where.** *The owner's
+    instruction: "прочети цялата поща заедно с промоции, заедно със спам и заедно с GitHub, за да нямаме
+    изненади."* **Four things were hiding, and one of them was in our own tooling.**
+    - **HANDORA IS UNBLOCKED, AND WE SAT ON THE ANSWER FOR FOUR DAYS.** *Our issue #15 has their reply of
+      28.12.2026, and it removes the blocker we thought we had: **we do not need to own a domain** — the claim
+      file goes at `/.well-known/a2a-marketplace-claim.txt` **on the host that serves the endpoint**, so the
+      `onrender.com` address is enough; **listing is free** (no fee, no payment, no wallet signature); buyers
+      who come through Handora's router pay Handora, **and Handora pays us our full price**.* **So the work is
+      two steps and they are different people's:** *the owner registers at `gethandora.com/sell/x402`, and the
+      claim file is a free route on our side.* *Their links needed "www" in front, which is why the first
+      attempt looked broken.*
+    - **THE x402 FOUNDATION THREAD HAD AN UNANSWERED OFFER, AND WE HAD THE ONE THING WORTH SAYING.** *In
+      `x402-foundation/x402#4127` (98 comments, the Measurement & Trust workstream we are party to),
+      `DSHCorrectover` posted a status check on 31.12: the `verifier_absent` schema section has been sitting in
+      thread-only form since 26.11, and they offer to submit it as a PR — asking whether to land it now or with
+      draft-4.* **Not our call, and we said so — but we implemented exactly that distinction in production this
+      week**, *so comment `8289182196` contributes the evidence: `not_computed` ("we hold nothing" is a
+      statement about us, never a zero about the address) and `partial` with `figures_are: floors`, the lesson
+      that the state must be a **field the parser reads** rather than a paragraph, and the one review point
+      worth insisting on — **a verifier must not be able to report `absent` as a pass**, or the honest node and
+      the silent node look the same again.*
+    - **THE SPAM FOLDER HELD ONE PERSON-LOOKING LETTER, AND IT IS A PITCH RATHER THAN A COUNTERPARTY.** *Ravi
+      Kumar Rai, 31.12.2026, "IntentProof v1.0" — an MIT pre-signing firewall and receipt spec that names our
+      own GitHub work, with an attached "Enterprise Security Brief" and a **20% recurring USDC partner
+      programme**.* **Recorded so that a future reader does not mistake a referral fee for revenue**: *a cold
+      affiliate pitch with a PDF is not a party we are in correspondence with, and no reply is owed.*
+    - **AND OUR OWN READER OF THAT FOLDER WAS BROKEN.** *`scripts/read_spam.py` opened IMAP on `.env`'s
+      `SMTP_HOST` (`smtp.gmail.com`) and died with `socket.gaierror: getaddrinfo failed` — so the one script
+      whose entire purpose is to look where nobody looks could not open the folder at all.* **Fixed: it reads
+      `IMAP_HOST`, defaulting to `imap.gmail.com`, and it found the pitch above on its first successful run.**
+      *The same defect class as everything else in this file: **the failure was inside the tool, and the
+      reports it printed on the days it worked were worth nothing on the days it could not run.***
+    - **The other findings, listed so nothing is left implicit:** *two bounces, both for
+      `contact@pharoscortex.com` (the exact address read from the bounce — **the `pharosortex.com` in my own
+      note was wrong and the reminder is corrected**), still `421 4.4.2 failed temporarily` on the third
+      attempt; 63 messages in 24 hours of which 32 are bulk and none needs an answer; our issue #16 was last
+      spoken in by us, so nothing is owed there; and the Render receipt is a receipt.*
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

@@ -99,7 +99,15 @@ def main() -> int:
                 k, v = line.split("=", 1)
                 env[k.strip()] = v.strip().strip('"').strip("'")
 
-    M = imaplib.IMAP4_SSL(env.get("SMTP_HOST") or "imap.gmail.com")
+    # ── IMAP NEEDS AN IMAP HOST, AND THIS READ THE SMTP ONE (fixed 01.01.2027) ──────────────────────
+    # *The line below used to be `imaplib.IMAP4_SSL(env.get("SMTP_HOST") or "imap.gmail.com")`, and
+    # `.env` sets `SMTP_HOST=smtp.gmail.com` — so the mailbox reader asked the SMTP server for IMAP and
+    # died with `socket.gaierror: getaddrinfo failed`, on the one command whose whole purpose is to
+    # check that nothing has been filed away where nobody looks.* **A reader that cannot open the folder
+    # it exists to open is the same defect as a bounce nobody reads: the failure is inside the tool, and
+    # the report it prints on success is worth nothing on the days it cannot run.**
+    # `IMAP_HOST` is honoured first so a deployment can point it elsewhere without editing code.
+    M = imaplib.IMAP4_SSL(env.get("IMAP_HOST") or "imap.gmail.com")
     M.login(env["SMTP_USER"], env["SMTP_APP_PASSWORD"])
 
     folder = None
