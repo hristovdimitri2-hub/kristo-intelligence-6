@@ -1357,6 +1357,45 @@ findings; they have been open for eight weeks and are carried here so they stop 
       clicking and one environment variable per tool.** *And the daily watcher reminder set on 01.01.2027
       (10:30 Sofia) reports the first `source: glama` call that is not a test.*
 
+46. **THE RETRIEVAL CONTRACT: THREE INDEPENDENT SOURCES, ONE DESIGN, AND THE DECISION WE MADE.**
+    *Answered the same day, 01.01.2027 — Sipiteno by mail at 18:34 Sofia, HumanMirror on the OmniDome thread
+    (comment `8285698342`).*
+    - **WHERE THE THREE CAME FROM, none of them copying another.** *Our own ledger produced the problem:
+      **nine settled calls that were never delivered**, none ever claimed by the retry path.* **Sipiteno's
+      audit produced a four-part design for `/api/v1/signal`:** *keep the response body against the settling
+      transaction with its path and time; mark settled-without-a-body as settled, not delivered; on a retry
+      that shows the same settled transaction, return the stored body **without charging again**; and if
+      nothing was stored, say so plainly and never charge twice.* **HumanMirror produced the same contract
+      from the payments side and sharpened two things:** *the retrieval binds to an **original operation key,
+      method, route and canonical request digest**, the claim binds to the **original payment authorization**,
+      the response is **persisted before it is returned**, and — their sentence, which is the rule —*
+      **"a missing original result remains DELIVERY_UNKNOWN, not a reason to debit again."** *They also named
+      the acceptance cases, and they are better than the one we had: a crash **after** the effect but before
+      the reply; a second crash **before** the effect; and a stale-or-changed request — every one of them
+      ending with one effect and one debit.*
+    - **THE DECISION, and it is ours rather than either party's default:** *the body is retained **thirty
+      days**, bound to the transaction **and the route** (one payment must not fetch another route's answer),
+      while the settled/delivered indicator survives as a permanent aggregate.* **The thirty days are not a
+      compromise with a sample: they are the rule this project applied to its own rows on 31.12** — *raw rows
+      thirty days, the daily aggregate permanent — so the stored answer follows the row it belongs to and the
+      indicator follows the aggregate.* **And the honest half, said to both of them unprompted: the nine
+      historical answers are gone.** *Nothing was retained, nothing can be reconstructed, and the change is
+      forward-looking from the day it ships.* **Both parties' guarantees are also narrower than they first
+      sound, and HumanMirror says so in as many words: "a narrower guarantee than exactly-once business
+      writes across arbitrary external systems."** *That is the correct claim to make, and it is worth keeping
+      the wording.*
+    - **Both paid offers were declined on the arithmetic, not on the work:** *€79 / €299 from HumanMirror and
+      the $99 sprint from Sipiteno, against **$0.406 of lifetime external revenue** — seven hundred times,
+      for a gap nine settlements wide.* **What was offered in return instead:** *the retrieval contract as we
+      implement it, written out with its retention horizon and binding rules, plus the two pinned fixtures
+      (revision 5, `ccdfea67…`, 13 tests; `d307b3e9…`, 9 tests) which are public and re-runnable by anyone.*
+    - **What is left to build, and it is now specified rather than imagined:** *the store-and-retrieve path
+      for `/api/v1/signal` — body written against the settled transaction before the answer is returned, the
+      route in the binding, thirty days, the indicator permanent, a retry served from the store without a
+      second charge, and a plain sentence when the body is no longer retained.* **And the acceptance cases
+      above become the fixture, because a recovery contract that has never been shown to survive a crash is a
+      recovery contract nobody has tested.**
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

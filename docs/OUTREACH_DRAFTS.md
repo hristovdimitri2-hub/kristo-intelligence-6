@@ -7753,6 +7753,73 @@ the design while the one decision that is ours is named instead of absorbed.* **
 not defend the inference that was wrong, does not claim the fan-out test is fixed, and does not promise the
 storage design before deciding it.*
 
+## DI. Sipiteno — the retention period, decided, and it is our own rule (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who sent the free sample's design and one question with it.
+**Subject:** `The sample's design is accepted, and the thirty days are right for a reason of ours`
+
+**What he sent, and why it needed a decision rather than approval.** *His design for `/api/v1/signal` has four
+parts — keep the response body against the settling transaction with its path and time; mark settled without a
+body as **settled, not delivered**; on a retry that shows the same settled transaction, return the stored body
+**without charging again**; and if nothing was stored, say so plainly and never charge a second time.* **The
+open question was the retention period: his sample assumes thirty days, the same as our raw request rows, and
+he asked whether we want something else.**
+
+**The answer is thirty days, and not as a courtesy — it is the rule this project applied to its own rows on
+31.12:** *raw rows thirty days, the daily aggregate permanent. So the stored body follows the row it belongs
+to, and the settled/delivered indicator follows the aggregate and survives for ever.* **And the one thing that
+must be said rather than implied:** *the nine historical failures stay `DELIVERY_UNKNOWN` for ever, because
+nothing was retained for them and nothing can be reconstructed.* **The fix is forward-looking, and a letter
+that let him believe otherwise would be selling him a repair we cannot perform.**
+
+**Register:** *the decision comes first and its reason is our own published policy rather than his default; the
+four parts are accepted with one addition (retrieval bound to the transaction AND the route, so one payment
+cannot buy two products); and the unrecoverable nine are named by us before he asks.* **What it does not do:**
+*it does not ask for the paid sample, does not promise the nine back, and does not pretend that his period
+matching ours is an agreement — it is a decision with a reason.*
+
+```
+Maryan,
+
+The design is accepted as you wrote it, and the one question in it has an answer rather than a preference.
+
+THIRTY DAYS IS RIGHT, AND FOR A REASON OF OURS. On 31 December we changed what this service deletes: the raw
+request rows still go at thirty days, and the daily aggregate is now permanent. So the stored response body
+follows the row it belongs to and lives thirty days, and the settled / delivered / not-delivered indicator
+follows the aggregate and survives for ever. After thirty days a buyer can still see that a payment settled
+and whether it was delivered; what they can no longer retrieve is the body itself. That is the same rule we
+applied to our own data two days before your letter, so your assumption and our policy agree by accident --
+which is the useful kind of agreement, but it is our decision and not a default we accepted.
+
+Your four points, with one addition from us:
+
+1. Response body kept against the settling transaction, with the path and the time. Accepted.
+2. Settled with no body stored -> marked settled, not delivered. Accepted, and it is what our nine rows
+   should have said all along.
+3. The same settled transaction asking again -> the stored body returned, no second charge. Accepted.
+4. Nothing stored -> said plainly, and no second charge for a missing answer. Accepted.
+
+My addition: the retrieval is bound to the transaction AND to the route. A transaction that settled against
+/api/v1/signal must not be able to fetch the stored answer for a different route, or one payment buys two
+products.
+
+One thing that has to be said rather than implied: the nine historical failures stay unknown for ever.
+Nothing was retained for them and nothing can be reconstructed from what we have. The change is about every
+settlement from the day it ships, and I would rather you write that in your report than find it out later.
+
+Your re-read of our export matches ours exactly: 228 settled, 219 delivered, 9 not delivered, beside 63 of 63
+delivered since 29 November and the single external failure on 21 October, $0.003, which this design exists
+for. Nothing further is owed from us for the 5 January statement -- our half went on 1 January, the nine named
+with their hashes.
+
+On the terms: yes to the free sample, and agreed about the promotions. At $0.406 of external revenue a
+discount, a bonus or a paid group request would cost more than everything the market has paid us.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
+
+
 
 
 
