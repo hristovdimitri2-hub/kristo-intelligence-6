@@ -8152,3 +8152,36 @@ Everything else stands as agreed: one report, the eight checks in it, $29 when t
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DP. Sipiteno — one line, and what it will say (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who asked for a single line when the work is ready.
+**Subject:** `Yes — one line, and here is what it will say`
+
+**What he asked, and why the reply is one paragraph.** *He withdrew the 2 January run, settled the schedule at
+any day from 18:00 UTC, and asked only to be told, in one line, when the four gaps, both switches and an aged
+test record are ready.* **The question is a yes/no, so the answer is the first line, and the rest of the letter
+says what the line will contain so he is not waiting for something undefined.** *No date is proposed and no run
+is promised: naming a day before the five things exist is how the last one was cancelled.*
+
+**And the aged test record was his find, not ours.** *The marked guide said the thirty-day boundary cannot be
+reached on the live service. He answered that he cannot move our clock from outside — and offered the guide's
+other route, a test record whose settlement date is older than thirty days.* **So the boundary is testable
+after all, and the letter thanks him for it rather than letting it pass as our idea.**
+
+### THE LETTER (sent, English)
+
+```
+Yes — one line, and here is what it will say, so you know what you are waiting for:
+
+"Four gaps closed, two switches armed, one aged test record seeded. Name the day."
+
+The four gaps are the ones your guide found, the switches are ours to arm and to disable, and the aged record is the one your last letter added: a settlement older than thirty days, so that retrieval must answer response_expired on the live service. Thank you for that — I had written in the marked guide that the boundary cannot be reached live, and you found the way to reach it without touching our clock.
+
+Nothing tomorrow, then. I will send that line when the five things exist and not before, and the same afternoon you can confirm the day.
+
+And a happy New Year to you again — you have spent the first evening of it finding four defects in somebody else's service, which is a strange way to celebrate and a useful one.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```

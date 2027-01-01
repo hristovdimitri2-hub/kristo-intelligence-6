@@ -1597,6 +1597,24 @@ findings; they have been open for eight weeks and are carried here so they stop 
       effect** and one that pauses it **just after settlement and before the effect**, armed by us, disabled
       after the run, with our readiness times recorded beside the not-ready responses they observe.* **Their
       check 2 and checks 6–7 cannot be performed without them, and their guide says so plainly.**
+    - **THE RUN IS CANCELLED AND THE BALL IS OURS, 01.01.2027 21:12.** *Sipiteno withdrew the 2 January 10:00
+      UTC session in his own words — he would rather hand us a report we can attach to the recovery contract
+      "without worrying about what a reader might find" — and moved the whole thing behind **five** things
+      rather than four:* **G1–G4, both pause switches, and one more that this exchange produced:**
+      **A TEST RECORD WHOSE SETTLEMENT DATE IS OLDER THAN THIRTY DAYS**, *because the thirty-day boundary of
+      check 8 cannot be reached on the live service and he cannot move our clock from outside. Their guide
+      offers exactly that alternative and it is now a deliverable: a seeded settlement old enough that
+      retrieval must answer `response_expired`.*
+      **The schedule is settled: any day from 18:00 UTC, one hour apart, the same sequence** — *which is
+      20:00 Sofia, the only window the owner has* — **and he confirms the same afternoon once we name the
+      day.** **And the report will list our three declared differences as declared options rather than as
+      findings: the missing network in the store key, serving the answer when the store fails, and keeping the
+      payer address.** *That last one is the sentence to re-read before the run: a declared difference that
+      appears in an external report as a choice is worth more than one we quietly keep.*
+    - **What he asked for at the end, and it is one line:** *"when the four gaps, both switches and that test
+      record are ready, will you send me a single line to confirm it?"* **The answer is yes, and the answer is
+      the only thing owed — so the letter back is one short paragraph and nothing else.** *No run is proposed,
+      no date is named until the five things exist.*
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
