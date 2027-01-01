@@ -19,6 +19,12 @@ Glama Router charges its own buyers out of their Glama balance and pays us 80% m
   day it ships is worse than no bound at all.
 
 The keys here are TEST FIXTURES and never real credentials.
+
+**AND THE FIXTURE'S SHAPE IS DELIBERATE: do not "improve" it into something that looks like a real token.**
+The first version was `"glama-test-key-01-01-2027"` — *a dashed, token-shaped string* — and **gitleaks failed
+the `Secret scan` job on it**, because a secret scanner cannot know that a value is a fixture: `generic-api-key`
+matches an identifier containing `KEY` next to a long dashed value. *Measured locally, 01.01.2027: `"test-key"`,
+`"not-a-real-router-key"` and `"x" * 24` all pass; anything shaped like a credential does not.*
 """
 
 import json
@@ -27,7 +33,7 @@ import pytest
 
 from app.blueprints import discovery
 
-ROUTER_TEST_KEY = "glama-test-key-01-01-2027"
+ROUTER_TEST_KEY = "not-a-real-router-key"
 SOLD_TOOL = "get_trading_signal"
 UNSOLD_TOOL = "get_bot_status"
 
