@@ -1255,6 +1255,48 @@ findings; they have been open for eight weeks and are carried here so they stop 
       since September.** *Both replies are posted, both are in `docs/POSTED/`, and the next step is ours:
       decide the retention horizon for a paid payload and write it down as a decision with a date.*
 
+44. **GLAMA ROUTER: THE FIRST CHANNEL THAT SOLVES BOTH OF OUR PROBLEMS, AND THE KEY IT REQUIRES.**
+    *Announced in Glama's Discord on 31.12.2026 with an `@everyone` — which is the mention the owner was
+    notified about — and read on 01.01.2027 from `/router`, `/router/sell`, its FAQ and its
+    `/policies/router-seller-terms`.*
+    - **Why it is different from the two offers before it.** *o11 and Sipiteno bring reach and an audit;
+      the Router brings **buyers who already have a balance**: "buyers pay with their Glama balance, so they
+      don't need to sign up for your service".* **That is the exact blocker this project has been unable to
+      solve from its own side** — *no funded buyer wallet, and a crypto rail that asks a stranger to hold
+      USDC on Base before they can try anything.* **80% to the seller, monthly through Stripe, sales at
+      least 30 days old, amounts under $10 carried forward — and Bulgaria is in the payable country list.**
+    - **And its failure semantics are the ones we would have chosen.** *A call that fails, that returns
+      nothing, or that finds nothing on a standard tool **costs the buyer nothing and pays us nothing**;
+      our own test calls and calls from our own workspace are free too; and we may declare in our own words
+      which other answers are free, which an AI model then checks — with "not sure" landing on free.*
+      **The `settled`-but-never-delivered worry is handled in the buyer's favour by their design rather than
+      by our promise.**
+    - **What they require, verbatim: `GLAMA_KEY` on our server, `X-Glama-Key` on every paid call, and the
+      tools we sell must "turn down calls without it" — as a tool error (`isError: true`), never an ordinary
+      result, with the text "This tool is paid per call. Get it at …/tools/TOOL_NAME".** *Built exactly that
+      way (01.01.2027):* **`_is_glama_request()`** *(hmac compare, never logged, never echoed, never
+      `==`)*, the paywall treats a valid key as **already paid** and records the call with `source: glama`
+      so Router traffic is its own labelled number and never mixed with calls that came to us directly, and
+      the MCP dispatcher refuses the sold tool without the key while serving it with one — *by forwarding the
+      call to the route with the same header, so the answer a buyer gets through Glama is byte for byte the
+      answer a payer would have got.*
+    - **AND THE MECHANISM IS INERT UNTIL WE OPT IN, WHICH IS THE PART THAT MATTERS MOST.** *`GLAMA_SOLD_TOOLS`
+      is empty by default, so this code shipped without changing one thing for anybody: an empty set sells
+      nothing and refuses nothing.* **A bound that starts refusing a working tool the day it is deployed is
+      worse than no bound at all** — *the day a tool is listed with them is the day it starts asking for
+      their key, and not before.* **Ten guards in `tests/test_the_router_key_opens_one_door.py`, and two
+      refusals proven** *(`scripts/prove_the_router_guard_refuses.py`: nothing on sale = the code as it was;
+      a key that arrives and opens nothing).* **The proof's first run taught the lesson in its own file: it
+      counted an `AttributeError` from a mistyped test name as a refusal — an error is not a refusal, and
+      `refuses()` now accepts only an `AssertionError` from the guard itself.**
+    - **What is left, and it is one step each:** *the owner copies Glama's key into
+      `secrets/glama_router_key.txt` (never through the chat); I set `GLAMA_KEY` and
+      `GLAMA_SOLD_TOOLS=get_trading_signal` on Render and deploy; Glama clicks "Check my server"; then the
+      master toggle goes on and the tool is for sale.* **And one thing to tell them in the Discord thread
+      before it sells: our direct HTTP routes (`/api/v1/signal` and the rest) keep selling on x402 exactly
+      as they do now** — *the Router takes over the MCP tool path, not the API, and nobody should discover
+      that from a comparison later.*
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

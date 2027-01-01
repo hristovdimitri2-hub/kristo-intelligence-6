@@ -1548,6 +1548,41 @@ decide, because that is a retention question and not a courtesy.*
 
 ---
 
+## §FO — Glama Router: the mention, the key they require, and the one channel that brings its own buyers (01.01.2027)
+
+**The `@everyone` in Glama's Discord that the owner was notified about was a product launch, and it is the
+most concrete distribution this project has been offered.** *MCP Router: sellers choose tools and prices,
+keep **80%**, are paid monthly through Stripe for sales at least 30 days old, and — the part that matters —
+**"buyers pay with their Glama balance, so they don't need to sign up for your service."*** **That is the
+blocker this project could not solve from its own side:** *a stranger cannot try anything without first
+holding USDC on Base, and there is no funded buyer wallet.* **Bulgaria is in the payable list.** *A call that
+fails or returns nothing costs the buyer nothing and pays us nothing, and we may declare in our own words
+which other answers are free — so the `settled`-but-never-delivered problem is handled in the buyer's favour
+by their design rather than by our promise.*
+
+**Their requirement, built to the letter.** *`GLAMA_KEY` on our server, `X-Glama-Key` on every paid call,
+and the tools we sell must "turn down calls without it" — as a tool error (`isError: true`), never an
+ordinary result, with their own wording and the tool's name at the end.* **What went in:** `_is_glama_request()`
+*(hmac compared, never logged, never echoed)*; the paywall treats a valid key as already paid and records the
+call as `source: glama`; the MCP dispatcher refuses the sold tool without the key and serves it with one by
+forwarding to the route with the same header — *so a buyer through Glama gets byte for byte what a payer
+would have got.*
+
+**AND IT IS INERT UNTIL WE OPT IN, deliberately.** *`GLAMA_SOLD_TOOLS` is empty unless we put a tool up for
+sale there, so this shipped without changing one thing for anybody.* **A bound that starts refusing a working
+tool the day it deploys is worse than no bound at all** — *the day a tool is listed with them is the day it
+starts asking for their key.* **Ten guards, and two refusals proven** — *and the proof's first run counted an
+`AttributeError` from a mistyped test name as a refusal, which is the same defect the project keeps meeting
+in other clothes: **an error is not a refusal**, and `refuses()` now accepts only the guard's own assertion.*
+
+**One step each, and then it sells:** the owner copies Glama's key into `secrets/glama_router_key.txt` (never
+through the chat); I set `GLAMA_KEY` and `GLAMA_SOLD_TOOLS=get_trading_signal` on Render and deploy; Glama
+clicks "Check my server"; the master toggle goes on. **Before it sells, one thing must be said to them in the
+thread: our direct HTTP routes keep selling on x402 exactly as they do now** — *the Router takes the MCP tool
+path, not the API, and nobody should discover that from a comparison later.*
+
+---
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **What an auditor can check here without asking us anything.**

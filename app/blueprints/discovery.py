@@ -30,6 +30,30 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, Response, current_app, jsonify, request
 
+# ── GLAMA ROUTER: the tools we sell there, and the key that proves a call is one of its (01.01.2027) ──
+#
+# *Glama Router charges its own buyers out of their Glama balance and pays the seller 80% monthly, and it
+# sends `X-Glama-Key` with every call a buyer pays for.* Its requirement, in its own words: **"Have the tools
+# you sell check for it … Refuse the call if they differ, if the header is missing, or if `GLAMA_KEY` is not
+# set."**
+#
+# **OPT-IN BY ENVIRONMENT, DELIBERATELY.** *An empty `GLAMA_SOLD_TOOLS` sells nothing and enforces nothing,
+# so a missing key cannot turn a working tool into a refused one by accident* — the day a tool is listed with
+# them is the day it starts asking for their key, and not before.
+GLAMA_SOLD_TOOLS = frozenset(
+    name.strip() for name in (os.getenv("GLAMA_SOLD_TOOLS", "") or "").split(",") if name.strip())
+
+#: Where a refused caller is sent. *The template is Glama's own, from its seller instructions, and it is
+#: configurable because the seller slug in it is theirs to change and not ours to guess.*
+GLAMA_SELLER_TOOL_URL = ((os.getenv("GLAMA_SELLER_TOOL_URL", "") or "").strip()
+                         or "https://glama.ai/router/sellers/kristo-intelligence-base/tools/")
+if not GLAMA_SELLER_TOOL_URL.endswith("/"):
+    GLAMA_SELLER_TOOL_URL += "/"
+
+#: The refusal, with the tool's name at the end — Glama's wording, not a paraphrase of it.
+GLAMA_REFUSAL = "This tool is paid per call. Get it at %s%s"
+
+
 #: THE WALLET PROOF, AND WHY IT IS A SIGNATURE RATHER THAN THE ADDRESS (13.12.2026).
 #:
 #: SealKeeper's rule, quoted from their own page: *"Each entry of `ownershipProofs` is a signature over the
@@ -246,7 +270,7 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2384
+SUITE_TESTS_PASSED = 2394
 SUITE_LAST_RUN = "2027-01-01"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -3313,6 +3337,35 @@ def _mcp_dispatch(body):
                                 "error": {"code": -32602,
                                           "message": f"Unknown tool: {name}"}}
         x = tool.get("x402", {})
+        # ── A TOOL WE SELL THROUGH GLAMA ROUTER REFUSES EVERY CALL THAT IS NOT ONE OF ITS (01.01.2027) ──
+        #
+        # *Glama Router charges its own buyers out of their Glama balance, pays us 80% monthly, and sends
+        # `X-Glama-Key` with every call a buyer pays for.* Its requirement, verbatim: **"Have the tools you
+        # sell check for it … Refuse the call if they differ, if the header is missing, or if `GLAMA_KEY` is
+        # not set. Refuse with a tool error (`isError: true`), never with an ordinary result."**
+        #
+        # **WHY IT IS OPT-IN BY ENVIRONMENT.** `GLAMA_SOLD_TOOLS` is empty unless we put a tool up for sale
+        # there, so a missing key can never turn a working tool into a refused one by accident — *the day we
+        # list a tool is the day it starts asking for the Router's key, and not before.*
+        #
+        # **AND WHY THE REFUSAL IS A TOOL ERROR AND NOT A 402.** A 402 invites the caller to pay us, which
+        # is exactly what must NOT happen here: the Router has already charged the buyer, and a settlement
+        # on our chain would bill one call twice.
+        glama_ok = False
+        try:
+            from main import _is_glama_request
+            glama_ok = _is_glama_request()
+        except Exception:                                        # noqa: BLE001 — never break the tool
+            glama_ok = False
+        if name in GLAMA_SOLD_TOOLS and not glama_ok:
+            return "response", {
+                "jsonrpc": "2.0", "id": msg_id,
+                "result": {
+                    "content": [{"type": "text",
+                                 "text": GLAMA_REFUSAL % (GLAMA_SELLER_TOOL_URL, name)}],
+                    "isError": True,
+                },
+            }
         # A priced tool result is where an MCP agent decides whether it CAN pay,
         # and this one answered in prose plus a private `{"x402": ...}` shape. An
         # independent prober read that as `payment_terms_unreadable` (checked
@@ -3347,16 +3400,22 @@ def _mcp_dispatch(body):
 
             # Owner key (22.12.2026): forward to the HTTP route with the same
             # Authorization header; the paywall lets it through without settling.
+            #
+            # AND THE ROUTER'S KEY TAKES THE SAME ROAD (01.01.2027), with its own header rather than ours:
+            # *the paywall recognises `X-Glama-Key` and serves the route without settling, so the answer a
+            # buyer gets through Glama is byte for byte the answer the route would have given a payer.*
             from main import _is_owner_request
-            if _is_owner_request():
+            if _is_owner_request() or glama_ok:
                 query, problem = _mcp_forward_arguments(tool, params.get("arguments"))
                 if problem:
                     return "response", {"jsonrpc": "2.0", "id": msg_id,
                                         "error": {"code": -32602, "message": problem}}
                 from main import app as _app
+                forwarded = {"Authorization": request.headers.get("Authorization", "")}
+                if glama_ok:
+                    forwarded["X-Glama-Key"] = request.headers.get("X-Glama-Key", "")
                 with _app.test_client() as client:
-                    resp = client.get(path, query_string=query, headers={
-                        "Authorization": request.headers.get("Authorization", "")})
+                    resp = client.get(path, query_string=query, headers=forwarded)
                 # THE BODY IS READ WHATEVER THE STATUS, because the answer to show the owner is the
                 # one the route wrote -- and on the live service that answer arrives with a 503.
                 # *Reading it only on 200 was the first version of this fix, and it threw away the
@@ -3397,12 +3456,22 @@ def _mcp_dispatch(body):
                 # replaced with the truth rather than left to contradict the note beside it.
                 if "message" in detail:
                     detail["route_message"] = detail.pop("message")
-                detail["owner_call"] = True
                 detail["charged"] = False
-                detail["message"] = (
-                    "The owner key was accepted, so nothing is charged and no payment is expected. "
-                    "The route answered HTTP %s and this is its answer rather than a price."
-                    % resp.status_code)
+                detail["owner_call"] = bool(_is_owner_request())
+                # *Which credential opened the door decides which sentence is true.* A Router call is not
+                # the owner's: **it settles nothing on OUR chain because the Router already charged its
+                # buyer**, and telling it that "the owner key was accepted" would name a key it never sent.
+                if glama_ok and not detail["owner_call"]:
+                    detail["routed_by"] = "glama"
+                    detail["message"] = (
+                        "This call came through Glama Router with its key, so nothing is charged here and "
+                        "no payment is expected on our chain. The route answered HTTP %s and this is its "
+                        "answer rather than a price." % resp.status_code)
+                else:
+                    detail["message"] = (
+                        "The owner key was accepted, so nothing is charged and no payment is expected. "
+                        "The route answered HTTP %s and this is its answer rather than a price."
+                        % resp.status_code)
                 return "response", {
                     "jsonrpc": "2.0", "id": msg_id,
                     "result": {

@@ -4614,6 +4614,29 @@ def _is_owner_request() -> bool:
     return bool(supplied) and hmac.compare_digest(supplied, configured)
 
 
+def _is_glama_request() -> bool:
+    """True when the request carries Glama Router's `X-Glama-Key` and it matches `GLAMA_KEY`.
+
+    **WHY A SECOND CREDENTIAL RATHER THAN THE OWNER'S (01.01.2027).** *Glama Router sells calls to MCP
+    tools: it charges its own buyers out of their Glama balance, pays the seller 80% monthly, and sends
+    this header with every call a buyer pays for.* Its own requirement, in its own words: **"the tools you
+    sell have to turn down calls without it"** — because otherwise a buyer can walk around the Router and
+    call us directly for nothing.
+
+    **What this key is NOT:** it is not a payment and it is not a sale. *A call carrying it settles
+    nothing on chain*, so it is neither revenue nor a free-tier slot, and `g.x402_glama_call` records the
+    distinction rather than leaving it to be inferred from a header later.
+
+    `hmac.compare_digest` and a boolean out: **the value is never logged, never echoed and never compared
+    with `==`.**
+    """
+    configured = (os.getenv("GLAMA_KEY", "") or "").strip()
+    if not configured:
+        return False
+    supplied = (request.headers.get("X-Glama-Key", "") or "").strip()
+    return bool(supplied) and hmac.compare_digest(supplied, configured)
+
+
 #: Session key for the one-click operator view of the sales table.
 _OPERATOR_VIEW_KEY = "operator_view"
 
@@ -5387,9 +5410,16 @@ def _capture_live_request(response):
     # paid-route denominator read that table.
     if g.get("x402_owner_call"):
         return response
+    # A ROUTED CALL IS DEMAND, AND IT GETS ITS OWN NAME (01.01.2027). *Glama Router's calls come from a
+    # real buyer whose balance the Router charged — so unlike the owner's own probes they ARE traffic and
+    # they belong in the ledger.* **But they must never be mixed with calls that came to us directly:**
+    # the Router pays us 80% monthly and we have no on-chain settlement to point at, so a reader has to be
+    # able to tell the two apart or our own settlement counts become an inference. `source` is the field
+    # that already distinguishes api/web/telegram, so the label goes there.
+    routed = "glama" if g.get("x402_glama_call") else ""
     try:
         path = request.path
-        source = "telegram" if path == "/api/telegram-webhook" else "api" if path.startswith("/api/") else "web"
+        source = routed or ("telegram" if path == "/api/telegram-webhook" else "api" if path.startswith("/api/") else "web")
         with _lock:
             _live_request_log.append(
                 {
@@ -8613,6 +8643,17 @@ def _x402_paywall():
     # Owner key (22.12.2026): served free, never settled, never a sale or free-tier slot.
     if _is_owner_request():
         g.x402_owner_call = True
+        return None
+
+    # Glama Router's key (01.01.2027): ITS buyers are already charged, by it, out of their Glama balance,
+    # and it pays us 80% monthly. **So a call it makes on a buyer's behalf must not ALSO settle on
+    # chain** — that would bill one call twice and put a sale in our ledger that the Router has already
+    # counted, which is the exact mixing this project refuses to do anywhere else.
+    #
+    # *Recorded separately from the owner's bypass on purpose:* the owner's key is ours and this one
+    # belongs to a third party, and a reader of the request log has to be able to tell them apart.
+    if _is_glama_request():
+        g.x402_glama_call = True
         return None
 
     # Always-free endpoints — no paywall
