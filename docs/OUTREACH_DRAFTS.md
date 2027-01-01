@@ -7957,3 +7957,69 @@ And the last piece is yours: the count of the unattributed calls before 5 Januar
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DL. Sipiteno — the six rules are live, and they were proved with our own money first (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who is waiting to book the first run.
+**Subject:** `The six rules are live — and one of your five checks has already passed, with our money`
+
+**What happened, in the order it happened.** *The six rules were implemented and then **proved on the live
+service with our own wallet before an outsider saw them**, because a recovery path whose first attempt is
+somebody else's test is a recovery path nobody has tried.* **One real x402 payment of $0.01 on
+`/api/v1/signal` (challenge 0.52 s, payment 4.28 s, 3,185 bytes delivered), then the same transaction again:
+the live service returned the byte-identical body with `x-stored-answer: true`, `x-stored-at` naming the
+instant the answer was kept, and `x-stored-for-tx` naming the settlement.** *The durable rows agree to the
+millisecond — consumed 18:34:33.471, delivered 18:34:34.320, stored 18:34:34.325 — and the same transaction
+against a different route is refused, so one payment cannot fetch two products.* **That is their check 1 and
+half of their check 3, done before they were asked to spend anything.**
+
+**And the one check that needs both of us is check 2, the restart.** *So the letter says how it will work
+rather than leaving it to be discovered: they make the paid call, they tell us the transaction hash, we
+restart the service on a named minute, and they ask again.* **The letter repeats the honest warning about our
+own boot window, so a few minutes of not-ready is not read as a broken recovery.** *Delivery: the $29 when the
+report is in our hands, nothing if a check cannot be run.*
+
+**Register:** *the proof leads, because it is the thing that changes what their test is worth; the
+coordination for the restart is spelled out because a test that needs two parties must not depend on one of
+them guessing; and nothing is claimed about the checks that have not been run.* **What it does not do:** *it
+does not claim their five checks are passed, does not ask for a discount, and does not hide that our own boot
+defect may appear inside their window.*
+
+```
+Maryan,
+
+The six rules are live, and I proved the most important of your checks with my own money before asking you to
+spend any of yours.
+
+ONE REAL PAID CALL, THEN THE SAME TRANSACTION AGAIN. $0.01 on /api/v1/signal from our own demo buyer wallet
+(challenge 0.52s, payment 4.28s, 3,185 bytes delivered), and then the identical request repeated. The service
+returned the byte-identical body -- sha256 09ac7b6d79f4f7cf in both the store and the response -- with these
+three headers:
+
+  x-stored-answer: true
+  x-stored-at:     2027-01-01T18:34:34.325100+00:00
+  x-stored-for-tx: 0x19ef3c35fa6e421355696045b12a10630f1702ddb804532db84a9d37122ad9d2
+
+The durable rows agree to the millisecond: the settlement was consumed at 18:34:33.471, stamped delivered at
+18:34:34.320, and the answer was written at 18:34:34.325 -- the same instant, because the answer is kept in
+the delivery branch and nowhere else. The same transaction against a DIFFERENT route is refused (401, not the
+other route's answer), and a caller with no payment still gets 402, so nothing stored leaks. That is your
+check 1, and the route half of your check 3, already passing.
+
+CHECK 2, THE RESTART, NEEDS BOTH OF US, so here is how it should work rather than leaving it to be guessed:
+you make the paid call, you send me the transaction hash, I restart the service at a minute we agree, and you
+ask again with the same transaction. The answer must still be there, byte for byte.
+
+And the warning I owe you before that, because it protects the integrity of your test: our own deployments
+currently have a known defect in which the service is not ready for a few minutes after a boot. If your
+recovery lands inside that window you will see nothing answered for a while -- that is OUR defect under
+repair, not the recovery failing, and I will annotate the timestamps in your report so nobody has to guess
+which of the two it was.
+
+THE TERMS ARE AS AGREED: $29 when the report is in my hands, nothing if any check cannot be performed, and the
+report is publishable beside the recovery contract. Tell me when you want to run it; I will keep the window
+free.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
