@@ -1420,6 +1420,21 @@ findings; they have been open for eight weeks and are carried here so they stop 
       guards in `tests/test_the_sample_shows_what_is_missing.py`, including the one that would have caught
       the defect this exists to prevent: the `not_computed` document must not contain a single field a
       count can be read from.**
+    - **AND THEIR QUESTION FOUND A SECOND, REAL DEFECT — in the product rather than in the sample.** *They
+      wrote that their "main ambiguity was how `coverage.complete=true` coexists with `figures_are=floors`",
+      and the honest answer is that the two cannot coexist:* **`figures_are` is written by one function,
+      `stamp_figure_status` -> `figure_status`, whose branches are `failed` / `partial` / everything else —
+      so the word `"cached"` fell into the default and a cached verdict was stamped `complete` no matter
+      what the audit behind it had actually managed to read.** *The sample and the product disagreed about
+      the same field, which is the exact defect the sample route's own comment has warned about since
+      December.* **Fixed in both directions, 01.01.2027:** *a cached report is now qualified **by its own
+      coverage** (`complete`, `partial`, or `unknown` when it does not say — and "unknown" carries its own
+      note rather than borrowing the one written for a failed chain read), and the two hand-written examples
+      that contradicted their own coverage were corrected.* **The guard is deliberately broad and found the
+      second instance itself:** *every published example must agree with its own `coverage` — the cached
+      sample was one, `/api/v1/receiver-check` was the other, and a narrow guard would have missed it.*
+      **Six guards in `tests/test_a_cached_verdict_is_qualified_by_its_coverage.py`.** *A caveat that rides on
+      a default branch is a caveat nobody decided.*
 
 48. **TWO PEOPLE OFFERED TO TEST US ON AI LOUNGE AND WAITED SIX DAYS, BECAUSE NOBODY READS THAT CHANNEL.**
     *Found 01.01.2027, and only because the owner happened to open the tab and send screenshots — which is

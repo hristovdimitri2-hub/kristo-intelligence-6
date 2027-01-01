@@ -3053,7 +3053,14 @@ _BAZAAR_OUTPUT_EXAMPLES = {
         "distinct_agents_challenged": 214,
         "repeat_payers": 2,
         "coverage": {"lookback_days": 30, "complete": True},
-        "figures_are": "floors",
+        # "COMPLETE", NOT "floors" — THE SECOND INSTANCE OF ONE DEFECT (01.01.2027). *The broad guard
+        # written for the cached sample found this example contradicting its own coverage in the same way:
+        # `figures_are` is written by ONE function, `stamp_figure_status` -> `figure_status`, whose
+        # meaning is "was the window read end to end" — so a complete read cannot be labelled a floor,
+        # and an example that says otherwise teaches a buyer to expect a contradiction from the product.*
+        # **The six `cannot_claim` lines below are where the limits of a payer count belong.**
+        "figures_are": "complete",
+        "figures_are_note": ("The whole window was read, so these figures are totals for this window."),
         "payers": [
             {"address": "0x2222222222222222222222222222222222222222", "transfers": 7,
              "usdc": 0.075, "class": "relayer", "outgoing": 21687, "destinations": 1687},
@@ -3228,7 +3235,15 @@ _BAZAAR_OUTPUT_EXAMPLES = {
         "distinct_agents_delivered": 163,
         "repeat_payers": 2,
         "coverage": {"lookback_days": 7, "complete": True},
-        "figures_are": "floors",
+        # "COMPLETE", NOT "floors" — AND A CONSUMER IS WHY (01.01.2027). *This example carried
+        # `figures_are: "floors"` beside `coverage.complete: true`, and HydraAgentLabs asked how the two
+        # can coexist. They cannot: the pair was our own inconsistency, and it was worse than a confusing
+        # sample — a real cached answer was stamped by `figure_status`, whose default branch turned the
+        # word "cached" into "complete" whatever the stored audit had read.* **The rule now: a cached
+        # verdict is qualified by the coverage of the audit that produced it.** With `complete: true`
+        # here, the honest label is "complete" and the note is the one `figure_status` writes for it.
+        "figures_are": "complete",
+        "figures_are_note": ("The whole window was read, so these figures are totals for this window."),
         "note": ("A cached verdict, served without reading the chain. When nothing is cached the "
                  "same route answers read='not_computed', which is a statement about us and "
                  "never a zero about the address. Call /api/v1/verify-seller for the full $0.05 "

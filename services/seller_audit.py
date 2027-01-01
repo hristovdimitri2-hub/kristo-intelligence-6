@@ -202,7 +202,7 @@ def stamp_figure_status(report: dict) -> dict:
     exactly the answers that were produced before we learned to write it** — the same
     replay defect the arbitrage rows had, in a different route.
     """
-    label, note = figure_status(str(report.get("read") or "failed"))
+    label, note = figure_status_for(report)
     report["figures_are"] = label
     report["figures_are_note"] = note
     analysis = report.get("payer_analysis")
@@ -210,6 +210,33 @@ def stamp_figure_status(report: dict) -> dict:
         analysis["counts_are_floors"] = label == "floors"
         analysis["counts_are_floors_note"] = note
     return report
+
+
+def figure_status_for(report: dict) -> tuple:
+    """(`figures_are`, note) for a WHOLE report, which is not the same as for its `read` alone.
+
+    **A CACHED VERDICT IS NOT A READ.** *Its numbers are the totals of the audit that produced it, so
+    what qualifies them is **that audit's coverage** — not the fact that we served it from a cache, and
+    not the word "cached", which fell through `figure_status`'s default branch and was therefore stamped
+    `complete` whatever the stored audit had actually managed to read.*
+
+    **Reported by a consumer, 01.01.2027.** *HydraAgentLabs parsed the free sample and asked "how
+    `coverage.complete=true` coexists with `figures_are=floors`" — and the honest answer is that the
+    sample and the product disagreed about the same field: the sample showed that pair, and a cached
+    answer would have been stamped `complete` by accident.* **A caveat that rides on a default branch is
+    a caveat nobody decided.** So a cached report is qualified by its own coverage, and a cached report
+    that does not say whether its window was read end to end is qualified `unknown` — *"we cannot say"*
+    is the truth there, and *"totals"* would be a guess.
+    """
+    read = str(report.get("read") or "failed")
+    if read != "cached":
+        return figure_status(read)
+    coverage = report.get("coverage")
+    if isinstance(coverage, dict) and "complete" in coverage:
+        return figure_status("complete" if coverage.get("complete") else "partial")
+    return ("unknown",
+            "This verdict came from a cache and does not say whether the window it covers was read end "
+            "to end, so its figures cannot be called totals and must be read as a floor at best.")
 
 
 #: WHAT THE DIGEST IS OVER, WRITTEN DOWN BESIDE THE DIGEST RATHER THAN LEFT TO BE INFERRED.
