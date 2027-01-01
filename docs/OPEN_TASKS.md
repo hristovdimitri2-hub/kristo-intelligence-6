@@ -1188,6 +1188,19 @@ findings; they have been open for eight weeks and are carried here so they stop 
       08:20Z reading showed nothing blocked, but it was four minutes in).* **Until it is named, every deploy
       costs five minutes in which a buyer's payment cannot be recorded — which is the same class of failure
       the delivery statement to Sipiteno was about.**
+    - **WHAT THE FIRST SAMPLING PASS ACTUALLY SHOWED, written down because a ruled-out cause is a result.**
+      *`scripts/watch_the_boot_window.py` ran through the deploy of `aadf524` and sampled `pg_stat_activity`
+      every round trip. The long statements on the server were **the board's own aggregate** —
+      `SELECT path, SUM(CASE WHEN status_code = 402 …)` — running **10.2 s, 16.5 s and 19.9 s**, up to four
+      copies at once.* **That is the snapshot's PRIVATE link, whose allowance is
+      `REQUEST_SNAPSHOT_STATEMENT_TIMEOUT_MS` = 300 000 ms, so 302 seconds finally has a number with a
+      plausible owner.** *And sessions were seen `idle in transaction` whose last statement was
+      `INSERT INTO dashboard_meta … ON CONFLICT (key) DO UPDATE` — the statement every heartbeat publishes —
+      which looked like the mechanism until it was tested:* **`current_setting('idle_in_transaction_session_timeout')`
+      is `0`, i.e. DISABLED, `pg_blocking_pids()` was empty at every sample, and the server's own
+      `tcp_keepalives_idle` is 300** — *the one honest coincidence left in the picture.* **So the boot window
+      is still unnamed, and what is no longer true is that nobody has looked: the next deploy answers it and
+      the instrument is committed.**
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
