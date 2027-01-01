@@ -78,17 +78,23 @@ two of those are reverted receipts that moved no money, which leaves two.* **Sta
 theirs, because a miss rate over a seller's own canary traffic is a defect of the book rather than a
 delivery failure.**
 
-### Sipiteno — *awaiting their v3 numbers*
+### Sipiteno — *their own book, in their words, sent 31.12.2026*
 
-```
-window      first settlement 2026-12-08, bounded by their ledger's start
-headline    793 settlements, $2.01
-            -> 481 their own probe wallet
-            ->  87 a catalogue's canary wallet
-            -> 209 one wallet traced one hop back (the relayer)
-            ->  16 settlements, about $0.12, from 6 external wallets
-external miss rate   ZERO
-```
+**THEIR PARAGRAPH, NOT OUR SUMMARY OF IT.** *Sipiteno asked on 01.01.2027 that this column be filled with a
+paragraph from their own letter rather than with our reading of their numbers, and it is printed exactly as
+they wrote it — because a joint note whose second half is paraphrased by the first party is not joint.*
+
+> **Our own book, base window 19–27 December: 12 candidate settlements, 0.075 USDC, 7 wallets. Of these, 5
+> settlements and 0.058 USDC are catalogue test crawlers under their own published policy, excluded. The rest
+> are automation or probable researchers, plus one unknown call of 0.005. Verified external customer: 0
+> proven. Repeat payer: 0 proven. Our own canary and the funding are excluded, never counted as revenue.**
+
+**AND THEIR INSTRUCTION ABOUT THE TWO INSTRUMENTS, WHICH IS THE PART A READER COULD OTHERWISE CONFLATE:**
+*"the measurements I sent with the guide refer to the receivers, so keep both instruments separate."* **So
+this note carries two different measurements from Sipiteno and they are not comparable:** *the paragraph above
+is **their own book** (their receiver, their settlements), and the table below is **their independent read of
+our receivers**.* **One is a seller measuring himself; the other is a seller measuring us.** *Printing them in
+one table would be the single most misleading thing this document could do.*
 
 ### Sipiteno's independent read of OUR receivers — *as sent to us on 01.01.2027*
 

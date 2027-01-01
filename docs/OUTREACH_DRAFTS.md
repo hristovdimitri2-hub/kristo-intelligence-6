@@ -8113,3 +8113,42 @@ When the four gaps are closed I will tell you — and then the first run is your
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DO. Sipiteno — the hour, and the four gaps that come before the run (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who proposed the Recovery Proof for 02.01 at 10:00 UTC.
+**Subject:** `Happy New Year — and two things before a run: the hour, and four gaps still open`
+
+**What he proposed, and the two things wrong with it.** *The Recovery Proof on 2 January at 10:00 UTC, with our
+restarts at 10:30 and 11:00 — a clean proposal that arrived **before** the marked guide did* (his letter at
+18:55 UTC, ours at 19:04) *, so he could not have known that four gaps are still open and that the two test
+switches do not exist yet.* **And 10:00 UTC is 12:00 in Sofia, in the middle of the owner's working day, when
+he can only give this project time after 20:00 — so the letter offers 18:00 UTC onward, or another day.**
+
+**The letter's two parts, in the order that matters.** *First the hour, then the harder point: a run tomorrow
+morning would exercise the behaviour we already know is incomplete, and the four gaps are named in the marked
+guide with what we will do about each.* **The switches are ours rather than theirs — their own guide says so in
+the run section — and the letter repeats it so that neither side waits for the other to build them.** *And the
+joint note now carries their paragraph verbatim, with their instruction that their own book and their read of
+our receivers are two instruments which must not be merged.*
+
+### THE LETTER (sent, English)
+
+```
+Happy New Year, Maryan — and no apology needed for the greeting, but one is still owed for the hours, so there it is.
+
+Two things before we run, and the first is more important than the hour.
+
+1. THE FOUR GAPS ARE STILL OPEN. My marked copy of your guide went out about ten minutes after your letter, so you had not seen it: it found four things we have not built — no request fingerprint (on a parameterised route, one payment could retrieve another receiver's answer), "nothing stored" and "expired" answering as an invalid proof, no daily settled/delivered/not-delivered aggregate, and our declared alias routes keyed as different paths. I would rather close those before you spend a morning measuring behaviour I already know is incomplete. I will tell you the moment they are closed.
+
+2. THE TWO TEST SWITCHES ARE OURS TO BUILD, NOT YOURS. Your guide's run section says so and I want it said twice so neither of us waits for the other: the pause just after the effect and the pause just after settlement are test-only switches we arm and disable, and they do not exist yet either. They will exist before the run.
+
+3. THE HOUR. 10:00 UTC is 12:00 here and that is inside our working day — this project gets its hours in the evening or not at all. So: 18:00 UTC onward works for us on any day (that is 20:00 our time), or pick another day entirely. Your sequence can keep its shape, one hour apart on whatever day you choose. If a shorter window suits you better, tell me and I will fit it.
+
+ON THE JOINT NOTE: your paragraph is in, verbatim, with your window and your exclusions exactly as you wrote them — and your instruction is in with it, that your own book and your read of our receivers are two instruments, printed separately and never merged into one table. Matthew Brace asked about this column today and it is the paragraph he will read.
+
+Everything else stands as agreed: one report, the eight checks in it, $29 when the report is in my hands, and nothing if a check cannot be performed.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
