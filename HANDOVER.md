@@ -1467,6 +1467,52 @@ which is the entire purpose of the change that failed twice on its way here.*
 
 ---
 
+## §FM — The night the service was degraded, and the socket that died while the instance was frozen (01.01.2027)
+
+**Read from `/health` before anything else on the first morning of 2027:** `status: degraded`,
+`database.ready: false`, the chain monitor's last tick **15.3 hours old**, both rollups serving their "never
+been recorded" fallbacks, and `/api/v1/settlements/export` answering **503**. *The settlement statement owed
+to Sipiteno is read from that export, so the outage and the letter were the same morning's work.*
+
+**Everything that was NOT the cause, ruled out with a reading rather than a guess.** *The database was up and
+reachable from the job path the whole time:* the `dashboard_meta` rows written at 16:56:34Z were read back
+intact, `request_log_daily` still held its 7,051 buckets and 1,136,865 calls, and `pg_stat_activity` showed
+**8 of 103 connections used, nothing running longer than 5 seconds, and nothing blocked**. *And the rollups
+were not the cause either: `request_log_rollup_error` was empty and `request_log_retention_removed` = 156,
+both stamped 16:56:34–35Z — the boot pass after the last deploy had worked.*
+
+**What it was:** `shared Postgres link busy for 2s; holder=blockchain-monitor held=272s` — one thread holding
+the one shared link, the duration growing, with the server showing no statement of that age. *The instance had
+been suspended overnight, and on resume the monitor's first durable write went into a socket that had died
+during the freeze.* **Keepalives (30/10/3) and `tcp_user_timeout` (15 s) were already set and did not help:
+a peer that acknowledges packets while the query reply is lost is indistinguishable from a healthy one — and
+no server-side `statement_timeout` can fire on a statement the server never received.**
+
+**A restart did not fix it; a deploy did.** *`POST /v1/services/{id}/restart` answered 200 and produced no
+boot — no "Background threads started" after 16:50Z, and the same wedged process kept answering with the same
+frozen monitor.* Forcing a deploy made a fresh process and `/health` returned to `ok` with
+`database.ready: true` inside ninety seconds. **The lesson for the next outage is in the log and not in the
+API's status code: a restart that leaves no boot line did not happen.**
+
+**The fix is "do not trust a link that has not been used for a long time"** — *not "detect the dead socket",
+because the measurement above says that cannot be done reliably.* `PG_IDLE_RECONNECT_SECONDS` (300) discards
+a link idle past the bound before it is handed to a caller, so the first caller after a resume pays one
+reconnect instead of a hang. *The rebuild is skipped while the statement lock is held, so a connection another
+thread is executing on is never closed underneath it; the old socket goes to a daemon thread because `close()`
+on such a socket can itself block; and `_run` stamps the link as used on every statement, or a link serving a
+poll every 45 seconds would look idle after five minutes and be rebuilt for nothing.* **Four guards, and
+`scripts/prove_the_link_guard_refuses.py` puts the shipped body back — `closed` and `broken` only — and
+requires the guard to go red: two refusals observed.**
+
+**And the limit of that fix, stated rather than implied:** *if a statement is already hung on a dead socket,
+the rebuild cannot help — the hung holder still owns the lock.* **What clears that case is a hold bound with
+a way to break the read, and `socket.shutdown()` on a duplicated descriptor is the only primitive that
+reliably unblocks a reader on a socket whose peer has gone** — `Connection.close()` is not it, which is why it
+is written down as the next step rather than pretended to be done. *The same outage also produced the morning's
+second piece of work: the statement to Sipiteno, whose export had been unavailable for fifteen hours.*
+
+---
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **What an auditor can check here without asking us anything.**

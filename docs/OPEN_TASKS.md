@@ -1100,6 +1100,47 @@ findings; they have been open for eight weeks and are carried here so they stop 
     recurring USDC to referrers, so if a correspondent ever recommends this product to us, that is the
     context in which the recommendation was made.**
 
+41. **THE SERVICE SPENT THE NIGHT DEGRADED, AND THE CAUSE WAS A SOCKET THAT DIED WHILE THE INSTANCE WAS
+    FROZEN.** *Found on 01.01.2027 by reading `/health` before doing anything else, which is what the
+    standing instruction is for: `status: degraded`, `database.ready: false`, the chain monitor's last tick
+    15.3 hours old, `rollup` and `retention` both serving their "never been recorded" fallbacks, and
+    `/api/v1/settlements/export` answering **503**.*
+    - **What it was NOT, each ruled out with a reading rather than a guess.** *The database was up and
+      reachable from the job path the whole time* — the `dashboard_meta` rows written at 16:56:34Z that
+      morning were read back intact, `request_log_daily` still held 7,051 buckets / 1,136,865 calls, and
+      `pg_stat_activity` showed **8 of 103 connections used, nothing running for more than 5 seconds, and
+      nothing blocked**. *It was not the rollup either: `request_log_rollup_error` was empty and
+      `request_log_retention_removed` = 156, both stamped 16:56:34–35Z — the boot pass after the last deploy
+      had worked.*
+    - **What it was:** `shared Postgres link busy for 2s; holder=blockchain-monitor held=272s` — one thread
+      holding the one shared link, growing, with the server showing no statement of its age. *The instance
+      had been suspended overnight; on resume the monitor's first durable write went into a socket that had
+      died during the freeze, and the client waited for a reply that no one was going to send.* **Keepalives
+      (30/10/3) and `tcp_user_timeout` (15 s) were already set and did not help: a peer that acknowledges
+      packets while the query reply is lost looks exactly like a healthy socket.** *And no server-side
+      `statement_timeout` can fire on a statement the server never received.*
+    - **A restart did not fix it and a deploy did.** *`POST /v1/services/{id}/restart` returned 200 and
+      produced no boot: there was no "Background threads started" line after 16:50Z, and the same wedged
+      process kept answering with the same frozen monitor. Forcing a deploy made a fresh process, and
+      `/health` went `ok` with `database.ready: true` within 90 seconds.* **Lesson for the next outage:
+      a restart that leaves no boot line in the log did not happen, and the log is the evidence rather than
+      the API's 200.**
+    - **The fix is "do not trust a link that has not been used for a long time"** — *not "detect the dead
+      socket", which the measurement above says cannot be done reliably.* `PG_IDLE_RECONNECT_SECONDS`
+      (default 300) discards a link idle past the bound before handing it to a caller, so the first caller
+      after a resume pays one reconnect instead of a hang; the rebuild is skipped while the statement lock
+      is held, so a connection another thread is executing on is never closed underneath it, and the old
+      socket is dropped on a daemon thread because `close()` on such a socket can itself block. **Four
+      guards in `tests/test_shared_pg_link_bounds.py`** *(idle → rebuilt; used a second ago → reused;
+      in-flight → untouched; and every statement stamps the link as used, or a busy link would be rebuilt
+      once a poll)*, **and `scripts/prove_the_link_guard_refuses.py` restores the shipped body — `closed`
+      and `broken` only — and requires the guard to go red: two refusals observed.**
+    - **And the honest limit of that fix, written down rather than implied:** *if a statement is ALREADY
+      hung on a dead socket, the rebuild cannot help, because the hung holder still owns the lock. What
+      clears that case is a hold bound with a way to break the read — `socket.shutdown()` on a duplicated
+      descriptor is the only primitive that reliably unblocks a reader on a socket whose peer has gone, and
+      `Connection.close()` is not it. That is the next step here and it is not pretended to be done.*
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

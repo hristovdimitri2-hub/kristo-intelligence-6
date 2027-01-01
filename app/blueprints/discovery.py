@@ -246,7 +246,7 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2381
+SUITE_TESTS_PASSED = 2384
 SUITE_LAST_RUN = "2027-01-01"
 
 #: The uptime window this page publishes, as a dated measurement — not a live

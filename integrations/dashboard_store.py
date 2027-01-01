@@ -100,6 +100,35 @@ PG_LOCK_WAIT_SECONDS = max(
 SLOW_STATEMENT_SECONDS = max(
     0.5, float(os.getenv("KRISTO_PG_SLOW_STATEMENT_SECONDS", "2")))
 
+#: A shared Postgres link idle for longer than this is REBUILT rather than reused (seconds).
+#:
+#: *Measured 01.01.2027, and it cost a night of service.* The instance was suspended overnight, resumed
+#: at 08:16:30Z, and the blockchain monitor's first write blocked on the socket that had died while the
+#: process was frozen — `holder=blockchain-monitor held=272s`, every other caller refused,
+#: `database.ready: false`, the settlement export answering 503, and nothing clearing it but a fresh
+#: deploy. **The socket was not detectably dead: keepalives (30/10/3) and `tcp_user_timeout` (15s) were
+#: already set, and a peer that acknowledges packets while the query reply is lost looks healthy.**
+#:
+#: So the fix is not "detect the dead socket" — it is "do not trust a link that has not been used for a
+#: long time". Five minutes is far longer than any normal gap between statements on this link (the
+#: dashboard polls every 45s, the monitor every 30s) and far shorter than a suspension, so a resume
+#: costs one reconnect instead of a hang that outlives the process.
+PG_IDLE_RECONNECT_SECONDS = max(
+    30.0, float(os.getenv("KRISTO_PG_IDLE_RECONNECT_SECONDS", "300")))
+
+
+def _quiet_close(conn) -> None:
+    """Close a connection we have already given up on, swallowing everything.
+
+    *Called from a daemon thread, and never from the hot path:* `close()` on a socket that died without a
+    FIN can itself block, and blocking inside the critical section is the mechanism behind the 08.11
+    outage. Here a blocking close costs one thread that nobody waits for.
+    """
+    try:
+        conn.close()
+    except Exception:                                            # noqa: BLE001
+        pass
+
 #: How long a computed `request_log` summary may be replayed (seconds).
 #:
 #: The dashboard polls every 45s, so a value below that would recompute on
@@ -1003,6 +1032,12 @@ class HistoryStore:
         #: separate from `_pg_lock`: opening a link must never be able to hold
         #: the link every other caller is waiting on. See `_run`.
         self._pg_conn_lock = threading.Lock()
+        #: When the shared link was last USED, not when it was opened. `_pg_connection` rebuilds a link
+        #: that has been idle past `PG_IDLE_RECONNECT_SECONDS`, because a socket that died while the
+        #: process was suspended is indistinguishable from a healthy one until a statement is sent.
+        #: *Updated on every statement, in `_run`, not only on connect* — otherwise a link in constant
+        #: use would look idle and be rebuilt every five minutes.
+        self._pg_last_used = None
         self._pg_lock_owner = None
         self._pg_lock_since = None
         # NEGATIVE-ONLY fast path for the C1 replay lock: a hash this process has
@@ -1097,11 +1132,42 @@ class HistoryStore:
         of its own — while holding `_pg_lock` and, through it, every other
         caller. `broken` catches that case and forces a reconnect.
 
+        **AND `broken` ONLY BECOMES TRUE AFTER A STATEMENT HAS ALREADY FAILED ON IT — which is no help
+        when the failure is that the first statement after a long idle never returns.** *Measured
+        01.01.2027: the instance was suspended overnight, resumed at 08:16:30Z, and the blockchain
+        monitor's next write blocked on the socket that had died while the process was frozen. The
+        server had no such statement (`pg_stat_activity` showed nothing running, nothing blocked, 8 of
+        103 connections used), so no statement timeout could fire; the client simply waited, holding
+        `_pg_lock` for the 4+ minutes the logs recorded (`holder=blockchain-monitor held=272s`), and
+        every other caller was refused. `/health` went `degraded` with `database.ready: false`, the
+        settlement export answered 503, and the only thing that cleared it was a fresh deploy.*
+        **Keepalives and `tcp_user_timeout` were already set and did not save it** — a peer that
+        acknowledges packets while the query reply is lost looks like a healthy socket.
+
+        So a link that has been IDLE beyond `PG_IDLE_RECONNECT_SECONDS` is discarded rather than
+        trusted, which turns "the first statement after a resume hangs for ever" into one reconnect.
+        *The rebuild only happens when `_pg_lock` is free, so a link another thread is executing on is
+        never closed underneath it; the old socket is dropped on a daemon thread because `close()` on a
+        socket that died without a FIN can itself block* — the same reason the error path above refuses
+        to close it inside the critical section.
+
         Two bounds make the reconnect safe to do from the hot path: libpq's
         `connect_timeout`, and a session-level `statement_timeout` so that no
         statement issued on this link can outlive the waiters.
         """
         conn = self._pg_conn
+        if conn is not None and not conn.closed and not getattr(conn, "broken", False):
+            idle_for = time.monotonic() - getattr(self, "_pg_last_used", None) \
+                if getattr(self, "_pg_last_used", None) else 0.0
+            if idle_for > PG_IDLE_RECONNECT_SECONDS and not self._pg_lock.locked():
+                log.warning(
+                    "shared Postgres link idle %.0fs (limit %.0fs) — rebuilding it before use, "
+                    "because a socket that died during an idle spell looks healthy until it is used",
+                    idle_for, PG_IDLE_RECONNECT_SECONDS)
+                self._pg_conn = None
+                threading.Thread(target=_quiet_close, args=(conn,), daemon=True,
+                                 name="pg-close-stale").start()
+                conn = None
         if conn is None or conn.closed or getattr(conn, "broken", False):
             # `_pg_conn_lock`, NOT `_pg_lock`. libpq's `connect_timeout` bounds the
             # TCP connect but NOT DNS resolution, so this call can hang. Held under
@@ -1115,6 +1181,7 @@ class HistoryStore:
                 if conn is None or conn.closed or getattr(conn, "broken", False):
                     conn = self._pg_open(PG_STATEMENT_TIMEOUT_MS)
                     self._pg_conn = conn
+            self._pg_last_used = time.monotonic()
         return conn
 
     def _pg_open(self, statement_timeout_ms: int):
@@ -1276,6 +1343,10 @@ class HistoryStore:
                 raise
         finally:
             _held = time.monotonic() - _statement_started
+            # THE LINK WAS USED, so it is not idle — on success or on failure. *Set here rather than at
+            # connect time: a link that serves a statement every 45 seconds would otherwise look idle
+            # after five minutes and be rebuilt for no reason, which is a reconnect per poll.*
+            self._pg_last_used = time.monotonic()
             if _held >= SLOW_STATEMENT_SECONDS:
                 log.warning(
                     "shared Postgres link held %.1fs by %s — statement: %s",

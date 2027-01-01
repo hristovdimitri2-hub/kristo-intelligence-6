@@ -28,6 +28,7 @@ those must fail here rather than in production.
 from __future__ import annotations
 
 import threading
+import time
 
 import pytest
 
@@ -268,8 +269,119 @@ def test_a_broken_but_not_closed_connection_is_rebuilt(monkeypatch):
     assert made, "no reconnect was attempted for a broken link"
 
 
-# ── 4. the defaults themselves must stay safe ──────────────────────────────
-def test_the_default_bounds_are_finite_and_below_the_server_timeout():
+# ── 3b. a link idle past the bound is rebuilt BEFORE it is used (01.01.2027) ─
+def test_a_link_idle_past_the_bound_is_rebuilt_before_it_is_used(monkeypatch):
+    """THE OUTAGE OF 01.01.2027, AS A GUARD.
+
+    *The instance was suspended overnight, resumed at 08:16:30Z, and the blockchain monitor's first write
+    blocked on the socket that had died while the process was frozen: `holder=blockchain-monitor held=272s`,
+    every other caller refused, `database.ready: false`, and nothing cleared it but a fresh deploy.*
+
+    **The socket was not detectably dead** — keepalives were set (30/10/3) and `tcp_user_timeout` 15s, and
+    a peer that acknowledges packets while the query reply is lost looks healthy. *So the guard cannot be
+    about detecting a dead socket. It is about refusing to trust a link that has not been used for a long
+    time: the first caller after a resume must pay one reconnect instead of hanging for ever.*
+    """
+    from integrations import dashboard_store as ds
+
+    stale = _FakeConn([])
+    fresh = _FakeConn([])
+    made = []
+
+    store = _history_store()
+    store._pg_conn = stale
+    store._pg_last_used = time.monotonic() - (ds.PG_IDLE_RECONNECT_SECONDS + 60)
+
+    import psycopg
+    monkeypatch.setattr(psycopg, "connect", lambda url, **kw: (made.append(url), fresh)[1])
+
+    assert store._pg_connection() is fresh, (
+        "a link idle for %ds was handed to a caller instead of being rebuilt"
+        % (ds.PG_IDLE_RECONNECT_SECONDS + 60))
+    assert made, "no reconnect was attempted for a link idle past the bound"
+    assert store._pg_last_used > time.monotonic() - 5, "the new link was not stamped as used"
+    # the old socket is dropped on a daemon thread, so give it a moment
+    for _ in range(50):
+        if stale.closed:
+            break
+        time.sleep(0.02)
+    assert stale.closed, (
+        "the stale link was replaced but never closed — a leaked connection per resume")
+
+
+def test_a_link_used_within_the_bound_is_reused(monkeypatch):
+    """The other direction, because a rebuild on every call is a reconnect per poll.
+
+    *The dashboard polls every 45 seconds and the chain monitor every 30, so a link in normal use is never
+    idle for the five-minute bound — and this asserts that a link used a second ago is handed back as it
+    is.* **A fix that reconnects when it does not have to is a load increase dressed as a repair.**
+    """
+    from integrations import dashboard_store as ds
+
+    live = _FakeConn([])
+    store = _history_store()
+    store._pg_conn = live
+    store._pg_last_used = time.monotonic() - 1.0
+
+    made = []
+    import psycopg
+    monkeypatch.setattr(psycopg, "connect", lambda url, **kw: made.append(url))
+
+    assert store._pg_connection() is live, "a link used a second ago was rebuilt"
+    assert not made, "a reconnect happened with no reason for one"
+
+
+def test_a_link_another_thread_is_using_is_not_rebuilt_underneath_it(monkeypatch):
+    """The rebuild must never close a connection a statement is running on.
+
+    *`_pg_connection` is called before `_pg_lock` is taken, so the idle check can see a link that another
+    thread is mid-statement on.* **Closing that one would turn a slow statement into a broken one for a
+    caller who did nothing wrong**, so the rebuild is skipped while the statement lock is held and the
+    caller waits its turn as before.
+    """
+    from integrations import dashboard_store as ds
+
+    in_use = _FakeConn([])
+    store = _history_store()
+    store._pg_conn = in_use
+    store._pg_last_used = time.monotonic() - (ds.PG_IDLE_RECONNECT_SECONDS + 60)
+
+    made = []
+    import psycopg
+    monkeypatch.setattr(psycopg, "connect", lambda url, **kw: made.append(url))
+
+    assert store._pg_lock.acquire(blocking=False)
+    try:
+        assert store._pg_connection() is in_use, (
+            "a connection in use by another thread was replaced underneath it")
+        assert not made, "a reconnect was attempted while a statement was in flight"
+    finally:
+        store._pg_lock.release()
+
+
+def test_every_statement_stamps_the_link_as_used():
+    """The stamp is what keeps the rebuild from firing on a link that is busy.
+
+    *`_pg_last_used` is set in `_run`'s `finally` rather than only at connect time.* Without that, a link
+    serving a statement every 45 seconds would still look idle after five minutes and be rebuilt on the
+    next poll — a reconnect per poll, on the hot path, for no reason at all.
+    """
+    from integrations import dashboard_store as ds
+
+    store = _history_store()
+    store._pg_connection = lambda: _FakeConn([])
+    store._pg_last_used = None
+
+    store._run("SELECT 1", fetch="all")
+
+    assert store._pg_last_used is not None, "a completed statement did not stamp the link as used"
+    assert time.monotonic() - store._pg_last_used < 5, (
+        "the stamp is not the time of use, so a busy link looks idle")
+    assert ds.PG_IDLE_RECONNECT_SECONDS > 60, (
+        "an idle bound below a minute would rebuild links between ordinary polls")
+
+
+# ── 4. the defaults themselves must stay safe ──────────────────────────────def test_the_default_bounds_are_finite_and_below_the_server_timeout():
     """The bounds only help if they are smaller than the layers above them.
 
     gunicorn is configured `--timeout 120` (Procfile and Dockerfile). A bound
