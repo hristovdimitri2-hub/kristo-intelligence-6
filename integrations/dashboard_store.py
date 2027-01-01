@@ -1474,6 +1474,15 @@ class HistoryStore:
         # attempt in at a time instead of a stampede of duplicates.
         self._ensure_column("payment_guards", "delivered_at", "TEXT")
         self._ensure_column("payment_guards", "retry_claimed_at", "TEXT")
+        # ── WHICH REQUEST THE SETTLEMENT BOUGHT, NOT ONLY WHICH ROUTE (01.01.2027) ────────────────────
+        # *Sipiteno's install guide proposes a `requestFingerprint` on the payment row, and on a route that
+        # takes parameters it is not a refinement but a hole: `/api/v1/verify-seller?receiver=…` selling two
+        # different reports under one path means a payment for one receiver could retrieve the stored answer
+        # for another.* **Rule 5 forbids one payment buying two products; the query string is one of the two
+        # ways to buy a second one.** *Debt here is the same shape as the route binding, which is why the
+        # fingerprint lives with the payment rather than with the body: a settled payment whose answer was
+        # never stored must still be able to refuse a CHANGED request.*
+        self._ensure_column("payment_guards", "request_fingerprint", "TEXT")
         # ── THE STORED ANSWER: what a settled payment actually BOUGHT ────────
         #
         # *Added 01.01.2027, and the six rules are Sipiteno's and ours together:
@@ -4001,7 +4010,7 @@ class HistoryStore:
     def claim_payment_tx(self, tx_hash: str, endpoint: str = "",
                          payer: str = "", amount_usdc: float = 0.0,
                          block_number: int = 0, block_hash: str = "",
-                         network: str = "") -> bool:
+                         network: str = "", fingerprint: str = "") -> bool:
         """Atomically CLAIM a settlement tx hash for exactly one paid call.
 
         Returns True only for the FIRST consumer of the hash. A replay — the same
@@ -4041,13 +4050,14 @@ class HistoryStore:
             int(block_number or 0),
             (block_hash or "").lower(),
             (network or "").strip(),
+            (fingerprint or "").strip() or None,
         )
         try:
             _, rowcount = self._run(
                 """INSERT INTO payment_guards
                        (tx_hash, endpoint, payer, amount_usdc, consumed_at,
-                        block_number, block_hash, network)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        block_number, block_hash, network, request_fingerprint)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT (tx_hash) DO NOTHING""",
                 row,
             )
@@ -4082,7 +4092,7 @@ class HistoryStore:
         try:
             rows = self._run(
                 "SELECT tx_hash, endpoint, payer, consumed_at, "
-                "delivered_at, retry_claimed_at "
+                "delivered_at, retry_claimed_at, request_fingerprint "
                 "FROM payment_guards WHERE tx_hash = ?", (tx,), "all")[0]
         except Exception as exc:
             log.warning("payment_guard_row unavailable (%s): %s",
@@ -4098,6 +4108,8 @@ class HistoryStore:
             "consumed_at": row["consumed_at"],
             "delivered_at": row["delivered_at"],
             "retry_claimed_at": row["retry_claimed_at"],
+            "request_fingerprint": row["request_fingerprint"]
+            if "request_fingerprint" in row.keys() else None,
         }
 
     # ── THE STORED ANSWER (01.01.2027): the six rules, in one place ───────────
@@ -4228,6 +4240,57 @@ class HistoryStore:
         except Exception as exc:                                 # noqa: BLE001
             log.warning("stored-answer census unavailable (%s): %s", self.backend, exc)
             return {"bodies_held": 0, "by_route": {}, "settled_without_a_body": 0}
+
+    def payment_delivery_daily(self, days: int = 0) -> list:
+        """Settled / delivered / not-delivered per settlement day and route — the permanent aggregate.
+
+        *Sipiteno's check 5 reads this, and their rule is the reason it is computed from the same rows rather
+        than maintained beside them:* **`settled = delivered + not_delivered`, at every point.** *A counter
+        kept in parallel with the rows it counts is a counter that can disagree with them; deriving it from
+        `payment_guards` — which is never purged — makes the invariant true by construction rather than by
+        discipline.*
+
+        *`consumed_at` is an ISO string in both backends, so `substr(…, 1, 10)` is the UTC settlement day in
+        both, and one statement serves SQLite and Postgres.*
+        """
+        window = ""
+        try:
+            if int(days or 0) > 0:
+                cutoff = (datetime.now(timezone.utc)
+                          - timedelta(days=int(days))).isoformat()
+                window = "WHERE consumed_at >= '%s'" % cutoff
+        except Exception:                                        # noqa: BLE001
+            window = ""
+        try:
+            rows = self._run(
+                "SELECT substr(consumed_at, 1, 10) AS day, endpoint, "
+                "       COUNT(*) AS settled, "
+                "       SUM(CASE WHEN delivered_at IS NULL THEN 0 ELSE 1 END) AS delivered, "
+                "       SUM(CASE WHEN delivered_at IS NULL THEN 1 ELSE 0 END) AS not_delivered "
+                "FROM payment_guards %s GROUP BY 1, 2 ORDER BY 1 DESC, 2" % window,
+                (), "all")[0]
+        except Exception as exc:                                 # noqa: BLE001
+            log.warning("delivery aggregate unavailable (%s): %s", self.backend, exc)
+            return []
+        out = []
+        for raw in rows:
+            row = dict(raw)
+            settled = int(row.get("settled") or 0)
+            delivered = int(row.get("delivered") or 0)
+            # COUNTED SEPARATELY, THEN COMPARED — **not derived and then asserted true.** *A field that can
+            # only ever say yes is a field nobody reads; this one is false the moment the two counts and the
+            # total disagree, which is what makes it worth publishing.*
+            not_delivered = int(row.get("not_delivered") or 0)
+            out.append({
+                "day": str(row.get("day") or ""),
+                "route": str(row.get("endpoint") or ""),
+                "settled": settled,
+                "delivered": delivered,
+                "not_delivered": not_delivered,
+                "settled_equals_delivered_plus_not_delivered": (
+                    settled == delivered + not_delivered),
+            })
+        return out
 
     def payment_guard_export_rows(self, limit: int = 20000):
         """Every consumed claim for the public pin, WITHOUT the payer address.
@@ -5286,6 +5349,7 @@ HYBRID since 14.09:
         block_number: int = 0,
         block_hash: str = "",
         network: str = "",
+        fingerprint: str = "",
     ) -> bool:
         """Claim a settlement tx hash for exactly one paid call.
 
@@ -5303,6 +5367,7 @@ HYBRID since 14.09:
         return self.history.claim_payment_tx(
             tx_hash, endpoint=endpoint, payer=payer, amount_usdc=amount_usdc,
             block_number=block_number, block_hash=block_hash, network=network,
+            fingerprint=fingerprint,
         )
 
     def payment_guard_row(self, tx_hash: str) -> Optional[dict]:
@@ -5328,6 +5393,10 @@ HYBRID since 14.09:
     def paid_response_census(self) -> dict:
         """Bodies held, and settled calls with no body — the six rules' own number."""
         return self.history.paid_response_census()
+
+    def payment_delivery_daily(self, days: int = 0) -> list:
+        """Settled / delivered / not-delivered per day and route — check 5's aggregate."""
+        return self.history.payment_delivery_daily(days)
 
     def last_ledger_error(self) -> str:
         """The exception CLASS NAME from the last failed ledger read, or "".

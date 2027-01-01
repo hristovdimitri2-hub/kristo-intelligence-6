@@ -203,19 +203,29 @@ def test_a_settlement_with_no_stored_answer_never_looks_like_a_success(paid):
     """
     client, _main, dash = paid
     _call(client, TX)
+    # THE BODY GOES, THE SETTLEMENT STAYS — and that is a different state from an expired one.
+    # *Deleting it directly rather than ageing it keeps the settlement inside its horizon, which is what
+    # makes this the `nothing_stored` case rather than the `response_expired` one.*
     with _aged(dash, days=31):
         assert dash.purge_paid_responses() == 1
+    fresh = _fresh_settlement(dash)
+    assert fresh is True, 'the settlement had to be brought back inside its horizon'
     assert dash.stored_paid_response(TX, ROUTE) is None
 
     retry = _call(client, TX)
 
     assert retry.headers.get("X-Stored-Answer") is None, (
         "an answer was served for a transaction with nothing stored")
-    assert not (retry.status_code == 200 and not retry.get_data()), (
-        "a paid retry with nothing stored answered with an empty 200")
-    assert retry.status_code in (401, 402, 409, 425), (
-        "the refusal does not say what state the settlement is in: HTTP %s"
-        % retry.status_code)
+    # ── AND IT SAYS SO, RATHER THAN BLAMING THE BUYER (01.01.2027, rules 2 and 4) ────────────────────
+    # *Before this, the answer was `401 invalid_payment_proof`, whose text guesses that the transaction is
+    # "unknown, already used, or below the required amount" — said to somebody who has already paid.*
+    # **Now it is a state: `nothing_stored`, `settled: true`, `charged_now: false`, and no payment
+    # challenge of any kind.**
+    assert retry.status_code == 404, retry.get_data(as_text=True)[:200]
+    payload = retry.get_json()
+    assert payload["error"] == "nothing_stored", payload
+    assert payload["settled"] is True and payload["charged_now"] is False, payload
+    assert "PAYMENT-REQUIRED" not in retry.headers, dict(retry.headers)
 
 
 # ── the store's own contract ─────────────────────────────────────────────────
@@ -267,6 +277,13 @@ class _aged:
         # `DashboardStore` is a thin wrapper over `HistoryStore`, and the store's API
         # deliberately offers no way to back-date a row.
         self.store.history._run("UPDATE paid_responses SET created_at = ?", (aged,))
+        # AND THE SETTLEMENT IT BELONGS TO. *The horizon runs from settlement, and the body is written
+        # seconds later, so aging only the body creates a state the service can never be in.* **The test
+        # that found this asserted 410 and got 404, because the answer read the settlement while the
+        # horizon read the body.**
+        self.store.history._run(
+            "UPDATE payment_guards SET consumed_at = ?, delivered_at = "
+            "COALESCE(delivered_at, ?)", (aged, aged))
         return self
 
     def __exit__(self, *exc):
@@ -287,3 +304,290 @@ def test_the_census_counts_what_is_held_and_what_is_missing(paid):
     assert census["by_route"] == {ROUTE: 1}, census
     assert census["settled_without_a_body"] == 1, (
         "a settlement with no stored body was not counted: %s" % census)
+
+
+# ── THE REQUEST FINGERPRINT (gap G1, Sipiteno's guide, 01.01.2027) ───────────
+
+#: A route that takes PARAMETERS, which is where the gap was: the cached seller audit is $0.005, answers
+#: without reading the chain, and returns 200 on an empty cache. *The route is the point — on a path with no
+#: parameters the fingerprint can never differ, so a test on `/api/v1/signal` would prove nothing.*
+PARAM_ROUTE = "/api/v1/verify-seller/cached"
+RECEIVER_A = "0x" + "aa" * 20
+RECEIVER_B = "0x" + "bb" * 20
+ALIAS_ROUTE = "/api/v1/trading-signals"          # declared: folds to ROUTE
+
+
+def test_a_payment_buys_the_request_it_paid_for_not_merely_the_route(paid):
+    """**G1: one payment must not retrieve a DIFFERENT request's answer on the same route.**
+
+    *Rule 5 forbids one payment buying two products, and the query string is the second way to buy one.*
+    **The first request is stored; the second names another receiver and must be refused rather than served
+    the first receiver's report.**
+    """
+    client, _main, dash = paid
+
+    first = _call(client, TX, path="%s?receiver=%s&days=7" % (PARAM_ROUTE, RECEIVER_A))
+    assert first.status_code == 200, first.get_data(as_text=True)[:200]
+
+    same = _call(client, TX, path="%s?receiver=%s&days=7" % (PARAM_ROUTE, RECEIVER_A))
+    assert same.status_code == 200, same.get_data(as_text=True)[:200]
+    assert same.headers.get("X-Stored-Answer") == "true", dict(same.headers)
+    assert same.get_data(as_text=True) == first.get_data(as_text=True)
+
+    changed = _call(client, TX, path="%s?receiver=%s&days=7" % (PARAM_ROUTE, RECEIVER_B))
+    assert changed.status_code == 409, changed.get_data(as_text=True)[:300]
+    assert changed.get_json()["error"] == "request_mismatch", changed.get_json()
+    assert changed.get_json()["charged_now"] is False, changed.get_json()
+    assert changed.get_data(as_text=True) != first.get_data(as_text=True), (
+        "a changed request was served the answer bought for another request")
+
+    assert dash.paid_response_census()["bodies_held"] == 1, dash.paid_response_census()
+
+
+def test_the_parameter_order_is_not_part_of_the_request(paid):
+    """*Two clients that send the same parameters in a different order asked the same question.*
+
+    A fingerprint that sorts is a fingerprint that does not refuse a buyer for the order of their query
+    string.
+    """
+    client, _main, _dash = paid
+
+    first = _call(client, TX, path="%s?receiver=%s&days=7" % (PARAM_ROUTE, RECEIVER_A))
+    assert first.status_code == 200, first.get_data(as_text=True)[:200]
+
+    reordered = _call(client, TX, path="%s?days=7&receiver=%s" % (PARAM_ROUTE, RECEIVER_A))
+
+    assert reordered.status_code == 200, reordered.get_data(as_text=True)[:200]
+    assert reordered.headers.get("X-Stored-Answer") == "true", dict(reordered.headers)
+
+
+# ── THE HONEST ANSWERS (gap G2) ──────────────────────────────────────────────
+
+def test_an_expired_answer_says_expired_and_never_charges_again(paid):
+    """**G2: past the horizon the answer is gone and the buyer is told which state they are in.**
+
+    *410 `response_expired`, the delivery flag carried from the settlement row, `charged_now: false`, and no
+    payment challenge — because "pay again" is the one thing a settled buyer must never be told.*
+    """
+    client, _main, dash = paid
+    _call(client, TX)
+    with _aged(dash, days=31):
+        assert dash.purge_paid_responses() == 1
+
+    retry = _call(client, TX)
+
+    assert retry.status_code in (404, 410), retry.get_data(as_text=True)[:200]
+    payload = retry.get_json()
+    assert payload["error"] == "response_expired", payload
+    assert payload["settled"] is True and payload["delivered"] is True, payload
+    assert payload["charged_now"] is False, payload
+    assert "PAYMENT-REQUIRED" not in retry.headers, dict(retry.headers)
+
+
+def test_a_settlement_with_no_stored_body_is_a_state_not_a_reproach(paid):
+    """Rule 2's own case: **settled, not delivered** — said in those words.
+
+    *The nine historical rows are exactly this state, and the answer they would get today is the one this
+    asserts.*
+    """
+    _client, _main, dash = paid
+    dash.claim_payment_tx(TX, endpoint=ROUTE, payer=PAYER, amount_usdc=0.01,
+                          fingerprint="whatever-the-original-was")
+    row = dash.payment_guard_row(TX)
+    assert row["delivered_at"] is None, row
+
+    import main as main_module
+    with main_module.app.test_request_context(ROUTE):
+        response, status = main_module._nothing_stored_response(TX, ROUTE, row)
+
+    assert status == 404, status
+    payload = response.get_json()
+    assert payload["delivered"] is False and payload["charged_now"] is False, payload
+    assert "not been charged again" in payload["message"].lower(), payload["message"]
+
+
+# ── THE DECLARED ALIASES (gap G4) ────────────────────────────────────────────
+
+def test_a_payment_through_a_declared_alias_is_found_under_its_canonical_path(paid):
+    """**G4: a declared alias is the same product, and the settlement must be retrievable under either name.**
+
+    *`X402_PATH_ALIASES` already folded aliases for pricing and for required fields — never for the keys that
+    bind a payment to a product, so a buyer who paid through the alias and retried on the canonical path
+    would have been told nothing was stored for a payment they had made.*
+    """
+    client, _main, dash = paid
+
+    paid_via_alias = _call(client, TX, path=ALIAS_ROUTE)
+    assert paid_via_alias.status_code == 200, paid_via_alias.get_data(as_text=True)[:200]
+    assert dash.stored_paid_response(TX, ROUTE) is not None, (
+        "the answer was not stored under the canonical route")
+
+    canonical_retry = _call(client, TX, path=ROUTE)
+
+    assert canonical_retry.status_code == 200, canonical_retry.get_data(as_text=True)[:200]
+    assert canonical_retry.headers.get("X-Stored-Answer") == "true", dict(canonical_retry.headers)
+    assert canonical_retry.get_data(as_text=True) == paid_via_alias.get_data(as_text=True)
+
+
+def test_the_alias_fold_is_the_one_the_code_publishes(paid):
+    """*The test above would pass if the two routes happened to share a key by accident.*
+
+    This asserts the mechanism: the alias is declared, and the fold is what binds the payment.
+    """
+    from main import X402_PATH_ALIASES, _canonical_endpoint
+
+    assert X402_PATH_ALIASES.get(ALIAS_ROUTE) == ROUTE, X402_PATH_ALIASES.get(ALIAS_ROUTE)
+    assert _canonical_endpoint(ALIAS_ROUTE) == ROUTE
+    assert _canonical_endpoint(ROUTE) == ROUTE, "the canonical route must fold to itself"
+    assert _canonical_endpoint("/api/v1/undeclared-thing") == "/api/v1/undeclared-thing", (
+        "an undeclared path must not be folded into anything")
+
+
+# ── THE TWO TEST-ONLY PAUSES (the switches Sipiteno's run needs) ─────────────
+
+#: A route that is NOT the canonical signal route, so arming the pause cannot disturb the tests above.
+PAUSE_ROUTE = "/api/bot-status"
+
+
+def _arm_pause(monkeypatch, when, route=PAUSE_ROUTE, seconds="2"):
+    monkeypatch.setenv("KRISTO_TEST_PAUSE_ROUTE", route)
+    monkeypatch.setenv("KRISTO_TEST_PAUSE_WHEN", when)
+    monkeypatch.setenv("KRISTO_TEST_PAUSE_SECONDS", seconds)
+
+
+def test_both_pauses_are_off_unless_armed(monkeypatch):
+    """**A test hook in a paid path must be inert by default.**
+
+    *With no switch set, neither moment does anything — and this is asserted rather than assumed, because the
+    failure of an always-on pause is an outage rather than a bad test result.*
+    """
+    import main
+
+    monkeypatch.delenv("KRISTO_TEST_PAUSE_ROUTE", raising=False)
+    monkeypatch.delenv("KRISTO_TEST_PAUSE_WHEN", raising=False)
+    with main.app.test_request_context(PAUSE_ROUTE):
+        started = main.time.monotonic()
+        main._test_pause(main.TEST_PAUSE_AFTER_EFFECT)
+        main._test_pause(main.TEST_PAUSE_AFTER_SETTLEMENT)
+        elapsed = main.time.monotonic() - started
+    assert elapsed < 0.5, "an unarmed pause held the request for %.2fs" % elapsed
+
+
+def test_a_pause_holds_only_its_own_route_and_its_own_moment(monkeypatch):
+    """*Two ways to be wrong, and both are checked: the pause must not touch another route, and it must not
+    fire at the other moment.*"""
+    import main
+
+    _arm_pause(monkeypatch, main.TEST_PAUSE_AFTER_EFFECT)
+
+    with main.app.test_request_context("/api/v1/signal"):        # a different route
+        started = main.time.monotonic()
+        main._test_pause(main.TEST_PAUSE_AFTER_EFFECT)
+        assert main.time.monotonic() - started < 0.5, "the pause touched another route"
+
+    with main.app.test_request_context(PAUSE_ROUTE):             # the right route, the other moment
+        started = main.time.monotonic()
+        main._test_pause(main.TEST_PAUSE_AFTER_SETTLEMENT)
+        assert main.time.monotonic() - started < 0.5, "the pause fired at the wrong moment"
+
+
+def test_a_pause_releases_as_soon_as_it_is_disarmed(monkeypatch):
+    """**The run must be able to let the request go without waiting out the ceiling.**
+
+    *One thread holds at the pause while the main thread disarms it; the release has to happen on the next
+    half-second check rather than after the full hold — otherwise every run costs its maximum.*
+    """
+    import threading
+    import main
+
+    _arm_pause(monkeypatch, main.TEST_PAUSE_AFTER_EFFECT, seconds="30")
+    released = threading.Event()
+
+    def hold():
+        with main.app.test_request_context(PAUSE_ROUTE):
+            main._test_pause(main.TEST_PAUSE_AFTER_EFFECT)
+        released.set()
+
+    worker = threading.Thread(target=hold, daemon=True)
+    started = main.time.monotonic()
+    worker.start()
+    main.time.sleep(1.0)
+    monkeypatch.setenv("KRISTO_TEST_PAUSE_WHEN", "")             # disarm
+    worker.join(timeout=5)
+
+    assert released.is_set(), "the pause did not release after being disarmed"
+    assert main.time.monotonic() - started < 5, "the release waited for the ceiling"
+
+
+def test_a_forgotten_pause_cannot_outlive_its_ceiling(monkeypatch):
+    """*The property that makes it safe to leave the code in place: a switch nobody turns off delays ONE
+    request and then the service carries on.*"""
+    import main
+
+    _arm_pause(monkeypatch, main.TEST_PAUSE_AFTER_EFFECT, seconds="3600")   # absurd on purpose
+    monkeypatch.setattr(main, "TEST_PAUSE_MAX_SECONDS", 2)
+
+    with main.app.test_request_context(PAUSE_ROUTE):
+        started = main.time.monotonic()
+        main._test_pause(main.TEST_PAUSE_AFTER_EFFECT)
+        elapsed = main.time.monotonic() - started
+
+    assert 1.5 < elapsed < 5, "the ceiling did not bound the pause: %.2fs" % elapsed
+
+
+def test_the_daily_aggregate_counts_settled_delivered_and_not(paid):
+    """**Check 5's aggregate, and the invariant asserted rather than assumed.**
+
+    *Three settlements, two delivered: the day and the route must show 3 / 2 / 1, and the row must say the
+    invariant holds — with the two counts taken SEPARATELY, so the assertion can fail.*
+    """
+    _client, _main, dash = paid
+    for suffix, route in ((("a1"), ROUTE), (("a2"), ROUTE), (("a3"), OTHER_ROUTE)):
+        dash.claim_payment_tx("0x" + suffix * 32, endpoint=route, payer=PAYER, amount_usdc=0.01)
+    dash.mark_payment_delivered("0x" + "a1" * 32)
+    dash.mark_payment_delivered("0x" + "a3" * 32)
+
+    rows = {row["route"]: row for row in dash.payment_delivery_daily()}
+
+    assert rows[ROUTE]["settled"] == 2, rows[ROUTE]
+    assert rows[ROUTE]["delivered"] == 1, rows[ROUTE]
+    assert rows[ROUTE]["not_delivered"] == 1, rows[ROUTE]
+    assert rows[OTHER_ROUTE]["settled"] == 1 and rows[OTHER_ROUTE]["delivered"] == 1, rows[OTHER_ROUTE]
+    for row in rows.values():
+        assert row["settled_equals_delivered_plus_not_delivered"] is True, row
+        assert row["day"], row
+
+
+def test_a_body_past_its_horizon_is_expired_even_though_it_is_still_on_disk(paid):
+    """**The sharpest half of the thirty-day boundary, and the one the external run will hit.**
+
+    *A deletion job that has not run yet must not extend the period: with the body still in the store and its
+    timestamp past the horizon, retrieval answers `410 response_expired` rather than serving it.* **This is
+    also exactly what the aged test record seeds, so the live check and this test assert the same thing.**
+    """
+    client, _main, dash = paid
+    first = _call(client, TX)
+    assert first.status_code == 200
+
+    with _aged(dash, days=31):
+        assert dash.stored_paid_response(TX, ROUTE) is not None, (
+            "the body has to still be on disk for this test to mean anything")
+        retry = _call(client, TX)
+
+    assert retry.status_code == 410, retry.get_data(as_text=True)[:200]
+    payload = retry.get_json()
+    assert payload["error"] == "response_expired", payload
+    assert payload["settled"] is True and payload["delivered"] is True, payload
+    assert payload["charged_now"] is False, payload
+
+
+def _fresh_settlement(store) -> bool:
+    """Bring every settlement back inside its horizon, so a test can isolate "nothing stored".
+
+    *The counterpart of `_aged`: one moves a purchase into the past, the other brings it back, and a test that
+    wants one state rather than the other says which in one line.*
+    """
+    from datetime import datetime, timezone
+    store.history._run("UPDATE payment_guards SET consumed_at = ?",
+                       (datetime.now(timezone.utc).isoformat(),))
+    return True

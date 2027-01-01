@@ -818,6 +818,10 @@ X402_FREE_ENDPOINTS = {
     # reader can fetch it: a hash behind a paywall is a hash nobody recomputes.
     # See `api_settlements_export`.
     "/api/v1/settlements/export",
+    # The same rows counted by day and route (01.01.2027): the aggregate an external
+    # recovery run reads for its fifth check. FREE for the same reason as the pin it
+    # is a sibling of — a number nobody can fetch is a number nobody can check.
+    "/api/v1/settlements/daily",
     # A2A discovery. Classified explicitly rather than left to fall through the
     # allow-list, which is the gap F-21 records: a route in NEITHER set is
     # unclassified, and "unclassified" is not the same as "free".
@@ -5687,6 +5691,93 @@ def _label_evidence_block():
     }
 
 
+@app.route("/api/v1/settlements/daily")
+def api_settlements_daily():
+    """Settled / delivered / not-delivered per settlement day and route. Free, and the pin's own sibling.
+
+    **Why a route rather than a field in the pin.** *`/api/v1/settlements/export` has a shape agreed publicly
+    and a digest over it; adding a block would change a document other people parse.* **This is the same rows
+    counted a different way, so it is a separate surface and the pin stays still.**
+
+    *Sipiteno's check 5 reads exactly this, and their invariant — `settled = delivered + not_delivered` — is
+    computed from two independently counted columns rather than derived, so the field can actually be false.*
+    """
+    rows = []
+    try:
+        rows = dashboard_db.payment_delivery_daily()
+    except Exception as exc:                                     # noqa: BLE001
+        log.warning("delivery aggregate unreadable: %s", exc)
+    totals = {
+        "settled": sum(int(row.get("settled") or 0) for row in rows),
+        "delivered": sum(int(row.get("delivered") or 0) for row in rows),
+        "not_delivered": sum(int(row.get("not_delivered") or 0) for row in rows),
+    }
+    response = jsonify({
+        "ok": True,
+        "as_of": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "unit": "one row per settlement day (UTC) and route; every settlement is counted exactly once",
+        "totals": dict(totals, settled_equals_delivered_plus_not_delivered=(
+            totals["settled"] == totals["delivered"] + totals["not_delivered"])),
+        "days": rows,
+        "note": ("Counted from `payment_guards`, which is never purged, so a body expiring at thirty days "
+                 "does not move any number here. `delivered` means the response body was durably stored and "
+                 "is retrievable; `not_delivered` means it settled and no body was stored."),
+    })
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/api/admin/seed-aged-settlement", methods=["POST"])
+def api_seed_aged_settlement():
+    """Seed ONE settlement older than the retention horizon, so the thirty-day boundary is testable live.
+
+    **Sipiteno asked for exactly this and it is their idea, not ours.** *Their guide's check 8 wants the
+    thirty-day boundary; the marked guide said it cannot be reached on the live service; they answered that
+    they cannot move our clock from outside and offered the guide's other route — **a test record whose
+    settlement date is older than thirty days**.*
+
+    *What it writes, and nothing else: one `payment_guards` row dated 31 days ago, and one stored body dated
+    31 days ago. So the retrieval must answer `response_expired` **even though the body is still on disk** —
+    which is the sharper half of the boundary: the period is the horizon, not the deletion job's last run.*
+
+    ADMIN TOKEN REQUIRED, and the row is obviously a test wherever it is read (`payer` is the test marker).
+    """
+    token = (request.headers.get("X-Admin-Token") or "").strip()
+    expected = (os.getenv("ADMIN_API_TOKEN", "") or "").strip()
+    if not expected or not hmac.compare_digest(token, expected):
+        return jsonify({"ok": False, "error": "admin_token_required"}), 401
+    payload = request.get_json(silent=True) or {}
+    tx = str(payload.get("tx_hash") or "").strip().lower()
+    route = _canonical_endpoint(str(payload.get("route") or "/api/v1/signal"))
+    if not re.fullmatch(r"0x[0-9a-f]{64}", tx):
+        return jsonify({"ok": False, "error": "tx_hash must be 0x + 64 hex"}), 400
+    aged = (datetime.now(timezone.utc) - timedelta(days=PAID_RESPONSE_RETENTION_DAYS + 1)).isoformat()
+    try:
+        dashboard_db.claim_payment_tx(tx, endpoint=route, payer="0x" + "7e" * 20,
+                                      amount_usdc=0.0, fingerprint="aged-test-record")
+        store = getattr(dashboard_db, "history", dashboard_db)
+        store._run("UPDATE payment_guards SET consumed_at = ?, delivered_at = ? "
+                   "WHERE tx_hash = ?", (aged, aged, tx))
+        store._run("INSERT INTO paid_responses "
+                   "(tx_hash, endpoint, created_at, status_code, content_type, body) "
+                   "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (tx_hash, endpoint) DO NOTHING",
+                   (tx, route, aged, 200, "application/json",
+                    json.dumps({"seeded": True, "note": "aged test record for the 30-day boundary"})))
+    except Exception as exc:                                     # noqa: BLE001
+        log.error("aged-settlement seed failed: %s", exc)
+        return jsonify({"ok": False, "error": "seed_failed", "cause": str(exc)[:200]}), 500
+    dashboard_db.record_guard_event(
+        "test_aged_settlement_seeded", endpoint=route, tx_hash=tx,
+        detail="seeded %s, %d days old, with a body past the horizon"
+               % (aged, PAID_RESPONSE_RETENTION_DAYS + 1))
+    return jsonify({"ok": True, "transaction": tx, "route": route, "settled_at": aged,
+                    "body_stored_at": aged,
+                    "expect": ("GET %s with a proof for this transaction answers 410 "
+                               "response_expired, because the body is past its horizon even though it "
+                               "is still on disk" % route),
+                    "retention_days": PAID_RESPONSE_RETENTION_DAYS}), 201
+
+
 @app.route("/api/v1/settlements/export")
 def api_settlements_export():
     """The pinned settle/deliver export — every row, and the hash of the rows.
@@ -6282,6 +6373,132 @@ def _keep_the_delivered_answer(tx: str, endpoint: str, response) -> None:
     )
 
 
+#: How long a delivered answer is kept, in days. ONE SOURCE: the purge and the expiry answer both read it.
+#: *Thirty days is the horizon this project already applies to its own raw rows, and the two must not drift —
+#: a body deleted on one schedule while retrieval believes another is how a buyer gets `nothing_stored` for an
+#: answer that is still on disk.*
+PAID_RESPONSE_RETENTION_DAYS = 30
+
+
+def _canonical_endpoint(endpoint: str) -> str:
+    """The route a payment is bound to, with declared aliases folded to one name.
+
+    *`X402_PATH_ALIASES` already existed and was used for pricing and for required fields — but not for the
+    keys that bind a payment to a product, so a payment made through `/api/v1/seller-check` and retrieved
+    through `/api/v1/verify-seller` would have missed.* **Sipiteno's guide names the rule exactly: an
+    UNDECLARED alias is rejected, a DECLARED one is the same product.** *This is the one place that decides
+    which name is written and which name is looked up, so the two can never disagree.*
+    """
+    clean = (endpoint or "").strip()
+    return X402_PATH_ALIASES.get(clean, clean)
+
+
+def _request_fingerprint() -> str:
+    """A digest of WHAT WAS ASKED FOR: the path, the sorted query, and the body's own digest.
+
+    *Rule 5 binds a payment to the route; on a route that takes parameters the query string is a second way to
+    buy a different product under the same path, and this is the field that closes it.* **Sorted, so two
+    clients that send the same parameters in a different order are the same request; hashed, because the
+    parameters of a paid report are the buyer's business and not ours to keep in the clear.**
+    """
+    from flask import request as _request
+    query = sorted((str(k), str(v)) for k, v in _request.args.items(multi=True))
+    body = _request.get_data(cache=True) or b""
+    # THE CANONICAL PATH, NOT THE RAW ONE (01.01.2027). *This is the interaction the alias test caught: the
+    # fingerprint was hashing `request.path`, so a payment made through a declared alias produced a different
+    # digest from the same request on the canonical route — and the alias fold that makes them one product was
+    # defeated by the field that was supposed to protect it.* **The route is folded everywhere or nowhere.**
+    payload = json.dumps({"path": _canonical_endpoint(_request.path), "query": query,
+                          "body_sha256": hashlib.sha256(body).hexdigest()},
+                         separators=(",", ":"), sort_keys=True)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+#: The two points an external recovery run has to be able to crash the service AT.
+TEST_PAUSE_AFTER_SETTLEMENT = "after_settlement"     # the money is consumed, the work has not run
+TEST_PAUSE_AFTER_EFFECT = "after_effect"             # the work has run, the reply has not gone out
+
+#: The longest either pause may hold a request. *A forgotten switch must not become an outage* — the request
+#: proceeds after this, loudly, and the run records what it saw rather than hanging until someone notices.
+TEST_PAUSE_MAX_SECONDS = 180
+
+
+def _test_pause(which: str) -> None:
+    """Hold THIS request at a named point, but only while a test switch says so.
+
+    *Sipiteno's run needs two restarts placed INSIDE a request — one after the downstream effect but before the
+    reply, one after settlement and before the effect — and their guide says plainly that they cannot place a
+    restart there from outside, so the pause is ours to provide.* **Four properties make it safe to have in a
+    paid path at all:**
+
+    * **OFF unless armed**, and armed by an environment variable rather than by code;
+    * **scoped to ONE route** (`KRISTO_TEST_PAUSE_ROUTE`), so it cannot touch ordinary traffic — *a test hook
+      that any request can trip is a denial-of-service with a config file*;
+    * **bounded** (`TEST_PAUSE_MAX_SECONDS`), so a forgotten switch delays one request rather than hanging the
+      service;
+    * **loud**, in the log and in the response's own timeline, so the report can attribute what it saw.
+    """
+    route = (os.getenv("KRISTO_TEST_PAUSE_ROUTE", "") or "").strip()
+    if not route or route != (request.path or ""):
+        return
+    if (os.getenv("KRISTO_TEST_PAUSE_WHEN", "") or "").strip() != which:
+        return
+    hold = TEST_PAUSE_MAX_SECONDS
+    try:
+        hold = min(TEST_PAUSE_MAX_SECONDS,
+                   max(1, int(os.getenv("KRISTO_TEST_PAUSE_SECONDS", "60") or 60)))
+    except Exception:                                            # noqa: BLE001
+        hold = 60
+    started = time.monotonic()
+    log.warning("TEST PAUSE (%s) ARMED for %s: holding this request up to %ds — unset "
+                "KRISTO_TEST_PAUSE_WHEN to release it", which, route, hold)
+    while time.monotonic() - started < hold:
+        if (os.getenv("KRISTO_TEST_PAUSE_WHEN", "") or "").strip() != which:
+            log.warning("TEST PAUSE (%s) released after %.1fs", which, time.monotonic() - started)
+            return
+        time.sleep(0.5)
+    log.error("TEST PAUSE (%s) hit its %ds ceiling on %s — the request proceeds; the run must "
+              "record that the pause ended by itself",
+              which, hold, route)
+
+
+def _nothing_stored_response(tx: str, endpoint: str, row: dict):
+    """Rules 2 and 4: say plainly what happened to the money, and never charge again.
+
+    *Distinguishing three states a buyer can be in — a settlement whose answer was never stored, one whose
+    answer has expired, and a transaction we never settled — because the old behaviour answered two of them
+    with `401 invalid_payment_proof`, whose text guesses that the transaction is "unknown, already used, or
+    below the required amount".* **A buyer who paid and received nothing was being told the fault might be
+    theirs.** *No payment challenge, no `PAYMENT-REQUIRED`, and `charged_now: false` on all three.*
+    """
+    settled_at = str(row.get("consumed_at") or "")
+    delivered = bool(row.get("delivered_at"))
+    expired = False
+    try:
+        expired = (datetime.now(timezone.utc)
+                   - datetime.fromisoformat(settled_at)) > timedelta(
+                       days=PAID_RESPONSE_RETENTION_DAYS)
+    except Exception:                                            # noqa: BLE001
+        expired = False
+    if expired:
+        return jsonify({
+            "ok": False, "error": "response_expired", "transaction": tx, "route": endpoint,
+            "settled": True, "delivered": delivered, "charged_now": False,
+            "message": ("This payment settled, and its answer was kept for %d days and is no longer "
+                        "stored. You have not been charged again, and the transaction remains on the "
+                        "public settlement pin as settled %s delivered."
+                        % (PAID_RESPONSE_RETENTION_DAYS,
+                           "and" if delivered else "but not")),
+        }), 410
+    return jsonify({
+        "ok": False, "error": "nothing_stored", "transaction": tx, "route": endpoint,
+        "settled": True, "delivered": delivered, "charged_now": False,
+        "message": ("This payment settled, but no answer is stored for it. You have not been charged "
+                    "again. The transaction is on the public settlement pin, and a retry of the same "
+                    "settlement and the same request will be answered from the store if one exists."),
+    }), 404
+
+
 def _the_answer_we_already_have(path: str):
     """The stored answer for a settlement that was already paid — **rule 3**.
 
@@ -6299,20 +6516,56 @@ def _the_answer_we_already_have(path: str):
     tx = getattr(g, "x402_settled_tx", None)
     if not tx:
         return None
+    endpoint = _canonical_endpoint(path)
+    # THE PAYMENT'S OWN ROW DECIDES EVERYTHING ELSE. *`None` from the store has three meanings — never
+    # settled, settled against another route, or settled with nothing stored — and collapsing them is how a
+    # buyer gets told their proof is invalid when the truth is that we hold nothing.*
     try:
-        row = dashboard_db.stored_paid_response(tx, path)
+        guard = dashboard_db.payment_guard_row(tx)
+    except Exception as exc:                                     # noqa: BLE001
+        log.warning("guard row unreadable for tx=%s: %s", tx[:18], exc)
+        return None
+    if not guard:
+        return None                       # never settled here: the ordinary refusal is correct
+    recorded = (guard.get("request_fingerprint") or "").strip()
+    if recorded and recorded != _request_fingerprint():
+        log.warning("x402 REQUEST MISMATCH: tx=%s settled for another request on %s — "
+                    "refusing to serve a product this payment did not buy", tx[:18], endpoint)
+        dashboard_db.record_guard_event(
+            "c1_request_mismatch", endpoint=endpoint, tx_hash=tx,
+            detail="the retry carries a different request than the settlement")
+        return jsonify({
+            "ok": False, "error": "request_mismatch", "transaction": tx, "route": endpoint,
+            "settled": True, "charged_now": False,
+            "message": ("This payment settled for a different request than the one being asked for. "
+                        "No new charge was made and no answer is returned: one settlement buys the "
+                        "request it paid for."),
+        }), 409
+    try:
+        row = dashboard_db.stored_paid_response(tx, endpoint)
     except Exception as exc:                                     # noqa: BLE001
         log.warning("stored-answer lookup failed for tx=%s path=%s: %s",
-                    tx[:18], path, exc)
+                    tx[:18], endpoint, exc)
         return None
     if not row:
-        return None
+        # RULES 2 AND 4: a settled payment with nothing stored is SAID PLAINLY, and never charged twice.
+        return _nothing_stored_response(tx, endpoint, guard)
+    age_days = None
+    try:
+        age_days = (datetime.now(timezone.utc)
+                    - datetime.fromisoformat(str(row.get("created_at")))).days
+    except Exception:                                            # noqa: BLE001
+        age_days = None
+    if age_days is not None and age_days > PAID_RESPONSE_RETENTION_DAYS:
+        # Still on disk but past its horizon: the answer is expired, and the deletion job not having run yet
+        # must not extend the period. See `PAID_RESPONSE_RETENTION_DAYS`.
+        return _nothing_stored_response(tx, endpoint, guard)
     log.warning("x402 STORED ANSWER: tx=%s path=%s stored_at=%s — this settlement "
                 "already paid for this route; serving what was bought, charging "
-                "nothing", tx[:18], path, row.get("created_at"))
+                "nothing", tx[:18], endpoint, row.get("created_at"))
     try:
         dashboard_db.record_guard_event(
-            "c1_stored_answer_served", endpoint=path, tx_hash=tx,
+            "c1_stored_answer_served", endpoint=endpoint, tx_hash=tx,
             detail="the same settled transaction asked again for the same route; "
                    "served from the store, nothing charged")
     except Exception as exc:                                     # noqa: BLE001
@@ -6350,8 +6603,23 @@ def _admit_undelivered_payment(tx_hash: str, endpoint: str) -> bool:
         return False                            # lock unreachable / never spent
     if row.get("delivered_at"):
         return False                            # delivered → replay stays refused
-    if (row.get("endpoint") or "").strip() != (endpoint or "").strip():
+    # CANONICAL ON BOTH SIDES (01.01.2027). *A payment claimed through a declared alias and recovered through
+    # the canonical path is the same product, so the comparison runs on the folded names; the raw form would
+    # refuse a retry the buyer is owed.*
+    if _canonical_endpoint(row.get("endpoint")) != _canonical_endpoint(endpoint):
         return False                            # H2: recovery keeps the route
+    # AND THE SAME REQUEST, NOT MERELY THE SAME ROUTE (01.01.2027). *Where a request fingerprint was recorded
+    # at settlement, a recovery carrying a DIFFERENT request is not owed this delivery* — otherwise recovery
+    # becomes the way one payment buys a second product, which is what rule 5 forbids through the route.
+    recorded = (row.get("request_fingerprint") or "").strip()
+    if recorded and recorded != _request_fingerprint():
+        log.warning("C1 RECOVERY refused: tx=%s recorded a different request than this retry "
+                    "(fingerprint mismatch) — a settlement buys the request it paid for",
+                    tx_hash[:18])
+        dashboard_db.record_guard_event(
+            "c1_recovery_request_mismatch", endpoint=endpoint, tx_hash=tx_hash,
+            detail="the recovery carries a different request than the one that settled")
+        return False
     token = uuid.uuid4().hex[:16]
     if not dashboard_db.claim_payment_retry_slot(tx_hash, token):
         return False                            # another recovery is in flight
@@ -6952,9 +7220,15 @@ def _try_consume_payment_proof(proof: dict, price: float, ip: str,
 
     # C1 — DURABLE claim. This is the lock: one tx hash, one paid call, and
     # the fact survives restarts/deploys (an in-RAM set did not).
+    #
+    # ── AND IT NOW RECORDS WHICH REQUEST THE SETTLEMENT BOUGHT (01.01.2027) ────────────────────────────
+    # *The `endpoint` is the CANONICAL route, so a payment through a declared alias is the same product as one
+    # through the path it folds to; and the fingerprint is the request itself — path, sorted query, body —
+    # because the query string is the second way to buy a different product under one route.*
     try:
         claimed = dashboard_db.claim_payment_tx(
-            tx, endpoint=endpoint, payer=proof["payer"], amount_usdc=amount
+            tx, endpoint=_canonical_endpoint(endpoint), payer=proof["payer"],
+            amount_usdc=amount, fingerprint=_request_fingerprint(),
         )
     except ReplayLockUnavailable as exc:
         # Not a replay. See the standard rail's twin block for the measurement;
@@ -7024,7 +7298,7 @@ def _try_consume_payment_proof(proof: dict, price: float, ip: str,
     # set HERE, from the same variable that went into `claim_payment_tx`, rather than
     # re-derived from the request later: two derivations of one key is how a lookup
     # starts missing rows that are there.
-    g.x402_delivered_endpoint = endpoint
+    g.x402_delivered_endpoint = _canonical_endpoint(endpoint)
     log.info("x402 payment proof %s: tx=%s payer=%s amount=$%.2f path=%s",
              "RECOVERED" if recovered else "accepted",
              tx, proof["payer"], amount, endpoint)
@@ -7643,13 +7917,16 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
     recovered = False
     try:
         claimed = dashboard_db.claim_payment_tx(
-            tx_hash, endpoint=path, payer=payer or "",
+            tx_hash, endpoint=_canonical_endpoint(path), payer=payer or "",
             amount_usdc=settled_amount,
             block_number=block_number, block_hash=block_hash,
             # WHICH CHAIN, RECORDED WITH THE ROW. On Arc there is no Base block to
             # anchor and none is invented; the network is what makes the hash
             # checkable by a reader of the public pin at all.
             network=(requirements.get("network") or ""),
+            # AND WHICH REQUEST (01.01.2027) — see the proof rail's twin for why the query string
+            # is part of what a settlement buys.
+            fingerprint=_request_fingerprint(),
         )
     except ReplayLockUnavailable as exc:
         # THE LOCK COULD NOT BE READ — which is NOT a replay, and saying it was
@@ -7738,7 +8015,7 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
     g.x402_delivered_tx = tx_hash
     # And the route with it — see the long note at the proof rail's twin. `path` is
     # the same value that went into `claim_payment_tx(endpoint=path)` above.
-    g.x402_delivered_endpoint = path
+    g.x402_delivered_endpoint = _canonical_endpoint(path)
     log.info("standard x402 payment settled%s: tx=%s payer=%s amount=$%.4f",
              " (recovered)" if recovered else "", tx_hash, payer, price)
     return True
@@ -7814,6 +8091,10 @@ def _emit_payment_response(response):
     tx = getattr(g, "x402_delivered_tx", None)
     if tx:
         if 200 <= response.status_code < 400:
+            # ── TEST PAUSE: AFTER THE EFFECT, BEFORE THE REPLY (01.01.2027) ────────────────────────────
+            # *The body exists and has not been stored or sent, which is exactly the point Sipiteno's check 6
+            # needs a restart at. Off unless the test switch names this route and this moment.*
+            _test_pause(TEST_PAUSE_AFTER_EFFECT)
             try:
                 dashboard_db.mark_payment_delivered(tx)
             except Exception as exc:
@@ -8960,6 +9241,9 @@ def _x402_paywall():
             if std_header:
                 price = _get_dynamic_price(ip, path)
                 if _try_consume_standard_payment(path, price, ip):
+                    # ── TEST PAUSE: AFTER SETTLEMENT, BEFORE THE EFFECT (01.01.2027) ───────────────
+                    # *The money is consumed and the work has not run — Sipiteno's check 7.*
+                    _test_pause(TEST_PAUSE_AFTER_SETTLEMENT)
                     return None  # paid via the standard rail — allow through
                 # ── OR IT WAS PAID EARLIER AND THE ANSWER IS HELD (rule 3) ──────
                 # *Tried before every other refusal, because the one thing a paying
@@ -9048,6 +9332,8 @@ def _x402_paywall():
                 if proof:
                     price = _get_dynamic_price(ip, path)
                     if _try_consume_payment_proof(proof, price, ip, path=path):
+                        # Same moment on the proof rail: settled, work not yet run.
+                        _test_pause(TEST_PAUSE_AFTER_SETTLEMENT)
                         return None  # paid call — allow through
 
                     # The same settled transaction asking again for the same route
