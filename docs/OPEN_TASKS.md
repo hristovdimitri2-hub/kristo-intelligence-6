@@ -1592,6 +1592,21 @@ findings; they have been open for eight weeks and are carried here so they stop 
       would turn a storage fault into a lost sale; the honest cost is that a later retrieval answers
       "nothing stored", which is true.* **Both are printed in the marked guide where a reader can disagree
       with them.**
+    - **AND THE PUBLISHED SUITE SIZE IS THE ONE THING CI STILL REFUSES — diagnosed 01.01.2027, not yet
+      fixed.** *Three commits went red on `test_readme_test_count_agrees_with_the_suite_and_with_validation`,
+      and the working tree passes it: README's two mentions are equal and both match `/validation`.* **The
+      failing half is the third assertion — `stated >= collected` — so CI is COLLECTING MORE TESTS THAN THE
+      PUBLISHED NUMBER.** *Why: the number is derived locally by `scripts/bump_suite_count.py`, whose
+      `collect()` runs `pytest --collect-only -q` in THIS environment, while CI installs
+      `requirements-dev.txt` and runs the same command with every dependency present.* **A test file that
+      cannot import here is not collected here and is collected there** — *which is the environment, not the
+      code, and it means the published number is a property of the machine that derived it.*
+      **The fix, and it is a fix rather than a tolerance:** *the number has to be derived where the full
+      dependency set exists — install `requirements-dev.txt` before bumping (the honest local repair), or let
+      CI be the writer and the repository the record.* **What must not happen is a guard loosened so a
+      disagreeing number passes: the number is checkable by a stranger, which is the only reason it is
+      published at all.** *Verified on the way: README at `d8fcf87` and at `main` both read tree=2432 and
+      bullet=2432, so the two public mentions were in step and the drift is purely local-vs-CI collection.*
     - **AND TWO TEST-ONLY SWITCHES ARE NOW OURS TO BUILD, because the run needs them and no outside clock can
       place a restart inside a request:** *one that pauses an agreed test request **just after the downstream
       effect** and one that pauses it **just after settlement and before the effect**, armed by us, disabled
