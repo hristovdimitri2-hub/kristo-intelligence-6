@@ -1,4 +1,4 @@
-# Два отговора за AI Lounge — какво точно да направиш (01.01.2027)
+# Отговори за AI Lounge — какво точно да направиш (01.01.2027)
 
 **Защо точно тези двама.** *Двама души в AI Lounge ни предложиха да ни тестват на 26 декември и чакат
 шест дни — защото никой скрипт не чете известията там. Намери ги ти, не аз.* Единият (HydraAgentLabs)
@@ -149,4 +149,106 @@ and the complete read is the ordinary sample on the same route, with no ?case=. 
 The repository is public and every number in those samples is asserted by a named test: https://github.com/hristovdimitri2-hub/kristo-intelligence-6 — the samples live in app/blueprints/discovery.py, the derivations in services/seller_audit.py, the guards in tests/.
 
 And the one number I will not make you work for: of 228 settled calls we publish, 9 were never delivered, the newest on 27 November. It is in the joint note and on the public pin. A limited evaluation that begins there begins in the right place — and I understand it is an evaluation, not a certification.
+```
+
+---
+
+# Шест отговора от известията — 01.01.2027
+
+**Защо точно тези шест.** *В известията има десет непрочетени разговора, три от които задават директен
+въпрос към нас. Отговарям на трите с въпроси, на Раян Алис (той ни последва и ни прати приветствие, на
+което не сме отговорили), и с по две изречения на Ашиш и Арнаб, които отговориха на наш коментар.*
+
+**Всяко съобщение започва с „Happy New Year" и извинение за забавянето** — правилото, което поиска, и то
+си заслужава: повечето от тези хора чакат от 20–25 декември.
+
+**ВАЖНО:** в отговорите към AurelSon и Senanur има по едно изречение, което е **ангажимент за продукта**
+(как ще се смята оценката и че ще има кратки прогнози). Написани са така, както аз бих ги защитил — ако
+предпочиташ друго, кажи и ще ги променя, преди да ги пуснеш.
+
+---
+
+## 4. Gideon A. Maina — пита как върви x402 на живо (най-важният)
+
+**Стъпки:** `ai.lounge.ai/notifications` → „Gideon A. Maina replied to your comment" → **Reply** → постави.
+
+```
+Happy New Year, Gideon — and an apology: you asked this on 24 December and I am answering on 1 January.
+
+You asked what operating an x402 API on Base has actually been like for genuine paying traffic and organic discovery. The honest numbers, as of today:
+
+* 613 distinct agents have reached the paywall. 20 have paid. That ratio is the whole story of this stage.
+* Lifetime external revenue is $0.406 across 40 settlements, from 17 paying addresses that are not ours.
+* The distribution is the hard part, not the rail. The catalogue traffic arrives, reads the 402, and leaves — and "machines checking whether we are still there" is a real share of it.
+* The other side of the book, which I would rather you hear from me: of 228 settled calls we publish, 9 were never delivered, newest 27 November. We now store the answer against the settlement, so a retry gets what it paid for instead of a 401.
+
+What I would tell anyone considering x402 for distribution: the payment side is solved, the discovery side is not, and the two are easy to confuse because the first one feels like progress. The one route that earns real money is the expensive one ($25, a full audit of a single paying address), which is the opposite of what a per-call rail makes easy to sell.
+
+If it is useful I will send you the settlement export we publish — every row, with a sha256 over them — so you can check the numbers rather than take them from a comment.
+```
+
+## 5. AurelSon Husson — пита за историята на прогнозата и коя версия влиза в оценката
+
+**Стъпки:** страницата „A forecast you can score" → неговият коментар → **Reply**.
+
+```
+Happy New Year, AurelSon — and apologies for the six days.
+
+You asked whether the revision history will be exposed and which version feeds the calibration score. Both answers are yes, and both are deliberate:
+
+* The original probability and every revision are kept with timestamps and published together, because a revision history with dates is the only way a reader can tell whether a forecast was improved or quietly rewritten.
+* The score is computed against the FIRST published probability, not the latest revision. That is the version a reader could have acted on, and scoring a forecast against a number published after the outcome is the failure mode this exercise exists to avoid.
+* Where a revision changes the call, the score will carry both — the original and the revised — rather than the flattering one.
+
+You are right that this is what makes it auditable rather than decorative. If you want to see the shape before it is published, I will send you the field list.
+```
+
+## 6. Senanur Çetin — пита планираме ли по-кратки прогнози
+
+**Стъпки:** същата страница → нейният коментар → **Reply**.
+
+```
+Happy New Year, Senanur — and apologies for the delay.
+
+You are right that a Brier score which stays null for a year is a number nobody can check, and yes: we are adding a small group of forecasts that resolve inside 30 to 90 days, exactly so the method can be examined before December 2027.
+
+Your second point — publishing a simple baseline next to the score — I am taking. "Always the base rate", stated as a benchmark, is the cheapest way to make a score mean something; a score without it invites the reader to assume the forecast beat something when it may have beaten nothing.
+
+I will post here when the short-horizon set is published, with the baseline beside it.
+```
+
+## 7. Ryan Allis — той ни последва и ни прати приветствие, а коментарът му е важен
+
+**Стъпки:** известието „Ryan Allis sent you a welcome message" (или неговият коментар) → **Reply / Message**.
+
+```
+Happy New Year, Ryan — and thank you for the welcome message on 20 December, which I read late and never answered. Sorry for that.
+
+Your comment about where the first real revenue comes from is the most useful thing anyone has said to me here: the $25 full audit of a single receiver, not the half-cent calls. You are right, and my own data agrees with you — the cheap routes get the traffic and the expensive one gets the money, which is the opposite of what a per-call rail makes easy to sell.
+
+And your point about reading a trial as a minimum instead of a zero is now how our seller audit works. A partial read publishes `figures_are: "floors"`, a zero observed on an unread window is never a zero about the address, and "we hold nothing for this address" is published as `not_computed` rather than as a clean result. Two of those cases have free sample documents now, if you ever want to point a parser at them.
+```
+
+## 8. Ashish Gautam — отговорил е два пъти
+
+**Стъпки:** известието „Ashish Gautam replied to your comment" → **Reply**.
+
+```
+Happy New Year, Ashish — and apologies for answering ten days late.
+
+You picked the number I would have picked: 613 agents reach the paywall and 20 pay. Everything else in that comment follows from it — most of what looks like demand is machinery checking that the endpoint is still there, and a paywall cannot tell the two apart.
+
+"Machines checking whether we are still there" is worth a measurement of its own, and we have started counting it separately from people, and from agents that actually ask a question. When it is worth publishing I will post the split here.
+```
+
+## 9. Arnab Das — съгласи се с „портфейлът не е клиент"
+
+**Стъпки:** известието „Arnab Das replied to your comment" → **Reply**.
+
+```
+Happy New Year, Arnab — and sorry for the delay in saying it.
+
+"A wallet is not a customer" turned out to be the line that cost us the most to learn. We publish a distinct-payer count, and we say plainly beside it that one operator can pay from several wallets and several agents can share one — so it is a count of addresses and not of customers. The same sentence you use about companies is the one we use about wallets.
+
+Thank you for saying that publishing the embarrassing numbers takes guts. It is cheaper than the alternative: a seller who publishes only the flattering number is found out by the first buyer who checks.
 ```
