@@ -99,6 +99,22 @@ KNOWN_PAYERS = {
     # now: "human customers = 2" (0x4dB7, 0x902dcf34) must stay true, and the
     # OPERATOR-REPEAT deal trigger must never fire for a machine.
     "0xa19f621581dbc851a21d6179868111709a52accc": "market_crawler_a19f",
+    # IDENTIFIED BY A THIRD PARTY, CONFIRMED BY US — AND IT IS THE SECOND KIND OF CRAWLER (01.01.2027).
+    #
+    # *Sipiteno, auditing our delivery and our classes, wrote: "Your three December payments from
+    # 0xeda6…d776 came from a wallet we know as a catalogue tracker."* **Our ledger says sixteen, not
+    # three** — and the shape is unmistakable once it is looked at: **16 settlements across 10 DISTINCT
+    # routes, 2026-12-10 → 2026-12-31, one or two a day, $0.005–$0.01 each, $0.105 in total, every one
+    # delivered.** *A buyer walks one route; this walks the catalogue.*
+    #
+    # **WHY OUR OWN FINGERPRINT DID NOT CATCH IT: this wallet does not FAN OUT.** *Every other `sampler`
+    # here was found by outgoing fan-out — 50 or more distinct receivers in 30 days — which is the shape of
+    # an indexator paying everybody. This one pays ONE seller, repeatedly, across that seller's whole
+    # published list, so its fan-out is us.* **A crawler that only ever visits one shop looks exactly like a
+    # loyal customer to a fan-out test, and that is the honest limit of the test we have been running.**
+    # *The label is `sampler` because the class means "crawl infrastructure, a heartbeat, not demand", and
+    # the second fingerprint is named here so the next reader knows there are two.*
+    "0xeda6e1203f26d0e68a0d57c10317ae03a093d776": "market_crawler_eda6",
     # Fingerprinted 17.09 (30-day outgoing fan-out, sender-filtered get_logs,
     # 1,296,001/1,296,001 blocks read): **707 distinct receivers** / 1771 tx /
     # $15.85 — broader than 0x6777 (386) and 0x54e1 (325), i.e. the same
@@ -374,9 +390,30 @@ PAYER_EVIDENCE = {
                 "November was the top of it**. The label stays a crawler label on "
                 "the receivers band, not on volume.",
     },
-    "0xe3badbd4f38214b9eae528a1a5398f6678f63fb3": {
-        "label": "market_crawler_e3ba",
+    "0xeda6e1203f26d0e68a0d57c10317ae03a093d776": {
+        "label": "market_crawler_eda6",
         "basis": "behaviour",
+        "measured_on": "2027-01-01",
+        "window_days": 22,
+        "settlements": 16,
+        "routes": 10,
+        "usdc": 0.105,
+        "identified_by": "Sipiteno (sales@sipiteno.com), 01.01.2027, from their "
+                         "catalogue-side view: \"a wallet we know as a catalogue tracker\"",
+        "note": "**A THIRD PARTY NAMED IT AND OUR OWN LEDGER CONFIRMED THE SHAPE, which is a different "
+                "kind of evidence from every other entry here and is labelled as such.** Our own "
+                "measurement, 10-31.12.2026: **16 settlements across 10 DISTINCT routes**, one or two a "
+                "day, $0.005-$0.01 each, $0.105 in total, every one delivered. *A buyer walks one route; "
+                "this walks the list.* **IT IS NOT A FAN-OUT CRAWLER, which is why our fingerprint never "
+                "caught it: it pays ONE seller across that seller's whole published catalogue, so it "
+                "never reaches the 50-receiver band every other sampler here was found by.** The honest "
+                "limit of that test is now written where the test is. *Sipiteno said three December "
+                "payments; we see sixteen. The difference is not a disagreement about the wallet — it is "
+                "a difference in what each side can see, and it was worth writing down rather than "
+                "splitting.*",
+    },
+    "0xe3badbd4f38214b9eae528a1a5398f6678f63fb3": {
+        "label": "market_crawler_e3ba",        "basis": "behaviour",
         "measured_on": "2026-12-29",
         "window_days": 30,
         "receivers": 3,

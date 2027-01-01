@@ -1202,6 +1202,38 @@ findings; they have been open for eight weeks and are carried here so they stop 
       is still unnamed, and what is no longer true is that nobody has looked: the next deploy answers it and
       the instrument is committed.**
 
+43. **AN OUTSIDE AUDIT CORRECTED OUR LARGEST "EXTERNAL" PAYER, AND OUR PUBLISHED NUMBER GOT SMALLER.**
+    *Sipiteno, reading the nine undelivered settlements we sent them on 01.01.2027, added one thing we had
+    not asked for: "your three December payments from `0xeda6…d776` came from a wallet we know as a
+    catalogue tracker."*
+    - **Our ledger, checked before the claim was accepted:** *that address settled **16** times, not three,
+      across **10 distinct routes**, 10.12 → 31.12, one or two a day, $0.005–$0.01 each, $0.105 in total,
+      every one delivered.* **A buyer walks one route; this walks the list** — so their identification is
+      corroborated by our own measurement, and the wallet was worth looking at because it is our **largest
+      December payer**.
+    - **Why our own fingerprint never caught it, which is the part worth keeping:** *every other `sampler`
+      in `KNOWN_PAYERS` was found by **outgoing fan-out** — 50 or more distinct receivers in 30 days, the
+      shape of an indexator paying everybody.* **This one pays ONE seller across that seller's whole
+      published catalogue, so its fan-out is us, and to a fan-out test it looks like a loyal customer.**
+      *The label went in as `sampler` — the class means "crawl infrastructure, a heartbeat, not demand" —
+      with the second fingerprint named beside the first, and with `identified_by` recording that a third
+      party saw it and our ledger confirmed the shape.* **The existing guard
+      `test_every_known_payer_label_carries_its_evidence` refused the label until the evidence entry
+      existed, which is the second time this week a guard caught a change I was making.**
+    - **The public consequence, stated because it moves a number DOWN:** *`external` loses a payer and 16
+      settlements, so our published external revenue falls from **18 payers / 57 settlements / $0.516** to
+      roughly **17 / 41 / $0.411**, and `sampler` rises to about 5 / 43 / $0.237.* **A crawler is not
+      demand, and the honest direction for a seller's own number is down.** *This is the second
+      reclassification that shrank the figure this project quotes about itself, and both came from asking
+      what class a payment belonged to rather than how large it was.*
+    - **And the free-sample offer that arrived with it, which is the first concrete thing this exchange has
+      produced beyond the audit itself:** *they propose storing each response against the transaction that
+      settled it, marking settled payments that were never delivered, and letting the buyer retrieve the
+      result without paying again — for `/api/v1/signal`, free sample first, paid only after verification.*
+      **That is aimed exactly at the one real customer failure in our ledger and at the nine rows above, and
+      the answer is yes on the design; what is ours to decide is how a paid payload is stored, which is a
+      retention question and not a courtesy.**
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000

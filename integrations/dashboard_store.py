@@ -281,6 +281,15 @@ PAYER_CLASSES = {
     # Class `sampler` = heartbeat, never a launch signal (external humans stay
     # 0x4dB7 / 0x902dcf / 0xce4fbd).
     "market_crawler_4c29ec": "sampler",
+    # 01.01.2027: THE SECOND KIND OF CRAWLER, AND A THIRD PARTY SAW IT FIRST. *Sipiteno, auditing our
+    # delivery and our classes, named 0xeda6…d776 as a catalogue tracker; our own ledger confirms the
+    # shape — 16 settlements across 10 DISTINCT routes, 10–31.12, one or two a day, $0.005–$0.01 each,
+    # $0.105, every one delivered.* **It is `sampler` because the class means "crawl infrastructure, a
+    # heartbeat, not demand" — and it is worth knowing why OUR fingerprint missed it: it pays ONE seller
+    # across that seller's whole published list, so it never fans out to the 50 receivers every other
+    # sampler here was caught by.** *A crawler that only ever visits one shop is indistinguishable from a
+    # loyal customer to a fan-out test, which is the honest limit of the test we have been running.*
+    "market_crawler_eda6": "sampler",
     # 09.11: OUR OWN DEMO KEY — `DEMO_PRIVATE_KEY`, used by
     # `scripts/phase1_paid_call.py` to settle against ourselves in order to
     # exercise the rail and to trigger CDP Bazaar indexing.

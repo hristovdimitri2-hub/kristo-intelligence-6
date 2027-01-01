@@ -1513,6 +1513,41 @@ second piece of work: the statement to Sipiteno, whose export had been unavailab
 
 ---
 
+## §FN — An outside audit moved our largest "external" payer into the crawler class, and the number went down (01.01.2027)
+
+**The exchange with Sipiteno was about nine undelivered settlements. It produced one thing we had not asked
+for.** *Their reply, after we named the nine: "your three December payments from `0xeda6…d776` came from a
+wallet we know as a catalogue tracker."*
+
+**Checked before accepted.** *Our ledger: that address settled **16** times, not three — across **10 distinct
+routes**, 10.12 → 31.12, one or two a day, $0.005–$0.01 each, $0.105, every one delivered.* **A buyer walks one
+route; this walks the list.** *It is also our largest December payer, which is why the check was worth doing
+rather than filing.*
+
+**Why our fingerprint never caught it, and this is the part that outlives the label.** Every other `sampler`
+in `KNOWN_PAYERS` was found by **outgoing fan-out** — 50 or more distinct receivers in 30 days, the shape of an
+indexator paying everybody. **This one pays ONE seller across that seller's whole published catalogue, so its
+fan-out is us — and to a fan-out test it looks like a loyal customer.** *The label is `sampler` (the class
+means "crawl infrastructure, a heartbeat, not demand"), the second fingerprint is named beside the first, and
+`identified_by` records that a third party saw it while our ledger confirmed the shape.* **The guard
+`test_every_known_payer_label_carries_its_evidence` refused the label until its evidence entry existed — the
+second time this week one of our own guards caught a change in progress.**
+
+**The consequence, stated because it is a published number moving DOWN:** `external` loses a payer and 16
+settlements — from **18 payers / 57 settlements / $0.516** to roughly **17 / 41 / $0.411** — and `sampler`
+rises to about **5 / 43 / $0.237**. **A crawler is not demand, and the honest direction for a seller's own
+number is down.** *This is the second reclassification that shrank the figure this project quotes about
+itself, and both came from asking what class a payment belonged to rather than how large it was.*
+
+**And the offer that came with the correction, which is the first concrete thing this exchange has produced
+beyond the audit itself:** *they propose storing each response against the transaction that settled it,
+marking settled payments that were never delivered, and letting the buyer retrieve the result without paying
+again — for `/api/v1/signal`, free sample first, paid only after verification.* **That is aimed exactly at the
+one real customer failure in our ledger.** *The design is accepted; how a paid payload is stored is ours to
+decide, because that is a retention question and not a courtesy.*
+
+---
+
 ### REPORT FOR EXTERNAL REVIEWER
 
 **What an auditor can check here without asking us anything.**
