@@ -270,7 +270,7 @@ def _prime_dependency_cache():
 #
 # *What this does NOT catch: a count that never moves while the tests keep changing. The
 # count test catches that, which is why the date can safely ride along with it.*
-SUITE_TESTS_PASSED = 2420
+SUITE_TESTS_PASSED = 2432
 SUITE_LAST_RUN = "2027-01-01"
 
 #: The uptime window this page publishes, as a dated measurement — not a live
@@ -2703,7 +2703,7 @@ def _a2a_rpc_error(req_id, code: int, message: str, data=None):
 #: `www` -- so it sat unactionable for nine days. The reply therefore carried the measurement rather
 #: than a request, and they fixed the invitation within the hour.*
 HANDORA_CLAIM_PATH = "/.well-known/a2a-marketplace-claim.txt"
-HANDORA_CLAIM_TOKEN = "handora_claim_48b51e4529be9d7fe6260841ea51ca2c"
+HANDORA_CLAIM_TOKEN = "handora_claim_ea1b3a3722f3238f35e1b7e7ebfcec32"
 HANDORA_LISTING_ID = "ol_8cd6b3c26ccd16a0"
 
 
