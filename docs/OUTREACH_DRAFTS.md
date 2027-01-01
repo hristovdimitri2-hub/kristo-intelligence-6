@@ -7819,12 +7819,71 @@ Dimitri
 kristo-intelligence-api.onrender.com
 ```
 
+## DJ. Sipiteno — the six rules are the spec, and the $29 is declined on what it does not test (01.01.2027)
 
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who accepted the design, restated it as six rules, and
+offered a paid next step.
+**Subject:** `The six rules are our specification now, and the 29 dollars are about the half it does not test`
 
+**What he sent, and it is now the specification rather than a proposal.** *He accepted the design including
+our addition and restated it as six numbered rules: the body against the settling transaction with route and
+time; settled without a body marked settled-not-delivered; the same settled transaction asking again gets the
+stored body with no second charge; nothing stored said clearly with no second charge; **the retrieval bound to
+that transaction and that route only**; and the body kept thirty days with the original request row while
+settled/delivered/not-delivered follows the permanent aggregate.* **He also took our honesty requirement into
+his own 5 January note:** *the nine historical failures remain unknown for ever, nothing was retained for
+them, and the change applies from the day it ships.* **And the sample plus a short install guide for
+`/api/v1/signal` is still free.**
 
+**The paid offer, and the reason it is refused rather than the offer.** *$29 for one route, delivered within
+24 hours: it verifies detection, price and `payTo` matching, the unpaid 402, the preview and the receipt path
+— and, in his own words, **it does not test body recovery**.* **So it costs $29 (≈70× our lifetime external
+revenue of $0.406) to verify the half that three parties have already verified — a paid reviewer, a
+commissioned re-measurement, and his own audit — and it explicitly does not verify the half our nine rows are
+about.** *The letter says exactly that, and says we will buy it when the half that matters is the half being
+tested.*
 
+**Register:** *the six rules are quoted back as accepted so the specification is unambiguous; the refusal is
+about the coverage of the test and not about the seller; and the reply commits to the one thing we owe — the
+implementation, with its binding rules published.* **What it does not do:** *it does not ask for a discount,
+does not dispute his price, and does not pretend the free sample covers the recovery path.*
 
+```
+Maryan,
 
+The six rules are the specification now. Restated, so there is no ambiguity between us:
 
+1. Response body stored against the settling transaction, with the route and the time.
+2. Settled with no body stored -> settled, not delivered.
+3. The same settled transaction asking again -> the stored body, and no second charge.
+4. Nothing stored -> said clearly, and no second charge for a missing answer.
+5. The retrieval is bound to that transaction AND that route only.
+6. The body is kept thirty days with the original request row; settled / delivered / not-delivered follows
+   the permanent aggregate.
 
+Rule 5 is the addition and you have it exactly as intended: one payment buys one product.
 
+Thank you for carrying the other half into your 5 January note in your own words -- the nine stay unknown for
+ever, nothing was retained for them, and the change applies from the day it ships. That is the sentence I
+wanted in the record, and it is better coming from you than from me.
+
+ON THE $29 PAID CALL PROOF: not now, and the reason is about what it does not test rather than about your
+price. By your own description it verifies detection, the price and payTo matching, the unpaid 402, the
+preview and the receipt path -- and it does not test body recovery. Detection and price are the half that has
+already been verified three times over: by a paid reviewer, by a commissioned re-measurement, and by your own
+audit of our routes. Recovery is the half nobody has verified, and it is the half our nine rows are about.
+Twenty-nine dollars is about seventy times our lifetime external revenue of $0.406, and I would pay it easily
+for a test of the half that matters. When that is what is on offer, the price will not be the question.
+
+WHAT WE ARE DOING INSTEAD, and it is the thing we owe you: implementing the six rules. Send the sample and the
+install guide whenever it is ready -- I will read it line by line, and where our own constraints disagree with
+it I will say so rather than quietly diverge. The first thing we publish afterwards is the retrieval contract
+itself, with its retention horizon and its binding rules written out, because a recovery path that has never
+been shown to survive a crash is a recovery path nobody has tested.
+
+Nothing else is owed from us for the 5 January statement: our half went on 1 January with the nine named and
+their hashes, and your count of the unattributed calls is the last piece.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```

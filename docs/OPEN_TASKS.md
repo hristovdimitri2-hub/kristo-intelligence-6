@@ -1395,6 +1395,24 @@ findings; they have been open for eight weeks and are carried here so they stop 
       second charge, and a plain sentence when the body is no longer retained.* **And the acceptance cases
       above become the fixture, because a recovery contract that has never been shown to survive a crash is a
       recovery contract nobody has tested.**
+    - **AND THE SIX RULES ARE NOW THE SPECIFICATION, agreed 01.01.2027 — quoted here so the implementation
+      has one source rather than two memories.** *Sipiteno restated the design with our addition and it was
+      accepted as written:* **(1)** the response body stored against the settling transaction, with the route
+      and the time; **(2)** settled with no body stored → settled, not delivered; **(3)** the same settled
+      transaction asking again → the stored body, and no second charge; **(4)** nothing stored → said clearly,
+      no second charge for a missing answer; **(5)** **the retrieval bound to that transaction AND that route
+      only** — *our addition, so one payment buys one product;* **(6)** the body kept thirty days with the
+      original request row, while settled/delivered/not-delivered follows the permanent aggregate.
+      *Their sample and a short install guide for `/api/v1/signal` are still free, and their 5 January note
+      will carry our honesty line in their own words: the nine stay unknown for ever.*
+    - **The paid next step was declined on what it does NOT test rather than on its price.** *$29 for a "Paid
+      Call Proof" on one route verifies detection, price and `payTo` matching, the unpaid 402, the preview and
+      the receipt path — and **by their own description it does not test body recovery**.* **So it costs
+      ≈70× our lifetime external revenue ($0.406) to re-verify the half that three parties have already
+      verified — a paid reviewer, a commissioned re-measurement, and their own audit — while explicitly
+      excluding the half our nine rows are about.** *The reply says we will buy it when the half that matters
+      is the half being tested: the same answer this project has now given three sellers, and the arithmetic
+      is the reason rather than the work.*
 
 47. **THE FREE SAMPLE NOW SHOWS WHAT MISSING EVIDENCE LOOKS LIKE — asked for by a consumer, built the
     same day.** *HydraAgentLabs parsed `/api/v1/verify-seller/cached/sample` with their own parser on
