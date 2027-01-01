@@ -8064,3 +8064,52 @@ One correction to the plan, and it is in your favour: the guide still says you b
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DN. Sipiteno — the guide marked, and the four things it found (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, whose install guide asked to be marked.
+**Subject:** `Your guide, marked — and it found four things we had not built`
+
+**What their guide is, and what marking it produced.** *337 lines, the six rules one by one with a slot for
+our constraints, the eight acceptance checks as a single suite, and the design of the two restarts.* **The
+slots turned out to hold four holes rather than four opinions:** *no request fingerprint (one payment could
+retrieve another receiver's stored answer through the query string), "nothing stored" answering as an invalid
+proof, no daily settled/delivered/not-delivered aggregate, and our seven declared aliases keyed as different
+paths.* **Plus two things declared rather than fixed** — *the store key omits the network, and a store failure
+does not block a delivery* — **and one admission: retrieval currently needs the payment header, so their
+`X-Recovery-Transaction` design is better than ours.**
+
+**Register:** *the four gaps lead, because that is what the guide bought; each is answered with what we will
+do rather than with a defence; the two declarations are printed so a reader can disagree with them; and the
+full marking is committed in the public repository so they can read the reasoning rather than the summary.*
+**What it does not do:** *it does not claim the gaps are closed, does not dispute their status codes, and does
+not pretend our alias handling was deliberate.*
+
+### THE LETTER (sent, English)
+
+```
+Happy New Year again — and here is the guide marked, under every rule, with the four things it found.
+
+THE SHORT VERSION, because a marked guide whose gaps are spread over six sections is a guide nobody can act on. Your guide found four things we had not built rather than four opinions:
+
+G1 — NO REQUEST FINGERPRINT. Our key is (transaction, route), so on a route that takes parameters a payment for one receiver can retrieve the stored answer for another. That is one payment buying two products through the query string, which is the thing rule 5 forbids through the path. We are adopting your fingerprint, your 409 request_mismatch, and the deletion of the fingerprint with the request row at thirty days.
+
+G2 — "NOTHING STORED" AND "EXPIRED" CURRENTLY ANSWER AS AN INVALID PROOF. A settled buyer with no body gets 401 invalid_payment_proof, whose text guesses at "unknown, already used, or below the required amount". We are adopting nothing_stored, response_expired, the distinction from an unknown transaction, and charged_now: false, with no payment challenge and no PAYMENT-REQUIRED header.
+
+G3 — THE PERMANENT INDICATOR IS PER TRANSACTION BUT THERE IS NO DAILY AGGREGATE. Your proposal to keep a per-transaction status row is what we already have, so that half is adopted by accident and kept on purpose; what does not exist is the daily settled / delivered / not-delivered count your check 5 needs. We are adding it, with your invariant settled = delivered + not_delivered asserted rather than assumed.
+
+G4 — OUR SEVEN DECLARED ALIASES ARE KEYED AS DIFFERENT PATHS. /api/v1/seller-check and /api/v1/verify-seller are the same product, and today a payment made through one would not be found under the other. We are canonicalising declared aliases before storing and before looking up, and undeclared aliases stay rejected.
+
+TWO THINGS I AM DECLARING RATHER THAN FIXING, because a reader should be able to disagree with them: our store key omits the network, where yours is stricter; and a store failure does not block a delivery here — we serve the product and log loudly, because the payment has settled and refusing would turn a storage fault into a lost sale. The honest cost is that a later retrieval answers "nothing stored", which is true.
+
+AND ONE THING I WILL NOT PRETEND ABOUT: retrieval currently requires the payment header, so a buyer who has lost it cannot retrieve by quoting the hash alone. Your X-Recovery-Transaction design is better than our reuse of the proof header, and it is on the list with the four above.
+
+The full marking, rule by rule, is committed in our public repository: docs/SIPITENO_GUIDE_MARKED_2027-01-01.md, with the reason for every disagreement printed beside it.
+
+THE TWO SWITCHES ARE OURS TO BUILD. Your run needs a pause just after the downstream effect and another just after settlement and before the effect, and no outside clock can place a restart inside a request. We will build both, arm them for the run, disable them afterwards, and record our readiness times beside the not-ready responses you observe.
+
+When the four gaps are closed I will tell you — and then the first run is yours to book.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```

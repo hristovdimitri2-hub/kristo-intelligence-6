@@ -1555,6 +1555,49 @@ findings; they have been open for eight weeks and are carried here so they stop 
       **What to watch: their answers, which arrive in a channel no script reads** — *hence the daily
       reminder set the same evening.*
 
+49. **AN OUTSIDER'S INSTALL GUIDE FOUND FOUR THINGS WE HAD NOT BUILT — and that is what paying for an
+    external test buys before the test runs.** *Sipiteno's guide of 01.01.2027 (337 lines, six rules, eight
+    acceptance checks, saved at `_tools/sipiteno_attachments/install-guide.md` and answered in full in
+    `docs/SIPITENO_GUIDE_MARKED_2027-01-01.md`) leaves a slot under every rule for our disagreements. **The
+    disagreements turned out to be four holes rather than four opinions:***
+    - **G1 — NO REQUEST FINGERPRINT, AND ON A PARAMETERISED ROUTE THAT IS ONE PAYMENT BUYING TWO PRODUCTS.**
+      *Our key is `(tx_hash, endpoint)`, so on `/api/v1/verify-seller?receiver=…&days=…` a payment for one
+      receiver can retrieve the stored answer for **another** — the exact thing rule 5 forbids, arriving
+      through the query string instead of the path.* **Their proposal (`requestFingerprint` over the path,
+      the sorted query and the body digest, with `409 request_mismatch`, deleted with the request row at
+      thirty days) is adopted**, and it is the first of the four to build. *Their own framing — "an
+      identical old request within thirty days returns the original stored body, never fresh data" — is the
+      reason it belongs with rule 3 rather than in a footnote.*
+    - **G2 — "NOTHING STORED" AND "EXPIRED" ANSWER AS AN INVALID PROOF.** *A settled buyer with no stored body
+      currently falls through to `401 invalid_payment_proof`, whose text says the transaction is "unknown,
+      already used, or below the required amount" — a guess, and possibly the wrong one.* **Their shape is
+      adopted: `nothing_stored`, `response_expired` after thirty days, an unknown transaction distinguished
+      from both, `charged_now: false` on all three, no payment challenge and no `PAYMENT-REQUIRED`.** *This is
+      rule 4, and until it is in, rule 4 is implemented for the case that works and not for the case it was
+      written for.*
+    - **G3 — THE PERMANENT INDICATOR IS PER TRANSACTION BUT THERE IS NO DAILY AGGREGATE.** *`payment_guards`
+      answers "what happened to my payment" for ever, which their proposal asked for and we already had; what
+      does not exist is the **daily** settled / delivered / not-delivered count their check 5 needs, and the
+      invariant they name — `settled = delivered + not_delivered`, at every point — should be asserted rather
+      than assumed.*
+    - **G4 — OUR OWN DECLARED ALIASES ARE KEYED AS DIFFERENT PATHS.** *We publish seven declared aliases
+      (`/api/v1/seller-check` → `/api/v1/verify-seller`, `/api/v1/trading-signals` → `/api/v1/signal`, …).
+      Their guide's rule is right in both halves — an **undeclared** alias is rejected, a **declared** one is
+      the same product — and today a payment made through an alias would not be found under the canonical
+      path.* **Fix: canonicalise declared aliases before storing and before looking up, keep rejecting
+      everything undeclared.**
+    - **Two smaller declarations, kept as declarations rather than fixed silently:** *the store key omits the
+      **network** (`(tx_hash, endpoint)`, with the network on the payment row), and **a store failure does not
+      block a delivery** — *we serve the product and log loudly, because the payment has settled and refusing
+      would turn a storage fault into a lost sale; the honest cost is that a later retrieval answers
+      "nothing stored", which is true.* **Both are printed in the marked guide where a reader can disagree
+      with them.**
+    - **AND TWO TEST-ONLY SWITCHES ARE NOW OURS TO BUILD, because the run needs them and no outside clock can
+      place a restart inside a request:** *one that pauses an agreed test request **just after the downstream
+      effect** and one that pauses it **just after settlement and before the effect**, armed by us, disabled
+      after the run, with our readiness times recorded beside the not-ready responses they observe.* **Their
+      check 2 and checks 6–7 cannot be performed without them, and their guide says so plainly.**
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000
