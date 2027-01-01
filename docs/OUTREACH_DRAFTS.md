@@ -8046,7 +8046,7 @@ twenty chain transfers with no ledger row, sixteen of them ours, four external, 
 finding they have just published about us.** *Two sellers measuring each other and both finding a handful of
 transactions that belong to nobody they can name is the note working.*
 
-### ТЕКСТ ЗА ИЗПРАЩАНЕ (на английски)
+### THE LETTER (as sent, English)
 
 ```
 Happy New Year, Maryan -- and my apology with it: you have answered every letter of mine within minutes today and each of mine has taken hours.
