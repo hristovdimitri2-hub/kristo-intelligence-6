@@ -8226,3 +8226,41 @@ One thing I will not have you discover in the report: a published count of our o
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DR. Sipiteno — the two times confirmed, and the route that will be armed (01.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondratyuk, who named Saturday 2 January at 18:00 and 19:00 UTC.
+**Subject:** `Confirmed — Saturday, 18:00 and 19:00 UTC, on /api/v1/signal`
+
+**What he asked, and the three things the answer owes him.** *He asked for two confirmations and one name:
+the times, and which route the pause will be armed on.* **So the first line confirms both times, the second
+names the route, and the third says how each window is run, because "which route" decides what he should call
+and a test that calls the wrong path measures nothing.** *The route is `/api/v1/signal` — the one from the
+21st of October, which is why it is the right one to test rather than the most convenient.*
+
+**And the honesty he acknowledged keeps its place in the letter.** *He wrote that the README count "does not
+affect any payment path, and the report will state it in a single line instead of giving the impression that it
+is a failure"* — **so the letter says the count is being closed tomorrow and that naming it was worth more than
+hiding it.** *One sentence, at the end, where it belongs.*
+
+### THE LETTER (sent, English)
+
+```
+Confirmed: Saturday 2 January, 18:00:00 UTC and 19:00:00 UTC. The route that will be armed is /api/v1/signal.
+
+Why that one, since it is not the cheapest: it is the route from 21 October — the one a buyer paid for and received nothing on — and a recovery test on any other route would be measuring a path this exchange was never about.
+
+How each window will run, so you know what to expect:
+
+* 18:00:00 UTC — the pause holds a paid call AFTER the downstream effect and BEFORE the reply. I restart the service while it is held, then disarm the pause and it is released. Your recovery after the restart is what check 6 reads.
+* 19:00:00 UTC — the pause holds a paid call AFTER settlement and BEFORE the effect. Same pattern, and check 7 reads what a paying buyer sees next.
+* Both pauses are armed only for /api/v1/signal, only while a named switch says so, and they are bounded: if I fail to disarm one, it delays that single request rather than the service. I will record my restart time and the moment the service reports ready, in UTC, so your boot window and your recovery result stay separate numbers as you proposed.
+* The other six checks run in the same session, so it is one suite and one report, as you said.
+
+You wrote that the README count "does not affect any payment path, and the report will state it in a single line instead of giving the impression that it is a failure". That is exactly right, and it is being closed tomorrow rather than left ambiguous. Naming it before the run was worth more than hiding it — the first version of that number was published so a stranger could check it, which is the only reason a stale one is worth a sentence at all.
+
+On 21 October a buyer paid and received nothing. On Saturday we find out whether the next one does, even when the service fails at the worst possible moment. Thank you for building the test that answers it.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
