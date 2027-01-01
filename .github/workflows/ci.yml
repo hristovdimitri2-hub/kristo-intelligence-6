@@ -93,7 +93,13 @@ jobs:
       - name: Say how many tests this environment collects
         run: |
           count=$(python -m pytest --collect-only -q 2>/dev/null | tail -n 1)
-          echo "::notice::tests collected in CI: ${count}"
+          readme=$(grep -oE '# Test suite \([0-9]+ tests\)' README.md | grep -oE '[0-9]+' | head -n1)
+          # A WARNING AND NOT A NOTICE (01.01.2027). *`::notice::` is not returned by the check-run
+          # annotations API, so the number it carried was invisible from outside — which is the same defect as
+          # a failure in a field nobody reads.* **A warning is readable through the API and does not fail the
+          # job**, so the two numbers this repository has to keep equal are now said out loud on every run
+          # whether it passes or fails.
+          echo "::warning::tests collected in CI: ${count} — README publishes: ${readme}"
 
       - name: Annotate failed tests
         if: failure()
