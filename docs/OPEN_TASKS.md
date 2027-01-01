@@ -1326,6 +1326,37 @@ findings; they have been open for eight weeks and are carried here so they stop 
       `source: glama` call that is not a test — a buyer — in the same ledger, beside the 80% that becomes
       payable 30 days later under `Earnings and payouts`.**
 
+45. **FROM MONDAY 04.01.2027, THE OTHER SEVEN TOOLS GO ON SALE ON GLAMA ROUTER — one day at a time, and
+    with a trap that must not be missed.** *The owner's instruction of 01.01.2027, in English: "for next week
+    — today is Friday — let us say Monday, Tuesday, Wednesday: we start putting all the other tools on Glama
+    as well." (Recorded here translated, because everything committed to this repository is English and the
+    language audit refuses otherwise — which it did, on the first attempt at this item.)*
+    - **THE TRAP, AND IT IS THE WHOLE REASON THIS ITEM EXISTS:** *our server enforces the Router's key only
+      for the tools named in `GLAMA_SOLD_TOOLS` on Render.* **Listing a tool in Glama's panel without adding
+      it there leaves it ON SALE at Glama and FREE TO EVERYONE on our own MCP endpoint** — *the panel says
+      "on sale", the buyers' calls carry the key, and everybody else gets the same answer for nothing.*
+      **So each listing is two steps everywhere, in this order:** *(1) set the tool's price and switch it on in
+      Glama's panel, run it, and confirm the answer buyers will see; (2) add its name to `GLAMA_SOLD_TOOLS`
+      on Render and deploy; (3) prove both directions from the outside — a call with no key must be refused,
+      a call with the key must be served — before touching the next tool.*
+    - **THE PRICES ARE OURS AND NOT THEIR DEFAULT.** *Glama pre-fills $0.01 for everything; the live
+      `/mcp` `tools/list` is the authority, read 01.01.2027:* **`get_whale_flow` $0.01, `get_market_stats`
+      $0.005, `get_bot_status` $0.005, `get_arbitrage_opportunities` $0.005, `get_onchain_sales` $0.005,
+      `verify_seller_receiver` $0.05, `get_demand_census` $0.25.** *A price change is not free in Glama's
+      model: **a lower price takes effect at once, a higher one a week later**, so getting it right the first
+      time is cheaper than correcting it.*
+    - **THE PLAN, in the owner's three days.** *Monday 04.01: `get_whale_flow`, `get_market_stats`,
+      `get_bot_status` — the generic ones, the likeliest to be called by an agent that does not know us.*
+      *Tuesday 05.01: `get_arbitrage_opportunities`, `get_onchain_sales`.* *Wednesday 06.01:
+      `verify_seller_receiver` and `get_demand_census` last, because at $0.05 and $0.25 they are five to
+      twenty-five times the Router's visible band ($0.001–$0.02) and may simply not sell there —* **and if
+      they do not, that is a fact about the channel's price ceiling and worth more than the sales would have
+      been.**
+    - **What is already built and does not need touching:** *the key check, the paywall bypass, the `glama`
+      label in the ledger, the ten guards and the two proven refusals — all from item 44.* **What is left is
+      clicking and one environment variable per tool.** *And the daily watcher reminder set on 01.01.2027
+      (10:30 Sofia) reports the first `source: glama` call that is not a test.*
+
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
     way that matters to every public number in this ecosystem: **one Solana transaction buys up to 100,000
