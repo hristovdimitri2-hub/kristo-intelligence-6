@@ -1169,6 +1169,18 @@ def _request_log_retention() -> None:
         removed = store.purge_old_requests()
         log.info("Request-log retention: %d row(s) older than %d days removed.",
                  removed, REQUEST_LOG_RETENTION_DAYS_DEFAULT)
+        # ── AND THE STORED ANSWERS, ON THE SAME HORIZON (01.01.2027, rule 6) ────
+        # *A stored answer follows the row it belongs to: thirty days.* **The
+        # delivered/not-delivered indicator is NOT touched** — it lives on
+        # `payment_guards.delivered_at`, which this never deletes, so after the body
+        # expires a buyer can still learn what happened to their money.
+        try:
+            expired = store.purge_paid_responses()
+            if expired:
+                log.info("Stored answers: %d expired past the horizon; the "
+                         "delivered/not-delivered indicator is untouched.", expired)
+        except Exception as exc:                                 # noqa: BLE001
+            log.warning("Stored-answer purge failed (non-fatal): %s", exc)
         # Stamp it, or the only evidence the bound is holding is the shape of the
         # data — which is what we had until 03.12.2026. See
         # RETENTION_HEARTBEAT_KEY for why an unstamped bound is a risk rather than
@@ -6233,6 +6245,91 @@ def _find_settlement_by_nonce(payer: str, nonce: str,
     return None
 
 
+#: The largest answer we will keep against a settlement. *Anything past this is not
+#: truncated and served later — a shortened product is a wrong product — it is not
+#: stored at all, loudly, and the buyer still gets the full answer the first time.*
+PAID_RESPONSE_MAX_BYTES = 1_000_000
+
+
+def _keep_the_delivered_answer(tx: str, endpoint: str, response) -> None:
+    """Keep the body that just went out, against the settlement that bought it.
+
+    **Rule 1 of the six, and it runs in the same branch as the delivery stamp** —
+    *"the product went out" and "here is the product" are the same fact, and two
+    places that decide it separately are two places that can disagree.* Only a
+    response that actually delivered is stored: a 4xx/5xx never reaches here, and
+    an empty body is not a product.
+    """
+    if not tx or not endpoint:
+        return
+    try:
+        body = response.get_data(as_text=True)
+    except Exception as exc:                                     # noqa: BLE001
+        log.warning("delivered answer unreadable for tx=%s: %s", tx[:18], exc)
+        return
+    if not body:
+        return
+    if len(body) > PAID_RESPONSE_MAX_BYTES:
+        log.error("delivered answer for tx=%s path=%s is %d bytes — NOT stored "
+                  "(over the %d-byte ceiling); the buyer has it, a later retry "
+                  "will be told plainly that nothing is held",
+                  tx[:18], endpoint, len(body), PAID_RESPONSE_MAX_BYTES)
+        return
+    dashboard_db.store_paid_response(
+        tx, endpoint, body,
+        status_code=response.status_code,
+        content_type=response.headers.get("Content-Type", ""),
+    )
+
+
+def _the_answer_we_already_have(path: str):
+    """The stored answer for a settlement that was already paid — **rule 3**.
+
+    *Returns a response when the same transaction is asking again for the same route,
+    and `None` when nothing is stored for that pair.* **`None` is not a failure and
+    must not be treated as one:** it is the honest state of every payment whose
+    response never went out — the nine rows in our own ledger — and the caller falls
+    through to the existing recovery path unchanged.
+
+    **Nothing is charged and nothing is re-executed.** *The settlement was consumed
+    when it bought this answer; serving it again is the delivery of a product already
+    paid for, which is why the guard row is not touched here and why re-running the
+    route would be the defect rather than the repair.*
+    """
+    tx = getattr(g, "x402_settled_tx", None)
+    if not tx:
+        return None
+    try:
+        row = dashboard_db.stored_paid_response(tx, path)
+    except Exception as exc:                                     # noqa: BLE001
+        log.warning("stored-answer lookup failed for tx=%s path=%s: %s",
+                    tx[:18], path, exc)
+        return None
+    if not row:
+        return None
+    log.warning("x402 STORED ANSWER: tx=%s path=%s stored_at=%s — this settlement "
+                "already paid for this route; serving what was bought, charging "
+                "nothing", tx[:18], path, row.get("created_at"))
+    try:
+        dashboard_db.record_guard_event(
+            "c1_stored_answer_served", endpoint=path, tx_hash=tx,
+            detail="the same settled transaction asked again for the same route; "
+                   "served from the store, nothing charged")
+    except Exception as exc:                                     # noqa: BLE001
+        log.warning("guard event for the stored answer failed (non-fatal): %s", exc)
+    from flask import Response                     # the house style here: local
+    response = Response(row.get("body") or "")
+    response.status_code = int(row.get("status_code") or 200)
+    response.headers["Content-Type"] = row.get("content_type") or "application/json"
+    # SAID IN A HEADER, because a buyer's client should be able to TELL that this is
+    # the answer it already paid for rather than a fresh one: a retry that silently
+    # looks like a new purchase is how a client bills its own user twice.
+    response.headers["X-Stored-Answer"] = "true"
+    response.headers["X-Stored-At"] = str(row.get("created_at") or "")
+    response.headers["X-Stored-For-Tx"] = tx
+    return response
+
+
 def _admit_undelivered_payment(tx_hash: str, endpoint: str) -> bool:
     """C1 said 'already spent' — but did that spend ever DELIVER the product?
 
@@ -6792,6 +6889,15 @@ def _try_consume_payment_proof(proof: dict, price: float, ip: str,
                 "c1_replay", endpoint=endpoint, tx_hash=tx,
                 detail="already consumed in this process lifetime (RAM set)",
             )
+            # ── THE STORE GETS ITS TURN BEFORE THIS REFUSAL STANDS ─────────────
+            # *This is the FIRST place a retry is refused when OUR process has not
+            # restarted since the first call, and it is reached before the durable
+            # claim is even consulted — so a rule-3 lookup placed only at the claim
+            # site would never run for the commonest retry of all.* **The markers tell
+            # the paywall which settlement and which route to look up; if nothing is
+            # stored, the refusal below stands exactly as it did.**
+            g.x402_settled_tx = tx
+            g.x402_settled_endpoint = endpoint
             return False  # already consumed this process lifetime
 
     # Fast path: the background monitor already recorded this transfer.
@@ -6874,6 +6980,11 @@ def _try_consume_payment_proof(proof: dict, price: float, ip: str,
         # C1 refused. Correct for a DOUBLE SPEND, wrong for a paid call whose
         # response errored (audit #4 / F3): the durable row decides, and at
         # most ONE recovery gets in (the rest are told to retry shortly).
+        #
+        # SAME ORDER AS THE STANDARD RAIL: the stored answer first (rule 3), then
+        # the recovery. See the long note at the standard rail's twin block.
+        g.x402_settled_tx = tx
+        g.x402_settled_endpoint = endpoint
         if _admit_undelivered_payment(tx, endpoint=endpoint):
             log.warning("x402 proof RECOVERY: %s consumed but never delivered "
                         "— retry admitted on %s", tx[:18], endpoint)
@@ -6907,6 +7018,13 @@ def _try_consume_payment_proof(proof: dict, price: float, ip: str,
     # after_request stamps `delivered_at` when this response is actually
     # produced (F3) — that stamp is what turns the NEXT attempt into a 401.
     g.x402_delivered_tx = tx
+    # THE ROUTE TRAVELS WITH THE TRANSACTION (01.01.2027). A stored answer is bound
+    # to (transaction, route) — rule 5 — so the route that the payment was consumed
+    # against has to reach `after_request` exactly as the guard recorded it. It is
+    # set HERE, from the same variable that went into `claim_payment_tx`, rather than
+    # re-derived from the request later: two derivations of one key is how a lookup
+    # starts missing rows that are there.
+    g.x402_delivered_endpoint = endpoint
     log.info("x402 payment proof %s: tx=%s payer=%s amount=$%.2f path=%s",
              "RECOVERED" if recovered else "accepted",
              tx, proof["payer"], amount, endpoint)
@@ -7559,6 +7677,18 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
     if not claimed:
         # C1 refused — a replay, OR a paid call whose response never went out
         # (audit #4 / F3). The durable row decides; at most ONE recovery gets in.
+        #
+        # ── AND FIRST, THE ANSWER WE ALREADY HAVE (01.01.2027) ─────────────────
+        # *Rule 3 of the six: the same settled transaction asking again is served
+        # from the stored answer with no second charge. The paywall tries the store
+        # BEFORE any recovery, because re-executing a route whose answer is already
+        # held produces a SECOND answer to one payment — and the second one may
+        # differ from the one the buyer paid for.* **Nothing was stored for a
+        # failure that never produced a response, and that is exactly the nine rows
+        # in our own ledger; the store lookup simply misses and the existing
+        # recovery path takes over, unchanged.**
+        g.x402_settled_tx = tx_hash
+        g.x402_settled_endpoint = path
         if _admit_undelivered_payment(tx_hash, endpoint=path):
             log.warning("standard x402 RECOVERY: tx=%s consumed but never "
                         "delivered — retry admitted on %s", tx_hash, path)
@@ -7606,6 +7736,9 @@ def _try_consume_standard_payment(path: str, price: float, ip: str) -> bool:
     # after_request stamps `delivered_at` on a produced response (F3) — that
     # is what turns a later attempt of this settlement into a REFUSED replay.
     g.x402_delivered_tx = tx_hash
+    # And the route with it — see the long note at the proof rail's twin. `path` is
+    # the same value that went into `claim_payment_tx(endpoint=path)` above.
+    g.x402_delivered_endpoint = path
     log.info("standard x402 payment settled%s: tx=%s payer=%s amount=$%.4f",
              " (recovered)" if recovered else "", tx_hash, payer, price)
     return True
@@ -7686,6 +7819,14 @@ def _emit_payment_response(response):
             except Exception as exc:
                 log.warning("payment %s delivered but stamp failed: %s",
                             tx[:18], exc)
+            # ── AND KEEP THE ANSWER (01.01.2027, rule 1 of the six) ─────────────
+            # *In this branch and not another, because a 4xx/5xx never reaches it:
+            # what is stored is what was actually delivered.* **The nine settled
+            # calls in our own ledger that were never delivered are the reason this
+            # line exists — a settlement that is durable and an answer that was not
+            # is how a paid product becomes unrecoverable.**
+            _keep_the_delivered_answer(
+                tx, getattr(g, "x402_delivered_endpoint", None), response)
         else:
             token = getattr(g, "x402_retry_token", None)
             if token:
@@ -8820,6 +8961,13 @@ def _x402_paywall():
                 price = _get_dynamic_price(ip, path)
                 if _try_consume_standard_payment(path, price, ip):
                     return None  # paid via the standard rail — allow through
+                # ── OR IT WAS PAID EARLIER AND THE ANSWER IS HELD (rule 3) ──────
+                # *Tried before every other refusal, because the one thing a paying
+                # agent must never get for a settlement it already made is a demand
+                # to pay again.*
+                _stored_answer = _the_answer_we_already_have(path)
+                if _stored_answer is not None:
+                    return _stored_answer
                 if getattr(g, "x402_claim_unavailable", False):
                     # The settlement exists and the LOCK failed, not the payment.
                     # 425 "settled, not consumed, resend" — see the helper.
@@ -8901,6 +9049,13 @@ def _x402_paywall():
                     price = _get_dynamic_price(ip, path)
                     if _try_consume_payment_proof(proof, price, ip, path=path):
                         return None  # paid call — allow through
+
+                    # The same settled transaction asking again for the same route
+                    # gets the answer it bought, not a demand to pay again. See the
+                    # standard rail's twin and `_the_answer_we_already_have`.
+                    _stored_answer = _the_answer_we_already_have(path)
+                    if _stored_answer is not None:
+                        return _stored_answer
 
                     if getattr(g, "x402_claim_unavailable", False):
                         # The proof's settlement is real and the LOCK failed. The

@@ -143,7 +143,17 @@ def _sale_log(tx_hex_last: str, amount_usdc: float, frm_hex20: str,
 # ── C1: durable replay lock ──────────────────────────────────────────────────
 
 def test_c1_same_proof_cannot_buy_two_calls(client, monkeypatch):
-    test_client, main, _ = client
+    """ONE SETTLEMENT BUYS ONE PRODUCT — **and the product is now the STORED answer.**
+
+    *Updated 01.01.2027, when the six rules went in (see
+    `tests/test_a_paid_answer_outlives_the_request.py`): rule 3 says the same settled
+    transaction asking again gets **the stored body, with no second charge**, instead
+    of the 401 this test used to require.* **The property it guards is unchanged and is
+    guarded harder: the second call must not obtain a second, DIFFERENT product.** *So
+    the assertion is no longer "refused" but "served from the store, byte for byte what
+    the first call bought, with the settlement still consumed exactly once".*
+    """
+    test_client, main, dash = client
     tx = "0x" + "ab" * 32
     _paid_ready(main, monkeypatch, tx)
     header = _proof_header(tx)
@@ -152,8 +162,14 @@ def test_c1_same_proof_cannot_buy_two_calls(client, monkeypatch):
     assert first.status_code == 200, first.get_data(as_text=True)[:200]
 
     second = test_client.get("/api/stats", headers={"X-Payment-Proof": header})
-    assert second.status_code == 401
-    assert second.get_json()["error"] == "invalid_payment_proof"
+
+    assert second.status_code == 200, second.get_data(as_text=True)[:200]
+    assert second.headers.get("X-Stored-Answer") == "true", (
+        "the second call was not served from the store: %s" % dict(second.headers))
+    assert second.get_data(as_text=True) == first.get_data(as_text=True), (
+        "the same settlement bought a SECOND, different answer")
+    assert dash.payment_guard_stats()["consumed_total"] == 1, (
+        "the retry consumed the settlement again")
 
 
 def test_c1_replay_survives_a_restart(client, monkeypatch):
@@ -164,15 +180,21 @@ def test_c1_replay_survives_a_restart(client, monkeypatch):
     _paid_ready(main, monkeypatch, tx)
     header = _proof_header(tx)
 
-    assert test_client.get(
-        "/api/stats", headers={"X-Payment-Proof": header}).status_code == 200
+    first = test_client.get("/api/stats", headers={"X-Payment-Proof": header})
+    assert first.status_code == 200
 
     # "restart": RAM state is gone, the database is not.
     monkeypatch.setattr(main, "_verified_payments", set())
     monkeypatch.setattr(main, "_free_tier_usage", {})
 
     replay = test_client.get("/api/stats", headers={"X-Payment-Proof": header})
-    assert replay.status_code == 401
+
+    # Updated 01.01.2027 with the six rules: the settlement is still not spent twice,
+    # and the caller is given the answer it already bought (rule 3) instead of a 401.
+    assert replay.headers.get("X-Stored-Answer") == "true", (
+        "the answer did not survive the restart that forgot the payment: %s"
+        % replay.get_data(as_text=True)[:200])
+    assert replay.get_data(as_text=True) == first.get_data(as_text=True)
     assert dash.payment_guard_stats()["consumed_total"] == 1
 
 

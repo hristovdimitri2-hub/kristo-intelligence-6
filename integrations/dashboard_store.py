@@ -1474,6 +1474,43 @@ class HistoryStore:
         # attempt in at a time instead of a stampede of duplicates.
         self._ensure_column("payment_guards", "delivered_at", "TEXT")
         self._ensure_column("payment_guards", "retry_claimed_at", "TEXT")
+        # ── THE STORED ANSWER: what a settled payment actually BOUGHT ────────
+        #
+        # *Added 01.01.2027, and the six rules are Sipiteno's and ours together:
+        # the body stored against the settling transaction with its route and time;
+        # settled without a body marked settled-not-delivered; the same settled
+        # transaction asking again served from here with no second charge; nothing
+        # stored said clearly and never charged twice; the retrieval bound to that
+        # transaction AND that route; and thirty days of body against a permanent
+        # delivered/not-delivered indicator.*
+        #
+        # **WHY (tx_hash, endpoint) IS THE PRIMARY KEY AND NOT tx_hash ALONE.** *The
+        # route is part of what was bought: a payment settled against
+        # `/api/v1/signal` bought that answer and not the answer to
+        # `/api/v1/whaleflow`, so binding only the transaction would let one payment
+        # fetch two products.* The key IS the binding, which is why rule 5 cannot be
+        # forgotten in a WHERE clause somewhere.
+        #
+        # **AND WHY THE BODY EXPIRES WHILE THE INDICATOR DOES NOT.** *Thirty days is
+        # the horizon this project already applies to its own raw rows
+        # (`request_log`), with the daily aggregate permanent. A stored answer
+        # follows its row; the fact that the payment settled and whether it was
+        # delivered follow `payment_guards.delivered_at`, which is never purged.*
+        # *A buyer can therefore always learn what happened to their money, and can
+        # only retrieve the answer itself inside the window.*
+        self._run(
+            f"""CREATE TABLE IF NOT EXISTS paid_responses (
+                    tx_hash      TEXT NOT NULL,
+                    endpoint     TEXT NOT NULL,
+                    created_at   TEXT NOT NULL,
+                    status_code  INTEGER,
+                    content_type TEXT,
+                    body         TEXT NOT NULL,
+                    PRIMARY KEY (tx_hash, endpoint)
+                )"""
+        )
+        self._run("CREATE INDEX IF NOT EXISTS idx_paid_responses_created "
+                  "ON paid_responses (created_at)")
         # WHICH CHAIN THE MONEY ARRIVED ON. Added 29.12.2026, the day a second
         # settlement network went live, and added by `_ensure_column` so the live
         # database gains it without a migration.
@@ -4063,6 +4100,135 @@ class HistoryStore:
             "retry_claimed_at": row["retry_claimed_at"],
         }
 
+    # ── THE STORED ANSWER (01.01.2027): the six rules, in one place ───────────
+    #
+    # *The problem these four methods exist for is in our own ledger: **nine settled
+    # calls that were never delivered**, newest 27.11.2026, and none of them ever
+    # claimed by the retry path. The settlement is durable and the product was not,
+    # so when the delivery step failed after settlement the paid answer was gone.*
+    #
+    # **Three independent parties described the same repair inside one week** — a
+    # seller-auditor's sample design, an agent's payment-compatibility work, and our
+    # own nine rows — *and it is these four operations: write the answer against the
+    # settlement, read it back bound to the same route, delete it on the horizon, and
+    # keep the delivered/not-delivered indicator for ever.*
+    def store_paid_response(self, tx_hash: str, endpoint: str, body: str,
+                            status_code: int = 200, content_type: str = "") -> bool:
+        """Store what a settled payment bought. **The FIRST answer for a key wins.**
+
+        *`ON CONFLICT DO NOTHING` and not an update:* a second write for the same
+        (transaction, route) means something is wrong — a retry that executed again,
+        or two workers racing — **and overwriting would quietly replace a delivered
+        product with a later, different one.** *The buyer paid for the answer that was
+        produced; a store that can be rewritten is a store that can rewrite history.*
+
+        Returns True when this call wrote the row, False when one was already there.
+        """
+        tx = _norm_tx(tx_hash)
+        route = (endpoint or "").strip()
+        if not tx or not route:
+            return False                       # nothing to bind the answer to
+        if not body:
+            return False                       # an empty body is not a product
+        try:
+            _, rowcount = self._run(
+                """INSERT INTO paid_responses
+                       (tx_hash, endpoint, created_at, status_code, content_type, body)
+                   VALUES (?, ?, ?, ?, ?, ?)
+                   ON CONFLICT (tx_hash, endpoint) DO NOTHING""",
+                (tx, route, datetime.now(timezone.utc).isoformat(),
+                 int(status_code or 200), (content_type or "")[:200], body),
+            )
+        except Exception as exc:                                 # noqa: BLE001
+            # NOT fail-closed, and deliberately: the payment is already settled and the
+            # answer is already on its way to the buyer. Refusing to serve because the
+            # store is unavailable would turn a storage fault into a lost sale — the
+            # thing this feature exists to prevent. The failure is loud, and the guard
+            # row still says `delivered_at` if the response goes out.
+            log.error("stored answer NOT written (%s): tx=%s route=%s — the payment "
+                      "still settles and the answer still goes out: %s",
+                      self.backend, tx[:18], route, exc)
+            return False
+        if rowcount > 0:
+            log.info("stored answer for tx=%s route=%s (%d bytes)",
+                     tx[:18], route, len(body))
+            return True
+        return False
+
+    def stored_paid_response(self, tx_hash: str, endpoint: str) -> Optional[dict]:
+        """The stored answer for **exactly** this transaction and this route.
+
+        *`None` has three meanings and the caller must not collapse them: the payment
+        was never settled, or it settled against another route, or it settled and no
+        answer was stored — and **rule 4 says that last one is said plainly rather than
+        charged again.*** Which of the three it is comes from `payment_guard_row`.
+        """
+        tx = _norm_tx(tx_hash)
+        route = (endpoint or "").strip()
+        if not tx or not route:
+            return None
+        try:
+            rows = self._run(
+                "SELECT tx_hash, endpoint, created_at, status_code, content_type, body "
+                "FROM paid_responses WHERE tx_hash = ? AND endpoint = ?",
+                (tx, route), "all")[0]
+        except Exception as exc:                                 # noqa: BLE001
+            log.warning("stored answer unreadable (%s): %s", self.backend, exc)
+            return None
+        if not rows:
+            return None
+        return dict(rows[0])
+
+    def purge_paid_responses(self, days: int = 30) -> int:
+        """Delete the stored bodies older than the horizon. Returns how many went.
+
+        **THE INDICATOR IS NOT TOUCHED**: `payment_guards` keeps `delivered_at` for
+        ever, so after this runs a buyer can still see that their payment settled and
+        whether it was delivered — they simply cannot retrieve the body. *That is the
+        same shape the project already uses for its own rows: raw at thirty days,
+        aggregate permanent.*
+        """
+        horizon = (datetime.now(timezone.utc)
+                   - timedelta(days=max(1, int(days or 30)))).isoformat()
+        try:
+            _, rowcount = self._run(
+                "DELETE FROM paid_responses WHERE created_at < ?", (horizon,))
+        except Exception as exc:                                 # noqa: BLE001
+            log.warning("stored-answer purge failed (%s): %s", self.backend, exc)
+            return 0
+        if rowcount:
+            log.info("stored-answer purge: %d bodies older than %s deleted; the "
+                     "delivered/not-delivered indicator is untouched",
+                     rowcount, horizon)
+        return int(rowcount or 0)
+
+    def paid_response_census(self) -> dict:
+        """How many answers are held, and how many settled calls have none.
+
+        *This is the number the six rules are judged by, so it is published rather
+        than computed by hand:* **bodies held**, **settled calls with no body held**
+        (*which is exactly the class of the nine historical failures*), and the
+        **routes** they are spread over.
+        """
+        try:
+            rows = self._run(
+                "SELECT endpoint, COUNT(*) AS n FROM paid_responses "
+                "GROUP BY endpoint ORDER BY n DESC", (), "all")[0]
+            held = {str(dict(row)["endpoint"]): int(dict(row)["n"]) for row in rows}
+            missing = self._run(
+                "SELECT COUNT(*) AS n FROM payment_guards g "
+                "WHERE NOT EXISTS (SELECT 1 FROM paid_responses r "
+                "                  WHERE r.tx_hash = g.tx_hash "
+                "                  AND r.endpoint = g.endpoint)", (), "all")[0]
+            return {
+                "bodies_held": sum(held.values()),
+                "by_route": held,
+                "settled_without_a_body": int(dict(missing[0])["n"]) if missing else 0,
+            }
+        except Exception as exc:                                 # noqa: BLE001
+            log.warning("stored-answer census unavailable (%s): %s", self.backend, exc)
+            return {"bodies_held": 0, "by_route": {}, "settled_without_a_body": 0}
+
     def payment_guard_export_rows(self, limit: int = 20000):
         """Every consumed claim for the public pin, WITHOUT the payer address.
 
@@ -5142,6 +5308,26 @@ HYBRID since 14.09:
     def payment_guard_row(self, tx_hash: str) -> Optional[dict]:
         """Claim row incl. delivery state — see HistoryStore.payment_guard_row."""
         return self.history.payment_guard_row(tx_hash)
+
+    # ── the stored answer (01.01.2027) — see HistoryStore for the six rules ────
+    def store_paid_response(self, tx_hash: str, endpoint: str, body: str,
+                            status_code: int = 200, content_type: str = "") -> bool:
+        """Store what a settled payment bought — see HistoryStore.store_paid_response."""
+        return self.history.store_paid_response(
+            tx_hash, endpoint, body, status_code=status_code,
+            content_type=content_type)
+
+    def stored_paid_response(self, tx_hash: str, endpoint: str) -> Optional[dict]:
+        """The stored answer for exactly this transaction and route."""
+        return self.history.stored_paid_response(tx_hash, endpoint)
+
+    def purge_paid_responses(self, days: int = 30) -> int:
+        """Delete stored bodies past the horizon; the indicator survives."""
+        return self.history.purge_paid_responses(days)
+
+    def paid_response_census(self) -> dict:
+        """Bodies held, and settled calls with no body — the six rules' own number."""
+        return self.history.paid_response_census()
 
     def last_ledger_error(self) -> str:
         """The exception CLASS NAME from the last failed ledger read, or "".

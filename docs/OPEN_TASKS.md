@@ -1434,6 +1434,34 @@ findings; they have been open for eight weeks and are carried here so they stop 
       **WHAT THIS MAKES OF THE WORK: the implementation now has an external party waiting to break it.** *The
       sequencing is theirs and it is right — the rules are implemented and published first, then they book the
       first run — so the next task in this file is no longer a proposal; it is owed.*
+    - **BUILT, 01.01.2027 (the six rules are in the code, and they are not a plan any more).**
+      *`paid_responses` — `(tx_hash, endpoint)` **as the primary key**, so the route binding of rule 5 is the
+      key itself and cannot be forgotten in a `WHERE` clause; `created_at`, `status_code`, `content_type`,
+      `body`.* **Four operations, in `integrations/dashboard_store.py`:** *`store_paid_response` (first answer
+      for a key wins — `ON CONFLICT DO NOTHING`, because a store that can be rewritten is a store that can
+      rewrite history), `stored_paid_response` (bound to transaction **and** route), `purge_paid_responses`
+      (thirty days, and **the delivered/not-delivered indicator on `payment_guards` is never touched**), and
+      `paid_response_census` (bodies held, by route, and **settled calls with no body** — the class of the
+      nine).* **And in `main.py`:** *the body is kept in `after_request` **in the same branch as the delivery
+      stamp** — "the product went out" and "here is the product" are one fact and must not be two places that
+      can disagree; the paywall tries the store **before every other refusal, in both rails**, and **also on
+      the in-RAM fast path**, which is where a same-process retry is refused first and where a lookup placed
+      only at the claim site would never have run; a stored answer is served with `X-Stored-Answer: true`,
+      `X-Stored-At` and `X-Stored-For-Tx` so a client can tell a stored delivery from a fresh purchase; and
+      the retention pass purges bodies on the same thirty days as the rows.*
+      **Eleven guards in `tests/test_a_paid_answer_outlives_the_request.py`**, *end to end on a real paid
+      call: kept, byte-identical, bound to the route, no second charge, **not re-executed** (the engine's
+      state is changed between the two calls and the stored answer must ignore it), an error is not stored,
+      an empty answer is not stored, the first answer wins, the body expires while the indicator does not, and
+      the census counts the settled-without-a-body class.* **Two older security guards were updated rather
+      than deleted**, *because they were right and the rules changed under them:*
+      `test_c1_same_proof_cannot_buy_two_calls` **and** `test_c1_replay_survives_a_restart` *now require the
+      second call to be served **from the store, byte for byte, with the settlement still consumed once** —
+      the property "one settlement buys one product" is guarded harder than it was, not less.*
+      **What is NOT done, and is deliberately left to the external test:** *no paid call can be made by this
+      project without paying, so the five checks Sipiteno designed (a real purchase, a restart between payment
+      and recovery, the same transaction on another route, a transaction with nothing stored, and the
+      aggregate) have not been run — **they are the point of the exercise and they are theirs to run.***
 
 47. **THE FREE SAMPLE NOW SHOWS WHAT MISSING EVIDENCE LOOKS LIKE — asked for by a consumer, built the
     same day.** *HydraAgentLabs parsed `/api/v1/verify-seller/cached/sample` with their own parser on

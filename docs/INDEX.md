@@ -211,14 +211,14 @@ built.*
 
 | file | lines | what it is |
 |---|---|---|
-| `main.py` | ~13950 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
+| `main.py` | ~14100 | **The monolith.** Payment rail, the 402, the gates, organism, the dashboard |
 | `config.py` | ~350 | Single source for prices, recipient, network. Normalizes EIP-55 |
 | `services/connectors.py` | ~1750 | The facilitator chain, self-broadcast, CDP JWT |
 | `services/verifier.py` | ~300 | Cross-checking of prices (CoinGecko × DexScreener) |
-| `integrations/dashboard_store.py` | ~5950 | Postgres: ledger, gate events, sales |
+| `integrations/dashboard_store.py` | ~6150 | Postgres: ledger, gate events, sales |
 | `app/blueprints/discovery.py` | ~6550 | Public manifests: `/.well-known/x402`, OpenAPI, llms.txt |
 | `redaction.py` | ~100 | `redact_rpc` — masks keys and passwords in exceptions |
-| `tests/` | 2408 tests | `python -m pytest tests -q` (~7 min) |
+| `tests/` | 2419 tests | `python -m pytest tests -q` (~7 min) |
 
 **Redaction rule:** every exception that can reach a public surface goes through
 `redact_rpc()`. Breaking this rule has been the most repeated defect in the
