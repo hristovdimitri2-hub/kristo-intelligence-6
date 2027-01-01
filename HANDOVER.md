@@ -1575,11 +1575,20 @@ starts asking for their key.* **Ten guards, and two refusals proven** — *and t
 `AttributeError` from a mistyped test name as a refusal, which is the same defect the project keeps meeting
 in other clothes: **an error is not a refusal**, and `refuses()` now accepts only the guard's own assertion.*
 
-**One step each, and then it sells:** the owner copies Glama's key into `secrets/glama_router_key.txt` (never
-through the chat); I set `GLAMA_KEY` and `GLAMA_SOLD_TOOLS=get_trading_signal` on Render and deploy; Glama
-clicks "Check my server"; the master toggle goes on. **Before it sells, one thing must be said to them in the
-thread: our direct HTTP routes keep selling on x402 exactly as they do now** — *the Router takes the MCP tool
-path, not the API, and nobody should discover that from a comparison later.*
+**One step each, and then it sold.** *The owner copied Glama's key into `secrets/glama_router_key.txt`; I set
+`GLAMA_KEY` and `GLAMA_SOLD_TOOLS=get_trading_signal` on Render and **forced the deploy that picked them up —
+an environment change does not reach a running process by itself, and the first verification read the old
+behaviour and said so**; Glama ran the tool, confirmed the answer buyers would see, and accepted the terms.*
+**`get_trading_signal` went ON SALE at 18:10 Sofia on 01.01.2027 at $0.01** — *and their gateway had already
+called us twice with the key, `Glama/1.0 (+https://glama.ai/bot)` at 15:58:52Z and 16:00:55Z: `/mcp` 200, our
+forward to `/api/v1/signal` 200, every call labelled `source: glama` in our own ledger.* **That is the first
+channel in which an agent that is not ours can pay for our data without holding a wallet**, and the thing to
+watch is the first `source: glama` call that is not a test — *beside the 80% that becomes payable thirty days
+later.*
+
+**One sentence is still owed to them in that thread: our direct HTTP routes keep selling on x402 exactly as
+they do now** — *the Router takes the MCP tool path, not the API, and nobody should discover that from a
+comparison later.*
 
 ---
 

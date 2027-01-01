@@ -1313,6 +1313,18 @@ findings; they have been open for eight weeks and are carried here so they stop 
       *What is left is two clicks in Glama's own panel — "Check my server", then the master toggle "Sell this
       connector's tools" — and one sentence owed to them in the Discord thread: our direct HTTP API keeps
       selling on x402 exactly as it does now.*
+    - **AND IT IS ON SALE, 01.01.2027 18:10 Sofia.** *`get_trading_signal` at $0.01; the panel reads
+      `Selling • On sale`, the tool row reads `On sale`, and Glama's own words are "Your tools are on sale —
+      buyers can find and call them from now on."* **Every layer was watched from both sides before the
+      switch was thrown:** *their gateway (`Glama/1.0 (+https://glama.ai/bot)`) called us at 15:58:52Z and
+      again at 16:00:55Z; `/mcp` answered 200, our internal forward to `/api/v1/signal` answered 200 with the
+      data, and every one of those calls is labelled `source: glama` in the ledger — so Router traffic is a
+      number we can publish separately and never an inference.* **The same panel also states the check that
+      keeps us honest: "we send the key with every call a buyer pays for, and try your tools without it once
+      a day."** *This is the first channel in which an agent that is not ours can pay for our data without
+      holding a wallet.* **What to watch, and it is the only thing that matters now: the first
+      `source: glama` call that is not a test — a buyer — in the same ledger, beside the 80% that becomes
+      payable 30 days later under `Earnings and payouts`.**
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
