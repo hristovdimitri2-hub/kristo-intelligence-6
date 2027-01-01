@@ -385,3 +385,31 @@ statement being near the line.* **And the guard for that is a guard about the st
 pass builds covers more than one day" — not about the clock, because a guard written against total runtime
 passes on a fast machine and means nothing on a slow one.**
 
+## 18. READING PAST A GUARD THAT SAID SO — TWICE IN ONE EVENING
+
+*Twice on 01.01.2027 I pasted a Bulgarian passage into an English document, ran the guards in the same
+command as the commit and the push, **read the line that said \markdown files with Cyrillic: 1\, and pushed
+anyway.** Both times CI went red on the language job within two minutes. The second time I had already
+recorded the first one as a lesson.*
+
+**It is mistake #16 wearing different clothes, and the difference matters.** *#16 was reading an exit code
+that came from a pipeline; this one is reading a report that was plainly there and moving past it.* **A
+check whose answer is a number in a line of output, in a command that prints a dozen other lines, is a check
+that competes with everything else in the terminal — and it loses.**
+
+**What made it possible to miss twice, and it is not carelessness in the abstract:**
+
+* \scripts/doc_language_audit.py\ **prints** \markdown files with Cyrillic: N\ and, measured on the day,
+  **returned exit code 0 while N was 1.** So the one signal a scripted flow would trust — the exit code —
+  was wrong, and the only correct signal was a word in the middle of a table.
+* The failing passage was inside a long quotation of the owner's own words, in a document whose entire style
+  is that kind of quotation. *The context made it look intentional, because similar-looking text is
+  intentional everywhere else in the file.*
+* The commit and the push were in the same command as the guards, so the guards were a step rather than a
+  gate.
+
+**THE CHECK, and it is now a program rather than a promise:** \scripts/pre_commit_checks.py\ runs the
+document and counter guards and **reads the numbers rather than the exit codes**, stopping at the first
+failure with one line at the end: \ALL CHECKS PASSED — safe to commit.\ **Run it as its own command, before
+the commit, and never in the same shell line as the commit** — *a gate that shares a line with the thing it
+gates is a gate that will be read past.*

@@ -1617,8 +1617,8 @@ findings; they have been open for eight weeks and are carried here so they stop 
       no date is named until the five things exist.*
 
 50. **THE FULL SWEEP — inbox, promotions, spam and GitHub, 01.01.2027: what was hiding where.** *The owner's
-    instruction: "прочети цялата поща заедно с промоции, заедно със спам и заедно с GitHub, за да нямаме
-    изненади."* **Four things were hiding, and one of them was in our own tooling.**
+    instruction, in English: "read all the mail together with the promotions, with the spam and with GitHub,
+    so that we have no surprises."* **Four things were hiding, and one of them was in our own tooling.**
     - **HANDORA IS UNBLOCKED, AND WE SAT ON THE ANSWER FOR FOUR DAYS.** *Our issue #15 has their reply of
       28.12.2026, and it removes the blocker we thought we had: **we do not need to own a domain** — the claim
       file goes at `/.well-known/a2a-marketplace-claim.txt` **on the host that serves the endpoint**, so the
