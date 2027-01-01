@@ -1462,6 +1462,24 @@ findings; they have been open for eight weeks and are carried here so they stop 
       project without paying, so the five checks Sipiteno designed (a real purchase, a restart between payment
       and recovery, the same transaction on another route, a transaction with nothing stored, and the
       aggregate) have not been run — **they are the point of the exercise and they are theirs to run.***
+    - **AND IT WAS PROVED ON THE LIVE SERVICE WITH OUR OWN MONEY, 01.01.2027 18:34Z — before an outsider saw
+      it.** *One real x402 payment from the demo buyer wallet to `/api/v1/signal` (`scripts/_buyer_pay.py`):
+      challenge 0.52 s, payment 4.28 s, 3,185 bytes delivered. Then, with the **same transaction**:*
+      **the live service returned the identical body — `sha256 09ac7b6d79f4f7cf` in both the store and the
+      response — with `x-stored-answer: true`, `x-stored-at: 2027-01-01T18:34:34.325100+00:00` and
+      `x-stored-for-tx` naming the settlement.** *The database agrees: `payment_guards` consumed at
+      18:34:33.471 and delivered at 18:34:34.320, `paid_responses` written at 18:34:34.325 — the same instant,
+      which is the point of keeping the answer in the delivery branch and nowhere else.*
+      **The other two live checks:** *the same transaction on a **different route** is refused (401, rule 5),
+      and an unpaid caller still gets 402 — the store leaks nothing. The deployment running was verified to be
+      the commit itself.*
+      **AND THE FIRST THREE PROBES SAID THE HEADER WAS MISSING, WHICH WAS THE PROBE'S DEFECT RATHER THAN THE
+      SERVICE'S:** *they read `dict(response.headers).get("X-Stored-Answer")`, and converting the headers to a
+      plain dict makes the lookup **case-sensitive** while the wire sends `x-stored-answer`.* **Same class as
+      everything else in this file — a check that reads the wrong field is indistinguishable from a failure —
+      and it is recorded here because it cost three probes and a cache theory before the headers were printed
+      whole.** *What killed the cache theory was evidence rather than reasoning: `cf-cache-status: DYNAMIC` and
+      `x-render-origin-server: gunicorn`.*
 
 47. **THE FREE SAMPLE NOW SHOWS WHAT MISSING EVIDENCE LOOKS LIKE — asked for by a consumer, built the
     same day.** *HydraAgentLabs parsed `/api/v1/verify-seller/cached/sample` with their own parser on
