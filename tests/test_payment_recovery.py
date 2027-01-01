@@ -258,10 +258,15 @@ def test_settle_c2_refusal_then_retry_delivers(env, monkeypatch):
     row = dash.payment_guard_row(TX_SELF)
     assert row and row["delivered_at"], "a produced response stamps the claim"
 
-    # attempt 3: delivered → the SAME signature is a true replay now
+    # attempt 3: delivered, and the answer it bought is still held — so this is a
+    # DELIVERY OF SOMETHING ALREADY PAID FOR rather than a replay to refuse.
+    # ── UPDATED 01.01.2027, WITH THE SIX RULES ──────────────────────────────────
+    # *Rule 3 replaced the 401 here: the same settled transaction asking again for the
+    # same route is served the stored body, byte for byte, with no second charge. The
+    # settlement is still consumed exactly once, which is the property below.*
     r3 = client.get("/api/stats", headers={"PAYMENT-SIGNATURE": header})
-    assert r3.status_code == 401
-    assert "replay" in (r3.get_json().get("reason") or "")
+    assert r3.status_code == 200, r3.get_data(as_text=True)[:200]
+    assert r3.headers.get("X-Stored-Answer") == "true", dict(r3.headers)
     assert dash.payment_guard_stats()["consumed_total"] == 1
 
 
@@ -403,7 +408,7 @@ def test_facilitator_settled_tx_is_found_and_settle_never_runs(env, monkeypatch)
 # ── F3: a consumed payment survives a handler failure and RECOVERS ────────
 
 def test_handler_error_is_json_and_the_same_proof_recovers(env, monkeypatch):
-    """JSON 500 (never HTML), C1 row kept, retry delivers, 4th attempt refused."""
+    """JSON 500 (never HTML), C1 row kept, retry delivers, and the answer survives."""
     main, dash, client = env.main, env.dash, env.client
     real_safe_jsonify = main._safe_jsonify
 
@@ -438,10 +443,16 @@ def test_handler_error_is_json_and_the_same_proof_recovers(env, monkeypatch):
     row = dash.payment_guard_row(TX_SELF)
     assert row and row["delivered_at"], "delivery stamps the claim"
 
-    # …and a THIRD attempt is refused: this time the product DID go out
+    # …and a THIRD attempt is served the answer this recovery delivered.
+    # ── UPDATED 01.01.2027, WITH THE SIX RULES ──────────────────────────────────
+    # *This is the case the six rules were written FOR: the answer to a call that once
+    # errored is now kept when it finally goes out, so the next attempt is a delivery
+    # rather than a refusal — and the claim is still consumed exactly once.*
     r3 = client.get("/api/stats", headers={"X-Payment-Proof": header})
-    assert r3.status_code == 401
-    assert r3.get_json()["error"] == "invalid_payment_proof"
+    assert r3.status_code == 200, r3.get_data(as_text=True)[:200]
+    assert r3.headers.get("X-Stored-Answer") == "true", dict(r3.headers)
+    assert r3.get_data(as_text=True) == r2.get_data(as_text=True), (
+        "the stored answer differs from the one the recovery delivered")
     assert dash.payment_guard_stats()["consumed_total"] == 1
 
 

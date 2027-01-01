@@ -260,7 +260,18 @@ def test_ready_follows_the_same_verdict_as_health(client, monkeypatch):
 
 
 def test_the_freshness_window_tolerates_missed_cycles(client, monkeypatch):
-    """The scan runs every 60s; one slow cycle must not flicker the board."""
+    """The scan runs every 60s; one slow cycle must not flicker the board.
+
+    **AND THE HEARTBEAT IS AGED BY A MINUTE, NOT BY A SECOND (01.01.2027).** *This used
+    to publish a heartbeat one second inside the window and then read `/health`, which
+    made the test depend on how long the assertion itself took: in a full suite of
+    2,400 tests the gap between publishing and reading is not reliably under a second,
+    so it failed once in a ten-minute run and passed every time on its own.* **A test
+    whose margin is smaller than its own runtime reports the machine rather than the
+    code.** *Sixty seconds of margin is also exactly what the docstring claims — one
+    missed 60-second cycle must not flicker the board — so the assertion is now about
+    the claim instead of about the clock speed.*
+    """
     flask_client, main_mod = client
     from app.blueprints import discovery
 
@@ -268,7 +279,8 @@ def test_the_freshness_window_tolerates_missed_cycles(client, monkeypatch):
         "a window under five missed 60s cycles would flicker on a slow RPC call")
 
     _publish(monkeypatch, main_mod,
-             dict(_DEFAULTS, sales_scan_ok_at=_ago(discovery.SALES_SCAN_FRESH_SECONDS - 1)))
+             dict(_DEFAULTS,
+                  sales_scan_ok_at=_ago(discovery.SALES_SCAN_FRESH_SECONDS - 60)))
     assert flask_client.get("/health").get_json()["blockchain"]["ready"] is True
 
 

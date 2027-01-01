@@ -232,11 +232,17 @@ def test_x402_payment_proof_completes_the_handshake(client, monkeypatch):
     assert resp.status_code == 200
     assert main._paid_calls_usage.get("127.0.0.1", 0) >= 1
 
-    # Replay: the same proof must NOT grant a second call (idempotency).
-    # A presented-but-consumed credential is 401 (invalid proof), not 402.
+    # Replay: the same proof must NOT grant a SECOND, different call.
+    # ── UPDATED 01.01.2027, WITH THE SIX RULES ──────────────────────────────────
+    # *Rule 3: the same settled transaction asking again for the same route is served
+    # **the stored answer it bought**, with no second charge — so the old 401 became a
+    # 200 carrying `X-Stored-Answer` and the identical bytes. The idempotency this test
+    # exists for is unchanged and guarded harder: no second product can be obtained.*
     replay = client.get("/api/stats", headers={"X-Payment-Proof": proof})
-    assert replay.status_code == 401
-    assert replay.get_json()["error"] == "invalid_payment_proof"
+    assert replay.status_code == 200, replay.get_data(as_text=True)[:200]
+    assert replay.headers.get("X-Stored-Answer") == "true", dict(replay.headers)
+    assert replay.get_data(as_text=True) == resp.get_data(as_text=True), (
+        "the replay obtained a second, different answer")
 
 
 def test_x402_payment_proof_rejects_forged_tx(client, monkeypatch):

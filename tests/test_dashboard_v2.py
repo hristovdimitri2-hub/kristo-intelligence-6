@@ -1415,14 +1415,57 @@ def test_a_blocked_replay_is_recorded_and_shown_in_the_guards_section(
 
     first = test_client.get("/api/stats", headers={"X-Payment-Proof": header})
     assert first.status_code == 200
-    replay = test_client.get("/api/stats", headers={"X-Payment-Proof": header})
-    assert replay.status_code == 401
+    # ── UPDATED 01.01.2027 FOR THE SIX RULES, AND THE SUBJECT IS UNCHANGED ──────
+    # *A replay of the SAME route is no longer blocked: rule 3 serves the stored answer
+    # to the settlement that bought it, which is asserted by its own test below.
+    # **A replay that changes the ROUTE is still blocked** — rule 5 — and that is the
+    # case this test needs, because its subject is the durable `c1_replay` row rather
+    # than the exact shape of the refusal.*
+    replay = test_client.get("/api/v1/whaleflow", headers={"X-Payment-Proof": header})
+    assert replay.status_code == 401, replay.get_data(as_text=True)[:200]
 
     g = _sections(test_client)["guards"]
     assert g["blocked_total"] >= 1
     assert g["by_kind"].get("c1_replay", 0) >= 1
-    assert any(b["kind"] == "c1_replay" and b["endpoint"] == "/api/stats"
+    assert any(b["kind"] == "c1_replay" and b["endpoint"] == "/api/v1/whaleflow"
                for b in g["recent_blocks"])
+
+
+def test_the_same_route_replay_is_served_from_the_store_and_recorded_as_such(
+        client, monkeypatch):
+    """**The other half of the same rule, added with it on 01.01.2027.**
+
+    *Rule 3: the same settled transaction asking again for the same route is served the
+    answer it bought, and the guards section carries that as its own kind rather than as
+    a block.* **The two tests sit together on purpose: a reader who found only one of
+    them would conclude either that every replay is served (wrong) or that every replay
+    is blocked (also wrong).**
+    """
+    test_client, main, _dash = client
+    tx = "0x" + "8d" * 32
+    monkeypatch.setattr(main, "FREE_TIER_LIMIT", 0)
+    monkeypatch.setattr(main, "_free_tier_usage", {})
+    monkeypatch.setattr(main, "_paid_calls_usage", {})
+    monkeypatch.setattr(main, "_verified_payments", set())
+    monkeypatch.setattr(main, "_sales_history", [{
+        "tx_hash": tx, "token": "USDC", "amount_usd": 0.05,
+        "sender": "0x" + "11" * 20,
+    }])
+    header = base64.urlsafe_b64encode(json.dumps({
+        "payer": "0x" + "11" * 20, "transaction_hash": tx, "amount_usdc": 0.05,
+    }).encode()).decode().rstrip("=")
+
+    first = test_client.get("/api/stats", headers={"X-Payment-Proof": header})
+    assert first.status_code == 200
+    again = test_client.get("/api/stats", headers={"X-Payment-Proof": header})
+
+    assert again.status_code == 200, again.get_data(as_text=True)[:200]
+    assert again.headers.get("X-Stored-Answer") == "true", dict(again.headers)
+    assert again.get_data(as_text=True) == first.get_data(as_text=True)
+
+    g = _sections(test_client)["guards"]
+    assert g["by_kind"].get("c1_stored_answer_served", 0) >= 1, (
+        "the stored delivery was not recorded as its own kind: %s" % g.get("by_kind"))
 
 
 # ── 5. ФЪНЪЛ: "днес" must NOT be the all-time total (regression) ─────────────
