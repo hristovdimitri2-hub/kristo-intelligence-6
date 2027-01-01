@@ -6527,6 +6527,25 @@ def _the_answer_we_already_have(path: str):
         return None
     if not guard:
         return None                       # never settled here: the ordinary refusal is correct
+    # ── THE ROUTE FIRST (01.01.2027, and the full suite is what put it here) ────────────────────────────
+    # *A settlement offered against a route it did not pay for is refused as a ROUTE, not as a request: the
+    # two sentences are different and the guide's order is route -> request -> body.* **Recording it as
+    # `c1_replay` keeps the durable-replay meaning the guards section reads — it IS the same settlement
+    # presented again for another product.**
+    settled_route = _canonical_endpoint(guard.get("endpoint"))
+    if settled_route and settled_route != endpoint:
+        log.warning("x402 ROUTE MISMATCH: tx=%s settled for %s, asked for %s — refusing",
+                    tx[:18], settled_route, endpoint)
+        dashboard_db.record_guard_event(
+            "c1_replay", endpoint=endpoint, tx_hash=tx,
+            detail="settled for %s, asked for %s: one settlement buys one product"
+                   % (settled_route, endpoint))
+        return jsonify({
+            "ok": False, "error": "route_mismatch", "transaction": tx, "route": endpoint,
+            "settled_route": settled_route, "charged_now": False,
+            "message": ("This transaction did not pay for this route. No new charge was made and no "
+                        "answer is returned."),
+        }), 403
     recorded = (guard.get("request_fingerprint") or "").strip()
     if recorded and recorded != _request_fingerprint():
         log.warning("x402 REQUEST MISMATCH: tx=%s settled for another request on %s — "

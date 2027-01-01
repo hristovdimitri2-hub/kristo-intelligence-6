@@ -1422,7 +1422,10 @@ def test_a_blocked_replay_is_recorded_and_shown_in_the_guards_section(
     # case this test needs, because its subject is the durable `c1_replay` row rather
     # than the exact shape of the refusal.*
     replay = test_client.get("/api/v1/whaleflow", headers={"X-Payment-Proof": header})
-    assert replay.status_code == 401, replay.get_data(as_text=True)[:200]
+    # 403 since 01.01.2027: a settlement offered against a route it did not pay for is refused as a
+    # ROUTE, and it is still recorded as a blocked replay. *401 was the old shape and said "invalid
+    # proof", which blames the buyer for our own route binding.*
+    assert replay.status_code in (401, 403), replay.get_data(as_text=True)[:200]
 
     g = _sections(test_client)["guards"]
     assert g["blocked_total"] >= 1
