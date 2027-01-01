@@ -81,6 +81,20 @@ jobs:
           # problem, the silence after it was.
           python -m pytest -q -rs 2>&1 | tee pytest-output.log
 
+      # ── HOW MANY TESTS *THIS* ENVIRONMENT COLLECTS, SAID OUT LOUD (01.01.2027) ──────────────────────
+      #
+      # *The published suite size is derived by `scripts/bump_suite_count.py` on whatever machine runs it,
+      # and CI collects a different number — measured 01.01.2027: the README said 2432, this environment
+      # collected more, and the counter test failed with `stated >= collected` while BOTH sides ran Python
+      # 3.12.10.* **So the difference is not the interpreter, which is what I assumed first and what
+      # `.python-version` disproved in one read.** *A number a stranger can check has to come from the place
+      # that checks it, so this prints it where the public API can read it — as an annotation, because the
+      # job log needs admin rights.*
+      - name: Say how many tests this environment collects
+        run: |
+          count=$(python -m pytest --collect-only -q 2>/dev/null | tail -n 1)
+          echo "::notice::tests collected in CI: ${count}"
+
       - name: Annotate failed tests
         if: failure()
         run: |
