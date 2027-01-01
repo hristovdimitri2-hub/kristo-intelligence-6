@@ -1296,6 +1296,23 @@ findings; they have been open for eight weeks and are carried here so they stop 
       before it sells: our direct HTTP routes (`/api/v1/signal` and the rest) keep selling on x402 exactly
       as they do now** — *the Router takes over the MCP tool path, not the API, and nobody should discover
       that from a comparison later.*
+    - **AND IT IS LIVE AND VERIFIED, 01.01.2027 16:26Z.** *`GLAMA_KEY` and
+      `GLAMA_SOLD_TOOLS=get_trading_signal` were set on the service, and a deploy had to be forced: an
+      environment change does not reach the running process by itself.* **The first verification read the
+      OLD behaviour from the old process and said so** — *the tool still answered the challenge and the HTTP
+      route still answered 402 to the key, which is exactly why the check is run rather than assumed.*
+      **Then, against the deployment:**
+
+      | check | result |
+      |---|---|
+      | sold tool, **no key** | `isError: true`, Glama's exact sentence, the tool's name at the end |
+      | sold tool, **with the key** | **served real data** — no refusal and no payment demand |
+      | our direct HTTP route, **no key** | still **402** — the direct x402 sales are untouched |
+      | our HTTP route, **with the key** | **200**, served without settling |
+
+      *What is left is two clicks in Glama's own panel — "Check my server", then the master toggle "Sell this
+      connector's tools" — and one sentence owed to them in the Discord thread: our direct HTTP API keeps
+      selling on x402 exactly as it does now.*
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
