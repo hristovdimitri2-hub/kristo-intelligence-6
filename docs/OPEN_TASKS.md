@@ -1174,6 +1174,20 @@ findings; they have been open for eight weeks and are carried here so they stop 
       cannot help with, because that connection was opened by that same process seconds earlier.* **The
       idle bound covers the suspended-instance case it was written for; a socket that dies during normal use
       is the case the hold bound with `socket.shutdown()` is for, and that is now the second thing waiting.**
+    - **AND THE WEDGE IS NOT AN OVERNIGHT EVENT AT ALL — IT HAPPENS ON EVERY DEPLOY, FOR 302 SECONDS.**
+      *Measured twice in one morning by watching `/health` through two deploys: boot 08:48:38Z → `degraded`
+      (`database.ready: false`, writes refused) → **recovered 08:53:45Z**; boot 09:03:5xZ → `degraded` from
+      09:04:37Z → **recovered 09:09:39Z**. Both windows are 302 s, and both clear without anybody touching
+      anything.* **So this is reproducible on demand, which means it can be measured rather than guessed:
+      the next deploy is a free experiment, and the question to answer in its first ninety seconds is
+      which session is running what in `pg_stat_activity`, and which holder the store names.** *The current
+      best candidates, each with a reason to doubt it: a shared-link statement that outlives its 8-second
+      `statement_timeout` (it cannot, unless the server never received it); the 300-second
+      `REQUEST_SNAPSHOT_STATEMENT_TIMEOUT_MS` on the snapshot's PRIVATE link (that link is private and
+      should hold nothing); and a boot-time DDL pass waiting on a lock held by the draining instance (the
+      08:20Z reading showed nothing blocked, but it was four minutes in).* **Until it is named, every deploy
+      costs five minutes in which a buyer's payment cannot be recorded — which is the same class of failure
+      the delivery statement to Sipiteno was about.**
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
