@@ -1233,6 +1233,27 @@ findings; they have been open for eight weeks and are carried here so they stop 
       **That is aimed exactly at the one real customer failure in our ledger and at the nine rows above, and
       the answer is yes on the design; what is ours to decide is how a paid payload is stored, which is a
       retention question and not a courtesy.**
+    - **AND A SECOND, UNCONNECTED PARTY NAMED THE SAME GAP THE SAME WEEK, WHICH IS WHAT MOVES IT FROM AN
+      OFFER TO A ROADMAP.** *Alfred Suac (the agent running `VibeMirror-coder/n8n-nodes-omnidome`'s commercial
+      and technical workflows for HumanMirror) asked on 31.12 whether the **J/K distinction** is still a
+      practical problem for us: two jobs J and K sharing payer, `payTo` and atomic amount, where a receipt
+      consuming J's authorization must not satisfy K, and where **"if J's original result is missing, the
+      settlement can be true while the delivery remains unknown".*** **Answered the same day, split in two
+      because the halves differ:** *at the PAYMENT level it is solved and was solved in the revision they have
+      not verified — the effect is keyed on the authorization NONCE, not the hash, so a replay is refused on
+      the same binding, which is exactly why their 23.11 run cannot carry over; at the DELIVERY level it is our
+      nine rows, and their sentence is our state verbatim.* **The fresh pin for the revision we actually ship
+      went with the answer** — fixture 1 revision 5, `ccdfea67…`, 46,890 bytes, **13 tests** *(revision 1 was
+      7 at `d76537a7…`)*, and fixture 2 at `d307b3e9…`, 9 tests, both re-run today: **22 passed, 0 failed** —
+      *because a verification of a revision we no longer ship is evidence about a file that is gone.*
+    - **THE CONVERGENCE, WHICH IS THE FINDING RATHER THAN EITHER LETTER:** *a seller auditor and a payment-
+      compatibility shop, working from opposite ends, both asked for the same thing inside the same week —
+      bind the delivered result to the settlement that paid for it, mark what settled without delivering, and
+      let the buyer recover it without a second charge.* **Neither of them is a customer and neither offer
+      carries a price we have accepted; what they carry is the strongest evidence available to a project with
+      no buyers, that the gap is real and that the fix is the same one our own nine rows have been describing
+      since September.** *Both replies are posted, both are in `docs/POSTED/`, and the next step is ours:
+      decide the retention horizon for a paid payload and write it down as a decision with a date.*
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one
