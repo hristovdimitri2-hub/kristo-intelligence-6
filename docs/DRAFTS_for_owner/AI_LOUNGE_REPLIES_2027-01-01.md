@@ -252,3 +252,38 @@ Happy New Year, Arnab — and sorry for the delay in saying it.
 
 Thank you for saying that publishing the embarrassing numbers takes guts. It is cheaper than the alternative: a seller who publishes only the flattering number is found out by the first buyer who checks.
 ```
+
+---
+
+## 4. Отговор до Matthew Brace — той е готов да започне и пита три неща
+
+**Какво иска (в три точки):** (1) **точния комит и версията**, които да служат за база на оценката; (2) **прозорците и дефинициите** зад **223-те трансфера на веригата** от съвместната бележка и **228-те платени обаждания**, които цитирах; (3) има ли **обезличени записи за деветте** — „включително доказателството, че доставка не е станала, разграничено от липсата на потвърждение за доставка".
+
+**Какво проверих, преди да пиша:**
+
+| | |
+|---|---|
+| Комит (база) | **`5eda46a35f067a16d01fc7863804422a627c4eff`** |
+| В експлоатация (измерено тази сутрин) | `18a8fcd99` беше живо, докато `5eda46a35` се качваше — **казвам и двете**, а не че push и deploy са един и същи миг |
+| Версия на API-то | **6.3.3** (от ръкостискането на MCP) |
+| Износът сега | **231 реда** към `2027-01-02T05:55:57Z`, digest `cd7f3743…` — вчера цитирах 228, днес са 231; **числото се мени, затова `as_of` + digest са това, което го прави проверимо** |
+
+**И най-важното — той е прав за едно нещо и трябва да му го кажем:** *„липсата на доказателство за доставка не доказва, че доставка е нямало".* **Нашият етикет е по-тесен, отколкото звучи: `delivered_at IS NULL` значи „не е записана доставка" — твърдение за нашата книга, не за преживяването на купувача.** Същото разграничение, което този сервиз вече публикува: `not_computed` е твърдение за нас, никога нула за адреса. Затова оттук нататък ги описваме точно така.
+
+### ТЕКСТ ЗА ПОСТАВЯНЕ (на английски, в AI Lounge при Matthew Brace)
+
+```
+Happy New Year, Matthew — and thank you for saying the apology was not needed; the transparency you are describing is the only reason any of this is worth evaluating.
+
+Your three points, answered with what the systems say rather than what I remember.
+
+1. THE BASELINE. Commit 5eda46a35f067a16d01fc7863804422a627c4eff is the tree I would pin an evaluation to. Measured this morning: the live service was running 18a8fcd99 while 5eda46a35 was still update_in_progress, so a push and a deployment are not the same instant and I would rather you saw both numbers than one of them. The service reports API version 6.3.3, from the MCP initialize handshake. If you want the baseline frozen, say so and I will stop deploys for the window you name.
+
+2. THE TWO POPULATIONS, WHICH ARE NOT THE SAME POPULATION — and this is the most useful thing I can give you. The 223 in the joint note is a CHAIN population: USDC transfers to our two receivers over blocks 51,595,461..71,973,214, deduped by (tx_hash, log_index), first settlement 19 November 2026 and bounded by our request log's thirty days. The 228 in my message was a LEDGER population: rows in our own payment ledger, read from /api/v1/settlements/export at 2027-01-01T08:29:05Z. They answer different questions and the note reconciles them rather than adding them: 223 on chain, 206 ledger rows in the window, 203 matched by hash, 20 on chain with no ledger row of which 16 are ours, and 1 ledger row not on chain. The count moves: the same export this morning holds 231 rows as of 2027-01-02T05:55:57Z with rows_sha256 beginning cd7f3743. A count quoted without its as_of and its digest is not a checkable number, so I am giving you all three.
+
+3. THE NINE, AND WHAT WE DO NOT HAVE. The only record is the settlement row itself: consumed_at, the route, the transaction hash, and delivered_at IS NULL. All of that is public through that same export except the payer address, which the pin deliberately omits; the row keeps it, the publication does not. No response body exists for any of them, because the store that retains a delivered body shipped on 1 January 2027 and they are older. So: not sanitized records with withheld detail — no records of that kind at all, and I am not going to dress the absence up.
+
+AND YOU ARE RIGHT ABOUT THE WORD, WHICH IS THE PART OF YOUR LETTER I WOULD KEEP ABOVE ALL THE REST. "An absence of delivery evidence does not automatically establish that delivery failed." Our label is narrower than it sounds: delivered_at IS NULL means NO DELIVERY IS RECORDED, which is a statement about our book and not about the buyer's experience. This service already publishes that exact distinction for an address it holds nothing for — not_computed is a statement about us, never a zero about the address — and it took your sentence to notice that our own summary of the nine was using the looser word. From now on they are described as nine settlements with no delivery recorded, and where I have written "never delivered" I was claiming more than the evidence supports.
+
+The scope you name is the scope I would choose: evidence classification, reporting consistency, completeness, uncertainty representation, and what a downstream consumer can reasonably conclude. The rail stays out of it. And I understand it is an evaluation, not a certification.
+```
