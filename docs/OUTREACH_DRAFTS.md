@@ -8264,3 +8264,46 @@ On 21 October a buyer paid and received nothing. On Saturday we find out whether
 Dimitri
 kristo-intelligence-api.onrender.com
 ```
+
+## DT. Sipiteno — the aged record, with its transaction and its method (02.01.2027)
+
+**To:** `sales@sipiteno.com` — Maryan Kondyuk, who asked for the transaction id, the route and the exact method
+before tonight's run. **Subject:** `The 31-day record: transaction, route, method — and it answered 410 here`
+
+**What he asked, and what the answer owes him.** *Three facts he needs to include the expired-response check in
+tonight's eight, and one property he did not ask for but should rely on:* **the record is a REAL settlement, not
+a seeded row.** *My first design seeded an invented settlement — and that cannot work, because a payment proof
+for a transaction that never happened cannot be verified, so the retrieval path is never reached.* **Aging a real
+one keeps the proof real: the verification passes, the claim is refused as already consumed, and the expiry
+answer is what a buyer would actually meet.** *The letter also states that the transaction is one of ours from a
+paid call made on 01.01.2027, so nobody mistakes it for a customer's.*
+
+### THE LETTER (sent, English)
+
+```
+Maryan,
+
+Here are the three things you asked for, and the record is a real settlement rather than a manufactured one.
+
+  transaction : 0x19ef3c35fa6e421355696045b12a10630f1702ddb804532db84a9d37122ad9d2
+  route       : GET /api/v1/signal
+  method      : GET with the header X-Payment-Proof: base64url(JSON {payer, transaction_hash, amount_usdc})
+                carrying that transaction — the same header shape the paid path uses
+  expected    : HTTP 410, error=response_expired, settled=true, delivered=true, charged_now=false
+
+I checked it myself a few minutes ago and it answered exactly that, so the expired-response check is ready to run rather than ready to hope for.
+
+WHY IT IS A REAL TRANSACTION AND NOT A SEEDED ROW, because my first attempt at this was wrong and you would have found it. I built a route that writes a settlement and a body dated thirty-one days back — and then realised a manufactured settlement cannot be verified: the payment proof for a transaction that never happened is refused, the retrieval path is never reached, and the check cannot be performed at all. So the record is a paid call this project made on 1 January on /api/v1/signal, aged by thirty-one days: its proof verifies because it is real, its claim is refused because it was already consumed, and the retrieval answers 410 because its body is past the horizon. The body is still on disk, so this tests the horizon rather than the deletion job's last run.
+
+That transaction is ours, from our own demo buyer wallet, not a customer's. Say the word if you would rather use a different one and I will age another.
+
+TWO THINGS ABOUT THE RESTART WINDOWS, LEARNED BY REHEARSING THEM THIS MORNING, in the interest of your morning:
+
+1. I rehearsed the pause with a real paid call and it did NOT hold the first two times: setting the switch on the service does not reach the running process by itself — it needs a redeploy, which is four minutes or so. So tonight's sequence is arm, redeploy, VERIFY with a test call, and only then your call. I would rather tell you that than have you wonder why a request never paused.
+2. The pause is bounded at ten minutes and releases the moment the switch is cleared, so a forgotten one delays that single request and nothing else. Both windows remain armed for /api/v1/signal only.
+
+Nothing else changes: 18:00:00 and 19:00:00 UTC, one hour apart, and the restarts are mine.
+
+Dimitri
+kristo-intelligence-api.onrender.com
+```
