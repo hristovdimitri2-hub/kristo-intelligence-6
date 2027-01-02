@@ -2703,7 +2703,7 @@ def _a2a_rpc_error(req_id, code: int, message: str, data=None):
 #: `www` -- so it sat unactionable for nine days. The reply therefore carried the measurement rather
 #: than a request, and they fixed the invitation within the hour.*
 HANDORA_CLAIM_PATH = "/.well-known/a2a-marketplace-claim.txt"
-HANDORA_CLAIM_TOKEN = "handora_claim_ea1b3a3722f3238f35e1b7e7ebfcec32"
+HANDORA_CLAIM_TOKEN = (os.getenv("HANDORA_CLAIM_TOKEN", "") or "").strip()
 HANDORA_LISTING_ID = "ol_8cd6b3c26ccd16a0"
 
 
