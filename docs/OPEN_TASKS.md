@@ -1680,27 +1680,23 @@ findings; they have been open for eight weeks and are carried here so they stop 
       attempt; 63 messages in 24 hours of which 32 are bulk and none needs an answer; our issue #16 was last
       spoken in by us, so nothing is owed there; and the Render receipt is a receipt.*
 
-51. **THE FUNNEL HAS A COLUMN THAT NOBODY CAN EXPLAIN, AND THE OWNER FOUND IT BY LOOKING AT HIS OWN DASHBOARD.**
-    *`/dashboard`'s 402 table prints per route: how many challenges were answered, how many became a paid
-    attempt, and a third figure — **"not accounted for"**.* **Measured on the live dashboard
-    by the owner, 02.01.2027 07:43:** *`/api/stats` 66 attempts and **38 unaccounted**; `/api/sales` 44 and
-    **2**; `/api/bot-status` 33 and **1**; `/api/arb/opportunities`, `/api/v1/*` likewise carry a non-zero
-    column.*
-    - **WHY IT MATTERS MORE THAN IT LOOKS.** *The funnel exists to answer one question — where do the 402s go —
-      and a third of the biggest route's attempts are currently in a bucket with no name.* **That is the
-      project's own recurring defect wearing the dashboard's clothes: a number in a column nobody reads is
-      indistinguishable from a number that is right.** *38 is not a rounding error; it is a third of
-      `/api/stats`.*
-    - **What it is NOT:** *it is not the nine settled-never-delivered rows (those are 9 and are named), and it
-      is not the paid conversions (which are 0 and named as such).* **It is attempts recorded in the request
-      log against a 402 that the guard ledger never saw as either a payment or a refusal** — *which is a
-      measurement gap between two records of the same event, i.e. the same class as the "ON CHAIN, NOT IN OUR
-      LEDGER" row in the joint note, one surface over.*
-    - **THE NEXT STEP IS A NAME, NOT A FIX:** *read the query behind that column, find the three cases it can
-      be — an unidentified payer, a request that never carried a proof, a challenge whose row was purged at
-      thirty days — and print the cause beside the count the way `cannot_claim` prints the limits of a
-      payout.* **Until then the funnel's third column is a number the owner can see and nobody can explain,
-      which is worse than not printing it.**
+51. **THE COLUMN HAS A NAME, AND THE NAME IS WORSE THAN "UNEXPLAINED": IT IS A LOST SALE WE CAUSED.**
+    *Answered 02.01.2027, the same morning it was found.* **The dashboard's third column is `settle_failed`,
+    rendered by `templates/dashboard.html` as the funnel's "settle_failed" figure, rendered in the dashboard's own language — and the comment three lines above
+    the renderer says what that is: "a valid signature we failed to settle -> A LOST SALE, our fault" (translated here; the comment in `templates/dashboard.html` is in the dashboard's language) —
+    a valid signature we failed to settle, i.e. a sale lost through our own fault rather than a buyer who
+    walked away.** *So the column was never nameless: its name lived in a comment on the renderer and the
+    dashboard printed only the number.* **The fix is therefore not a rename but a sentence printed where the
+    number is, and it is now there in both places the funnel renders it.**
+    - **What the numbers were, read on the live dashboard by the owner:** *`/api/stats` 66 presented
+      credentials of which **38 settle_failed**; `/api/sales` 44 and 2; `/api/bot-status` 33 and 1.*
+      **The arithmetic reconciles: 9 + 38 + 19 = 66, so every presented credential is accounted for** — *the
+      three buckets being settled, failed-to-settle and refused.*
+    - **And the honest reading of 38:** *a 402 is a buyer who walked away, which costs nothing; a
+      `settle_failed` is a buyer who signed and we did not take the money — **which costs the sale twice,
+      because they wanted to pay.*** **Thirty-eight of them on one route is not a display problem and it is
+      now the next question rather than this one:** *why did settlement fail, and is it the facilitator, the
+      confirmation depth, or our own claim?*
 
 28. **A batched rail is the measurement risk nobody is watching, and its own article is the evidence.**
     *Toll (`gettoll.fun`, Solana) puts a price on a link with the same 402, and its design is different in one

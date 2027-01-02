@@ -896,7 +896,7 @@ function renderFunnel(r) {
     } else {
       middle = `опитаха ${presented}` +
         (rejected ? ` (${rejected} невалидни)` : '') +
-        (failed ? ` · <span class="bad">${failed} не се осчетоводи</span>` : '') +
+        (failed ? ` · <span class="bad">${failed} не се осчетоводи</span><span class="muted"> (валиден подпис, който не успяхме да осчетоводим — загубена продажба, наша вина)</span>` : '') +
         ` · изоставиха ${abandoned}`;
       // Сверката: всеки поднесен подпис трябва да има ред в payment_attempts.
       // Ако не — някой запис по релсата е спрял и този панел ще замлъкне.
@@ -914,7 +914,7 @@ function renderFunnel(r) {
       }
       const parts = [`опитаха ${f.presented_total}`];
       if (f.settle_failed_total) {
-        parts.push(`<span class="bad">${f.settle_failed_total} не се осчетоводи</span>`);
+        parts.push(`<span class="bad">${f.settle_failed_total} не се осчетоводи</span><span class="muted"> (валиден подпис, който не успяхме да осчетоводим — загубена продажба, наша вина)</span>`);
       }
       if (f.abandoned_total !== null && f.abandoned_total !== undefined) {
         parts.push(`изоставиха ${f.abandoned_total}`);
