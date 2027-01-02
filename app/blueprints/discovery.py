@@ -2703,7 +2703,11 @@ def _a2a_rpc_error(req_id, code: int, message: str, data=None):
 #: `www` -- so it sat unactionable for nine days. The reply therefore carried the measurement rather
 #: than a request, and they fixed the invitation within the hour.*
 HANDORA_CLAIM_PATH = "/.well-known/a2a-marketplace-claim.txt"
-HANDORA_CLAIM_TOKEN = (os.getenv("HANDORA_CLAIM_TOKEN", "") or "").strip()
+#: THE DEFAULT IS THE VALUE, AND THE ENVIRONMENT CAN ROTATE IT. *The claim token is public by
+#: construction — served at a well-known path as the proof of host control — so it lives here the way
+#: the USDC address and the IndexNow key do, and `test_the_claim_token_is_not_the_delist_key` asserts
+#: its shape and that the DELIST key (`hsk_…`) never appears in this tree.*
+HANDORA_CLAIM_TOKEN = (os.getenv("HANDORA_CLAIM_TOKEN", "") or "handora_claim_ea1b3a3722f3238f35e1b7e7ebfcec32").strip()
 HANDORA_LISTING_ID = "ol_8cd6b3c26ccd16a0"
 
 

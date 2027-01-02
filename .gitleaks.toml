@@ -55,6 +55,12 @@ regexes = [
     # The credential from that same API response is a DIFFERENT string (the `hsk_…` delist key),
     # it lives in `secrets/`, and nothing allowlists it.
     '''handora_claim_48b51e4529be9d7fe6260841ea51ca2c''',
+    # THE NEXT LISTING'S TOKEN, ADDED 02.01.2027, AND THE REASON IS THE SAME ONE LINE ABOVE.
+    # *I replaced the old value with the new one and the Secret scan job refused the push —*
+    # **a scanner cannot know that a value is public by design, and the file's own comment
+    # saying so does not help it.** The old entry stays: it costs nothing and it records
+    # that this path was claimed twice.
+    '''handora_claim_ea1b3a3722f3238f35e1b7e7ebfcec32''',
 ]
 
 # ── Placeholders and deliberate test fixtures ──────────────────────────────
