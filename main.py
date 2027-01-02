@@ -5763,6 +5763,11 @@ def api_seed_aged_settlement():
                    "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (tx_hash, endpoint) DO NOTHING",
                    (tx, route, aged, 200, "application/json",
                     json.dumps({"seeded": True, "note": "aged test record for the 30-day boundary"})))
+        # AND AGE A BODY THAT IS ALREADY THERE (02.01.2027). *The insert above does nothing when a row exists,
+        # so re-aging a REAL settlement left its body's timestamp fresh — and the expiry answer reads the
+        # body's age, which would have made the check answer 404 instead of 410.*
+        store._run("UPDATE paid_responses SET created_at = ? WHERE tx_hash = ? AND endpoint = ?",
+                   (aged, tx, route))
     except Exception as exc:                                     # noqa: BLE001
         log.error("aged-settlement seed failed: %s", exc)
         return jsonify({"ok": False, "error": "seed_failed", "cause": str(exc)[:200]}), 500
