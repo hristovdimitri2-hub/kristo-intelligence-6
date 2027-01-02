@@ -112,6 +112,14 @@ jobs:
           if [ "$found" -eq 0 ]; then
             echo "::error::the suite failed but printed no FAILED/ERROR line — read the job log"
             tail -n 40 pytest-output.log
+            # ── AND SAY THE TAIL OUT LOUD, AS ANNOTATIONS (02.01.2027) ──────────────────────────────
+            # *Measured 02.01.2027: three runs failed with no FAILED line while the counter's own warning
+            # said `collected 2432 — README publishes 2432`, so the crash is somewhere the summary does not
+            # name.* **`tail` writes it to a job log that needs admin rights, which is the same defect as a
+            # failure in a field nobody reads.** These lines are readable through the public API.
+            tail -n 25 pytest-output.log | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
           fi
 
       # THE TAIL AS ANNOTATIONS, ADDED 07.12.2026, AND IT IS THE SAME LESSON AS THE `dated`

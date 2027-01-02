@@ -1607,6 +1607,17 @@ findings; they have been open for eight weeks and are carried here so they stop 
       disagreeing number passes: the number is checkable by a stranger, which is the only reason it is
       published at all.** *Verified on the way: README at `d8fcf87` and at `main` both read tree=2432 and
       bullet=2432, so the two public mentions were in step and the drift is purely local-vs-CI collection.*
+    - **AND THE COUNTER IS NOT WHAT FAILS — proved 02.01.2027 with the instrument built the night before.**
+      *The warning added on 01.01 prints both numbers on every run; on two consecutive failing runs it said
+      `tests collected in CI: 2432 — README publishes: 2432`, and `/validation` serves 2432 from the same
+      constant.* **The three surfaces the counter test compares are equal, so that test passes and something
+      else exits 1 without printing a single `FAILED`/`ERROR` line** — *the "failure with no name" this
+      repository has recorded before, and the reason a bare `Process completed with exit code 1` is worth
+      nothing.* **So the annotate step now prints the last 25 lines of the suite output as annotations:** *the
+      next red run names itself instead of sending the reader to a job log that needs admin rights, which is
+      the same defect as a failure recorded in a field nobody reads.*
+      **What this closes and what it does not:** *the published number is correct and needs no change; the
+      unnamed CI crash is now one run away from being named.*
     - **AND TWO TEST-ONLY SWITCHES ARE NOW OURS TO BUILD, because the run needs them and no outside clock can
       place a restart inside a request:** *one that pauses an agreed test request **just after the downstream
       effect** and one that pauses it **just after settlement and before the effect**, armed by us, disabled
